@@ -133,7 +133,17 @@ async function lookAtWidgets(name) {
 }
 
 async function run() {
-  adb('root'); // to move the clock
+  // Being root moves the clock. A phone that has just started may drop the line for a moment.
+  for (let i = 0; ; i++) {
+    try {
+      adb('wait-for-device');
+      adb('root');
+      break;
+    } catch (e) {
+      if (i > 4) throw e;
+      await wait(5000);
+    }
+  }
   await wait(2000);
   adb('wait-for-device');
   phone('settings put global auto_time 0');
