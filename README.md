@@ -32,6 +32,6 @@ npm test
 - `src/components` holds shared pieces of the interface.
 - `src/lib` holds the logic: prayer times, Hijri dates, Qibla, reminders.
 - `modules/widget` is the Android widget with the next prayer. The app sends it its plan from `src/lib/widget.ts`.
-- `src/i18n` holds the languages. Every text in the code is English inside `t('…')`, and `ta.txt` and `si.txt` hold
+- `src/i18n` holds the languages. Every text in the code is English inside `t('…')`, and a file per language, such as `ar.txt`, holds
   its translation. `node scripts/strings.mjs` tells what is missing.
 - `src/data` holds the offline data. Rebuild it with `npm run build-data`, see `scripts/README.md`.

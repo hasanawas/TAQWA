@@ -1,7 +1,7 @@
 // Lists the texts of the app, for translators and for the test of the translations.
 //   node scripts/strings.mjs            how much of each language is done
-//   node scripts/strings.mjs ta         the texts that Tamil does not have yet, as JSON to fill in
-// Fill in the empty texts and put them into src/i18n/ta.txt.
+//   node scripts/strings.mjs ar         the texts that Arabic does not have yet, as JSON to fill in
+// Fill in the empty texts and put them into src/i18n/ar.txt.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';

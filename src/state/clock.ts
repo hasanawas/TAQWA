@@ -143,8 +143,6 @@ export function useNow(): Now | null {
 
 const PRESETS: Record<string, { label: string; names: Names }> = {
   standard: { label: 'Fajr, Dhuhr, Asr', names: { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', jumuah: "Jumu'ah", asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' } },
-  tamil: { label: 'ஸுபஹ், ளுஹர், அஸர்', names: { fajr: 'ஸுபஹ்', sunrise: 'சூரிய உதயம்', dhuhr: 'ளுஹர்', jumuah: 'ஜும்ஆ', asr: 'அஸர்', maghrib: 'மஃரிப்', isha: 'இஷா' } },
-  sinhala: { label: 'සුබහ්, ලුහර්, අසර්', names: { fajr: 'සුබහ්', sunrise: 'හිරු උදාව', dhuhr: 'ලුහර්', jumuah: 'ජුම්ආ', asr: 'අසර්', maghrib: 'මග්රිබ්', isha: 'ඉෂා' } },
   srilanka: { label: 'Subah, Luhar, Asar', names: { fajr: 'Subah', sunrise: 'Sunrise', dhuhr: 'Luhar', jumuah: 'Jummah', asr: 'Asar', maghrib: 'Magrib', isha: 'Isha' } },
   southasia: { label: 'Fajr, Zuhr, Asr', names: { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Zuhr', jumuah: 'Jumma', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' } },
   malay: { label: 'Subuh, Zohor, Asar', names: { fajr: 'Subuh', sunrise: 'Syuruk', dhuhr: 'Zohor', jumuah: 'Jumaat', asr: 'Asar', maghrib: 'Maghrib', isha: 'Isyak' } },

@@ -77,7 +77,7 @@ function Hello({ onNext }: { onNext: () => void }) {
       <StatusInk onWall />
       <ScrollView contentContainerStyle={[styles.hello, { paddingTop: insets.top + 24 }]} showsVerticalScrollIndicator={false}>
         <View style={{ gap: 10 }}>
-          <Languages />
+          {LANGUAGES.length > 1 && <Languages />}
           <Arabic center size={23} line={1.8} color={c.onWallSoft} accessibilityLabel={t('In the name of Allah, the Most Gracious, the Most Merciful')}>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</Arabic>
         </View>
         <View style={[styles.arch, { width: w, height: w * 1.224, gap: w * 0.055, paddingTop: w * 0.2 }]}>

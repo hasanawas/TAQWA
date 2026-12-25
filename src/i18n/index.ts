@@ -5,8 +5,6 @@ export type Dictionary = Record<string, string>;
 
 export const LANGUAGES: { id: string; name: string }[] = [
   { id: 'en', name: 'English' },
-  { id: 'ta', name: 'தமிழ்' },
-  { id: 'si', name: 'සිංහල' },
 ];
 
 let words: Dictionary | undefined;

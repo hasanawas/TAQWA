@@ -1,13 +1,10 @@
 import { getLocales } from 'expo-localization';
 import { useEffect, useSyncExternalStore } from 'react';
 import { LANGUAGES, setWords, type Dictionary } from '../i18n';
-import si from '../i18n/si.txt';
-import ta from '../i18n/ta.txt';
 import { readFile } from '../native/file';
-import { loadScript } from '../native/scripts';
 import { get, set, useApp } from './store';
 
-const files: Record<string, number> = { ta, si };
+const files: Record<string, number> = {};
 const known = new Map<string, Dictionary | undefined>([['en', undefined]]);
 const watching = new Set<() => void>();
 let spoken = 'en';
@@ -21,8 +18,7 @@ export async function speak(choice: string) {
   const id = languageOf(choice);
   if (!known.has(id)) {
     try {
-      const [words] = await Promise.all([readFile<Dictionary>(files[id]), loadScript(id)]);
-      known.set(id, words);
+      known.set(id, await readFile<Dictionary>(files[id]));
     } catch {
       return; // the app goes on in the language it has
     }
@@ -46,7 +42,7 @@ const watch = (tell: () => void) => {
 };
 
 /** Names of the prayers as people write them in this language. */
-const NAMES: Record<string, string> = { en: 'standard', ta: 'tamil', si: 'sinhala' };
+const NAMES: Record<string, string> = { en: 'standard' };
 /** The prayer names and the meaning of the Quran come along, unless the person chose others. */
 const follow = (before: string, id: string) =>
   set((s) => ({

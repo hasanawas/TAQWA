@@ -30,7 +30,7 @@ const SETTINGS: [title: string, hint: string, icon: IconName, to: string][] = [
   ['Home screen widget', 'The next prayer at a glance', 'squares-four', '/settings/widget'],
   ['Your place', 'Town or GPS', 'map-pin', '/place'],
   ['How times are calculated', "Method, Asr, minutes, jama'ah", 'sliders-horizontal', '/settings/times'],
-  ['Prayer names', 'Fajr or Subah, Dhuhr or Luhar', 'text-aa', '/settings/names'],
+  ['Prayer names', 'Fajr or Subuh, Dhuhr or Zuhr', 'text-aa', '/settings/names'],
   ['Hijri date', 'A day earlier or later', 'moon-stars', '/settings/hijri'],
   ['Your data', 'Backup, restore, delete', 'shield-check', '/settings/data'],
   ['About', 'Sources and mistakes', 'info', '/about'],
@@ -55,7 +55,7 @@ export default function More() {
         ))}
       </View>
       <Section title={t('Make it yours')}>
-        {SETTINGS.filter(([, , , to]) => (to === '/settings/widget' ? Platform.OS !== 'ios' : to !== '/settings/install' || isWebsite())).map(([title, hint, icon, to], i) => <Row key={to} first={i === 0} icon={icon} title={t(title)} hint={t(hint)} onPress={() => router.push(to as Href)} />)}
+        {SETTINGS.filter(([, , , to]) => (to === '/settings/widget' ? Platform.OS !== 'ios' : to === '/settings/language' ? LANGUAGES.length > 1 : to !== '/settings/install' || isWebsite())).map(([title, hint, icon, to], i) => <Row key={to} first={i === 0} icon={icon} title={t(title)} hint={t(hint)} onPress={() => router.push(to as Href)} />)}
       </Section>
     </Page>
   );

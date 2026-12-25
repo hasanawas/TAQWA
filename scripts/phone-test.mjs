@@ -295,18 +295,6 @@ async function run() {
   await wait(5000);
   await open('', 5000);
 
-  say('--- in Tamil and in Sinhala');
-  for (const [language, name, word] of [['tamil', 'தமிழ்', 'கிப்லா'], ['sinhala', 'සිංහල', 'කිබ්ලාව'], ['english', 'English', 'Qibla']]) {
-    await open('settings/language', 3000);
-    await tap(name);
-    await open('more', 3000);
-    check(!!(await find(word, 8)), `the pages are in ${name}`);
-    await open('', 3500);
-    picture(`first-page-in-${language}`);
-    const planned = alarms();
-    check(planned.all >= 100, `${planned.all} reminders after choosing ${name}`);
-  }
-
   say('--- after the phone was switched off and on');
   adb('reboot');
   await wait(15_000);
