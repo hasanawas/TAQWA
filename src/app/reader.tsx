@@ -1,7 +1,8 @@
 import { useAwake } from '../native/awake';
+import { useSize } from '../native/size';
 import { useLocalSearchParams } from 'expo-router';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
+import { ActivityIndicator, Platform, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -29,8 +30,7 @@ export default function Reader() {
   const start = valid(Number(params.s), Number(params.a));
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const { width: screen } = useWindowDimensions();
-  const [width, setWidth] = useState(Math.min(screen, 402));
+  const [width, setWidth] = useState(useSize().width);
   const [page, setPage] = useState(() => pageAt(start));
   const [target, setTarget] = useState<Ayah | null>(start.a > 1 ? start : null);
   const [touched, setTouched] = useState<Ayah | null>(null);
@@ -74,7 +74,7 @@ export default function Reader() {
       <View style={[styles.bar, { paddingTop: insets.top + 6, borderBottomColor: c.line }]}>
         <IconBtn icon="arrow-left" label={t('Back')} onPress={goBack} />
         <Press onPress={() => setPanel('go')} accessibilityLabel={t('{surah}, page {p}. Go to another page', { surah: surahs[first.s - 1].en, p: page })} style={{ flex: 1, paddingVertical: 2 }}>
-          <Txt kind="strong" numberOfLines={1} style={{ fontFamily: F.title, fontSize: 18 }}>{surahs[first.s - 1].en}</Txt>
+          <Txt kind="strong" numberOfLines={1} size={18} most={1.3} style={{ fontFamily: F.title }}>{surahs[first.s - 1].en}</Txt>
           <Txt kind="tiny">{t('Page {p} · Juz {j}', { p: page, j: juzAt({ s: first.s, a: first.from }) })}</Txt>
         </Press>
         <IconBtn icon="magnifying-glass" label={t('Go to a page or an ayah')} onPress={() => setPanel('go')} />

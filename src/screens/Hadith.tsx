@@ -112,6 +112,6 @@ export function Hadith({ root }: { root?: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  tabs: { flexDirection: 'row', gap: 8, marginTop: 6 },
+  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderTopWidth: StyleSheet.hairlineWidth },
 });

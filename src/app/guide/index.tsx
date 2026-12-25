@@ -1,4 +1,4 @@
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Figure } from '../../components/Figure';
 import { open } from '../../components/guide';
 import { Icon } from '../../components/Icon';
@@ -6,15 +6,15 @@ import { Page, Press, Row, Section, Txt } from '../../components/ui';
 import { t } from '../../i18n';
 import type { Picture } from '../../lib/figures.ts';
 import { guideById, SHELVES } from '../../lib/guide.ts';
-import { F, useTheme } from '../../theme';
+import { useSize } from '../../native/size';
+import { useTheme } from '../../theme';
 
 const SHOW: Picture[] = ['takbir', 'ruku', 'sujud', 'pointing'];
 
 /** All pages of the guide, as rows of windows. */
 export default function GuideIndex() {
   const { c } = useTheme();
-  const { width } = useWindowDimensions();
-  const room = Math.min(width, 560) - 40;
+  const room = useSize().width - 40;
   const each = Math.floor((room - 2 * 16) / 3);
   return (
     <Page title={t('Guide')}>
@@ -39,7 +39,7 @@ export default function GuideIndex() {
               return (
                 <Press key={id} onPress={() => open(`/guide/${id}`)} accessibilityLabel={`${t(g.title)}. ${t(g.about)}`} style={{ width: each, gap: 8 }}>
                   <Figure picture={g.picture} width={each} />
-                  <Txt center size={15} style={{ fontFamily: F.strong }}>{t(g.title)}</Txt>
+                  <Txt kind="strong" size={15} center fit={each}>{t(g.title)}</Txt>
                 </Press>
               );
             })}

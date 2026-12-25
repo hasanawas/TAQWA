@@ -43,7 +43,7 @@ function Bottom({ state, navigateToTab, insets }: BottomTabBarProps) {
                 <Icon name={tab.icon} size={on ? 22 : 24} color={on ? c.onPrimary : c.soft} filled={on} />
               </View>
             </View>
-            <Txt kind="tiny" numberOfLines={1} color={on ? c.text : c.soft} style={{ fontFamily: on ? F.strong : F.medium }}>{t(tab.label)}</Txt>
+            <Txt kind="tiny" most={1.35} numberOfLines={1} color={on ? c.text : c.soft} style={{ fontFamily: on ? F.strong : F.medium }}>{t(tab.label)}</Txt>
           </Press>
         );
       })}

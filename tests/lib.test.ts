@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { test } from 'node:test';
 import { nearestCity, searchCities, type CityFile } from '../src/lib/cities.ts';
 import { goodDays, goodToFast } from '../src/lib/fasting.ts';
+import { fitWords, textWidth } from '../src/lib/fit.ts';
 import { fromHijri, toHijri } from '../src/lib/hijri.ts';
 import { current, defaultCalc, distanceKm, KAABA, qiblaFrom, timesFor, TIMES, type Place } from '../src/lib/prayer.ts';
 import { defaultReminders, fitted, plan, repeatText, type PlanInput, type Repeat } from '../src/lib/reminders.ts';
@@ -168,4 +169,11 @@ test('days that are good to fast', () => {
 
 test('weeks begin on the usual day of each country', () => {
   assert.deepEqual(['LK', 'GB', 'US', 'EG', 'SA', 'PK', 'MV', ''].map(weekStartIn), [1, 1, 0, 6, 0, 0, 5, 1]);
+});
+
+test('text shrinks until its longest word fits', () => {
+  assert.equal(fitWords('Fajr', 15, 100), 15);
+  const size = fitWords('Tayammum', 25, 96);
+  assert.ok(size < 18 && size * textWidth('Tayammum') <= 96);
+  assert.equal(fitWords('Al-Muqtadir', 14, 98), 14, 'a name may break after its hyphen');
 });

@@ -63,7 +63,7 @@ export function Panel({ onClose, title, children }: { onClose: () => void; title
       </Animated.View>
       <Animated.View accessibilityViewIsModal aria-modal role="dialog" aria-label={title} style={[styles.sheet, { backgroundColor: c.bg, maxHeight: height * 0.88, paddingBottom: insets.bottom + 16 }, slide]}>
         <View style={styles.head}>
-          <Text accessibilityRole="header" style={{ flex: 1, fontFamily: F.title, fontSize: fs(20), lineHeight: fs(26), color: c.text }}>{title}</Text>
+          <Text allowFontScaling={false} accessibilityRole="header" style={{ flex: 1, fontFamily: F.title, fontSize: fs(20), lineHeight: fs(26), color: c.text }}>{title}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel={t('Close')} onPress={onClose} hitSlop={6} style={styles.close}>
             <Icon name="x" color={c.soft} size={22} />
           </Pressable>

@@ -120,7 +120,7 @@ function Small({ set }: { set: SetId }) {
   return (
     <Press onPress={() => router.push(`/adhkar/${set}`)} style={styles.small}>
       <SetWindow set={set} width={72} />
-      <Txt center style={{ fontFamily: F.strong, marginTop: 6 }} size={15}>{t(SET_NAMES[set].short)}</Txt>
+      <Txt kind="strong" size={15} center fit={96} style={{ marginTop: 6 }}>{t(SET_NAMES[set].short)}</Txt>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
         {done && <Icon name="check" size={13} color={c.primary} />}
         <Txt kind="tiny" center color={done ? c.primary : c.soft}>{done ? t('Said') : t('{n} min', { n: minutesFor(steps) })}</Txt>

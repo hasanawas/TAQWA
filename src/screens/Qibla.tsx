@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 import { router } from 'expo-router';
@@ -12,6 +12,7 @@ import { sunAt, sunOverBearing } from '../lib/sky.ts';
 import { clockText } from '../lib/time.ts';
 import { knock } from '../native/haptics';
 import { compassNeedsTap, watchHeading, type Heading } from '../native/heading';
+import { useSize } from '../native/size';
 import { use24, useNow, type Now } from '../state/clock';
 import { F, useTheme } from '../theme';
 
@@ -37,8 +38,7 @@ export function Qibla({ root }: { root?: boolean }) {
 
 function Finder({ now, root }: { now: Now; root?: boolean }) {
   const { c } = useTheme();
-  const { width: screen } = useWindowDimensions();
-  const size = Math.min(Math.min(screen, 402) - 40, 330);
+  const size = Math.min(useSize().width - 40, 330);
   const { lat, lon } = now.place;
   const bearing = useMemo(() => qiblaFrom(lat, lon), [lat, lon]);
   const km = Math.round(distanceKm(lat, lon, KAABA.lat, KAABA.lon));

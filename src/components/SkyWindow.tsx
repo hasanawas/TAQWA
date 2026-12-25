@@ -116,14 +116,14 @@ export const SkyWindow = memo(function SkyWindow({ now, width }: { now: Now; wid
         <Path d={outline} fill="none" stroke="#FAF8F0" strokeOpacity={0.5} strokeWidth={1.6} />
       </Svg>
       <View style={[styles.words, { height: h - horizon - 8 }]}>
-        <Next now={now} />
+        <Next now={now} most={(h - horizon - 14) / 96} />
       </View>
     </View>
   );
 });
 
 /** "Asr in", the time left, and the clock time. Only this part changes every second. */
-function Next({ now }: { now: Now }) {
+function Next({ now, most }: { now: Now; /** How large the text may be to fit on the hills. */ most: number }) {
   const { c, fs } = useTheme();
   const names = useNames();
   const h24 = use24();
@@ -134,9 +134,9 @@ function Next({ now }: { now: Now }) {
   const left = countdown(at - ms);
   return (
     <View accessible accessibilityRole="timer" accessibilityLabel={t('{name} is at {time}', { name, time: `${time} ${half}` })} style={{ alignItems: 'center' }}>
-      <Txt kind="text" size={16} color="#DCE8DC" style={{ fontFamily: F.medium }}>{t('{name} in', { name })}</Txt>
-      <Txt kind="number" size={42} color={c.onWall} style={{ lineHeight: fs(48), letterSpacing: -0.5 }}>{left}</Txt>
-      <Txt kind="text" size={16} color="#DCE8DC" style={{ fontFamily: F.medium }}>{t('at {time}', { time: `${time} ${half}`.trim() })}</Txt>
+      <Txt size={16} most={most} color="#DCE8DC" style={{ fontFamily: F.medium }}>{t('{name} in', { name })}</Txt>
+      <Txt kind="number" size={42} most={most} color={c.onWall} style={{ lineHeight: fs(48, most), letterSpacing: -0.5 }}>{left}</Txt>
+      <Txt size={16} most={most} color="#DCE8DC" style={{ fontFamily: F.medium }}>{t('at {time}', { time: `${time} ${half}`.trim() })}</Txt>
     </View>
   );
 }

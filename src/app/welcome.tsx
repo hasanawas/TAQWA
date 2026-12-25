@@ -13,6 +13,7 @@ import { StatusInk } from '../components/StatusInk';
 import { Arabic, Btn, IconBtn, Note, Pick, Press, Section, Txt } from '../components/ui';
 import { t } from '../i18n';
 import { PRAYERS } from '../lib/prayer.ts';
+import { useSize } from '../native/size';
 import { askToNotify, RINGS } from '../native/sync';
 import { useNow } from '../state/clock';
 import { choosePlace, countryName } from '../state/places';
@@ -55,34 +56,37 @@ const PROMISES: [IconName, string][] = [
 function Hello({ onNext }: { onNext: () => void }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  const w = Math.round(Math.min(214, useSize().height * 0.25));
   return (
-    <ScrollView style={{ backgroundColor: c.wall }} contentContainerStyle={[styles.hello, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 16 }]} showsVerticalScrollIndicator={false}>
+    <View style={{ flex: 1, backgroundColor: c.wall }}>
       <StatusInk onWall />
-      <Arabic center size={23} line={1.8} color={c.onWallSoft} accessibilityLabel={t('In the name of Allah, the Most Gracious, the Most Merciful')}>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</Arabic>
-      <View style={styles.arch}>
-        <Svg width={214} height={262} style={StyleSheet.absoluteFill}>
-          <Path d={archPath(212, 260, 1, 1, 10)} fill="#0B6B50" />
-        </Svg>
-        <Logo height={64} body="#FAF8F0" dots="#D6B56D" />
-        <Txt size={21} color="#FAF8F0" style={{ fontFamily: F.title }}>{APP_NAME}</Txt>
-      </View>
-      <View style={{ gap: 6 }}>
-        <Txt kind="title" center color={c.onWall} accessibilityRole="header">{t('Assalamu alaikum')}</Txt>
-        <Txt center color={c.onWallSoft}>{t('Prayer times, Quran, duas and gentle reminders, to make your day as a Muslim easier.')}</Txt>
-      </View>
-      <View style={{ gap: 12, alignSelf: 'center' }}>
-        {PROMISES.map(([icon, text]) => (
-          <View key={text} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-            <Icon name={icon} size={21} color={c.onWallSoft} />
-            <Txt kind="small" color={c.onWall} style={{ flexShrink: 1 }}>{t(text)}</Txt>
-          </View>
-        ))}
-      </View>
-      <View style={{ gap: 4 }}>
+      <ScrollView contentContainerStyle={[styles.hello, { paddingTop: insets.top + 24 }]} showsVerticalScrollIndicator={false}>
+        <Arabic center size={23} line={1.8} color={c.onWallSoft} accessibilityLabel={t('In the name of Allah, the Most Gracious, the Most Merciful')}>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</Arabic>
+        <View style={[styles.arch, { width: w, height: w * 1.224, gap: w * 0.055, paddingTop: w * 0.2 }]}>
+          <Svg width={w} height={w * 1.224} viewBox="0 0 214 262" style={StyleSheet.absoluteFill}>
+            <Path d={archPath(212, 260, 1, 1, 10)} fill="#0B6B50" />
+          </Svg>
+          <Logo height={w * 0.3} body="#FAF8F0" dots="#D6B56D" />
+          <Txt size={w * 0.1} most={1.2} color="#FAF8F0" style={{ fontFamily: F.title }}>{APP_NAME}</Txt>
+        </View>
+        <View style={{ gap: 6 }}>
+          <Txt kind="title" center color={c.onWall} accessibilityRole="header">{t('Assalamu alaikum')}</Txt>
+          <Txt center color={c.onWallSoft}>{t('Prayer times, Quran, duas and gentle reminders, to make your day as a Muslim easier.')}</Txt>
+        </View>
+        <View style={{ gap: 12, alignSelf: 'center' }}>
+          {PROMISES.map(([icon, text]) => (
+            <View key={text} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+              <Icon name={icon} size={21} color={c.onWallSoft} />
+              <Txt kind="small" color={c.onWall} style={{ flexShrink: 1 }}>{t(text)}</Txt>
+            </View>
+          ))}
+        </View>
+      </ScrollView>
+      <View style={{ gap: 4, paddingHorizontal: 26, paddingTop: 14, paddingBottom: insets.bottom + 12 }}>
         <Btn title={t('Bismillah, begin')} kind="gold" onPress={onNext} />
         <Btn title={t('Look around first')} kind="wall" onPress={() => finish()} />
       </View>
-    </ScrollView>
+    </View>
   );
 }
 
@@ -159,8 +163,8 @@ function HowMuch({ level, setLevel }: { level: Level; setLevel: (l: Level) => vo
 }
 
 const styles = StyleSheet.create({
-  hello: { flexGrow: 1, paddingHorizontal: 26, gap: 22, justifyContent: 'space-between' },
-  arch: { width: 214, height: 262, alignSelf: 'center', alignItems: 'center', justifyContent: 'center', gap: 12, paddingTop: 44 },
+  hello: { flexGrow: 1, paddingHorizontal: 26, paddingBottom: 12, gap: 22, justifyContent: 'space-between' },
+  arch: { alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
   top: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8 },
   doors: { flex: 1, flexDirection: 'row', justifyContent: 'center', gap: 10 },
   skip: { minWidth: 44, height: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 },

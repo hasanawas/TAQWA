@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CountArch, DuaActions, DuaForm, DuaLook, DuaText } from '../../components/dua';
 import { Icon } from '../../components/Icon';
@@ -11,6 +11,7 @@ import { Btn, Choice, goBack, IconBtn, Press, Progress, Row, Sheet, Stepper, Tog
 import { count, t } from '../../i18n';
 import { END, minutesFor, SETS, stepsOf, wholeSet, type Dua, type SetId } from '../../lib/duas.ts';
 import { useAwake } from '../../native/awake';
+import { useSize } from '../../native/size';
 import { useNames, useNow } from '../../state/clock';
 import { ADHKAR, asDua, keepSaid, roundNow, saidIn, nameOfDua, sayOnce, SET_NAMES, TOPICS, useSet } from '../../state/duas';
 import { flip, get, patch, useApp } from '../../state/store';
@@ -27,7 +28,7 @@ function Steps({ set, at }: { set: SetId; at?: string }) {
   useAwake();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
+  const { height } = useSize();
   const names = useNames();
   const now = useNow();
   // The morning or prayer this belongs to stays the same while someone is busy
@@ -97,7 +98,7 @@ function Steps({ set, at }: { set: SetId; at?: string }) {
       <View style={[styles.bar, { paddingTop: insets.top + 6 }]}>
         <IconBtn icon="arrow-left" label={t('Back')} onPress={goBack} />
         <View style={{ flex: 1 }}>
-          <Txt kind="strong" numberOfLines={1} accessibilityRole="header" style={{ fontFamily: F.title, fontSize: 18 }}>{title}</Txt>
+          <Txt kind="strong" numberOfLines={1} accessibilityRole="header" size={18} most={1.3} style={{ fontFamily: F.title }}>{title}</Txt>
           <Txt kind="tiny">{d ? t('{n} of {all}', { n: i + 1, all: steps.length }) : count(steps.length, '1 dua', '{n} duas')}</Txt>
         </View>
         <IconBtn icon="list-checks" label={t('All duas of this set')} onPress={() => setPanel('list')} />

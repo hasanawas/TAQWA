@@ -17,6 +17,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SheetHost, useSheets } from '../components/sheet';
 import { setLanguage } from '../i18n';
 import { useFollowMe } from '../native/locate';
+import { COLUMN } from '../native/size';
 import { useKeepReminders } from '../native/sync';
 import { load, useApp } from '../state/store';
 import { ThemeProvider, useTheme } from '../theme';
@@ -60,7 +61,7 @@ function Frame() {
     else document.documentElement.style.colorScheme = c.dark ? 'dark' : 'light';
   }, [c]);
   return (
-    <View key={language} style={{ flex: 1, backgroundColor: c.bg }}>
+    <View key={language} style={{ flex: 1, width: '100%', maxWidth: COLUMN, alignSelf: 'center', backgroundColor: c.bg }}>
       {/* While a panel is open, screen readers only see the panel. */}
       <View style={{ flex: 1 }} aria-hidden={covered} importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: motion ? 'default' : 'none' }} />

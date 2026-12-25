@@ -6,6 +6,7 @@ import { Icon, type IconName } from '../../components/Icon';
 import { StatusInk } from '../../components/StatusInk';
 import { Page, Press, Row, Section, Txt } from '../../components/ui';
 import { t } from '../../i18n';
+import { useSize } from '../../native/size';
 import { F, useTheme } from '../../theme';
 
 const DOORS: [label: string, icon: IconName, to: string][] = [
@@ -33,6 +34,7 @@ const SETTINGS: [title: string, hint: string, icon: IconName, to: string][] = [
 
 export default function More() {
   const { c } = useTheme();
+  const { width } = useSize();
   return (
     <Page root title={t('More')}>
       <StatusInk />
@@ -45,7 +47,7 @@ export default function More() {
               </Svg>
               <View style={{ marginTop: 20 }}><Icon name={icon} size={30} color={c.onTint} /></View>
             </View>
-            <Txt kind="small" center color={c.text} style={{ fontFamily: F.medium }}>{t(label)}</Txt>
+            <Txt kind="small" center fit={(width - 40) / 3 - 8} color={c.text} style={{ fontFamily: F.medium }}>{t(label)}</Txt>
           </Press>
         ))}
       </View>

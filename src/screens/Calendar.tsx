@@ -122,7 +122,7 @@ function Chosen({ day, today }: { day: Day; today: Day }) {
 }
 
 function Cell({ day, h, hijri, isToday, on, onPress }: { day: Day; h: Hijri; hijri: boolean; isToday: boolean; on: boolean; onPress: () => void }) {
-  const { c } = useTheme();
+  const { c, fs } = useTheme();
   const fasted = useApp((s) => !!s.fasts[dayKey(day)]);
   const keys = keyDaysOn(h);
   const single = keys.some((k) => !k.to);
@@ -136,8 +136,8 @@ function Cell({ day, h, hijri, isToday, on, onPress }: { day: Day; h: Hijri; hij
       <Svg width={44} height={54} style={StyleSheet.absoluteFill} aria-hidden>
         <Path d={archPath(41, 51, 1.5, 1.5, 4)} fill={fill} stroke={edge} strokeWidth={1.8} />
       </Svg>
-      <Txt kind="number" size={16} color={ink} style={{ marginTop: 10, lineHeight: 19 }}>{hijri ? h.d : day.d}</Txt>
-      <Txt kind="tiny" size={12} color={isToday || single || keys.length ? ink : c.soft} style={{ lineHeight: 14 }}>{hijri ? day.d : h.d}</Txt>
+      <Txt kind="number" size={16} most={1.15} color={ink} style={{ marginTop: 10, lineHeight: fs(19, 1.15) }}>{hijri ? h.d : day.d}</Txt>
+      <Txt kind="tiny" size={12} most={1.15} color={isToday || single || keys.length ? ink : c.soft} style={{ lineHeight: fs(14, 1.15) }}>{hijri ? day.d : h.d}</Txt>
       <View style={{ height: 7, marginTop: 1 }}>
         {(good || fasted) && <Svg width={7} height={7} aria-hidden><Circle cx={3.5} cy={3.5} r={2.5} fill={fasted ? ink : 'none'} stroke={isToday || single || keys.length ? ink : c.primary} strokeWidth={1.3} /></Svg>}
       </View>

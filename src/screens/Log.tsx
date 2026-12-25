@@ -58,7 +58,7 @@ export function Log({ root }: { root?: boolean }) {
             return (
               <Press disabled={key > todayKey} onPress={() => setOpen(key)} accessibilityLabel={`${dayText(d)}, ${off ? t('rest day') : t('{n} of 5 prayed', { n })}`} style={styles.day}>
                 <DayWindow share={n / 5} today={key === todayKey} size={44} rest={off} />
-                <Txt kind="tiny" color={key === todayKey ? c.gold : c.onWallSoft} style={{ lineHeight: 15 }}>{d.d}</Txt>
+                <Txt kind="tiny" most={1.4} color={key === todayKey ? c.gold : c.onWallSoft} style={{ lineHeight: undefined }}>{d.d}</Txt>
               </Press>
             );
           }}

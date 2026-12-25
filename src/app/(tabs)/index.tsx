@@ -1,6 +1,6 @@
 import { Redirect, router } from 'expo-router';
 import { useMemo } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DayWindow, Door } from '../../components/Arch';
 import { Icon } from '../../components/Icon';
@@ -12,6 +12,7 @@ import NAMES from '../../data/names.json';
 import { fromHijri, HIJRI_MONTHS, KEY_DAYS } from '../../lib/hijri.ts';
 import { jamaahAt, PRAYERS, TIMES, type Prayer, type TimeKey } from '../../lib/prayer.ts';
 import { addDays, clockText, dayKey, daysBetween, MONTHS, weekday, WEEKDAYS } from '../../lib/time.ts';
+import { useSize } from '../../native/size';
 import { rightNow } from '../../state/right-now';
 import { FRIDAY, use24, useNames, useNow, type Now } from '../../state/clock';
 import { hadithOn, hadithSource, nameOn } from '../../state/daily';
@@ -44,10 +45,8 @@ function NoPlace() {
 function TodayPage({ now }: { now: Now }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const { width: screen } = useWindowDimensions();
+  const { width } = useSize();
   const layout = useApp((s) => s.today);
-  // In a browser on a computer the app sits in a phone-sized frame.
-  const width = Math.min(screen, 402);
   const parts: Record<TodayId, () => React.ReactNode> = {
     prayers: () => <Prayers key="prayers" now={now} />,
     now: () => <RightNow key="now" now={now} />,
@@ -79,9 +78,14 @@ function TodayPage({ now }: { now: Now }) {
   );
 }
 
+/** Without places to break, so that two dates that do not fit on one line part between them. */
+const solid = (s: string) => s.replaceAll(' ', '\u00a0');
+
 function Heading({ now }: { now: Now }) {
-  const { c } = useTheme();
+  const { c, scale } = useTheme();
   const { hijri: h, day } = now;
+  const common = `${t(WEEKDAYS[weekday(day)])}, ${day.d} ${t(MONTHS[day.m - 1])}`;
+  const hijri = `${h.d} ${t(HIJRI_MONTHS[h.m - 1])} ${h.y}`;
   return (
     <View style={styles.heading}>
       <Press onPress={() => router.push('/place')} accessibilityLabel={t('Place: {name}. Change it', { name: now.place.name })} style={{ flex: 1, paddingVertical: 4 }}>
@@ -89,9 +93,7 @@ function Heading({ now }: { now: Now }) {
           <Txt kind="heading" color={c.onWall} numberOfLines={1} style={{ flexShrink: 1 }}>{now.place.name}</Txt>
           <Icon name="caret-down" size={14} color={c.onWallSoft} />
         </View>
-        <Txt kind="small" color={c.onWallSoft} numberOfLines={1}>
-          {`${t(WEEKDAYS[weekday(day)])}, ${day.d} ${t(MONTHS[day.m - 1])} · ${h.d} ${t(HIJRI_MONTHS[h.m - 1])} ${h.y}`}
-        </Txt>
+        <Txt kind="small" most={1.4} color={c.onWallSoft}>{scale > 1.2 ? `${common}\n${hijri}` : `${solid(common)}\u00a0· ${solid(hijri)}`}</Txt>
       </Press>
       <Press accessibilityLabel={t('Qibla')} onPress={() => router.push('/qibla')} style={[styles.round, { backgroundColor: c.wallRaised }]}>
         <Icon name="compass" color={c.onWall} />

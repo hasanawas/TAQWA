@@ -75,7 +75,7 @@ export default function Zakat() {
       <Receivers />
 
       <Section>
-        <Row first icon="coins" title={t('Sign of your money')} right={<TextInput accessibilityLabel={t('Sign of your money')} value={own ?? sign} onChangeText={(x) => set({ zakatCurrency: x.slice(0, 5) })} style={[styles.sign, { borderColor: c.line, color: c.text }]} />} />
+        <Row first icon="coins" title={t('Sign of your money')} right={<TextInput allowFontScaling={false} accessibilityLabel={t('Sign of your money')} value={own ?? sign} onChangeText={(x) => set({ zakatCurrency: x.slice(0, 5) })} style={[styles.sign, { borderColor: c.line, color: c.text }]} />} />
         <Row icon="arrow-counter-clockwise" title={t('Clear all numbers')} arrow={false} onPress={() => set({ zakat: { ...noWealth, basis: w.basis, karat: w.karat } })} />
       </Section>
       <Note icon="lock-simple">{t('These numbers stay on your phone.')}</Note>
@@ -99,6 +99,7 @@ function Amount({ label, hint, value, unit, onChange, first }: { label: string; 
       <View style={[styles.box, { borderColor: text === null ? c.line : c.primary, backgroundColor: c.raised }]}>
         {unit && unit !== 'g' ? <Txt kind="small">{unit}</Txt> : null}
         <TextInput
+          allowFontScaling={false}
           accessibilityLabel={`${label}${unit === 'g' ? `, ${t('grams')}` : ''}`}
           keyboardType="decimal-pad"
           inputMode="decimal"

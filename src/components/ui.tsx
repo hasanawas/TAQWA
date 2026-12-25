@@ -9,6 +9,7 @@ import {
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { t } from '../i18n';
+import { fitWords } from '../lib/fit.ts';
 import { tap } from '../native/haptics';
 import { F, useTheme } from '../theme';
 import { Icon, type IconName } from './Icon';
@@ -25,17 +26,20 @@ const KINDS: Record<Kind, { size: number; line: number; font: string }> = {
   number: { size: 18, line: 24, font: F.number },
 };
 
-type TxtProps = TextProps & { kind?: Kind; color?: string; size?: number; center?: boolean; style?: StyleProp<TextStyle> };
-export function Txt({ kind = 'text', color, size, center, style, ...rest }: TxtProps) {
+type TxtProps = TextProps & { kind?: Kind; color?: string; size?: number; /** The most this text may grow, where the room is fixed. */ most?: number; /** A width its longest word must fit in, so that no word is broken. */ fit?: number; center?: boolean; style?: StyleProp<TextStyle> };
+// The theme works out every size, also from the phone's own setting. So the phone must not scale again.
+export function Txt({ kind = 'text', color, size, most, fit, center, style, ...rest }: TxtProps) {
   const { c, fs } = useTheme();
   const k = KINDS[kind];
-  const px = size ?? k.size;
+  const base = size ?? k.size;
+  const full = fs(base, most);
+  const px = fit && typeof rest.children === 'string' ? fitWords(rest.children, full, fit) : full;
   return (
     <Text
       {...rest}
-      maxFontSizeMultiplier={1.6}
+      allowFontScaling={false}
       style={[
-        { fontFamily: k.font, fontSize: fs(px), lineHeight: fs(size ? Math.round(size * (k.line / k.size)) : k.line), color: color ?? (kind === 'small' || kind === 'tiny' ? c.soft : c.text) },
+        { fontFamily: k.font, fontSize: px, lineHeight: Math.round(px * (k.line / k.size) * 10) / 10, color: color ?? (kind === 'small' || kind === 'tiny' ? c.soft : c.text) },
         kind === 'number' && { fontVariant: ['tabular-nums'] },
         center && { textAlign: 'center' },
         style,
@@ -50,14 +54,15 @@ const ARABIC = (Platform.OS === 'web' ? { lang: 'ar' } : { accessibilityLanguage
 type ArabicProps = TextProps & { size?: number; color?: string; font?: 'arabic' | 'arabicBold' | 'quran' | 'quranAlt'; center?: boolean; line?: number };
 /** Arabic text, always right to left. */
 export function Arabic({ size = 26, color, font = 'arabic', center, line, style, ...rest }: ArabicProps) {
-  const { c } = useTheme();
+  const { c, phone } = useTheme();
   const height = line ?? (font === 'quran' || font === 'quranAlt' ? 2.15 : 1.9);
+  const px = Math.round(size * phone);
   return (
     <Text
       {...rest}
       {...ARABIC}
-      maxFontSizeMultiplier={1.4}
-      style={[{ fontFamily: F[font], fontSize: size, lineHeight: Math.round(size * height), color: color ?? c.text, writingDirection: 'rtl', textAlign: center ? 'center' : 'right' }, style]}
+      allowFontScaling={false}
+      style={[{ fontFamily: F[font], fontSize: px, lineHeight: Math.round(px * height), color: color ?? c.text, writingDirection: 'rtl', textAlign: center ? 'center' : 'right' }, style]}
     />
   );
 }
@@ -132,7 +137,7 @@ export function Stepper({ value, onChange, min = -Infinity, max = Infinity, step
       <Press accessibilityLabel={t('Less: {what}', { what: label })} disabled={value <= min} onPress={() => go(-step)} style={[styles.stepBtn, { backgroundColor: c.tint }]}>
         <Icon name="minus" size={18} color={c.onTint} />
       </Press>
-      <Txt kind="number" size={16} center style={{ minWidth: 62 }}>{text}</Txt>
+      <Txt kind="number" size={16} center style={{ minWidth: 62, paddingHorizontal: 6 }}>{text}</Txt>
       <Press accessibilityLabel={t('More: {what}', { what: label })} disabled={value >= max} onPress={() => go(step)} style={[styles.stepBtn, { backgroundColor: c.tint }]}>
         <Icon name="plus" size={18} color={c.onTint} />
       </Press>
@@ -149,7 +154,7 @@ export function Choice<T extends string | number>({ options, value, onChange, la
       {options.map((o) => {
         const on = o.id === value;
         return (
-          <Press key={String(o.id)} accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on} onPress={() => onChange(o.id)} style={[styles.choiceItem, on && { backgroundColor: c.primary }]}>
+          <Press key={String(o.id)} accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on} onPress={() => onChange(o.id)} hitSlop={{ top: 4, bottom: 4 }} style={[styles.choiceItem, on && { backgroundColor: c.primary }]}>
             <Txt kind="small" center color={on ? c.onPrimary : c.text} style={{ fontFamily: F.strong }}>{o.label}</Txt>
           </Press>
         );
@@ -182,7 +187,7 @@ export function Pick<T extends string>({ options, value, onChange }: { options: 
 export function Chip({ label, on, onPress, icon }: { label: string; on?: boolean; onPress: () => void; icon?: IconName }) {
   const { c } = useTheme();
   return (
-    <Press onPress={onPress} accessibilityState={{ selected: !!on }} aria-pressed={!!on} style={[styles.chip, { borderColor: on ? c.primary : c.line, backgroundColor: on ? c.primary : 'transparent' }]}>
+    <Press onPress={onPress} accessibilityState={{ selected: !!on }} aria-pressed={!!on} hitSlop={{ top: 4, bottom: 4 }} style={[styles.chip, { borderColor: on ? c.primary : c.line, backgroundColor: on ? c.primary : 'transparent' }]}>
       {icon && <Icon name={icon} size={17} color={on ? c.onPrimary : c.primary} />}
       <Txt kind="small" color={on ? c.onPrimary : c.text} style={{ fontFamily: F.medium }}>{label}</Txt>
     </Press>
@@ -203,7 +208,7 @@ type RowProps = {
 };
 /** One line in a list: a title, maybe an explanation, and something on the right. */
 export function Row({ title, hint, icon, value, onPress, right, first, danger, arrow = true }: RowProps) {
-  const { c } = useTheme();
+  const { c, fs } = useTheme();
   const body = (
     <>
       {icon && (
@@ -220,9 +225,16 @@ export function Row({ title, hint, icon, value, onPress, right, first, danger, a
     </>
   );
   const style = [styles.row, !first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line }];
+  if (!right) return onPress ? <Press onPress={onPress} style={style}>{body}</Press> : <View style={style}>{body}</View>;
   // A button may not sit inside another button, so what is on the right gets its own place.
-  if (onPress && right) return <View style={style}><Press onPress={onPress} style={styles.rowPress}>{body}</Press>{right}</View>;
-  return onPress ? <Press onPress={onPress} style={style}>{body}</Press> : <View style={style}>{body}{right}</View>;
+  // It moves to a line of its own when it would leave too little room for large text.
+  const words = [styles.rowWords, { flexBasis: fs(110) + (icon ? 48 : 0) }];
+  return (
+    <View style={[style, { flexWrap: 'wrap' }]}>
+      {onPress ? <Press onPress={onPress} style={words}>{body}</Press> : <View style={words}>{body}</View>}
+      <View style={{ marginLeft: 'auto' }}>{right}</View>
+    </View>
+  );
 }
 
 /** A titled group of content. */
@@ -262,6 +274,7 @@ export function Field({ label, hint, style, ...rest }: TextInputProps & { label:
     <View style={{ gap: 6 }}>
       <Txt kind="small" color={c.text} style={{ fontFamily: F.medium }}>{label}</Txt>
       <TextInput
+        allowFontScaling={false}
         accessibilityLabel={label}
         placeholderTextColor={c.soft}
         {...rest}
@@ -276,8 +289,9 @@ export function Search({ value, onChange, placeholder, autoFocus }: { value: str
   const { c, fs } = useTheme();
   return (
     <View style={[styles.search, { borderColor: c.line, backgroundColor: c.raised }]}>
-      <Icon name="magnifying-glass" size={20} color={c.soft} />
+      <View style={{ flexShrink: 0 }}><Icon name="magnifying-glass" size={20} color={c.soft} /></View>
       <TextInput
+        allowFontScaling={false}
         accessibilityLabel={placeholder}
         placeholder={placeholder}
         placeholderTextColor={c.soft}
@@ -286,7 +300,7 @@ export function Search({ value, onChange, placeholder, autoFocus }: { value: str
         autoFocus={autoFocus}
         autoCorrect={false}
         returnKeyType="search"
-        style={[{ flex: 1, height: 48, color: c.text, fontFamily: F.text, fontSize: fs(16) }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
+        style={[{ flex: 1, minWidth: 0, height: 48, color: c.text, fontFamily: F.text, fontSize: fs(16, 1.35) }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
       />
       {value ? <IconBtn icon="x" size={18} label={t('Clear search')} onPress={() => onChange('')} style={{ marginRight: -10 }} /> : null}
     </View>
@@ -390,7 +404,7 @@ const styles = StyleSheet.create({
   dot: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   chip: { flexDirection: 'row', gap: 6, alignItems: 'center', minHeight: 40, borderRadius: 20, borderWidth: 1, paddingHorizontal: 15 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, paddingVertical: 11 },
-  rowPress: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
+  rowWords: { flexGrow: 1, flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 36 },
   rowIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   sectionHead: { flexDirection: 'row', alignItems: 'center', marginBottom: 6, minHeight: 32 },
   box: { borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 16 },

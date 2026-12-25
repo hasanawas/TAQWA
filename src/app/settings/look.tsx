@@ -35,7 +35,7 @@ function Preview({ id }: { id: Theme }) {
 }
 
 export default function Look() {
-  const { c } = useTheme();
+  const { c, scale } = useTheme();
   const look = useApp((s) => s.look);
   const haptics = useApp((s) => s.haptics);
   return (
@@ -45,9 +45,9 @@ export default function Look() {
           {THEMES.map((o) => {
             const on = look.theme === o.id;
             return (
-              <Press key={o.id} accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={`${t(o.label)}. ${t(o.hint)}`} onPress={() => patch('look', { theme: o.id })} style={[styles.theme, { borderColor: on ? c.primary : c.line, backgroundColor: on ? c.tint : 'transparent' }]}>
+              <Press key={o.id} accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={`${t(o.label)}. ${t(o.hint)}`} onPress={() => patch('look', { theme: o.id })} style={[styles.theme, scale > 1.1 && styles.stacked, { borderColor: on ? c.primary : c.line, backgroundColor: on ? c.tint : 'transparent' }]}>
                 <Preview id={o.id} />
-                <View style={{ flex: 1, gap: 2 }}>
+                <View style={{ flexGrow: 1, flexShrink: 1, gap: 2 }}>
                   <Txt kind="small" color={c.text} style={{ fontFamily: F.strong }}>{t(o.label)}</Txt>
                   <Txt kind="tiny">{t(o.hint)}</Txt>
                 </View>
@@ -78,4 +78,5 @@ export default function Look() {
 const styles = StyleSheet.create({
   themes: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   theme: { width: '48.4%', flexGrow: 1, flexDirection: 'row', gap: 10, alignItems: 'center', borderWidth: 1.5, borderRadius: 18, padding: 10 },
+  stacked: { flexDirection: 'column', alignItems: 'flex-start' },
 });

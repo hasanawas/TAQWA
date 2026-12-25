@@ -1,6 +1,7 @@
 import { useAwake } from '../../native/awake';
+import { useSize } from '../../native/size';
 import { useEffect, useState } from 'react';
-import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Door } from '../../components/Arch';
@@ -20,7 +21,7 @@ type Panel = 'list' | 'this' | 'form' | null;
 export default function Tasbih() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const { width: screen, height } = useWindowDimensions();
+  const { width, height } = useSize();
   const tasbih = useApp((s) => s.tasbih);
   const [panel, setPanel] = useState<Panel>(null);
   const [editing, setEditing] = useState<Dhikr | undefined>();
@@ -33,7 +34,7 @@ export default function Tasbih() {
   const full = target > 0 && tasbih.count >= target;
   const allDone = guided && full && tasbih.step === AFTER_PRAYER.length - 1;
   const beads = beadsFor(target);
-  const size = Math.min(Math.min(screen, 402) - 56, Math.max(230, height - insets.top - 500));
+  const size = Math.min(Math.min(width, 440) - 56, Math.max(230, height - insets.top - 500));
 
   useEffect(() => {
     if (!still && tasbih.count) pop.value = withSequence(withTiming(1.07, { duration: 60 }), withTiming(1, { duration: 130 }));

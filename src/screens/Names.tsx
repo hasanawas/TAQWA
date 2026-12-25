@@ -9,6 +9,7 @@ import { Arabic, Btn, Chip, Cover, IconBtn, Page, Press, Progress, Search, Sheet
 import { count, t } from '../i18n';
 import { knock, tick } from '../native/haptics';
 import { shareText } from '../native/share';
+import { useSize } from '../native/size';
 import { useToday } from '../state/clock';
 import { nameOn } from '../state/daily';
 import { findNames, NAMES, toggleKnown, toggleSavedName } from '../state/names';
@@ -41,6 +42,7 @@ type Show = 'all' | 'new' | 'saved';
 /** The 99 names as a wall of windows. */
 export function Names({ root }: { root?: boolean }) {
   const { c } = useTheme();
+  const { width } = useSize();
   const { day } = useToday();
   const asked = Number(useLocalSearchParams<{ n?: string }>().n ?? -1);
   const known = useApp((s) => s.names99.known);
@@ -63,8 +65,8 @@ export function Names({ root }: { root?: boolean }) {
         <NameWindow i={today} width={116} lit={known.includes(today)} onWall />
         <View style={{ flex: 1, gap: 3 }}>
           <Txt kind="small" color={c.gold}>{t('Name of the day')}</Txt>
-          <Txt kind="heading" size={22} color={c.onWall}>{NAMES[today].tr}</Txt>
-          <Txt color={c.onWallSoft}>{t(NAMES[today].en)}</Txt>
+          <Txt kind="heading" size={22} fit={width - 222} color={c.onWall}>{NAMES[today].tr}</Txt>
+          <Txt fit={width - 222} color={c.onWallSoft}>{t(NAMES[today].en)}</Txt>
         </View>
       </Press>
       <Txt kind="small" style={{ marginTop: 16 }}>{t('The Prophet ﷺ said that Allah has ninety-nine names, and that whoever knows them will enter Paradise (Sahih al-Bukhari 2736).')}</Txt>
@@ -102,8 +104,8 @@ export function Names({ root }: { root?: boolean }) {
             i < 0 ? <View style={styles.cell} /> : (
               <Press onPress={() => setOpen(i)} accessibilityLabel={`${NAMES[i].tr}, ${t(NAMES[i].en)}${known.includes(i) ? `, ${t('learned')}` : ''}`} style={styles.cell}>
                 <NameWindow i={i} width={94} lit={known.includes(i)} />
-                <Txt kind="small" center color={c.text} style={{ fontFamily: F.strong, marginTop: 6 }}>{NAMES[i].tr}</Txt>
-                <Txt kind="tiny" center numberOfLines={3}>{t(NAMES[i].en)}</Txt>
+                <Txt kind="strong" size={14} center fit={98} style={{ marginTop: 6 }}>{NAMES[i].tr}</Txt>
+                <Txt kind="tiny" center fit={98}>{t(NAMES[i].en)}</Txt>
               </Press>
             )
           }

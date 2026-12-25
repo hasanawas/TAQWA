@@ -99,7 +99,7 @@ function Ramadan({ y, today }: { y: number; today: string }) {
         {days.map((d, i) => (
           <Press key={d} disabled={d > today} accessibilityRole="checkbox" accessibilityLabel={t('Day {n} of Ramadan', { n: i + 1 })} accessibilityState={{ checked: !!fasts[d] }} aria-checked={!!fasts[d]} onPress={() => flipFast(d)} style={styles.window}>
             <DayWindow share={fasts[d] ? 1 : 0} today={d === today} size={38} />
-            <Txt kind="tiny" color={d === today ? c.gold : c.onWallSoft} style={{ lineHeight: 15 }}>{i + 1}</Txt>
+            <Txt kind="tiny" most={1.3} color={d === today ? c.gold : c.onWallSoft} style={{ lineHeight: undefined }}>{i + 1}</Txt>
           </Press>
         ))}
       </View>

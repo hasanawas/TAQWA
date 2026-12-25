@@ -1,5 +1,6 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
+import { useTextScale } from './native/size';
 import { useNow } from './state/clock';
 import { useApp } from './state/store';
 
@@ -60,16 +61,36 @@ export const F = {
   quranAlt: 'ScheherazadeNew_400Regular',
 } as const;
 
-type Theme = { c: Colors; /** Scales a text size by the user's choice. */ fs: (n: number) => number };
-const Context = createContext<Theme>({ c: light, fs: (n) => n });
+/** Text never grows more than this, however the phone and the app are set. */
+const MOST = 1.7;
+
+type Theme = {
+  c: Colors;
+  /** How much larger than usual the text is: the phone's own setting times the one in the app. */
+  scale: number;
+  /** A text size, scaled. `most` holds the scale back where the room is fixed. */
+  fs: (n: number, most?: number) => number;
+  /** The phone's own setting, for Arabic, which has its own sizes in the app. */
+  phone: number;
+};
+const Context = createContext<Theme>({ c: light, scale: 1, fs: (n) => n, phone: 1 });
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
+  const phone = useTextScale();
   const look = useApp((s) => s.look);
   const now = useNow();
   const night = now ? now.ms < now.today.sunrise || now.ms >= now.today.maghrib : system === 'dark';
   const isDark = look.theme === 'dark' || (look.theme === 'system' && system === 'dark') || (look.theme === 'sun' && night);
-  const value = useMemo<Theme>(() => ({ c: isDark ? dark : light, fs: (n) => Math.round(n * look.text * 10) / 10 }), [isDark, look.text]);
+  const value = useMemo<Theme>(() => {
+    const scale = Math.min(MOST, look.text * phone);
+    return {
+      c: isDark ? dark : light,
+      scale,
+      fs: (n, most = MOST) => Math.round(n * Math.min(scale, most) * 10) / 10,
+      phone: Math.min(1.4, Math.max(1, phone)),
+    };
+  }, [isDark, look.text, phone]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 export const useTheme = () => useContext(Context);

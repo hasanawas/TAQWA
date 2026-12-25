@@ -45,7 +45,7 @@ export const Figure = memo(function Figure({ picture, width, n }: Props) {
       </Svg>
       {n ? (
         <View style={[styles.n, { backgroundColor: c.tint }]}>
-          <Txt kind="tiny" color={c.onTint} style={{ fontFamily: F.strong }} maxFontSizeMultiplier={1}>{n}</Txt>
+          <Txt kind="tiny" color={c.onTint} style={{ fontFamily: F.strong }} most={1}>{n}</Txt>
         </View>
       ) : null}
     </View>

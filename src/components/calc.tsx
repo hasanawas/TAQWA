@@ -23,8 +23,8 @@ export function TimesGrid({ now, onWall }: { now: Now; onWall?: boolean }) {
           <View key={k} style={styles.cell} accessible accessibilityLabel={`${names[k]}, ${time} ${half}`}>
             <Txt kind="small" color={onWall ? c.onWallSoft : c.soft}>{names[k]}</Txt>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
-              <Txt kind="number" size={22} color={onWall ? c.onWall : c.text}>{time}</Txt>
-              {half ? <Txt kind="tiny" color={onWall ? c.onWallSoft : c.soft}>{half}</Txt> : null}
+              <Txt kind="number" size={22} most={h24 ? 1.3 : 1.1} color={onWall ? c.onWall : c.text}>{time}</Txt>
+              {half ? <Txt kind="tiny" most={1.1} color={onWall ? c.onWallSoft : c.soft}>{half}</Txt> : null}
             </View>
           </View>
         );

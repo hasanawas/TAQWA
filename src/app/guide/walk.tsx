@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DayWindow } from '../../components/Arch';
 import { DuaLook } from '../../components/dua';
@@ -14,6 +14,7 @@ import { count, t } from '../../i18n';
 import { ALOUD, FARD, guideById, movesOf, stepsOfGuide, type Move as OneMove, type Step } from '../../lib/guide.ts';
 import { PRAYERS, type Prayer } from '../../lib/prayer.ts';
 import { useAwake } from '../../native/awake';
+import { useSize } from '../../native/size';
 import { useNames } from '../../state/clock';
 import { F, useTheme } from '../../theme';
 
@@ -50,7 +51,7 @@ function Steps({ title, steps, rakahs, onOther }: { title: string; steps: Step[]
   useAwake();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
+  const { height } = useSize();
   const [i, setI] = useState(0);
   const [look, setLook] = useState(false);
   const s = steps[i] as Step | undefined;
@@ -64,7 +65,7 @@ function Steps({ title, steps, rakahs, onOther }: { title: string; steps: Step[]
       <View style={[styles.bar, { paddingTop: insets.top + 6 }]}>
         <IconBtn icon="x" label={t('Close')} onPress={goBack} />
         <View style={{ flex: 1 }}>
-          <Txt kind="strong" numberOfLines={1} accessibilityRole="header" style={{ fontFamily: F.title, fontSize: 18 }}>{title}</Txt>
+          <Txt kind="strong" numberOfLines={1} accessibilityRole="header" size={18} most={1.3} style={{ fontFamily: F.title }}>{title}</Txt>
           <Txt kind="tiny">{!s ? t('Finished') : isMove(s) ? t("Rak'ah {n} of {all}", { n: s.rakah, all: rakahs ?? 2 }) : t('Step {n} of {all}', { n: i + 1, all: steps.length })}</Txt>
         </View>
         {people && s && <View style={{ paddingHorizontal: 10 }}><PersonSwitch /></View>}
