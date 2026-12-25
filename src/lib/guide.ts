@@ -562,11 +562,11 @@ export const GUIDES: Guide[] = [
           { title: 'Making up days', text: 'Any time before the next Ramadan.', src: 'Sahih al-Bukhari 1950', go: '/fasting' },
           { title: 'Give food to someone who fasts', text: 'You get the same reward as they do.', src: 'Jami at-Tirmidhi 807' },
           { title: 'Pray at night', text: 'Whoever does it with faith is forgiven their past sins.', src: 'Sahih al-Bukhari 37' },
-          { title: 'Look for the Night of Decree', text: 'In the odd nights of the last ten.', src: 'Sahih al-Bukhari 2017' },
+          { title: 'Look for the Night of Decree', text: 'In the odd nights of the last ten. There is a dua for it.', src: 'Sahih al-Bukhari 2017', go: '/dua/201' },
         ],
       },
     ],
-    see: [{ title: 'Your fasts and reminders', go: '/fasting' }],
+    see: [{ title: 'Ramadan timetable', go: '/ramadan' }, { title: 'Your fasts and reminders', go: '/fasting' }],
   },
   {
     id: 'umrah', title: 'Umrah', about: 'The visit to Makkah, step by step', picture: 'kaaba', walk: true,

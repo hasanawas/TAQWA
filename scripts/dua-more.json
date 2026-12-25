@@ -1,0 +1,70 @@
+{
+  "about": "Chapters that are not in Hisn al-Muslim. Words from the Quran are cut from the app's own checked text: surah, ayah, first word, last word (marks count as words). The meanings are our own.",
+  "category": ["quran", "From the Quran"],
+  "chapters": [
+    { "id": 201, "cat": "food", "behind": 69, "title": "On the Night of Decree", "items": [
+      { "id": 401, "ar": "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي", "en": "O Allah, You pardon and You love to pardon, so pardon me.", "before": "Aisha asked what to say on Laylat al-Qadr. The Prophet ﷺ taught her these words. The night is one of the last ten of Ramadan, most likely an odd one.", "ref": "Ibn Majah 3850, Jami at-Tirmidhi 3513" }
+    ] },
+    { "id": 202, "cat": "quran", "title": "Good in this life and the next", "items": [
+      { "id": 402, "w": [[2, 201, 4, 14]], "en": "Our Lord, give us good in this world and good in the next, and protect us from the punishment of the Fire.", "after": "The Prophet ﷺ said this dua more than any other (Sahih al-Bukhari 6389)." },
+      { "id": 403, "w": [[18, 10, 7, 16]], "en": "Our Lord, give us mercy from You, and make it easy for us to do what is right.", "after": "The dua of the young people who took shelter in the cave." },
+      { "id": 404, "w": [[28, 24, 8, 15]], "en": "My Lord, I am in need of any good that You send down to me.", "after": "Musa said this when he came to Madyan with nothing." },
+      { "id": 405, "w": [[17, 80, 2, 14]], "en": "My Lord, let me go in with truth and come out with truth, and give me strength from You to help me." },
+      { "id": 406, "w": [[23, 29, 2, 8]], "en": "My Lord, let me arrive at a blessed place. No one brings people to a place better than You.", "after": "Nuh was told to say this. It fits when you come to a new home." }
+    ] },
+    { "id": 203, "cat": "quran", "title": "To be forgiven", "items": [
+      { "id": 407, "w": [[7, 23, 2, 12]], "en": "Our Lord, we have wronged ourselves. If You do not forgive us and have mercy on us, we will surely be among the losers.", "after": "The dua of Adam and his wife." },
+      { "id": 408, "w": [[23, 118, 2, 7]], "en": "My Lord, forgive and have mercy. No one shows mercy better than You." },
+      { "id": 409, "w": [[23, 109, 7, 14]], "en": "Our Lord, we believe, so forgive us and have mercy on us. No one shows mercy better than You." },
+      { "id": 410, "w": [[3, 16, 3, 11]], "en": "Our Lord, we believe, so forgive us our sins and protect us from the punishment of the Fire." },
+      { "id": 411, "w": [[3, 147, 7, 19]], "en": "Our Lord, forgive us our sins and the times we went too far. Make us stand firm, and help us against those who reject the faith." },
+      { "id": 412, "w": [[28, 16, 2, 7]], "en": "My Lord, I have wronged myself, so forgive me.", "after": "Musa said this, and Allah forgave him." },
+      { "id": 413, "w": [[59, 10, 6, 23]], "en": "Our Lord, forgive us and our brothers who came to faith before us, and leave no bitterness in our hearts towards those who believe. Our Lord, You are full of kindness and mercy." }
+    ] },
+    { "id": 204, "cat": "quran", "title": "For your parents", "items": [
+      { "id": 414, "w": [[17, 24, 8, 12]], "en": "My Lord, have mercy on them, as they raised me when I was small." },
+      { "id": 415, "w": [[14, 41, 1, 8]], "en": "Our Lord, forgive me, my parents and the believers on the day when all is counted.", "after": "The dua of Ibrahim." },
+      { "id": 416, "w": [[46, 15, 25, 49]], "en": "My Lord, help me to be thankful for the good You have given me and my parents, and to do good that pleases You. Make my children good. I turn to You, and I am one of those who give themselves to You." }
+    ] },
+    { "id": 205, "cat": "quran", "title": "For your wife, husband and children", "items": [
+      { "id": 417, "w": [[25, 74, 3, 13]], "en": "Our Lord, make our wives, husbands and children a joy to our eyes, and make us an example for those who are mindful of You." },
+      { "id": 418, "w": [[14, 40, 1, 10]], "en": "My Lord, make me one who keeps up the prayer, and my children too. Our Lord, accept my dua.", "after": "The dua of Ibrahim." },
+      { "id": 419, "w": [[3, 38, 7, 17]], "en": "My Lord, give me good children from You. You hear every dua.", "after": "Zakariyya asked this when he was old and had no child." },
+      { "id": 420, "w": [[21, 89, 5, 11]], "en": "My Lord, do not leave me alone, though You are the best of those who remain.", "after": "Zakariyya said this too, and Allah gave him Yahya." },
+      { "id": 421, "w": [[37, 100, 1, 5]], "en": "My Lord, give me a child who is one of the righteous.", "after": "The dua of Ibrahim." }
+    ] },
+    { "id": 206, "cat": "quran", "title": "For a firm heart", "items": [
+      { "id": 422, "w": [[3, 8, 1, 16]], "en": "Our Lord, do not let our hearts turn away after You have guided us, and give us mercy from You. You are the One who gives and gives." },
+      { "id": 423, "w": [[2, 250, 6, 15]], "en": "Our Lord, pour patience over us, make us stand firm, and help us against those who reject the faith." },
+      { "id": 424, "w": [[7, 126, 12, 17]], "en": "Our Lord, pour patience over us, and let us die as Muslims." },
+      { "id": 425, "w": [[66, 8, 36, 47]], "en": "Our Lord, make our light complete for us and forgive us. You are able to do all things." },
+      { "id": 426, "w": [[3, 53, 1, 9]], "en": "Our Lord, we believe in what You have sent down and we follow the Messenger, so write us down among those who bear witness." },
+      { "id": 427, "w": [[60, 4, 47, 53], [60, 5, 1, 14]], "en": "Our Lord, on You we rely, to You we turn, and with You everything ends.\nOur Lord, do not let those who reject the faith bring hardship on us, and forgive us, our Lord. You are the Mighty, the Wise.", "after": "The dua of Ibrahim and those with him." }
+    ] },
+    { "id": 207, "cat": "quran", "title": "For study, work and speaking", "items": [
+      { "id": 428, "w": [[20, 114, 17, 19]], "en": "My Lord, give me more knowledge." },
+      { "id": 429, "w": [[20, 25, 2, 5], [20, 26, 1, 3], [20, 27, 1, 4], [20, 28, 1, 2]], "en": "My Lord, open my heart,\nmake my task easy,\nand untie the knot in my tongue,\nso that they understand what I say.", "after": "Musa said this before he went to speak to Pharaoh." },
+      { "id": 430, "w": [[27, 19, 6, 24]], "en": "My Lord, help me to be thankful for the good You have given me and my parents, and to do good that pleases You. In Your mercy, let me be among Your righteous servants.", "after": "The dua of Sulayman." },
+      { "id": 431, "w": [[26, 83, 1, 6], [26, 84, 1, 6], [26, 85, 1, 5]], "en": "My Lord, give me wisdom, and join me with the righteous.\nLet those who come after me speak well of me.\nLet me be one of those who receive the Garden of bliss.", "after": "The dua of Ibrahim." }
+    ] },
+    { "id": 208, "cat": "quran", "title": "In worry and hardship", "items": [
+      { "id": 432, "w": [[21, 87, 15, 23]], "en": "There is no god but You. Glory be to You. I have been one of those who do wrong.", "after": "Yunus said this inside the great fish. The Prophet ﷺ said that Allah answers every Muslim who asks with these words (Jami at-Tirmidhi 3505)." },
+      { "id": 433, "w": [[21, 83, 6, 11]], "en": "Hardship has touched me, and no one shows mercy like You.", "after": "Ayyub said this in his long illness, and Allah took it away." },
+      { "id": 434, "w": [[3, 173, 14, 17]], "en": "Allah is enough for us, and no one is better to rely on.", "after": "Ibrahim said this when he was thrown into the fire (Sahih al-Bukhari 4563)." },
+      { "id": 435, "w": [[9, 129, 4, 17]], "en": "Allah is enough for me. There is no god but Him. On Him I rely, and He is the Lord of the great throne." },
+      { "id": 436, "w": [[2, 286, 15, 55]], "en": "Our Lord, do not blame us if we forget or make a mistake. Our Lord, do not put a burden on us like the one You put on those before us. Our Lord, do not give us more to carry than we have strength for. Pardon us, forgive us and have mercy on us. You are our Protector, so help us against those who reject the faith.", "after": "Whoever recites the last two ayahs of Al-Baqarah in a night, they are enough for them (Sahih al-Bukhari 5009)." },
+      { "id": 437, "w": [[28, 21, 7, 11]], "en": "My Lord, save me from people who do wrong.", "after": "Musa said this when he had to flee." },
+      { "id": 438, "w": [[10, 85, 5, 10], [10, 86, 1, 5]], "en": "Our Lord, do not let people who do wrong bring hardship on us.\nSave us, in Your mercy, from those who reject the faith." },
+      { "id": 439, "w": [[23, 97, 2, 7], [23, 98, 1, 5]], "en": "My Lord, I seek refuge in You from the whispers of the devils,\nand I seek refuge in You, my Lord, so that they do not come near me." }
+    ] },
+    { "id": 209, "cat": "quran", "title": "After something good you did", "items": [
+      { "id": 440, "w": [[2, 127, 8, 15]], "en": "Our Lord, accept this from us. You are the One who hears all and knows all.", "after": "Ibrahim and Ismail said this while they built the Kaaba." },
+      { "id": 441, "w": [[2, 128, 1, 18]], "en": "Our Lord, make us both give ourselves to You, and make of our children a people who give themselves to You. Show us how to worship, and turn to us. You are the One who accepts repentance, the Merciful." }
+    ] },
+    { "id": 210, "cat": "quran", "title": "To enter Paradise", "items": [
+      { "id": 442, "w": [[66, 11, 10, 16]], "en": "My Lord, build me a house near You in Paradise.", "after": "The wife of Pharaoh said this." },
+      { "id": 443, "w": [[25, 65, 3, 12], [25, 66, 1, 4]], "en": "Our Lord, turn the punishment of Hell away from us. Its punishment never lets go.\nIt is an evil place to live and to stay." },
+      { "id": 444, "w": [[3, 191, 13, 21], [3, 192, 1, 12], [3, 193, 1, 21], [3, 194, 1, 15]], "en": "Our Lord, You did not create this for nothing. Glory be to You, so protect us from the punishment of the Fire.\nOur Lord, whoever You send into the Fire, You have put to shame. No one can help those who do wrong.\nOur Lord, we heard someone calling us to faith: “Believe in your Lord.” So we believed. Our Lord, forgive us our sins, wipe out our bad deeds, and let us die with the good.\nOur Lord, give us what You promised us through Your messengers, and do not put us to shame on the Day of Resurrection. You never break a promise.", "after": "The Prophet ﷺ recited the end of this surah when he got up in the night (Sahih al-Bukhari 4569)." }
+    ] }
+  ]
+}

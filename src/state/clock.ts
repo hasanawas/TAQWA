@@ -48,6 +48,11 @@ if (Platform.OS === 'web' && typeof window !== 'undefined') {
 export const nowMs = () => Date.now() + shift;
 export const useSeconds = () => useSyncExternalStore(seconds.subscribe, seconds.read, seconds.read) + shift;
 export const useMinutes = () => useSyncExternalStore(minutes.subscribe, minutes.read, minutes.read) + shift;
+/** Every second, or only every minute for somebody who asked their phone for less movement. */
+export const useTicks = (calm: boolean) => {
+  const clock = calm ? minutes : seconds;
+  return useSyncExternalStore(clock.subscribe, clock.read, clock.read) + shift;
+};
 
 const cache = new Map<string, DayTimes>();
 export function cachedTimes(place: Place, day: Day, calc: Calc, ramadan: boolean): DayTimes {

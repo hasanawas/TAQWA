@@ -12,6 +12,8 @@ export type Dua = {
   n: number;
   /** Which ayahs the Arabic is, when it is from the Quran. */
   q?: Passage[];
+  /** Words cut out of an ayah, in the spelling of the Quran. */
+  uthmani?: boolean;
   ar?: string;
   tr?: string;
   en?: string;

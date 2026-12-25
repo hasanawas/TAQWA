@@ -2,18 +2,17 @@ import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { DayWindow } from '../components/Arch';
+import { Reminding } from '../components/fasting';
 import { Icon } from '../components/Icon';
-import { Btn, Page, Press, Progress, Row, Section, Stepper, Toggle, Txt } from '../components/ui';
+import { Btn, Page, Press, Progress, Row, Section, Stepper, Txt } from '../components/ui';
 import { count, t } from '../i18n';
 import { goodDays, goodToFast } from '../lib/fasting.ts';
 import { fromHijri, HIJRI_MONTHS, hijriMonthLength, isRamadan, noFasting, type Hijri } from '../lib/hijri.ts';
-import { nameOf, repeatText, whenText } from '../lib/reminders.ts';
-import { addDays, clockText, dayKey, daysBetween, inWords, type Day } from '../lib/time.ts';
-import { askToNotify } from '../native/sync';
+import { clockText, dayKey, daysBetween, inWords, type Day } from '../lib/time.ts';
 import { dayText } from '../screens/Reminders';
 import { use24, useNames, useToday, type Now } from '../state/clock';
 import { flipFast } from '../state/log';
-import { editReminder, hijriAdjust, patch, useApp } from '../state/store';
+import { hijriAdjust, patch, useApp } from '../state/store';
 import { useTheme } from '../theme';
 
 export default function Fasting() {
@@ -23,22 +22,23 @@ export default function Fasting() {
   const fasts = useApp((s) => s.fasts);
   const good = useMemo(() => goodDays(day, adjust, 6), [day, adjust]);
   const ramadan = daysBetween(day, fromHijri({ y: hijri.m > 9 ? hijri.y + 1 : hijri.y, m: 9, d: 1 }, adjust));
+  const near = isRamadan(hijri) || (ramadan > 0 && ramadan <= 60);
   return (
     <Page title={t('Fasting')}>
       <TodayCard day={day} hijri={hijri} dateKey={key} now={now} />
+      {near && <View style={{ marginTop: 10 }}><Row first icon="calendar-dots" title={t('Ramadan timetable')} hint={t('Suhoor and iftar for every day')} value={isRamadan(hijri) ? undefined : ramadan === 1 ? t('Tomorrow') : t('In {n} days', { n: ramadan })} onPress={() => router.push('/ramadan')} /></View>}
       {(isRamadan(hijri) || hijri.m === 10) && <Ramadan y={hijri.y} today={key} />}
       {hijri.m === 10 && <Shawwal y={hijri.y} />}
       {!isRamadan(hijri) && (
         <Section title={t('Good days ahead')}>
-          {ramadan > 0 && ramadan <= 60 && <Row first title={t('Ramadan')} hint={dayText(addDays(day, ramadan))} value={ramadan === 1 ? t('Tomorrow') : t('{n} days', { n: ramadan })} onPress={() => router.push('/calendar')} />}
           {good.map(({ day: d, h, good: g }, i) => {
             const left = daysBetween(day, d);
             const on = !!fasts[dayKey(d)];
-            return <Row key={dayKey(d)} first={i === 0 && !(ramadan > 0 && ramadan <= 60)} title={dayText(d)} hint={`${g.name === 'Monday' || g.name === 'Thursday' ? '' : `${t(g.name)} · `}${h.d} ${t(HIJRI_MONTHS[h.m - 1])}`} right={<View style={styles.left}>{on && <Icon name="check" size={16} color={c.primary} />}<Txt kind="small">{left === 0 ? t('Today') : left === 1 ? t('Tomorrow') : t('{n} days', { n: left })}</Txt></View>} />;
+            return <Row key={dayKey(d)} first={i === 0} title={dayText(d)} hint={`${g.name === 'Monday' || g.name === 'Thursday' ? '' : `${t(g.name)} · `}${h.d} ${t(HIJRI_MONTHS[h.m - 1])}`} right={<View style={styles.left}>{on && <Icon name="check" size={16} color={c.primary} />}<Txt kind="small">{left === 0 ? t('Today') : left === 1 ? t('Tomorrow') : t('{n} days', { n: left })}</Txt></View>} />;
           })}
         </Section>
       )}
-      <Reminding />
+      <Reminding first={near} />
       <Missed />
       <Section title={t('Good to know')}>
         <Row first icon="hands" title={t('Dua when you break your fast')} onPress={() => router.push('/dua/69')} />
@@ -117,19 +117,6 @@ function Shawwal({ y }: { y: number }) {
       <Txt kind="small" style={{ marginBottom: 10 }}>{t('Fasting Ramadan and then six days of Shawwal is like fasting the whole year (Sahih Muslim 1164). They can be any days after Eid.')}</Txt>
       <Progress value={done / 6} />
       <Txt kind="small" style={{ marginTop: 8 }}>{done >= 6 ? t('All six done') : t('{n} of 6 done', { n: done })}</Txt>
-    </Section>
-  );
-}
-
-function Reminding() {
-  const names = useNames();
-  const h24 = use24();
-  const all = useApp((s) => s.reminders);
-  return (
-    <Section title={t('Remind me')}>
-      {all.filter((r) => r.group === 'fasting').map((r, i) => (
-        <Row key={r.id} first={i === 0} title={t(nameOf(r, names))} hint={`${repeatText(r.repeat, r.dayBefore)}, ${whenText(r.when, names, h24).toLowerCase().replace(/\b(fajr|maghrib|isha)\b/g, (x) => names[x as 'fajr'])}`} onPress={() => router.push(`/reminder/${r.id}`)} right={<Toggle label={t(nameOf(r, names))} on={r.on} onChange={(on) => { editReminder(r.id, { on }); if (on) void askToNotify(); }} />} />
-      ))}
     </Section>
   );
 }

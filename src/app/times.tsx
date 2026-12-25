@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { APP_NAME } from '../brand';
 import { NoPlace } from '../components/NoPlace';
@@ -85,7 +85,7 @@ function Month({ now }: { now: Now }) {
             </View>
           );
         }
-        return (
+        const line = (
           <View
             key={key}
             accessible
@@ -94,12 +94,19 @@ function Month({ now }: { now: Now }) {
           >
             <View style={styles.date}>
               <Txt kind="number" size={15} color={isToday ? c.onWall : friday ? c.primary : c.text}>{`${day.d} `}<Txt kind="tiny" color={isToday ? c.onWallSoft : friday ? c.primary : c.soft}>{t(WEEKDAYS[weekday(day)]).slice(0, 2)}</Txt></Txt>
-              <Txt kind="tiny" size={12} color={isToday ? c.onWallSoft : c.soft}>{h.d === 1 ? t(HIJRI_MONTHS[h.m - 1]).slice(0, 6) : h.d}</Txt>
+              <Txt kind="tiny" size={12} color={isToday ? c.onWallSoft : c.soft}>{h.d}</Txt>
             </View>
             {TIMES.map((k) => (
               <Txt key={k} kind="number" size={14} center color={isToday ? c.onWall : k === 'sunrise' ? c.soft : c.text} style={[styles.cell, isToday && { fontFamily: F.title }]}>{clock(times[k])}</Txt>
             ))}
           </View>
+        );
+        if (h.d !== 1) return line;
+        return (
+          <Fragment key={key}>
+            <Txt kind="small" color={c.primary} style={[styles.newMonth, { borderTopColor: c.line }]}>{`${t(HIJRI_MONTHS[h.m - 1])} ${h.y}`}</Txt>
+            {line}
+          </Fragment>
         );
       })}
       {at.y !== now.day.y || at.m !== now.day.m ? <Btn title={t('Back to this month')} kind="soft" onPress={() => setAt({ y: now.day.y, m: now.day.m })} style={{ marginTop: 20 }} /> : null}
@@ -112,6 +119,7 @@ const styles = StyleSheet.create({
   month: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10 },
   line: { flexDirection: 'row', alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth, marginHorizontal: -8, paddingHorizontal: 8, minHeight: 46 },
   today: { borderRadius: 12, borderTopWidth: 0 },
+  newMonth: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 16, paddingBottom: 6 },
   block: { borderTopWidth: StyleSheet.hairlineWidth, marginHorizontal: -10, paddingHorizontal: 10, paddingVertical: 12, gap: 6 },
   date: { width: DATE },
   cell: { flex: 1 },

@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { AppState, Platform, StyleSheet, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { HomeWidget } from '../../components/HomeWidget';
 import { NoPlace } from '../../components/NoPlace';
@@ -9,7 +10,7 @@ import type { WidgetLook } from '../../lib/widget.ts';
 import { useSize } from '../../native/size';
 import { askToBeExact, mayBeExact } from '../../native/sync';
 import { addWidget, canAddWidget, HAS_WIDGET, type WidgetKind } from '../../native/widget';
-import { useNow, useSeconds } from '../../state/clock';
+import { useNow, useTicks } from '../../state/clock';
 import { patch, useApp } from '../../state/store';
 import { widgetOf } from '../../state/widget';
 import { useTheme } from '../../theme';
@@ -69,7 +70,7 @@ export default function WidgetSettings() {
 function HomeScreen() {
   const { c } = useTheme();
   const width = Math.min(useSize().width - 40, 380);
-  const ms = useSeconds();
+  const ms = useTicks(useReducedMotion());
   // The marks, names and settings the widget shows are all part of the state.
   const s = useApp((x) => x);
   const minute = Math.floor(ms / 60_000);

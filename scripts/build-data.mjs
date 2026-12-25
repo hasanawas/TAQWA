@@ -214,7 +214,35 @@ const chapters = Object.entries(library.chapters).map(([id, [cat, title]]) => ({
 }));
 const missing = [...new Set(rowsOf.map((r) => r.chapter))].filter((c) => !library.chapters[c] && c !== 27 && c !== 28);
 if (missing.length) throw new Error('Chapters without a title: ' + missing);
-write('duas.json', { categories: library.categories, chapters });
+
+// Chapters of our own: duas cut out of the Quran, word for word, and a few from hadith.
+const more = byHand('dua-more.json');
+/** Words `from` to `to` of an ayah, counted with the pause signs that stand between them. */
+const cut = ([s, a, from, to]) => {
+  const words = verses[s - 1][a - 1].split(/\s+/);
+  if (to > words.length) throw new Error(`Quran ${s}:${a} has no word ${to}`);
+  // A letter that melts into the word before it is doubled. At the beginning it is not.
+  return words.slice(from - 1, to).join(' ').replace(/^(\S)([\u064b-\u0650]*)\u0651/, '$1$2').replace(/ [\u06d6-\u06dc]$/, '');
+};
+/** Ayahs that follow each other as one passage, for the reference. */
+const spans = (w) => w.reduce((list, [s, a]) => {
+  const last = list.at(-1);
+  return last?.[0] === s && last[2] === a - 1 ? [...list.slice(0, -1), [s, last[1], a]] : [...list, [s, a, a]];
+}, []);
+for (const { behind, items, ...chapter } of more.chapters) {
+  const at = behind ? chapters.findIndex((c) => c.id === behind) + 1 : chapters.length;
+  chapters.splice(at, 0, {
+    ...chapter,
+    items: items.map(({ id, w, ar: given, en, before, after, ref }) => {
+      const ar = w ? w.map(cut).join('\n') : checked('own dua ' + id, given);
+      if (en.split('\n').length !== ar.split('\n').length) throw new Error('The lines of dua ' + id + ' do not match');
+      return full({ id, uthmani: w && true, ar, tr: ar.split('\n').map((x) => latin(x).replace('wat-taba', 'wattaba').replace('dtt', 'dt')).join('\n'), en, before, after, ref: w ? quranRef(spans(w)) : ref });
+    }),
+  });
+}
+const categories = [...library.categories];
+categories.splice(1, 0, more.category);
+write('duas.json', { categories, chapters });
 console.log(days.length + chapters.flatMap((c) => c.items).length, 'duas');
 
 // ---------------------------------------------------------------- Words of the prayer that are not in the library, for the guide

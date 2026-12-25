@@ -16,7 +16,7 @@ export const ADHKAR: Adhkar[] = (ADHKAR_DATA as (Raw & { when: string; short?: b
 export const TOPICS: Topic[] = (LIBRARY.chapters as { id: number; cat: string; title: string; items: Raw[] }[]).map((c) => ({ ...c, items: c.items.map((x) => dua(x, String(x.id))) }));
 
 const ICONS: Record<string, IconName> = {
-  day: 'bed', prayer: 'mosque', home: 'house-line', food: 'fork-knife', heart: 'heart', forgive: 'repeat', people: 'users-three', travel: 'airplane-tilt', nature: 'cloud-rain', ill: 'first-aid', hajj: 'star-and-crescent',
+  day: 'bed', quran: 'book-open-text', prayer: 'mosque', home: 'house-line', food: 'fork-knife', heart: 'heart', forgive: 'repeat', people: 'users-three', travel: 'airplane-tilt', nature: 'cloud-rain', ill: 'first-aid', hajj: 'star-and-crescent',
 };
 export const CATEGORIES = LIBRARY.categories.map(([id, title]) => ({ id, title, icon: ICONS[id], topics: TOPICS.filter((x) => x.cat === id) }));
 

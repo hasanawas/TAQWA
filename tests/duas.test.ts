@@ -32,6 +32,24 @@ test('passages from the Quran are the same as in the Quran', () => {
   }
 });
 
+test('words cut out of an ayah are written as in the Quran', () => {
+  const cuts = everything.filter((x) => x.uthmani);
+  assert.ok(cuts.length > 40);
+  // Only a doubled first letter may differ, because it belongs to the word before it.
+  const plain = (s: string) => s.replace(/\u0651/g, '');
+  for (const d of cuts) {
+    const [, s, a, b] = /^Quran (\d+):(\d+)(?:-(\d+))?$/.exec(d.ref!)!.map(Number);
+    const lines = d.ar!.split('\n');
+    assert.equal(lines.length, (b || a) - a + 1, d.id);
+    assert.equal(d.en!.split('\n').length, lines.length, d.id);
+    lines.forEach((line, i) => {
+      const ayah = quran[s - 1][a - 1 + i];
+      assert.ok(` ${plain(ayah)} `.includes(` ${plain(line)} `), `${d.id}: ${line}`);
+      assert.ok(ayah.includes(line.slice(3)), `${d.id}: ${line}`);
+    });
+  }
+});
+
 test('the short form of each set is part of the full one', () => {
   for (const set of SETS) {
     const short = ids(wholeSet(set, input, false));

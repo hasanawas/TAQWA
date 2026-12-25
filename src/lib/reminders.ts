@@ -158,6 +158,8 @@ export function plan(input: PlanInput, from: number, days: number, limit = Infin
       const hTarget = r.dayBefore ? toHijri(target, hijriAdjust) : h;
       if (!repeats(r.repeat, target, hTarget)) continue;
       if (r.group === 'fasting' && noFasting(hTarget)) continue;
+      // In Ramadan nobody has to be asked to fast tomorrow.
+      if (r.group === 'fasting' && isRamadan(hTarget) && r.repeat.type !== 'ramadan' && r.repeat.type !== 'lastTen') continue;
       if (r.skipIfPrayed && input.prayed.has(`${dayKey(day)}|${r.prayer}`)) continue;
       // The last ten nights are also for those who do not fast.
       if ((r.prayer || r.sunnah || (r.group === 'fasting' && r.repeat.type !== 'lastTen')) && input.rest?.(dayKey(day))) continue;
@@ -237,9 +239,10 @@ export const ideaReminders = (): Reminder[] => [
   { ...base, id: 'white', group: 'fasting', title: 'White day tomorrow', body: 'Fasting the 13th, 14th and 15th of each month is recommended.', when: { type: 'prayer', anchor: 'isha', offset: 30 }, repeat: { type: 'whiteDays' }, dayBefore: true, opens: '/fasting' },
   { ...base, id: 'ashura', group: 'fasting', title: 'Ashura fast tomorrow', body: 'The 9th and 10th of Muharram.', when: { type: 'prayer', anchor: 'maghrib', offset: 30 }, repeat: { type: 'ashura' }, dayBefore: true, opens: '/fasting' },
   { ...base, id: 'arafah', group: 'fasting', title: 'Tomorrow is the day of Arafah', body: 'Fasting it is recommended if you are not on Hajj.', when: { type: 'prayer', anchor: 'maghrib', offset: 30 }, repeat: { type: 'arafah' }, dayBefore: true, opens: '/fasting' },
-  { ...base, id: 'suhoor', group: 'fasting', title: 'Suhoor', body: 'Eat before Fajr begins. There is blessing in it.', when: { type: 'prayer', anchor: 'fajr', offset: -45 }, repeat: { type: 'ramadan' }, opens: '/' },
+  { ...base, id: 'suhoor', group: 'fasting', title: 'Suhoor', body: 'Eat before Fajr begins. There is blessing in it.', when: { type: 'prayer', anchor: 'fajr', offset: -45 }, repeat: { type: 'ramadan' }, opens: '/ramadan' },
   { ...base, id: 'iftar', group: 'fasting', title: 'Iftar soon', body: 'Ten minutes to Maghrib. A good time for dua.', when: { type: 'prayer', anchor: 'maghrib', offset: -10 }, repeat: { type: 'ramadan' }, opens: '/dua/69' },
-  { ...base, id: 'lastten', group: 'fasting', title: 'One of the last ten nights', body: 'Look for Laylat al-Qadr.', when: { type: 'prayer', anchor: 'isha', offset: 60 }, repeat: { type: 'lastTen' }, dayBefore: true, opens: '/duas' },
+  { ...base, id: 'lastten', group: 'fasting', title: 'One of the last ten nights', body: 'Look for Laylat al-Qadr.', when: { type: 'prayer', anchor: 'isha', offset: 60 }, repeat: { type: 'lastTen' }, dayBefore: true, opens: '/dua/201' },
+  { ...base, id: 'tarawih', group: 'fasting', title: 'Tarawih', body: 'The night prayer of Ramadan.', when: { type: 'prayer', anchor: 'isha', offset: 15 }, repeat: { type: 'ramadan' }, dayBefore: true, opens: '/guide/voluntary' },
   { ...base, id: 'charity', group: 'good', title: 'Give something today', body: 'A small amount, given often.', when: { type: 'clock', minutes: 10 * 60 }, repeat: { type: 'days', days: [5] }, opens: '/' },
   { ...base, id: 'parents', group: 'good', title: 'Call your parents', body: 'Or make dua for them.', when: { type: 'clock', minutes: 17 * 60 }, repeat: { type: 'days', days: [6] }, opens: '/' },
   { ...base, id: 'forgive', group: 'good', title: 'Ask for forgiveness', body: 'Say astaghfirullah a few times.', when: { type: 'clock', minutes: 16 * 60 }, repeat: everyDay, opens: '/tasbih' },

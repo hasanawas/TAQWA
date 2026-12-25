@@ -33,7 +33,7 @@ export function DuaText({ d, center = isShort(d) }: { d: Dua; center?: boolean }
               <Arabic font={quran} center={center} size={arabicSize}>{p.text}</Arabic>
             </View>
           ))
-        : d.ar ? <Arabic center={center} size={arabicSize}>{d.ar}</Arabic> : null}
+        : d.ar ? <Arabic font={d.uthmani ? quran : undefined} center={center} size={arabicSize}>{d.ar}</Arabic> : null}
       {showTransliteration && d.tr ? <Txt center={center} color={c.soft}>{d.tr}</Txt> : null}
       {d.en && (showMeaning || !d.ar) ? <Txt center={center && !!d.ar} size={17}>{t(d.en)}</Txt> : null}
       {d.after ? <Txt center={center && !!d.ar} kind="small">{t(d.after)}</Txt> : null}
