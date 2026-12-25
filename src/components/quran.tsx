@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { rtl, t } from '../i18n';
 import type { Ayah } from '../lib/quran.ts';
+import { side } from '../native/side';
 import { copyText, shareText } from '../native/share';
 import { isSaved, keepPlace, LANGUAGES, refText, surahs, toggleSaved, useText } from '../state/quran';
 import { recite } from '../state/recite';
@@ -44,7 +45,7 @@ export function AyahActions({ x, onDone }: { x: Ayah; onDone: () => void }) {
   const text = [ar?.[x.s - 1][x.a - 1], meaning?.[x.s - 1][x.a - 1], `${t('Quran')} ${refText(x)}`].filter(Boolean).join('\n\n');
   return (
     <>
-      {meaning ? <Txt style={lang.rtl ? { writingDirection: 'rtl', textAlign: 'right' } : undefined}>{meaning[x.s - 1][x.a - 1]}</Txt> : null}
+      {meaning ? <Txt style={lang.rtl ? { writingDirection: 'rtl', textAlign: side('right') } : undefined}>{meaning[x.s - 1][x.a - 1]}</Txt> : null}
       <Txt kind="tiny" style={{ marginTop: 6, marginBottom: 8 }}>{`${lang.name}, ${lang.by}`}</Txt>
       <Row first arrow={false} icon="play" title={t('Listen from here')} onPress={() => { recite(x); onDone(); }} />
       <Row arrow={false} icon={did === 'kept' ? 'check' : 'flag'} title={did === 'kept' ? t('Your place is kept') : t('I stopped here')} hint={t('Continue from this ayah next time')} onPress={() => { keepPlace(x); setDid('kept'); setTimeout(onDone, 700); }} />
