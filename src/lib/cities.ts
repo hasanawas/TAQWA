@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.ts';
 import type { Place } from './prayer.ts';
 import { distanceKm } from './prayer.ts';
 
@@ -6,7 +7,11 @@ export type CityFile = { tz: string[]; rows: [name: string, country: string, lat
 const SPECIAL: Record<string, string> = { ø: 'o', ł: 'l', đ: 'd', ð: 'd', þ: 'th', æ: 'ae', œ: 'oe', ß: 'ss', ı: 'i', ə: 'e' };
 /** Lower case without accents, dashes or apostrophes, so "Tromso" finds "Tromsø". */
 export const fold = (s: string) =>
-  s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[øłđðþæœßıə]/g, (c) => SPECIAL[c]).replace(/[-.]/g, ' ').replace(/['’`ʻʿ]/g, '').replace(/\s+/g, ' ').trim();
+  s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[øłđðþæœßıə]/g, (c) => SPECIAL[c]).replace(/[-.]/g, ' ').replace(/['’`ʻʿ\u200c\u200d]/g, '').replace(/\s+/g, ' ').trim();
+
+/** Towns that are also known by a name in the languages of the app. */
+const named = (country: string) => country === 'LK' || country === 'SA';
+export const placeName = (p: { name: string; country: string }) => (named(p.country) ? t(p.name) : p.name);
 
 const toPlace = (f: CityFile, r: CityFile['rows'][number]): Place => ({ name: r[0], country: r[1], lat: r[2], lon: r[3], tz: f.tz[r[4]] });
 
@@ -21,12 +26,13 @@ export function searchCities(f: CityFile, query: string, country?: string, limit
   const found: { i: number; score: number }[] = [];
   const alias = Object.entries(f.aliases).filter(([a]) => a.startsWith(q)).map(([, target]) => target);
   for (let i = 0; i < names.length; i++) {
-    const n = names[i];
     const row = f.rows[i];
+    const n = names[i];
+    const own = named(row[1]) ? fold(t(row[0])) : n;
     let score = -1;
     if (alias.includes(`${row[0]}|${row[1]}`)) score = 0;
-    else if (n === q) score = 1;
-    else if (n.startsWith(q)) score = 2;
+    else if (n === q || own === q) score = 1;
+    else if (n.startsWith(q) || own.startsWith(q)) score = 2;
     else if (n.includes(' ' + q)) score = 3;
     if (score < 0) continue;
     // Prefer places in the user's own country.

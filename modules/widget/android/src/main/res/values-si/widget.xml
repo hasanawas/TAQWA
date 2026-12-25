@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="widget_next">ඊළඟ සලාතය</string>
+  <string name="widget_next_about">ඊළඟ සලාතය සහ ඉතිරි කාලය පෙන්වන කුඩා ජනේලයක්</string>
+  <string name="widget_day">පස් වේලේ සලාත්</string>
+  <string name="widget_open">Taqwa විවෘත කරන්න</string>
+  <string name="widget_day_about">දවසේ සලාත් වේලා පහ, සහ ඊළඟ සලාතයට ඉතිරි කාලය</string>
+</resources>

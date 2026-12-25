@@ -18,7 +18,7 @@ export function DhikrList({ onDone, onAdd }: { onDone: () => void; onAdd: () => 
     return (
       <Press key={d.id} onPress={() => { choose(d.id); onDone(); }} style={[styles.line, { borderTopColor: c.line }]}>
         <View style={{ flex: 1, gap: 1 }}>
-          <Txt kind="strong">{d.tr || d.ar}</Txt>
+          <Txt kind="strong">{t(d.tr) || d.ar}</Txt>
           {d.en ? <Txt kind="small" numberOfLines={2}>{t(d.en)}</Txt> : null}
           {n ? <Txt kind="tiny" color={c.primary}>{t('{n} today', { n })}</Txt> : null}
         </View>
@@ -35,7 +35,7 @@ export function DhikrList({ onDone, onAdd }: { onDone: () => void; onAdd: () => 
       <Btn title={t('Add your own')} kind="soft" icon="plus" onPress={onAdd} style={{ marginTop: 14 }} />
       {hidden.length > 0 && (
         <Section title={t('Hidden')}>
-          {hidden.map((d, i) => <Row key={d.id} first={i === 0} title={d.tr} right={<Btn title={t('Show')} kind="plain" onPress={() => patch('tasbih', { hidden: tasbih.hidden.filter((x) => x !== d.id) })} style={{ minHeight: 44, paddingHorizontal: 8 }} />} />)}
+          {hidden.map((d, i) => <Row key={d.id} first={i === 0} title={t(d.tr)} right={<Btn title={t('Show')} kind="plain" onPress={() => patch('tasbih', { hidden: tasbih.hidden.filter((x) => x !== d.id) })} style={{ minHeight: 44, paddingHorizontal: 8 }} />} />)}
         </Section>
       )}
     </>

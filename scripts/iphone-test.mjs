@@ -30,7 +30,18 @@ say(`${phone.name}, ${phone.system.split('.').at(-1)}`);
 
 let pictures = 0;
 const picture = (name) => run('io', phone.udid, 'screenshot', path.join(out, `${String(++pictures).padStart(2, '0')}-${name}.png`));
-const open = () => run('launch', phone.udid, ID);
+/** On a busy Mac the phone sometimes does not answer. Then asking again helps. */
+const patiently = (...args) => {
+  for (let i = 1; ; i++) {
+    try {
+      return run(...args);
+    } catch (e) {
+      if (i === 4 || e.code !== 'ETIMEDOUT') throw e;
+      say(`the phone did not answer to “${args[0]}”, once more`);
+    }
+  }
+};
+const open = () => patiently('launch', phone.udid, ID);
 const close = () => {
   try {
     run('terminate', phone.udid, ID);
@@ -50,8 +61,11 @@ const running = () => run('spawn', phone.udid, 'launchctl', 'list').includes(ID)
 // The first start of a new phone moves its data over, which took more than five minutes once.
 simctl(20, 'bootstatus', phone.udid, '-b');
 say('the phone is on');
+// It goes on tidying up for a while. Until then everything takes minutes.
+for (const end = Date.now() + 8 * 60_000; os.loadavg()[0] > os.cpus().length * 1.5 && Date.now() < end; ) await wait(10_000);
+say(`the Mac is ready, with a load of ${os.loadavg()[0].toFixed(1)} on ${os.cpus().length} processors`);
 allowLinks();
-run('install', phone.udid, app);
+patiently('install', phone.udid, app);
 run('location', phone.udid, 'set', `${colombo.lat},${colombo.lon}`);
 run('privacy', phone.udid, 'grant', 'location', ID);
 
@@ -78,7 +92,7 @@ const dots = () => {
 };
 let before = dots();
 const visit = async (page, name) => {
-  run('openurl', phone.udid, `taqwa://${page}`);
+  patiently('openurl', phone.udid, `taqwa://${page}`);
   await wait(page.startsWith('reader') ? 5000 : 3000);
   picture(name ?? page.replace(/\W+/g, '-'));
   const after = dots();

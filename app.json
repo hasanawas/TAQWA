@@ -9,6 +9,18 @@
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#FAF8F0",
     "description": "Your Everyday Islamic Companion. Free, private and offline.",
+    "locales": {
+      "ta": {
+        "ios": {
+          "NSLocationWhenInUseUsageDescription": "தொழுகை நேரங்களையும் கிப்லாவையும் கணிக்க Taqwa உங்கள் இருப்பிடத்தைப் பயன்படுத்துகிறது. அது உங்கள் தொலைபேசியிலேயே இருக்கும்."
+        }
+      },
+      "si": {
+        "ios": {
+          "NSLocationWhenInUseUsageDescription": "සලාත් වේලා සහ කිබ්ලාව ගණනය කිරීමට Taqwa ඔබේ ස්ථානය භාවිත කරයි. එය ඔබේ දුරකථනයේම පවතී."
+        }
+      }
+    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "io.github.hasanawas.taqwa",
@@ -70,7 +82,12 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      "expo-localization",
+      [
+        "expo-localization",
+        {
+          "supportedLocales": ["en", "ta", "si"]
+        }
+      ],
       [
         "expo-splash-screen",
         {

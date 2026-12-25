@@ -12,6 +12,7 @@ import { shareText } from '../native/share';
 import { useSize } from '../native/size';
 import { FRIDAY, use24, useNames, useNow, type Now } from '../state/clock';
 import { hijriAdjust, useApp } from '../state/store';
+import { placeName } from '../lib/cities.ts';
 import { F, useTheme } from '../theme';
 
 export default function TimesPage() {
@@ -40,7 +41,7 @@ function Month({ now }: { now: Now }) {
   const clock = (ms: number) => clockText(ms, now.place.tz, h24)[0];
   const share = async () => {
     const lines = days.map(({ day, times }) => `${String(day.d).padStart(2)}  ${TIMES.map((k) => clock(times[k]).padStart(5)).join('  ')}`);
-    const how = await shareText([`${t('Prayer times')}, ${now.place.name}, ${t(MONTHS[at.m - 1])} ${at.y}`, TIMES.map((k) => names[k]).join(', '), '', ...lines, '', APP_NAME].join('\n'));
+    const how = await shareText([`${t('Prayer times')}, ${placeName(now.place)}, ${t(MONTHS[at.m - 1])} ${at.y}`, TIMES.map((k) => names[k]).join(', '), '', ...lines, '', APP_NAME].join('\n'));
     if (how === 'copied') {
       setDone(true);
       setTimeout(() => setDone(false), 2000);
@@ -55,7 +56,7 @@ function Month({ now }: { now: Now }) {
         <IconBtn icon="caret-left" size={20} label={t('Month before')} onPress={() => go(-1)} style={{ marginLeft: -12 }} />
         <View style={{ flex: 1, alignItems: 'center' }}>
           <Txt kind="heading">{`${t(MONTHS[at.m - 1])} ${at.y}`}</Txt>
-          <Txt kind="small" center>{`${t(HIJRI_MONTHS[first.m - 1])}${first.m === last.m ? '' : ` – ${t(HIJRI_MONTHS[last.m - 1])}`} ${last.y} · ${now.place.name}`}</Txt>
+          <Txt kind="small" center>{`${t(HIJRI_MONTHS[first.m - 1])}${first.m === last.m ? '' : ` – ${t(HIJRI_MONTHS[last.m - 1])}`} ${last.y} · ${placeName(now.place)}`}</Txt>
         </View>
         <IconBtn icon="caret-right" size={20} label={t('Next month')} onPress={() => go(1)} style={{ marginRight: -12 }} />
       </View>

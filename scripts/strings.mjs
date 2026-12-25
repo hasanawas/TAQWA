@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { BOOKS } from '../src/i18n/index.ts';
+import { DHIKR } from '../src/lib/dhikr.ts';
 import { GUIDES, SHELVES } from '../src/lib/guide.ts';
 
 const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '../src');
@@ -14,7 +15,7 @@ const read = (file) => fs.readFileSync(path.join(src, file), 'utf8');
 
 /** Properties of tables whose text is shown to people. */
 const SHOWN = new Set(['label', 'hint', 'title', 'about', 'text', 'name', 'short', 'note', 'intro', 'where', 'rakahs', 'brief', 'body', 'en', 'hadith', 'now', 'more']);
-/** Files with other texts: long religious ones, which stay in English until somebody with knowledge has read their translation, and names that are the same in every language. */
+/** Files with other texts: long religious ones, which stay in English until somebody with knowledge has read their translation, and names of translators. */
 const LEFT_OUT = /^(data|i18n)\/|^lib\/(guide|fit|figures)\.ts$|^state\/quran\.ts$|^components\/(logo|icon)-paths\.ts$|^(theme|brand)\./;
 /** Names of calculation methods, and the sets of prayer names. */
 const NAMES = { 'lib/prayer.ts': ['name'], 'state/clock.ts': ['label', 'name'] };
@@ -63,6 +64,11 @@ export function interfaceTexts() {
   add([...BOOKS, 'and'], 'i18n/index.ts');
   // The pages of the guide have a name in every language. What they say is left out, see above.
   add([...SHELVES.map((shelf) => shelf.title), ...GUIDES.flatMap((guide) => [guide.title, guide.about])], 'lib/guide.ts');
+  // Names, in the letters of each language: surahs, the names of Allah, words of remembrance and Sri Lankan towns.
+  add(JSON.parse(read('data/quran/surahs.json')).map((surah) => surah.en), 'data/quran/surahs.json');
+  add(JSON.parse(read('data/names.json')).map(([, name]) => name), 'data/names.json');
+  add(DHIKR.map((dhikr) => dhikr.tr), 'lib/dhikr.ts');
+  add(['Mecca', 'Medina', ...JSON.parse(read('data/cities.txt')).rows.filter(([, country]) => country === 'LK').map(([town]) => town)], 'data/cities.txt');
   // The council of Sri Lanka writes its name in the languages of its country.
   add(['All Ceylon Jamiyyathul Ulama (ACJU)'], 'lib/prayer.ts');
   const duas = JSON.parse(read('data/duas.json'));

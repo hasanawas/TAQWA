@@ -70,11 +70,11 @@ function Wall({ asked, root }: { asked: number; root?: boolean }) {
 
   const head = (
     <View style={{ paddingBottom: 14 }}>
-      <Press onPress={() => setOpen(today)} accessibilityLabel={`${t('Name of the day')}, ${NAMES[today].tr}, ${t(NAMES[today].en)}`} style={[styles.day, { backgroundColor: c.wall }]}>
+      <Press onPress={() => setOpen(today)} accessibilityLabel={`${t('Name of the day')}, ${t(NAMES[today].tr)}, ${t(NAMES[today].en)}`} style={[styles.day, { backgroundColor: c.wall }]}>
         <NameWindow i={today} width={116} lit={known.includes(today)} onWall />
         <View style={{ flex: 1, gap: 3 }}>
           <Txt kind="small" color={c.gold}>{t('Name of the day')}</Txt>
-          <Txt kind="heading" size={22} fit={width - 222} color={c.onWall}>{NAMES[today].tr}</Txt>
+          <Txt kind="heading" size={22} fit={width - 222} color={c.onWall}>{t(NAMES[today].tr)}</Txt>
           <Txt fit={width - 222} color={c.onWallSoft}>{t(NAMES[today].en)}</Txt>
         </View>
       </Press>
@@ -112,9 +112,9 @@ function Wall({ asked, root }: { asked: number; root?: boolean }) {
           extraData={known}
           renderItem={({ item: i }) =>
             i < 0 ? <View style={{ flex: 1 }} /> : (
-              <Press onPress={() => setOpen(i)} accessibilityLabel={`${NAMES[i].tr}, ${t(NAMES[i].en)}${known.includes(i) ? `, ${t('learned')}` : ''}`} style={styles.cell}>
+              <Press onPress={() => setOpen(i)} accessibilityLabel={`${t(NAMES[i].tr)}, ${t(NAMES[i].en)}${known.includes(i) ? `, ${t('learned')}` : ''}`} style={styles.cell}>
                 <NameWindow i={i} width={columns === 3 ? 94 : 112} lit={known.includes(i)} />
-                <Txt kind="strong" size={14} center fit={room} style={{ marginTop: 6 }}>{NAMES[i].tr}</Txt>
+                <Txt kind="strong" size={14} center fit={room} style={{ marginTop: 6 }}>{t(NAMES[i].tr)}</Txt>
                 <Txt kind="tiny" center fit={room}>{t(NAMES[i].en)}</Txt>
               </Press>
             )
@@ -145,14 +145,14 @@ function NameSheet({ i, go }: { i: number; go: (i: number) => void }) {
   const ar = useText(n.ayah ? 'ar' : null);
   const en = useText(n.ayah ? language : null);
   const x = n.ayah;
-  const text = `${n.tr} (${n.ar})\n${n.en}`;
+  const text = `${t(n.tr)} (${n.ar})\n${t(n.en)}`;
   return (
     <View style={{ gap: 16 }}>
       <View style={[styles.big, { backgroundColor: c.wall }]}>
         <IconBtn icon="caret-left" color={c.onWall} label={t('Name before')} onPress={() => go((i + NAMES.length - 1) % NAMES.length)} />
         <View style={{ flex: 1, alignItems: 'center', gap: 4 }}>
           <NameWindow i={i} width={164} lit={known} onWall />
-          <Txt kind="heading" size={23} center color={c.onWall} style={{ marginTop: 8 }}>{n.tr}</Txt>
+          <Txt kind="heading" size={23} center color={c.onWall} style={{ marginTop: 8 }}>{t(n.tr)}</Txt>
           <Txt center color={c.onWallSoft}>{t(n.en)}</Txt>
         </View>
         <IconBtn icon="caret-right" color={c.onWall} label={t('Next name')} onPress={() => go((i + 1) % NAMES.length)} />
@@ -215,12 +215,12 @@ function Learn({ onClose }: { onClose: () => void }) {
         </View>
         {i !== undefined ? (
           <>
-            <Press quiet onPress={() => { setSeen(true); tick(); }} accessibilityLabel={seen ? `${NAMES[i].tr}, ${t(NAMES[i].en)}` : t('Show the meaning')} style={styles.card}>
+            <Press quiet onPress={() => { setSeen(true); tick(); }} accessibilityLabel={seen ? `${t(NAMES[i].tr)}, ${t(NAMES[i].en)}` : t('Show the meaning')} style={styles.card}>
               <NameWindow i={i} width={236} lit={seen} onWall />
               <View style={{ minHeight: 100, alignItems: 'center', marginTop: 22, gap: 4 }}>
                 {seen ? (
                   <>
-                    <Txt kind="title" center color={c.onWall}>{NAMES[i].tr}</Txt>
+                    <Txt kind="title" center color={c.onWall}>{t(NAMES[i].tr)}</Txt>
                     <Txt size={18} center color={c.onWallSoft}>{t(NAMES[i].en)}</Txt>
                   </>
                 ) : (

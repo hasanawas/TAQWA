@@ -36,5 +36,5 @@ export const fillFor = (hijriAdjust: number) => (what: Fill, day: Day) => {
     return { title: t('Hadith: {title}', { title: t(h.title) }), body: `${h.ctx ? `${t(h.ctx)} ` : ''}${t(h.en)} (${hadithSource(h)})` };
   }
   const [ar, tr, en] = NAMES[nameOn(day)];
-  return { title: `${tr} · ${ar}`, body: t('{meaning}. A name of Allah to remember today.', { meaning: t(en) }) };
+  return { title: `${t(tr)} · ${ar}`, body: t('{meaning}. A name of Allah to remember today.', { meaning: t(en) }) };
 };

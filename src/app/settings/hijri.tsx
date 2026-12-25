@@ -6,6 +6,7 @@ import { MONTHS } from '../../lib/time.ts';
 import { useNow } from '../../state/clock';
 import { countryName } from '../../state/places';
 import { hijriAdjust, patch, useApp } from '../../state/store';
+import { placeName } from '../../lib/cities.ts';
 import { useTheme } from '../../theme';
 
 export default function HijriSettings() {
@@ -26,7 +27,7 @@ export default function HijriSettings() {
         <Row
           first
           title={t('Move the date')}
-          hint={auto ? (adjust && now ? t('Automatic for {country}: the moon is often seen a day later there', { country: countryName(now.place) || now.place.name }) : t('Automatic')) : t('Set by you')}
+          hint={auto ? (adjust && now ? t('Automatic for {country}: the moon is often seen a day later there', { country: countryName(now.place) || placeName(now.place) }) : t('Automatic')) : t('Set by you')}
           right={<Stepper label={t('Move the date')} value={adjust} min={-2} max={2} show={(n) => (n === 0 ? t('0 days') : n === 1 ? t('+1 day') : n === -1 ? t('-1 day') : t('{n} days', { n: n > 0 ? `+${n}` : n }))} onChange={(n) => patch('hijri', { adjust: n })} />}
         />
         <Row title={t('The day begins at Maghrib')} hint={t('Shows the next Hijri date from sunset')} right={<Toggle label={t('The day begins at Maghrib')} on={hijri.atMaghrib} onChange={(atMaghrib) => patch('hijri', { atMaghrib })} />} />

@@ -54,8 +54,8 @@ export default function Tasbih() {
     <View style={{ flex: 1, backgroundColor: c.wall, paddingTop: insets.top + 8 }}>
       <StatusInk onWall />
       <View style={styles.top}>
-        <Press onPress={() => setPanel('list')} style={[styles.pick, { backgroundColor: c.wallRaised }]} accessibilityLabel={t('Choose what to count. Now: {name}', { name: guided ? t('After the prayer') : d.tr })}>
-          <Txt kind="small" color={c.onWall} numberOfLines={1} style={{ fontFamily: F.strong, flexShrink: 1 }}>{guided ? t('After the prayer') : d.tr}</Txt>
+        <Press onPress={() => setPanel('list')} style={[styles.pick, { backgroundColor: c.wallRaised }]} accessibilityLabel={t('Choose what to count. Now: {name}', { name: guided ? t('After the prayer') : t(d.tr) })}>
+          <Txt kind="small" color={c.onWall} numberOfLines={1} style={{ fontFamily: F.strong, flexShrink: 1 }}>{guided ? t('After the prayer') : t(d.tr)}</Txt>
           <Icon name="caret-down" size={14} color={c.onWallSoft} />
         </Press>
         <View style={{ flex: 1 }} />
@@ -63,15 +63,15 @@ export default function Tasbih() {
         <Round icon="sliders-horizontal" label={t('Change this dhikr')} onPress={() => setPanel('this')} />
       </View>
 
-      <Press quiet onPress={beat} accessibilityLabel={t('Count {name}. {n} counted', { name: d.tr, n: tasbih.count })} style={styles.area}>
+      <Press quiet onPress={beat} accessibilityLabel={t('Count {name}. {n} counted', { name: t(d.tr), n: tasbih.count })} style={styles.area}>
         {guided && (
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {AFTER_PRAYER.map((id, i) => <Door key={id} size={26} onWall mark={i < tasbih.step || allDone ? 'done' : undefined} open={i === tasbih.step} />)}
           </View>
         )}
         <View style={{ gap: 4, alignItems: 'center', paddingHorizontal: 22 }}>
-          {d.ar ? <Arabic center size={d.ar.length > 70 ? 23 : d.ar.length > 34 ? 28 : 36} line={1.75} color={c.onWall}>{d.ar}</Arabic> : <Txt kind="title" center color={c.onWall}>{d.tr}</Txt>}
-          {d.ar && d.tr && d.ar.length < 70 ? <Txt center kind="strong" color={c.onWall}>{d.tr}</Txt> : null}
+          {d.ar ? <Arabic center size={d.ar.length > 70 ? 23 : d.ar.length > 34 ? 28 : 36} line={1.75} color={c.onWall}>{d.ar}</Arabic> : <Txt kind="title" center color={c.onWall}>{t(d.tr)}</Txt>}
+          {d.ar && d.tr && d.ar.length < 70 ? <Txt center kind="strong" color={c.onWall}>{t(d.tr)}</Txt> : null}
           {d.en ? <Txt center kind="small" color={c.onWallSoft}>{t(d.en)}</Txt> : null}
         </View>
         <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
@@ -82,7 +82,7 @@ export default function Tasbih() {
           </Txt>
         </View>
         <Txt kind="small" center color={c.onWallSoft} style={{ minHeight: 40, paddingHorizontal: 30 }} accessibilityLiveRegion="polite">
-          {allDone ? t('May Allah accept it. To make a hundred another way, say each 33 times and then “La ilaha illallahu wahdahu la sharika lah…” once.') : guided && full ? t('Tap to go on to {name}', { name: dhikrById(tasbih, AFTER_PRAYER[tasbih.step + 1]).tr }) : tasbih.count === 0 && !tasbih.rounds ? t('Tap anywhere to count') : ''}
+          {allDone ? t('May Allah accept it. To make a hundred another way, say each 33 times and then “La ilaha illallahu wahdahu la sharika lah…” once.') : guided && full ? t('Tap to go on to {name}', { name: t(dhikrById(tasbih, AFTER_PRAYER[tasbih.step + 1]).tr) }) : tasbih.count === 0 && !tasbih.rounds ? t('Tap anywhere to count') : ''}
         </Txt>
       </Press>
 
@@ -94,13 +94,13 @@ export default function Tasbih() {
       <Sheet open={panel === 'list'} onClose={() => setPanel(null)} title={t('What do you want to count?')}>
         <DhikrList onDone={() => setPanel(null)} onAdd={() => { setEditing(undefined); setPanel('form'); }} />
       </Sheet>
-      <Sheet open={panel === 'this'} onClose={() => setPanel(null)} title={d.tr || t('This dhikr')}>
+      <Sheet open={panel === 'this'} onClose={() => setPanel(null)} title={t(d.tr) || t('This dhikr')}>
         <ThisDhikr d={d} guided={guided} onEdit={() => { setEditing(d); setPanel('form'); }} onDone={() => setPanel(null)} />
       </Sheet>
       <Sheet open={panel === 'form'} onClose={() => setPanel(null)} title={editing ? t('Change your dhikr') : t('Add your own')}>
         <DhikrForm key={editing?.id ?? 'new'} d={editing} onDone={() => setPanel(null)} />
       </Sheet>
-      {dark && <Cover onClose={() => setDark(false)}><InTheDark count={tasbih.count} target={target} name={d.tr} onExit={() => setDark(false)} /></Cover>}
+      {dark && <Cover onClose={() => setDark(false)}><InTheDark count={tasbih.count} target={target} name={t(d.tr)} onExit={() => setDark(false)} /></Cover>}
     </View>
   );
 }

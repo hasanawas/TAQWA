@@ -6,6 +6,7 @@ import type { Place } from '../lib/prayer.ts';
 import { locate } from '../native/locate';
 import { choosePlace, countryName, forgetPlace, samePlace } from '../state/places';
 import { set, useApp } from '../state/store';
+import { placeName } from '../lib/cities.ts';
 import { useTheme } from '../theme';
 
 export default function PlacePage() {
@@ -22,7 +23,7 @@ export default function PlacePage() {
     <Page title={t('Your place')}>
       {place && (
         <View style={{ paddingTop: 10, paddingBottom: 20, gap: 2 }}>
-          <Txt kind="title">{place.name}</Txt>
+          <Txt kind="title">{placeName(place)}</Txt>
           <Txt kind="small">{[countryName(place), place.gps ? t('found by GPS') : '', place.tz.replace(/_/g, ' ')].filter(Boolean).join(' · ')}</Txt>
         </View>
       )}
@@ -30,7 +31,7 @@ export default function PlacePage() {
       {others.length > 0 && (
         <Section title={t('Used before')}>
           {others.map((p, i) => (
-            <Row key={`${p.name}${p.lat}`} first={i === 0} title={p.name} hint={countryName(p)} onPress={() => pick(p)} right={<IconBtn icon="x" size={18} color={c.soft} label={t('Remove {name}', { name: p.name })} onPress={() => forgetPlace(p)} />} />
+            <Row key={`${p.name}${p.lat}`} first={i === 0} title={placeName(p)} hint={countryName(p)} onPress={() => pick(p)} right={<IconBtn icon="x" size={18} color={c.soft} label={t('Remove {name}', { name: placeName(p) })} onPress={() => forgetPlace(p)} />} />
           ))}
         </Section>
       )}

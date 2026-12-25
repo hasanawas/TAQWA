@@ -14,6 +14,7 @@ import { useSize } from '../native/size';
 import { dayText } from '../screens/Reminders';
 import { FRIDAY, use24, useNames, useNow, type Now } from '../state/clock';
 import { hijriAdjust, useApp } from '../state/store';
+import { placeName } from '../lib/cities.ts';
 import { useTheme } from '../theme';
 
 /** Ramadan on one page: when eating ends and when it begins again, for every day of the month. */
@@ -42,7 +43,7 @@ function Month({ now }: { now: Now }) {
   const whole = (ms: number) => clockText(ms, now.place.tz, h24).join(' ').trim();
   const share = async () => {
     const lines = days.map(({ day, times }, i) => `${i + 1}. ${short(day)}: ${clock(times.fajr)} – ${clock(times.maghrib)}`);
-    const how = await shareText([`${t('Ramadan')} ${y}, ${now.place.name}`, `${t('Suhoor ends')} – ${t('Iftar')}`, '', ...lines, '', APP_NAME].join('\n'));
+    const how = await shareText([`${t('Ramadan')} ${y}, ${placeName(now.place)}`, `${t('Suhoor ends')} – ${t('Iftar')}`, '', ...lines, '', APP_NAME].join('\n'));
     if (how === 'copied') {
       setDone(true);
       setTimeout(() => setDone(false), 2000);
@@ -64,7 +65,7 @@ function Month({ now }: { now: Now }) {
         </Txt>
       </View>
       <Reminding ramadan />
-      <Section title={`${t('Timetable')}, ${now.place.name}`}>
+      <Section title={`${t('Timetable')}, ${placeName(now.place)}`}>
         {wide && (
           <View style={[styles.line, { minHeight: 30, borderTopWidth: 0 }]} aria-hidden>
             <View style={{ width: DATE }} />

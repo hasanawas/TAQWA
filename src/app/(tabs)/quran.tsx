@@ -8,7 +8,7 @@ import { count, t } from '../../i18n';
 import { fold } from '../../lib/cities.ts';
 import { isArabic, PAGES, planState, readRef, skeleton, type Ayah } from '../../lib/quran.ts';
 import { todayKey } from '../../state/clock';
-import { counts, juzStart, LANGUAGES, loadText, pageAt, refText, surahs, toggleSaved, whereToRead, type Surah } from '../../state/quran';
+import { counts, juzStart, LANGUAGES, loadText, pageAt, refText, type Surah, surahName, surahs, toggleSaved, whereToRead } from '../../state/quran';
 import { patch, useApp } from '../../state/store';
 import { useTheme } from '../../theme';
 
@@ -16,7 +16,7 @@ type Tab = 'surah' | 'juz' | 'saved';
 type Item = { key: string; at: Ayah; number?: number; title: string; hint?: string; ar?: string; saved?: boolean };
 const open = (x: Ayah) => router.push(`/reader?s=${x.s}&a=${x.a}`);
 
-const surahItem = (s: Surah): Item => ({ key: `s${s.n}`, at: { s: s.n, a: 1 }, number: s.n, title: s.en, hint: `${t(s.meaning)} · ${count(s.count, '{n} ayah', '{n} ayahs')}`, ar: s.ar });
+const surahItem = (s: Surah): Item => ({ key: `s${s.n}`, at: { s: s.n, a: 1 }, number: s.n, title: t(s.en), hint: `${t(s.meaning)} · ${count(s.count, '{n} ayah', '{n} ayahs')}`, ar: s.ar });
 
 export default function QuranTab() {
   const { c } = useTheme();
@@ -108,7 +108,7 @@ function Continue() {
       <Press onPress={() => open(at)} style={[styles.wall, { backgroundColor: c.wall }]}>
         <View style={{ flex: 1, gap: 2 }}>
           <Txt kind="small" color={c.onWallSoft}>{fresh ? t('Begin') : t('Continue')}</Txt>
-          <Txt kind="heading" size={21} color={c.onWall}>{surah.en}</Txt>
+          <Txt kind="heading" size={21} color={c.onWall}>{t(surah.en)}</Txt>
           <Txt kind="small" color={c.onWallSoft}>{t('Ayah {a}, page {p}', { a: at.a, p: pageAt(at) })}</Txt>
         </View>
         <Arabic font="arabicBold" size={33} line={1.5} color={c.gold}>{surah.ar}</Arabic>
@@ -153,7 +153,7 @@ function PlanForm({ onDone }: { onDone: () => void }) {
   return (
     <>
       <Row first title={t('Pages a day')} right={<Stepper label={t('Pages a day')} value={pages} min={1} max={60} onChange={setPages} />} />
-      {!q.plan && <Row title={t('Begin at page')} hint={surahs[surahOn(from) - 1].en} right={<Stepper label={t('Begin at page')} value={from} min={1} max={PAGES} onChange={setFrom} />} />}
+      {!q.plan && <Row title={t('Begin at page')} hint={surahName(surahOn(from))} right={<Stepper label={t('Begin at page')} value={from} min={1} max={PAGES} onChange={setFrom} />} />}
       <Txt kind="small" style={{ marginTop: 6 }}>{days <= 1 ? t('The whole Quran in one day.') : t('At this pace you read the whole Quran in {n} days. 20 pages are one juz, so 20 a day finish it in Ramadan.', { n: days })}</Txt>
       <Btn title={q.plan ? t('Save') : t('Begin')} onPress={() => { patch('quran', { plan: q.plan ? { ...q.plan, pages } : { pages, from, start: key } }); onDone(); }} style={{ marginTop: 18 }} />
       {q.plan && (
@@ -191,7 +191,7 @@ function useFound(query: string, language: string): Item[] {
     const arabic = isArabic(q);
     const f = fold(q).replace(/^surah? /, '');
     const plain = (s: string) => fold(s).replace(/[ ]/g, '');
-    const out: Item[] = surahs.filter((s) => (arabic ? skeleton(s.ar).includes(skeleton(q)) : /^\d+$/.test(q) ? String(s.n) === q : f.length > 1 && (plain(s.en).includes(f.replace(/ /g, '')) || fold(`${s.meaning} ${t(s.meaning)}`).includes(f)))).map(surahItem);
+    const out: Item[] = surahs.filter((s) => (arabic ? skeleton(s.ar).includes(skeleton(q)) : /^\d+$/.test(q) ? String(s.n) === q : f.length > 1 && (plain(`${s.en}|${t(s.en)}`).includes(f.replace(/ /g, '')) || fold(`${s.meaning} ${t(s.meaning)}`).includes(f)))).map(surahItem);
     if (texts && q.length > 2 && !/^\d+$/.test(q)) {
       const needle = arabic ? skeleton(q) : fold(q);
       const hay = arabic ? texts.bones : texts.folded;

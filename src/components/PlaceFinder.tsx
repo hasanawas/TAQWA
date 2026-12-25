@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { t } from '../i18n';
-import { searchCities, type CityFile } from '../lib/cities.ts';
+import { type CityFile, placeName, searchCities } from '../lib/cities.ts';
 import type { Place } from '../lib/prayer.ts';
 import { loadCities, locate } from '../native/locate';
 import { countryName, samePlace } from '../state/places';
@@ -48,7 +48,7 @@ export function PlaceFinder({ onPick }: { onPick: (p: Place) => void }) {
       {words.trim().length > 1 && (
         <View>
           {!cities ? <ActivityIndicator color={c.primary} style={{ margin: 20 }} /> : null}
-          {found.map((p, i) => <Row key={`${p.name}${p.lat}${p.lon}`} first={i === 0} title={p.name} hint={hint(p)} onPress={() => onPick(p)} />)}
+          {found.map((p, i) => <Row key={`${p.name}${p.lat}${p.lon}`} first={i === 0} title={placeName(p)} hint={hint(p)} onPress={() => onPick(p)} />)}
           {cities && !found.length ? <Txt kind="small" style={{ paddingVertical: 12 }}>{t('No town with that name. Try another spelling, or a larger town nearby.')}</Txt> : null}
         </View>
       )}

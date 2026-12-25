@@ -4,6 +4,7 @@ import { count, t } from '../i18n/index.ts';
 import { HIJRI_MONTHS, hijriMonthLength, isRamadan, isWhiteDay, noFasting, toHijri, type Hijri } from './hijri.ts';
 import { jamaahAt, prayerName, timesFor, type Calc, type DayTimes, type Jamaah, type Names, type Place, type Prayer, type TimeKey } from './prayer.ts';
 import { sunnahById, sunnahLine, sunnahTitle, type SunnahId } from './sunnah.ts';
+import { placeName } from './cities.ts';
 import { addDays, clockAt, clockText, dayKey, daysInMonth, MIN, minutesText, momentOf, MONTHS, parseKey, SHORT_DAYS, weekday, WEEKDAYS, type Day } from './time.ts';
 
 export type Anchor = TimeKey | 'duhaStart' | 'midnight' | 'lastThird' | 'jamaah';
@@ -109,7 +110,7 @@ export function prayerText(r: Reminder, names: Names, adhan: number, place: Plac
   const name = prayerName(names, r.prayer as TimeKey, day);
   const time = clockText(adhan, place.tz, h24).join(' ').trim();
   const offset = r.when.type === 'prayer' ? r.when.offset : 0;
-  const words = { name, time, place: place.name, span: span(Math.abs(offset)) };
+  const words = { name, time, place: placeName(place), span: span(Math.abs(offset)) };
   if (r.skipIfPrayed) return { title: t('Have you prayed {name}?', words), body: t('Its time ends in {span}. Mark it in the app and this reminder stays quiet.', words) };
   if (r.when.type === 'prayer' && r.when.anchor === 'jamaah') {
     return offset < 0
@@ -118,7 +119,7 @@ export function prayerText(r: Reminder, names: Names, adhan: number, place: Plac
   }
   if (offset < 0) return { title: t('{name} in {span}', words), body: t('{name} is at {time} in {place}.', words) };
   if (offset > 0) return { title: t('{span} since {name} began', words), body: t('{name} was at {time} in {place}.', words) };
-  if (r.prayer === 'sunrise') return { title: `${name}, ${time}`, body: t('The time for {fajr} has ended in {place}.', { fajr: names.fajr, place: place.name }) };
+  if (r.prayer === 'sunrise') return { title: `${name}, ${time}`, body: t('The time for {fajr} has ended in {place}.', { fajr: names.fajr, place: placeName(place) }) };
   const sunnah = sunnahNote ? sunnahLine(r.prayer as Prayer, friday) : '';
   return { title: `${name}, ${time}`, body: `${t('It is time to pray {name} in {place}.', words)}${sunnah ? ` ${sunnah}` : ''}` };
 }

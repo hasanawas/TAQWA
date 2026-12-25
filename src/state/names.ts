@@ -1,4 +1,5 @@
 import NAMES_DATA from '../data/names.json';
+import { t } from '../i18n';
 import { fold } from '../lib/cities.ts';
 import type { Ayah } from '../lib/quran.ts';
 import { flip, get, patch } from './store';
@@ -26,7 +27,7 @@ export const NAMES: Name[] = NAMES_DATA.map(([ar, tr, en, ref]) => {
 const letters = (s: string) => fold(s).normalize('NFD').replace(/[\u0640\u064b-\u065f\u0670'’\-\s]/g, '').replace(/[ٱأإآ]/g, 'ا');
 export function findNames(words: string): number[] {
   const q = letters(words);
-  return NAMES.flatMap((n, i) => (letters(`${n.tr}|${n.en}|${n.ar}|${i + 1}`).includes(q) ? [i] : []));
+  return NAMES.flatMap((n, i) => (letters(`${n.tr}|${t(n.tr)}|${n.en}|${t(n.en)}|${n.ar}|${i + 1}`).includes(q) ? [i] : []));
 }
 
 export const toggleKnown = (i: number) => patch('names99', { known: flip(get().names99.known, i) });

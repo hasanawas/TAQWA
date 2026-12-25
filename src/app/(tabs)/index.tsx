@@ -9,6 +9,7 @@ import { StatusInk } from '../../components/StatusInk';
 import { Arabic, Btn, Press, Progress, Row, Section, Txt } from '../../components/ui';
 import { count, t } from '../../i18n';
 import NAMES from '../../data/names.json';
+import { placeName } from '../../lib/cities.ts';
 import { textWidth } from '../../lib/fit.ts';
 import { fromHijri, HIJRI_MONTHS, KEY_DAYS } from '../../lib/hijri.ts';
 import { jamaahAt, prayerName, PRAYERS, TIMES, type Prayer, type TimeKey } from '../../lib/prayer.ts';
@@ -18,7 +19,7 @@ import { rightNow } from '../../state/right-now';
 import { use24, useNames, useNow, type Now } from '../../state/clock';
 import { hadithOn, hadithSource, nameOn } from '../../state/daily';
 import { markPrayer } from '../../state/log';
-import { pageAt, surahs, whereToRead } from '../../state/quran';
+import { pageAt, surahName, surahs, whereToRead } from '../../state/quran';
 import { hijriAdjust, isRest, set, useApp, type TodayId } from '../../state/store';
 import { F, useTheme } from '../../theme';
 
@@ -92,9 +93,9 @@ function Heading({ now }: { now: Now }) {
   const tight = (textWidth(common) + 0.6) * fs(14) > width - 144;
   return (
     <View style={styles.heading}>
-      <Press onPress={() => router.push('/place')} accessibilityLabel={t('Place: {name}. Change it', { name: now.place.name })} style={{ flex: 1, paddingVertical: 4 }}>
+      <Press onPress={() => router.push('/place')} accessibilityLabel={t('Place: {name}. Change it', { name: placeName(now.place) })} style={{ flex: 1, paddingVertical: 4 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Txt kind="heading" color={c.onWall} numberOfLines={1} style={{ flexShrink: 1 }}>{now.place.name}</Txt>
+          <Txt kind="heading" color={c.onWall} numberOfLines={1} style={{ flexShrink: 1 }}>{placeName(now.place)}</Txt>
           <Icon name="caret-down" size={14} color={c.onWallSoft} />
         </View>
         <Txt kind="small" most={1.4} color={c.onWallSoft}>{scale > 1.2 ? `${common}\n${hijri}` : tight ? `${common} · ${hijri}` : `${solid(common)}\u00a0· ${solid(hijri)}`}</Txt>
@@ -217,7 +218,7 @@ function Reading({ now }: { now: Now }) {
     <Section title={t('Quran')}>
       <Press onPress={() => router.push(`/reader?s=${at.s}&a=${at.a}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 8 }}>
         <View style={{ flex: 1, gap: 2 }}>
-          <Txt kind="strong">{fresh ? t('Begin with Al-Fatihah') : t('Continue {name}', { name: surah.en })}</Txt>
+          <Txt kind="strong">{fresh ? t('Begin with Al-Fatihah') : t('Continue {name}', { name: surahName(at.s) })}</Txt>
           <Txt kind="small">{fresh ? t('Your place is kept each time you read') : t('Ayah {a}, page {p}', { a: at.a, p: pageAt(at) })}</Txt>
         </View>
         <Arabic font="arabicBold" size={26} line={1.5} color={c.primary}>{surah.ar}</Arabic>
@@ -284,7 +285,7 @@ function NameOfDay({ now }: { now: Now }) {
     <Section title={t('A name of Allah')}>
       <Press onPress={() => router.push(`/names?n=${i}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 6 }}>
         <View style={{ flex: 1, gap: 2 }}>
-          <Txt kind="strong">{tr}</Txt>
+          <Txt kind="strong">{t(tr)}</Txt>
           <Txt kind="small">{t(en)}</Txt>
         </View>
         <Arabic font="arabicBold" size={30} line={1.6} color={c.primary}>{ar}</Arabic>

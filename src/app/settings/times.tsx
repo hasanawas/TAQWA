@@ -8,6 +8,7 @@ import { defaultCalc, PRAYERS, TIMES, type Calc } from '../../lib/prayer.ts';
 import { useNames, useNow } from '../../state/clock';
 import { countryName } from '../../state/places';
 import { patch, set, useApp } from '../../state/store';
+import { placeName } from '../../lib/cities.ts';
 import { useTheme } from '../../theme';
 
 const minutes = (n: number) => t('{n} min', { n: n > 0 ? `+${n}` : n });
@@ -23,7 +24,7 @@ export default function TimesSettings() {
   return (
     <Page title={t('How times are calculated')}>
       <View style={{ backgroundColor: c.wall, borderRadius: 18, padding: 18, marginTop: 8, gap: 12 }}>
-        <Txt kind="small" color={c.onWallSoft}>{t('Today in {place}', { place: [now.place.name, countryName(now.place)].filter(Boolean).join(', ') })}</Txt>
+        <Txt kind="small" color={c.onWallSoft}>{t('Today in {place}', { place: [placeName(now.place), countryName(now.place)].filter(Boolean).join(', ') })}</Txt>
         <TimesGrid now={now} onWall />
       </View>
       <Section>

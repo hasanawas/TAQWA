@@ -25,22 +25,40 @@ jobs:
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v7
+      # When only the test has changed, the app made from the same files before is used again.
+      - uses: actions/cache/restore@v6
+        id: built
+        with:
+          path: app-for-simulator
+          key: iphone-${{ hashFiles('src/**', 'modules/**', 'assets/**', 'app.json', 'app.config.ts', 'metro.config.js', 'tsconfig.json', 'package-lock.json') }}
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      - run: npx expo prebuild --platform ios --no-install
-      - run: pod install
+      - if: steps.built.outputs.cache-hit != 'true'
+        run: npm ci
+      - if: steps.built.outputs.cache-hit != 'true'
+        run: npx expo prebuild --platform ios --no-install
+      - if: steps.built.outputs.cache-hit != 'true'
+        run: pod install
         working-directory: ios
       - name: Build
+        if: steps.built.outputs.cache-hit != 'true'
         run: |
           xcodebuild -version
           space=$(ls -d ios/*.xcworkspace)
           xcodebuild -workspace "$space" -scheme "$(basename "$space" .xcworkspace)" -configuration Release -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet
-          du -sh build/Build/Products/Release-iphonesimulator/*.app
-      - run: node scripts/iphone-test.mjs build/Build/Products/Release-iphonesimulator/*.app pictures
+          mkdir -p app-for-simulator
+          mv build/Build/Products/Release-iphonesimulator/*.app app-for-simulator/
+          du -sh app-for-simulator/*.app
+      # Kept before the test, so that a test that fails does not mean building again.
+      - uses: actions/cache/save@v6
+        if: steps.built.outputs.cache-hit != 'true'
+        with:
+          path: app-for-simulator
+          key: ${{ steps.built.outputs.cache-primary-key }}
+      - run: node scripts/iphone-test.mjs app-for-simulator/*.app pictures
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -51,6 +69,7 @@ jobs:
         if: always()
         run: |
           for f in pictures/*.png; do
+            [ -e "$f" ] || continue
             sips -s format jpeg -s formatOptions 55 -Z 1100 "$f" --out "${f%.png}.jpg" >/dev/null
             echo "::group::$f"
             echo "PICTURE $(basename "$f" .png)"

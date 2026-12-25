@@ -19,6 +19,7 @@ import { useNow } from '../state/clock';
 import { chooseLanguage, languageOf } from '../state/language';
 import { choosePlace, countryName } from '../state/places';
 import { set, useApp } from '../state/store';
+import { placeName } from '../lib/cities.ts';
 import { F, useTheme } from '../theme';
 
 type Level = 'none' | 'five' | 'more';
@@ -68,7 +69,9 @@ function Hello({ onNext }: { onNext: () => void }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const { height } = useSize();
-  const w = Math.round(Math.min(214, height * (height < 620 ? 0.19 : 0.25)));
+  // Smaller where the words need more room.
+  const wordy = languageOf(useApp((s) => s.language)) !== 'en';
+  const w = Math.round(Math.min(214, height * (height < 620 || wordy ? 0.19 : 0.25)));
   return (
     <View style={{ flex: 1, backgroundColor: c.wall }}>
       <StatusInk onWall />
@@ -160,7 +163,7 @@ function Times({ onNext }: { onNext: () => void }) {
   return (
     <>
       <Txt kind="title" accessibilityRole="header">{t('Do these times look right?')}</Txt>
-      <Txt kind="small" style={{ marginTop: 6, marginBottom: 18 }}>{t('Today in {place}. Compare them with your mosque.', { place: [now.place.name, countryName(now.place)].filter(Boolean).join(', ') })}</Txt>
+      <Txt kind="small" style={{ marginTop: 6, marginBottom: 18 }}>{t('Today in {place}. Compare them with your mosque.', { place: [placeName(now.place), countryName(now.place)].filter(Boolean).join(', ') })}</Txt>
       <View style={[styles.wall, { backgroundColor: c.wall }]}><TimesGrid now={now} onWall /></View>
       <Section title={t('When does Asr begin for you?')}><AsrChoice now={now} /></Section>
       <Section><MethodRow now={now} first /></Section>

@@ -24,6 +24,7 @@ import AR_JUZ from '../data/quran/juz.json';
 import AR_PAGES from '../data/quran/pages.json';
 import MEANINGS from '../data/quran/surah-meanings.json';
 import SURAHS from '../data/quran/surahs.json';
+import { t } from '../i18n';
 import { juzOf, pageOf, partsOf, planState, type Ayah } from '../lib/quran.ts';
 import { readFile } from '../native/file';
 import { loadScript } from '../native/scripts';
@@ -33,6 +34,8 @@ import { get, patch, type State } from './store';
 export type Surah = { n: number; ar: string; en: string; type: 'meccan' | 'medinan'; count: number; meaning: string };
 export const surahs: Surah[] = SURAHS.map((s, i) => ({ ...s, type: s.type as Surah['type'], meaning: MEANINGS[i] }));
 export const counts = surahs.map((s) => s.count);
+/** The name of a surah in the letters of the language. */
+export const surahName = (n: number) => t(surahs[n - 1].en);
 export const pageAt = (x: Ayah) => pageOf(AR_PAGES, x);
 export const juzAt = (x: Ayah) => juzOf(AR_JUZ, x);
 export const partsAt = (page: number) => partsOf(AR_PAGES, counts, page);
@@ -115,4 +118,4 @@ export function whereToRead(q: State['quran']): Ayah {
   }
   return q.recent[0] ?? { s: 1, a: 1 };
 }
-export const refText = (x: Ayah) => `${surahs[x.s - 1].en} ${x.s}:${x.a}`;
+export const refText = (x: Ayah) => `${surahName(x.s)} ${x.s}:${x.a}`;

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="widget_next">அடுத்த தொழுகை</string>
+  <string name="widget_next_about">அடுத்த தொழுகையையும் மீதமுள்ள நேரத்தையும் காட்டும் ஒரு சிறிய ஜன்னல்</string>
+  <string name="widget_day">ஐவேளைத் தொழுகைகள்</string>
+  <string name="widget_open">Taqwa ஐத் திறங்கள்</string>
+  <string name="widget_day_about">நாளின் ஐந்து நேரங்களும், அடுத்த தொழுகைக்கு மீதமுள்ள நேரமும்</string>
+</resources>

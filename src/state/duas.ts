@@ -7,7 +7,7 @@ import { arabicOf, roundOf, SET_TOPIC, stepsOf, wholeSet, type Adhkar, type Dua,
 import type { Prayer } from '../lib/prayer.ts';
 import { knock, tick } from '../native/haptics';
 import { todayKey, useNow } from './clock';
-import { surahs } from './quran';
+import { surahName, surahs } from './quran';
 import { flip, get, patch, set, useApp, type MyDua, type State } from './store';
 
 type Raw = Omit<Dua, 'id' | 'n' | 'q'> & { id: number; n?: number; q?: number[][] };
@@ -37,8 +37,8 @@ export const duaById = (id: string, mine: MyDua[]): Dua | undefined => byId.get(
 /** What a dua is called in a list: its name if it has one, or else how it begins. */
 export function nameOfDua(d: Dua): string {
   if (d.title) return d.title;
-  if (d.id === 'm11') return 'Sayyid al-Istighfar';
-  if (d.q) return d.q.map(([s, a, b]) => (s === 2 && a === 255 ? 'Ayat al-Kursi' : a === 1 && b === surahs[s - 1].count ? surahs[s - 1].en : `${surahs[s - 1].en} ${a}${b > a ? `-${b}` : ''}`)).join(', ');
+  if (d.id === 'm11') return t('Sayyid al-Istighfar');
+  if (d.q) return d.q.map(([s, a, b]) => (s === 2 && a === 255 ? t('Ayat al-Kursi') : a === 1 && b === surahs[s - 1].count ? surahName(s) : `${surahName(s)} ${a}${b > a ? `-${b}` : ''}`)).join(', ');
   return (d.tr ?? t(d.en ?? d.before ?? '')).split('\n')[0];
 }
 /** Where a dua is said, for the line above it in lists. */

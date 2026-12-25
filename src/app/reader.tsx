@@ -14,7 +14,7 @@ import { Arabic, Btn, Field, goBack, IconBtn, Press, Progress, Sheet, Txt } from
 import { t } from '../i18n';
 import { ayahEnd, PAGES, readRef, type Ayah } from '../lib/quran.ts';
 import { todayKey } from '../state/clock';
-import { counts, isSaved, juzAt, keepPlace, LANGUAGES, markPage, pageAt, partsAt, refText, surahs, useText } from '../state/quran';
+import { counts, isSaved, juzAt, keepPlace, LANGUAGES, markPage, pageAt, partsAt, refText, surahName, surahs, useText } from '../state/quran';
 import { useApp } from '../state/store';
 import { F, useTheme } from '../theme';
 
@@ -77,8 +77,8 @@ function Pages({ start }: { start: Ayah }) {
       <StatusInk />
       <View style={[styles.bar, { paddingTop: insets.top + 6, borderBottomColor: c.line }]}>
         <IconBtn icon="arrow-left" label={t('Back')} onPress={goBack} />
-        <Press onPress={() => setPanel('go')} accessibilityLabel={t('{surah}, page {p}. Go to another page', { surah: surahs[first.s - 1].en, p: page })} style={{ flex: 1, paddingVertical: 2 }}>
-          <Txt kind="strong" numberOfLines={1} size={18} most={1.3} style={{ fontFamily: F.title }}>{surahs[first.s - 1].en}</Txt>
+        <Press onPress={() => setPanel('go')} accessibilityLabel={t('{surah}, page {p}. Go to another page', { surah: surahName(first.s), p: page })} style={{ flex: 1, paddingVertical: 2 }}>
+          <Txt kind="strong" numberOfLines={1} size={18} most={1.3} style={{ fontFamily: F.title }}>{surahName(first.s)}</Txt>
           <Txt kind="tiny">{t('Page {p} · Juz {j}', { p: page, j: juzAt({ s: first.s, a: first.from }) })}</Txt>
         </Press>
         <IconBtn icon="magnifying-glass" label={t('Go to a page or an ayah')} onPress={() => setPanel('go')} />

@@ -16,6 +16,7 @@ import { compassNeedsPlace, watchHeading, type Heading, type NoHeading } from '.
 import { findNearby } from '../native/maps';
 import { useSize } from '../native/size';
 import { nowMs, use24, useNow, type Now } from '../state/clock';
+import { placeName } from '../lib/cities.ts';
 import { F, useTheme } from '../theme';
 
 const points = () => [t('north'), t('north-east'), t('east'), t('south-east'), t('south'), t('south-west'), t('west'), t('north-west')];
@@ -87,7 +88,7 @@ function Finder({ now, root }: { now: Now; root?: boolean }) {
             {there ? t('You are facing the Qibla') : off !== null ? (off > 0 ? t('Turn right {n}°', { n: Math.round(off) }) : t('Turn left {n}°', { n: Math.round(-off) })) : `${Math.round(bearing)}° ${pointOf(bearing)}`}
           </Txt>
           <Txt kind="small" center color={c.onWallSoft}>
-            {off === null ? t('from north, seen from {place}', { place: now.place.name }) : t('{n}° from north, {km} km to Makkah', { n: Math.round(bearing), km: km.toLocaleString('en') })}
+            {off === null ? t('from north, seen from {place}', { place: placeName(now.place) }) : t('{n}° from north, {km} km to Makkah', { n: Math.round(bearing), km: km.toLocaleString('en') })}
           </Txt>
         </View>
         {state === 'ask' && compassNeedsPlace && <Txt kind="small" center color={c.onWallSoft} style={{ marginTop: 8 }}>{t('An iPhone only shares its compass with apps that may use your location. Taqwa keeps it on your phone.')}</Txt>}
@@ -105,7 +106,7 @@ function Finder({ now, root }: { now: Now; root?: boolean }) {
 
       <WithTheSun now={now} bearing={bearing} />
       <Section title={t('Good to know')}>
-        <Row first icon="map-pin" title={t('Your place is {name}', { name: now.place.name })} hint={now.place.gps ? t('Found by GPS') : t('For the exact direction, use your GPS location')} onPress={() => router.push('/place')} />
+        <Row first icon="map-pin" title={t('Your place is {name}', { name: placeName(now.place) })} hint={now.place.gps ? t('Found by GPS') : t('For the exact direction, use your GPS location')} onPress={() => router.push('/place')} />
         <Row icon="mosque" title={t('Mosques nearby')} hint={t('Opens your maps app')} onPress={() => void findNearby('mosque')} />
         <Txt kind="small" style={{ marginTop: 8 }}>{t('Facing the general direction of the Kaaba is enough when you cannot find the exact line. A small difference does not spoil your prayer.')}</Txt>
       </Section>
