@@ -9,5 +9,7 @@
   { "id": "salam", "ar": "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ", "en": "Peace be on you, and the mercy of Allah.", "ref": "Abu Dawud 996" },
   { "id": "eid", "ar": "اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، لَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، وَلِلَّهِ الْحَمْدُ", "en": "Allah is the greatest, Allah is the greatest. There is no god but Allah. Allah is the greatest, Allah is the greatest, and all praise is for Allah.", "ref": "Musannaf Ibn Abi Shaybah, from Ibn Mas'ud" },
   { "id": "shahada", "ar": "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ", "en": "I bear witness that there is no god but Allah, and I bear witness that Muhammad is the Messenger of Allah.", "ref": "Sahih al-Bukhari 8" },
-  { "id": "until-then", "ar": "سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", "en": "Glory be to Allah, praise be to Allah, there is no god but Allah, Allah is the greatest, and there is no power and no strength except with Allah.", "ref": "Abu Dawud 832" }
+  { "id": "until-then", "ar": "سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", "en": "Glory be to Allah, praise be to Allah, there is no god but Allah, Allah is the greatest, and there is no power and no strength except with Allah.", "ref": "Abu Dawud 832" },
+  { "id": "umrah", "ar": "لَبَّيْكَ اللَّهُمَّ عُمْرَةً", "en": "Here I am, O Allah, for Umrah.", "ref": "Sahih Muslim 1251" },
+  { "id": "hajj", "ar": "لَبَّيْكَ اللَّهُمَّ حَجًّا", "en": "Here I am, O Allah, for Hajj.", "ref": "Sahih Muslim 1251" }
 ]

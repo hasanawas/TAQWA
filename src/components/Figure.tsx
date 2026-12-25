@@ -20,7 +20,7 @@ export const Figure = memo(function Figure({ picture, width, n }: Props) {
   const woman = useApp((s) => s.look.person === 'woman');
   const id = useId().replace(/:/g, '');
   const wall = c.dark ? c.wallRaised : c.wall;
-  const tones: Record<Tone, string> = { robe: '#FAF8F0', cap: '#FAF8F0', water: '#FAF8F0', skin: '#A7C4AE', scarf: '#D3E2D4', hair: '#4F8C74', mark: c.gold, gap: wall };
+  const tones: Record<Tone, string> = { robe: '#FAF8F0', cap: '#FAF8F0', water: '#FAF8F0', skin: '#A7C4AE', scarf: '#D3E2D4', hair: '#4F8C74', mark: c.gold, gap: wall, cloth: '#0A211A' };
   return (
     <View style={{ width, height: (width * H) / W }}>
       <Svg width={width} height={(width * H) / W} viewBox={`0 0 ${W} ${H}`} aria-hidden>

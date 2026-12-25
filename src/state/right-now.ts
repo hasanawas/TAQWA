@@ -1,7 +1,9 @@
 import type { IconName } from '../components/Icon';
 import { t } from '../i18n';
 import { roundOf, type SetId } from '../lib/duas.ts';
+import { guideById, stepsOfGuide } from '../lib/guide.ts';
 import { isRamadan, isWhiteDay, noFasting, toHijri } from '../lib/hijri.ts';
+import { distanceKm, KAABA } from '../lib/prayer.ts';
 import { addDays, HOUR, inWords, MIN, weekday } from '../lib/time.ts';
 import { FRIDAY, type Now } from './clock';
 import { hijriAdjust, isRest, type State } from './store';
@@ -35,6 +37,15 @@ export function rightNow(now: Now, s: State): Idea[] {
       else if (isWhiteDay(h)) out.push({ id: 'white', icon: 'moon', title: t('Tomorrow is a white day'), text: t('A recommended day to fast'), opens: '/fasting' });
       else if ([1, 4].includes(weekday(next))) out.push({ id: 'monthu', icon: 'bowl-food', title: t('Fast tomorrow?'), text: t('The Prophet ﷺ used to fast on Mondays and Thursdays'), opens: '/fasting' });
     }
+  }
+  // Mina and Arafah are less than 25 km from the Kaaba.
+  if (distanceKm(now.place.lat, now.place.lon, KAABA.lat, KAABA.lon) < 25) {
+    const h = toHijri(day, adjust);
+    if (h.m === 12 && h.d >= 8 && h.d <= 13) {
+      const at = h.d === 8 ? 0 : h.d === 9 ? (ms < today.maghrib ? 1 : 2) : h.d === 10 ? 3 : 6;
+      out.unshift({ id: 'hajj', icon: 'steps', title: t(stepsOfGuide(guideById('hajj')!)[at].title), text: t('Hajj, day by day'), opens: `/guide/walk?what=hajj&at=${at}` });
+    }
+    else out.unshift({ id: 'umrah', icon: 'steps', title: t('Umrah, step by step'), text: t('With a counter for the seven rounds'), opens: '/guide/walk?what=umrah' });
   }
   if ((ms >= today.isha + 60 * MIN || ms < today.fajr - 3 * HOUR) && !said('sleep')) out.push({ id: 'sleep', icon: 'bed', title: t('Duas before sleep'), text: t('A few words before you rest'), opens: '/adhkar/sleep' });
   return out;

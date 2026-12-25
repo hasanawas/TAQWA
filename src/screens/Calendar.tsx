@@ -156,11 +156,13 @@ function DayRows({ day, today }: { day: Day; today: Day }) {
   const past = daysBetween(day, today) >= 0;
   const times = now?.on(day);
   const text = (ms: number) => clockText(ms, now!.place.tz, h24).join(' ').trim();
-  if (!times && !past) return null;
+  const more = keyDaysOn(toHijri(day, adjust)).flatMap((k) => (k.more ? [k.more] : []));
+  if (!times && !past && !more.length) return null;
   return (
     <View style={{ marginTop: 14 }}>
-      {times && <Row first icon="clock" title={`${names.fajr} ${text(times.fajr)}`} hint={`${names.maghrib} ${text(times.maghrib)}`} onPress={() => router.push('/times')} />}
-      {past && !noFasting(toHijri(day, adjust)) && <Row first={!times} icon="moon" title={t('I fasted this day')} right={<Toggle label={t('I fasted this day')} on={fasted} onChange={() => flipFast(key)} />} />}
+      {more.map(([title, go], i) => <Row key={go} first={i === 0} icon="steps" title={t(title)} onPress={() => router.push(go as '/')} />)}
+      {times && <Row first={!more.length} icon="clock" title={`${names.fajr} ${text(times.fajr)}`} hint={`${names.maghrib} ${text(times.maghrib)}`} onPress={() => router.push('/times')} />}
+      {past && !noFasting(toHijri(day, adjust)) && <Row first={!times && !more.length} icon="moon" title={t('I fasted this day')} right={<Toggle label={t('I fasted this day')} on={fasted} onChange={() => flipFast(key)} />} />}
       {past && <Row icon="list-checks" title={t('Prayers of this day')} onPress={() => router.push(`/log?day=${key}`)} />}
     </View>
   );

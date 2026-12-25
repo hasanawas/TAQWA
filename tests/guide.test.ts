@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { SETS } from '../src/lib/duas.ts';
 import { PARTS, POSES, type Picture } from '../src/lib/figures.ts';
 import { ALOUD, FARD, GUIDES, guideById, movesOf, SHELVES, stepsOfGuide, type Move } from '../src/lib/guide.ts';
+import { oneMore, roundsNow } from '../src/lib/rounds.ts';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(new URL(`../src/data/${f}`, import.meta.url), 'utf8'));
 const own: { id: string; ar: string; tr: string; en: string; ref: string }[] = read('guide.json');
@@ -44,7 +45,7 @@ test('every link in the guide leads to a page', () => {
     adhkar: SETS,
   };
   for (const go of [...lines.map((l) => l.go), ...GUIDES.flatMap((g) => (g.see ?? []).map((s) => s.go))]) {
-    if (!go) continue;
+    if (!go || /^maps:\w/.test(go)) continue;
     const [path, query] = go.split('?');
     const [, first, second] = path.split('/');
     assert.ok(page(path) || known[first]?.includes(second), go);
@@ -55,8 +56,8 @@ test('every link in the guide leads to a page', () => {
   }
 });
 
-test('each page of the guide is on one shelf', () => {
-  assert.deepEqual(SHELVES.flatMap((s) => s.ids).sort(), GUIDES.map((g) => g.id).sort());
+test('each page of the guide is on one shelf, and the basics are above them', () => {
+  assert.deepEqual([...SHELVES.flatMap((s) => s.ids), 'basics'].sort(), GUIDES.map((g) => g.id).sort());
   for (const g of GUIDES) {
     assert.equal(guideById(g.id), g);
     if (g.walk) assert.ok(stepsOfGuide(g).length > 3, g.id);
@@ -101,4 +102,23 @@ test('every position is drawn, for a man and for a woman', () => {
     }
   assert.notDeepEqual(POSES.stand(true), POSES.stand(false));
   for (const s of steps) assert.ok(s.picture in POSES || s.picture in PARTS, s.where);
+});
+
+test('the seven rounds are counted one by one, and an old count is over', () => {
+  const at = Date.UTC(2026, 11, 25, 9);
+  const minutes = (n: number) => at + n * 60_000;
+  let times: number[] = [];
+  for (let i = 0; i < 9; i++) times = oneMore(times, minutes(i * 5));
+  assert.deepEqual(times, [0, 5, 10, 15, 20, 25, 30].map(minutes));
+  assert.equal(roundsNow(times, minutes(60)), times);
+  assert.deepEqual(roundsNow(times, minutes(30 + 6 * 60 + 1)), []);
+  assert.deepEqual(oneMore(times, minutes(24 * 60)), [minutes(24 * 60)]);
+});
+
+test('Umrah and Hajj name the days and the words in their order', () => {
+  const umrah = stepsOfGuide(guideById('umrah')!);
+  assert.deepEqual(umrah.map((s) => s.picture), ['ihram', 'intention', 'kaaba', 'sujud', 'asking', 'hills', 'scissors']);
+  assert.deepEqual(umrah.flatMap((s) => s.rounds ?? []), ['tawaf', 'sai']);
+  const days = stepsOfGuide(guideById('hajj')!).flatMap((s) => Number(/^(\d+)/.exec(s.title)?.[1] ?? NaN)).filter((n) => !Number.isNaN(n));
+  assert.deepEqual(days, [8, 9, 10, 11]);
 });

@@ -2,6 +2,7 @@
 // the hadith named with each step. Where the schools of law differ, it says so and takes no side.
 import type { Picture } from './figures.ts';
 import type { Prayer } from './prayer.ts';
+import type { Rounds } from './rounds.ts';
 
 export type Step = {
   title: string;
@@ -10,8 +11,10 @@ export type Step = {
   /** What is said: numbers are from the dua library, names from src/data/guide.json. */
   say?: string[];
   src?: string;
+  /** Its seven rounds can be counted on a page of their own. */
+  rounds?: Rounds;
 };
-export type Line = { title: string; text?: string; src?: string; /** A page of the app about this. */ go?: string; say?: string[] };
+export type Line = { title: string; text?: string; src?: string; /** A page of the app about this, or "maps:" and what to look for nearby. */ go?: string; say?: string[] };
 export type Part = {
   title: string;
   intro?: string;
@@ -22,7 +25,7 @@ export type Part = {
   counted?: boolean;
 };
 export type GuideId =
-  | 'basics' | 'wudu' | 'ghusl' | 'tayammum' | 'prayer' | 'rakahs' | 'voluntary' | 'jumuah' | 'mistakes' | 'travel' | 'ill' | 'eid' | 'janazah' | 'fasting';
+  | 'basics' | 'wudu' | 'ghusl' | 'tayammum' | 'prayer' | 'rakahs' | 'voluntary' | 'jumuah' | 'mistakes' | 'travel' | 'ill' | 'eid' | 'janazah' | 'fasting' | 'umrah' | 'hajj';
 export type Guide = {
   id: GuideId;
   title: string;
@@ -340,7 +343,7 @@ export const GUIDES: Guide[] = [
         ],
       },
     ],
-    see: [{ title: 'Reminders for Friday', go: '/reminders' }],
+    see: [{ title: 'Reminders for Friday', go: '/reminders' }, { title: 'Mosques nearby, in your maps app', go: 'maps:mosque' }],
   },
   {
     id: 'mistakes', title: 'Mistakes and doubts', about: 'Forgotten, unsure or late', picture: 'sitting',
@@ -410,7 +413,7 @@ export const GUIDES: Guide[] = [
         ],
       },
     ],
-    see: [{ title: 'Dua for a journey', go: '/dua/97' }, { title: 'Qibla', go: '/qibla' }],
+    see: [{ title: 'Dua for a journey', go: '/dua/97' }, { title: 'Qibla', go: '/qibla' }, { title: 'Mosques nearby, in your maps app', go: 'maps:mosque' }, { title: 'Halal food nearby, in your maps app', go: 'maps:halal food' }],
   },
   {
     id: 'ill', title: 'When you are ill', about: 'Praying sitting or lying down', picture: 'pointing',
@@ -566,6 +569,93 @@ export const GUIDES: Guide[] = [
     see: [{ title: 'Your fasts and reminders', go: '/fasting' }],
   },
   {
+    id: 'umrah', title: 'Umrah', about: 'The visit to Makkah, step by step', picture: 'kaaba', walk: true,
+    intro: 'A visit to the House of Allah in Makkah. You can go at any time of the year, and it takes a few hours.', src: 'Quran 2:196',
+    parts: [
+      {
+        title: 'Step by step',
+        steps: [
+          { title: 'Get ready', text: 'Trim your nails, take a ghusl and put on your ihram. For men it is two plain cloths and sandals, with nothing on the head. Women wear their usual modest clothes.', picture: 'ihram', src: 'Jami at-Tirmidhi 830, Sahih al-Bukhari 1542' },
+          { title: 'Begin at the miqat', text: 'This is the border on each road to Makkah. In a plane the crew tells you, so get dressed before. Decide in your heart to do Umrah and say the first words. Then say the others often, until your tawaf:', picture: 'intention', say: ['umrah', '270'], src: 'Sahih al-Bukhari 1524' },
+          { title: 'Tawaf', text: 'With wudu, walk around the Kaaba seven times, with it on your left. Each round begins and ends at the Black Stone: point to it and say “Allahu akbar”. On the way say any dua or Quran you like. From the Yemeni corner to the Black Stone say:', picture: 'kaaba', say: ['272'], src: 'Sahih al-Bukhari 1613 and 1641', rounds: 'tawaf' },
+          { title: "Two rak'ahs", text: "Cover both shoulders and pray two rak'ahs behind Maqam Ibrahim, or anywhere in the mosque if it is full. Recite Al-Kafirun in the first and Al-Ikhlas in the second. Then drink Zamzam.", picture: 'sujud', src: 'Quran 2:125, Sahih Muslim 1218 and 2473' },
+          { title: 'Safa', text: 'Walk to the hill of Safa and say the first words on the way. On the hill turn to the Kaaba, raise your hands, and say the others three times, with your own dua in between:', picture: 'asking', say: ['274', '276'] },
+          { title: "Sa'i", text: 'Walk to Marwah: that is one. Walk back to Safa: that is two. The seventh ends on Marwah. Between the green lights men go faster. On each hill, do as you did on Safa.', picture: 'hills', src: 'Quran 2:158, Sahih al-Bukhari 1617, Sahih Muslim 1218', rounds: 'sai' },
+          { title: 'Cut your hair', text: 'Men shave their head, which is best, or cut their hair short on all sides. Women cut off about a fingertip. Your Umrah is complete, and everything is allowed again.', picture: 'scissors', src: 'Sahih al-Bukhari 1727, Abu Dawud 1985' },
+        ],
+      },
+      {
+        title: 'What to leave in ihram',
+        intro: 'From the miqat until you have cut your hair:',
+        lines: [
+          { title: 'Perfume, also in soap and cream', src: 'Sahih al-Bukhari 1542' },
+          { title: 'Cutting your hair or nails', src: 'Quran 2:196' },
+          { title: 'For men: sewn clothes, and anything on the head', text: 'A belt, a bag, glasses, a watch and an umbrella are fine.', src: 'Sahih al-Bukhari 1542, Sahih Muslim 1298' },
+          { title: 'For women: a face veil and gloves', src: 'Sahih al-Bukhari 1838' },
+          { title: 'Intimacy, and getting married', src: 'Quran 2:197, Sahih Muslim 1409' },
+          { title: 'Hunting, and arguing', src: 'Quran 5:95 and 2:197' },
+          { title: 'If it happened, or you had to', text: 'For perfume, clothes, hair or nails: fast three days, feed six poor people or sacrifice a sheep. If you forgot or did not know, ask a scholar there.', src: 'Quran 2:196, Sahih al-Bukhari 1814' },
+        ],
+      },
+      {
+        title: 'Good to know',
+        lines: [
+          { title: 'You do not have to touch the Black Stone', text: 'Point to it from where you are, and push no one.', src: 'Sahih al-Bukhari 1613' },
+          { title: 'Men, in a first tawaf', text: 'Leave the right shoulder bare, and walk the first three rounds with quick, short steps if there is room.', src: 'Abu Dawud 1884, Sahih al-Bukhari 1604' },
+          { title: 'Not sure how many rounds?', text: 'Go by the lower number.' },
+          { title: 'The prayer begins', text: 'Join it, and then go on from where you stopped.' },
+          { title: 'You cannot walk that far', text: 'Use a wheelchair or a cart. The Prophet ﷺ told Umm Salama to ride.', src: 'Sahih al-Bukhari 1633' },
+          { title: 'Your period', text: 'You can enter ihram and do everything else. Only wait with the tawaf until it is over.', src: 'Sahih al-Bukhari 1650' },
+          { title: 'Afraid that you cannot finish?', text: 'Say at the miqat that you will stop where Allah stops you. Then you can leave ihram and owe nothing.', src: 'Sahih al-Bukhari 5089' },
+          { title: 'The reward', text: 'From one Umrah to the next, the sins in between are forgiven. In Ramadan it is worth a Hajj.', src: 'Sahih al-Bukhari 1773 and 1782' },
+        ],
+      },
+    ],
+    differ: [
+      "Shafi'is and Hanbalis say Umrah is a duty once in your life. Hanafis and Malikis say it is Sunnah.",
+      'For most scholars a tawaf without wudu does not count. Hanafis say it counts, but you owe something for it.',
+      "How much hair to cut: Malikis and Hanbalis say from the whole head, Hanafis at least a quarter, Shafi'is at least three hairs.",
+    ],
+    see: [{ title: 'Hajj', go: '/guide/hajj' }, { title: 'On a journey', go: '/guide/travel' }, { title: 'Ghusl', go: '/guide/ghusl' }],
+  },
+  {
+    id: 'hajj', title: 'Hajj', about: 'The great pilgrimage, day by day', picture: 'arafah', walk: true,
+    intro: '“Take provisions, and the best provision is taqwa.” Hajj is a duty once in life for every adult Muslim who is healthy enough and can pay for it.', src: 'Quran 2:197 and 3:97, Sahih Muslim 1337',
+    parts: [
+      {
+        title: 'Day by day',
+        intro: 'Most people who come from far away do an Umrah first, take off their ihram, and begin here on 8 Dhul-Hijjah.', src: 'Quran 2:196',
+        steps: [
+          { title: '8 Dhul-Hijjah: Mina', text: "Take a ghusl, put on your ihram where you are staying and say the first words. Go to Mina and pray there from Dhuhr to Fajr, each prayer at its time, with two rak'ahs instead of four. Until the 10th, say often:", picture: 'tents', say: ['hajj', '270'], src: 'Sahih Muslim 1218, Sahih al-Bukhari 1655' },
+          { title: '9 Dhul-Hijjah: Arafah', text: "This is the heart of Hajj. Go there after sunrise. Pray Dhuhr and Asr together, two rak'ahs each. Then ask Allah for all you wish, until the sun has set. Whoever misses Arafah has missed the Hajj. The best words of this day:", picture: 'arafah', say: ['277'], src: 'Sahih Muslim 1218, Jami at-Tirmidhi 889' },
+          { title: 'The night: Muzdalifah', text: 'Go there calmly after sunset. Pray Maghrib and Isha together, sleep, and pray Fajr early. Make dua until it is bright, and leave before the sun rises. The weak, and those who help them, can leave in the night. Pick up small pebbles.', picture: 'night', src: 'Sahih Muslim 1218, Sahih al-Bukhari 1672, 1676 and 1684' },
+          { title: '10 Dhul-Hijjah: the pebbles', text: 'In Mina, go to the last Jamarah, the one closest to Makkah. Throw seven pebbles, one at a time, and say “Allahu akbar” with each. With the first one the talbiyah ends.', picture: 'pebbles', src: 'Sahih al-Bukhari 1685 and 1750, Sahih Muslim 1299' },
+          { title: 'Sacrifice and hair', text: 'Your sacrifice is made, usually through a voucher you bought. Then men shave their head or cut their hair short, and women cut off about a fingertip. Now you can wear your usual clothes. Only intimacy has to wait.', picture: 'scissors', src: 'Quran 2:196, Sahih al-Bukhari 1539 and 1727' },
+          { title: "Tawaf and sa'i", text: "Go to Makkah for the tawaf of Hajj. Pray two rak'ahs, and walk between Safa and Marwah as in the Umrah. After that everything is allowed again. Then go back to Mina.", picture: 'kaaba', src: 'Quran 22:29, Sahih al-Bukhari 1733', rounds: 'tawaf' },
+          { title: '11 to 13 Dhul-Hijjah: Mina', text: 'Spend the nights there. Every day after Dhuhr has begun, throw seven pebbles at each of the three Jamarat, first the small one. After the first and the second, stand aside for a long dua. If you like, leave on the 12th before sunset.', picture: 'pebbles', src: 'Quran 2:203, Sahih al-Bukhari 1746 and 1751' },
+          { title: 'The farewell', text: 'Before you travel home, let a tawaf be the last thing you do in Makkah. A woman who has her period does not need it.', picture: 'kaaba', src: 'Sahih al-Bukhari 1755', rounds: 'tawaf' },
+        ],
+      },
+      {
+        title: 'Good to know',
+        lines: [
+          { title: 'Before you leave home', text: 'Pay what you owe, make peace with people and write your will.', src: 'Sahih al-Bukhari 2449 and 2738' },
+          { title: 'What to leave in ihram', text: 'The same as for Umrah.', go: '/guide/umrah' },
+          { title: 'The 10th in another order', text: 'There is no harm in it.', src: 'Sahih al-Bukhari 1736' },
+          { title: 'No money for a sacrifice', text: 'Fast three days during Hajj, and seven more at home.', src: 'Quran 2:196' },
+          { title: 'Your period', text: 'Do everything the others do, and only wait with the tawaf.', src: 'Sahih al-Bukhari 1650' },
+          { title: 'The reward', text: 'Whoever does it for Allah, without bad words or bad deeds, comes home as if newly born.', src: 'Sahih al-Bukhari 1521' },
+        ],
+      },
+    ],
+    differ: [
+      'There are three ways to do it: first Umrah and then Hajj (tamattu), both in one ihram (qiran), or Hajj alone (ifrad). All three count. With Hajj alone, no sacrifice is due.',
+      'For Hanafis the order on the 10th matters: pebbles, sacrifice, hair.',
+      "At Mina and Arafah, Malikis let every pilgrim pray two rak'ahs instead of four. The other schools say this is only for travellers.",
+    ],
+    see: [{ title: 'Umrah', go: '/guide/umrah' }, { title: 'On a journey', go: '/guide/travel' }, { title: 'Eid', go: '/guide/eid' }, { title: 'When are the days of Hajj?', go: '/calendar' }],
+  },
+  {
     id: 'basics', title: 'The basics', about: 'New to Islam? Start here', picture: 'intention',
     intro: 'Islam means giving yourself to Allah. It stands on five things to do and six things to believe.',
     parts: [
@@ -576,7 +666,7 @@ export const GUIDES: Guide[] = [
           { title: 'Prayer', text: 'Five times a day.', go: '/guide/prayer' },
           { title: 'Zakat', text: 'Those who have enough give a fortieth of their savings each year.', go: '/zakat' },
           { title: 'Fasting', text: 'In the month of Ramadan.', go: '/guide/fasting' },
-          { title: 'Hajj', text: 'The journey to Makkah, once in your life if you are able to.', src: 'Quran 3:97' },
+          { title: 'Hajj', text: 'The journey to Makkah, once in your life if you are able to.', src: 'Quran 3:97', go: '/guide/hajj' },
         ],
       },
       {
@@ -597,7 +687,7 @@ export const GUIDES: Guide[] = [
           { title: 'Learn Al-Fatihah, one ayah at a time', go: '/reader?s=1&a=1' },
           { title: 'Practise the prayer', text: 'On the screen first, then for real, and it does not have to be perfect.', go: '/guide/walk?what=prayer' },
           { title: 'Go step by step', text: 'This religion is easy, and Allah loves small deeds that are done regularly.', src: 'Sahih al-Bukhari 39 and 6464' },
-          { title: 'Find people', text: 'Visit a mosque near you. Learning together is easier.' },
+          { title: 'Find people', text: 'Visit a mosque near you. Learning together is easier.', go: 'maps:mosque' },
         ],
       },
     ],
@@ -608,10 +698,10 @@ export const guideById = (id: string) => GUIDES.find((g) => g.id === id);
 /** The steps that can be followed one at a time. */
 export const stepsOfGuide = (g: Guide): Step[] => g.parts.flatMap((p) => p.steps ?? []);
 
-/** How the first page of the guide is laid out. */
+/** How the first page of the guide is laid out. The basics are above all shelves. */
 export const SHELVES: { title: string; ids: GuideId[] }[] = [
   { title: 'Getting ready', ids: ['wudu', 'ghusl', 'tayammum'] },
   { title: 'The five prayers', ids: ['prayer', 'rakahs', 'mistakes', 'travel', 'ill', 'voluntary'] },
   { title: 'Other prayers', ids: ['jumuah', 'eid', 'janazah'] },
-  { title: 'More', ids: ['fasting', 'basics'] },
+  { title: 'Fasting and pilgrimage', ids: ['fasting', 'umrah', 'hajj'] },
 ];

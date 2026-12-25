@@ -1,8 +1,8 @@
 // The drawings of the guide, as plain shapes. A window is 200 wide and 232 high, the floor is at 196.
 // People have no faces. The prayer is seen from the side that shows each position best.
 
-/** robe: clothes. skin: head, hands, feet. cap and scarf: on the head. mark: what a step is about. gap: the wall behind. */
-export type Tone = 'robe' | 'skin' | 'cap' | 'scarf' | 'hair' | 'mark' | 'gap' | 'water';
+/** robe: clothes. skin: head, hands, feet. cap and scarf: on the head. mark: what a step is about. gap: the wall behind. cloth: the cover of the Kaaba. */
+export type Tone = 'robe' | 'skin' | 'cap' | 'scarf' | 'hair' | 'mark' | 'gap' | 'water' | 'cloth';
 export type Shape = {
   d: string;
   tone: Tone;
@@ -61,6 +61,23 @@ const asking = (woman?: boolean) =>
     fill(oval(91, 117, 5.5, 9.5), 'skin', [38, 91, 117]), fill(oval(109, 117, 5.5, 9.5), 'skin', [-38, 109, 117]),
   ]);
 
+/** Two plain cloths and nothing on the head. The right shoulder is bare for the tawaf. Women wear what they always wear. */
+const ihram = (woman?: boolean): Shape[] =>
+  woman
+    ? stand(true)
+    : [
+        fill(oval(86, 193.5, 10, 4.5), 'skin'), fill(oval(114, 193.5, 10, 4.5), 'skin'),
+        fill('M93 74H107V90Q100 95 93 90Z', 'skin'),
+        fill('M91 84C80 86 72 91 70 102L67 142H133L130 102C128 91 120 86 109 84Q100 91 91 84Z', 'skin'),
+        fill('M67 136L64 187Q64 192 69 192H131Q136 192 136 187L133 136Z', 'robe'),
+        line('M108 146C106 162 104 176 105 192', 2.2, 'gap'),
+        fill('M68 128C84 122 104 106 110 84C121 86 128 91 130 102L133.4 146C112 152 88 148 67 144Z', 'robe'),
+        line('M68 134C88 130 110 116 122 96', 2, 'gap'), line('M67.5 143.5C88 149 112 152 133 146.5', 2.2, 'gap'),
+        fill(oval(63, 155, 5.5, 8), 'skin'), { d: 'M74 112C69 124 65 136 64 150', w: 18, tone: 'gap', flat: true }, line('M77 99C70 116 65 132 64 148', 13, 'skin'),
+        fill(oval(137, 155, 5.5, 8), 'skin'), ...sleeve('M123 99C130 116 135 132 136 144', 'M126 112C131 124 135 136 136 149', 14),
+        fill(oval(100, 65, 15, 16.5), 'skin'), fill('M83.5 65C81 40 119 40 116.5 65Q113 55 100 55Q87 55 83.5 65Z', 'hair'),
+      ];
+
 // ------------------------------------------------------------ From the side, facing right
 /** `lean` is how far the head is turned: 0 is upright, 90 looks at the floor. */
 const head = (x: number, y: number, lean: number, woman?: boolean): Shape[] =>
@@ -115,7 +132,7 @@ const salam = (side: 1 | -1, woman?: boolean): Shape[] => {
 };
 
 export const POSES = {
-  stand, takbir, folded, asking, ruku, sujud, sitting, pointing,
+  stand, takbir, folded, asking, ruku, sujud, sitting, pointing, ihram,
   'salam-right': (woman?: boolean) => salam(1, woman),
   'salam-left': (woman?: boolean) => salam(-1, woman),
 } as const;
@@ -165,7 +182,77 @@ const hands = (tone: Tone): Shape[] => [
   { d: 'M62 240V186', w: 46, tone: 'robe', flat: true }, { d: 'M138 240V186', w: 46, tone: 'robe', flat: true },
 ];
 
+// ------------------------------------------------------------ Makkah
+const dots = (tone: Tone, r: number, ...at: [x: number, y: number][]): Shape[] => at.map(([x, y]) => fill(oval(x, y, r), tone));
+const SKY = dots('scarf', 1.7, [48, 92], [78, 62], [126, 58], [150, 104], [60, 126], [112, 88], [164, 136], [36, 142]);
+/** A crescent, open to the left. */
+const crescent = (x: number, y: number, r: number): Shape => fill(`M${n(x - r * 0.5)} ${n(y - r * 0.87)}A${r} ${r} 0 1 1 ${n(x - r * 0.5)} ${n(y + r * 0.87)}A${n(r * 1.02)} ${n(r * 1.02)} 0 0 0 ${n(x - r * 0.5)} ${n(y - r * 0.87)}Z`, 'mark');
+const tent = (x: number, y: number, s = 1, side: Tone = 'skin'): Shape[] => [
+  fill(`M${n(x - 26 * s)} ${y}V${n(y + 24 * s)}H${n(x + 26 * s)}V${y}Z`, side),
+  fill(`M${x} ${n(y - 36 * s)}C${n(x + 5 * s)} ${n(y - 16 * s)} ${n(x + 16 * s)} ${n(y - 5 * s)} ${n(x + 30 * s)} ${y}Q${x} ${n(y + 7 * s)} ${n(x - 30 * s)} ${y}C${n(x - 16 * s)} ${n(y - 5 * s)} ${n(x - 5 * s)} ${n(y - 16 * s)} ${x} ${n(y - 36 * s)}Z`, 'robe'),
+  fill(`M${n(x - 7 * s)} ${n(y + 24 * s)}V${n(y + 11 * s)}Q${x} ${n(y + 3 * s)} ${n(x + 7 * s)} ${n(y + 11 * s)}V${n(y + 24 * s)}Z`, 'gap'),
+];
+/** Someone standing in dua, seen from behind and from afar. */
+const pilgrim = (x: number, y: number, s = 1): Shape[] => [
+  line(`M${n(x - 6 * s)} ${n(y - 19 * s)}L${n(x - 12 * s)} ${n(y - 31 * s)}`, n(4.4 * s), 'skin'), line(`M${n(x + 6 * s)} ${n(y - 19 * s)}L${n(x + 12 * s)} ${n(y - 31 * s)}`, n(4.4 * s), 'skin'),
+  fill(`M${n(x - 9 * s)} ${y}C${n(x - 10 * s)} ${n(y - 14 * s)} ${n(x - 9 * s)} ${n(y - 24 * s)} ${x} ${n(y - 24 * s)}C${n(x + 9 * s)} ${n(y - 24 * s)} ${n(x + 10 * s)} ${n(y - 14 * s)} ${n(x + 9 * s)} ${y}Z`, 'robe'),
+  fill(oval(x, y - 30 * s, 5.4 * s, 6 * s), 'skin'),
+];
+
 export const PARTS = {
+  // The corner with the Black Stone is in front, the wall with the door on the right. People walk to the right, with the Kaaba on their left.
+  kaaba: () => [
+    fill('M-4 240V170C46 156 154 156 204 170V240Z', 'skin'),
+    fill('M36 84L90 72V178L36 164Z', 'cloth'), fill('M90 72L160 85V163L90 178Z', 'cloth'),
+    fill('M36 101L90 93.5V104L36 110Z', 'mark'), fill('M90 93.5L160 102V110L90 104Z', 'mark'),
+    fill('M100 121L113 121.5V157.5L100 160Z', 'mark'),
+    line('M90 72V178', 1.4, 'gap'), fill(oval(90, 157, 3.6, 5), 'robe'),
+    line('M22 186C52 212 136 214 172 190', 4.5, 'gap'), line('M157.5 187.5L173.5 189L170 204.5', 4.5, 'gap'),
+  ],
+  // Safa on the left, Marwah on the right, and someone on the way.
+  hills: () => [
+    fill('M-4 240V146C8 124 24 112 40 118C54 122 58 140 66 156C70 166 74 178 80 196V240Z', 'hair'), fill('M204 240V152C194 132 180 122 166 128C152 134 146 150 138 166C132 178 126 186 120 196V240Z', 'hair'),
+    fill('M-4 240V178C10 164 26 158 36 166C46 174 50 186 56 194H146C152 186 158 176 168 170C178 164 192 170 204 182V240Z', 'skin'),
+    line('M58 92C78 74 122 74 142 92', 4.5, 'mark'), line('M127 90.5L143 93L142 77', 4.5, 'mark'),
+    line('M142 124C122 140 78 140 58 124', 4.5, 'mark'), line('M73 125.5L57 123L58 139', 4.5, 'mark'),
+    line('M97 208L93 214M104 208L109 213', 5, 'hair'), fill('M91 210C89 194 91 179 100 179C109 179 111 194 109 210Z', 'robe'), fill(oval(101, 171, 6.4, 7), 'hair'),
+  ],
+  // Mina, the city of white tents.
+  tents: () => [
+    fill('M-4 240V140C30 112 60 108 92 128C122 104 160 104 204 134V240Z', 'hair'), fill(oval(148, 74, 13), 'mark'),
+    ...tent(66, 142, 0.72), ...tent(134, 142, 0.72), ...tent(100, 160, 0.86), ...tent(28, 164, 0.86), ...tent(172, 164, 0.86),
+    fill('M-4 240V188H204V240Z', 'skin'), ...tent(60, 184, 1.1, 'scarf'), ...tent(140, 184, 1.1, 'scarf'),
+  ],
+  // The hill of Arafah with its white pillar, in the last light.
+  arafah: () => [
+    fill(oval(58, 118, 17), 'mark'),
+    fill('M-4 240V172C24 164 46 150 66 124C80 106 96 98 112 100C132 102 142 122 156 140C170 156 186 164 204 168V240Z', 'hair'),
+    fill('M107 100V66Q107 62 111 62Q115 62 115 66V100Z', 'robe'),
+    fill('M-4 240V188C60 176 140 176 204 188V240Z', 'skin'),
+    ...pilgrim(74, 172, 0.72), ...pilgrim(132, 172, 0.72), ...pilgrim(38, 204, 1.05), ...pilgrim(100, 206, 1.2), ...pilgrim(162, 204, 1.05),
+  ],
+  // The night in Muzdalifah, under the open sky, where the pebbles are picked up.
+  night: () => [
+    ...SKY, crescent(104, 78, 17),
+    fill('M-4 240V158C30 138 62 142 92 156C126 138 166 136 204 156V240Z', 'hair'), fill('M-4 240V186C60 174 140 174 204 186V240Z', 'skin'),
+    ...[[52, 200, 7], [74, 192, 5], [92, 205, 7.5], [112, 194, 5.5], [130, 206, 7], [150, 195, 5], [100, 218, 6]].map(([x, y, r]) => fill(oval(x, y, r, r * 0.72), 'robe')),
+  ],
+  // Seven pebbles on their way to the Jamarah, a long wall seen from its narrow side.
+  pebbles: () => [
+    fill('M-4 240V196H204V240Z', 'hair'),
+    fill('M124 200V78C124 60 132 48 143 48C154 48 162 60 162 78V200Z', 'robe'), fill('M143 48C154 48 162 60 162 78V200H146V78C146 62 145 52 143 48Z', 'skin'),
+    fill('M112 206C112 194 174 194 174 206V216H112Z', 'robe'),
+    ...dots('mark', 4, [66, 113], [73, 102], [81, 93.5], [90, 87.5], [99, 84.5], [108, 84.5], [117, 87]),
+    line('M22 196L40 162', 25, 'robe'), line('M40 162L45 152', 17, 'skin'), ...hand(45, 152, 24, 1, 'skin', 0.8),
+  ],
+  scissors: () => [
+    line('M84 26C88 42 80 56 87 74M95 22C99 40 91 56 96 82M106 22C109 40 102 58 105 82M117 26C120 42 112 58 114 74', 4.5, 'mark'),
+    line('M50 118L58 130M40 146L52 150M150 116L143 130M160 146L148 151', 4.5, 'mark'),
+    line('M93 130L78 158', 9, 'skin'), line('M107 130L122 158', 9, 'skin'),
+    line(oval(70, 173, 15), 8, 'skin'), line(oval(130, 173, 15), 8, 'skin'),
+    fill('M94 134L66 58Q65 46 72 52L108 126Z', 'robe'), fill('M106 134L134 58Q135 46 128 52L92 126Z', 'robe'),
+    ...dots('gap', 3.4, [100, 121]),
+  ],
   intention: () => [fill('M100 172C66 146 52 125 52 104C52 87 64 77 78 77C88 77 96 83 100 91C104 83 112 77 122 77C136 77 148 87 148 104C148 125 134 146 100 172Z', 'mark')],
   hands: () => [...hands('mark'), drop(100, 74, 1.3), drop(28, 112), drop(172, 112), drop(100, 116)],
   mouth: () => [...faceOn('mouth'), drop(76, 170), drop(126, 172, 1.2), drop(152, 150)],

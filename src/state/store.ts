@@ -7,6 +7,7 @@ import type { Ayah, Plan } from '../lib/quran.ts';
 import { hijriAdjustFor } from '../lib/hijri.ts';
 import { defaultCalc, type Calc, type Jamaah, type Names, type Place, type Prayer } from '../lib/prayer.ts';
 import { defaultReminders, type Quiet, type Reminder } from '../lib/reminders.ts';
+import type { Rounds } from '../lib/rounds.ts';
 import type { WidgetLook } from '../lib/widget.ts';
 import { noWealth, type Wealth } from '../lib/zakat.ts';
 
@@ -102,6 +103,10 @@ export type State = {
   log: Record<string, Partial<Record<Prayer, Mark>>>;
   /** Voluntary prayers the user ticked, per date. */
   sunnah: Record<string, string[]>;
+  /** When each of the seven rounds in Makkah was finished. */
+  rounds: Record<Rounds, number[]>;
+  /** How far an Umrah or a Hajj has been followed step by step, and when. */
+  walked: Partial<Record<'umrah' | 'hajj', { step: number; at: number }>>;
   hadith: { saved: number[]; arabic: boolean };
   names99: { saved: number[]; known: number[] };
   /** Dates on which the user did not pray for a good reason, such as a period. */
@@ -155,6 +160,8 @@ export const initialState = (): State => ({
   pausedUntil: null,
   log: {},
   sunnah: {},
+  rounds: { tawaf: [], sai: [] },
+  walked: {},
   hadith: { saved: [], arabic: true },
   names99: { saved: [], known: [] },
   rest: {},

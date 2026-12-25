@@ -4,15 +4,19 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { t } from '../i18n';
 import type { Guide, Line, Part, Step } from '../lib/guide.ts';
+import { findNearby } from '../native/maps';
+import { roundsNow, SEVEN, type Rounds } from '../lib/rounds.ts';
+import { nowMs } from '../state/clock';
 import { wordsOf } from '../state/guide';
 import { patch, useApp } from '../state/store';
 import { F, useTheme } from '../theme';
 import { DuaText, isShort } from './dua';
 import { Figure } from './Figure';
 import { Icon } from './Icon';
-import { Press, Row, Section, Sheet, Txt } from './ui';
+import { Btn, Press, Row, Section, Sheet, Txt } from './ui';
 
-export const open = (path: string) => router.push(path as '/');
+/** Opens a page of the app. "maps:mosque" asks the phone's maps app for mosques nearby. */
+export const open = (path: string) => (path.startsWith('maps:') ? void findNearby(path.slice(5)) : router.push(path as '/'));
 
 /** Where something comes from. */
 export function Source({ children, center }: { children?: string; center?: boolean }) {
@@ -48,6 +52,13 @@ export function PersonSwitch() {
   );
 }
 
+/** Opens the page that counts the seven rounds. */
+export function CountRounds({ of }: { of: Rounds }) {
+  const n = useApp((s) => roundsNow(s.rounds[of], nowMs()).length);
+  const title = n && n < SEVEN ? t('Go on counting, {n} of {all}', { n, all: SEVEN }) : t('Count the seven rounds');
+  return <Btn kind="soft" icon={of === 'tawaf' ? 'arrow-counter-clockwise' : 'repeat'} title={title} onPress={() => open(`/guide/rounds?of=${of}`)} />;
+}
+
 function StepCard({ step, n }: { step: Step; n: number }) {
   return (
     <View style={{ gap: 14 }}>
@@ -60,6 +71,7 @@ function StepCard({ step, n }: { step: Step; n: number }) {
         </View>
       </View>
       <Say ids={step.say} side />
+      {step.rounds && <CountRounds of={step.rounds} />}
     </View>
   );
 }

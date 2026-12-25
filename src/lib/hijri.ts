@@ -38,16 +38,17 @@ export const nextHijriMonth = (y: number, m: number, by: number) => {
   return { y: Math.floor(i / 12), m: (i % 12) + 1 };
 };
 
-export type KeyDay = { m: number; d: number; name: string; about: string; to?: number };
+export type KeyDay = { m: number; d: number; name: string; about: string; to?: number; /** A page of the guide about it. */ more?: [title: string, go: string] };
 export const KEY_DAYS: KeyDay[] = [
   { m: 1, d: 1, name: 'Islamic new year', about: 'The first day of Muharram, one of the four sacred months.' },
   { m: 1, d: 10, name: 'Ashura', about: 'Fasting this day is recommended, together with the 9th. It wipes out the minor sins of the year before (Sahih Muslim 1162).' },
-  { m: 9, d: 1, name: 'Ramadan begins', about: 'The month of fasting, in which the Quran was sent down (Quran 2:185).' },
+  { m: 9, d: 1, name: 'Ramadan begins', about: 'The month of fasting, in which the Quran was sent down (Quran 2:185).', more: ['How to fast', '/guide/fasting'] },
   { m: 9, d: 21, to: 29, name: 'Last ten nights', about: 'Look for Laylat al-Qadr in the odd nights of the last ten (Sahih al-Bukhari 2017).' },
-  { m: 10, d: 1, name: 'Eid al-Fitr', about: 'The feast after Ramadan. Fasting is not allowed today, and Zakat al-Fitr is given before the prayer.' },
+  { m: 10, d: 1, name: 'Eid al-Fitr', about: 'The feast after Ramadan. Fasting is not allowed today, and Zakat al-Fitr is given before the prayer.', more: ['The Eid prayer', '/guide/eid'] },
   { m: 12, d: 1, to: 9, name: 'First ten days of Dhul-Hijjah', about: 'No days are better for good deeds than these (Sahih al-Bukhari 969).' },
+  { m: 12, d: 8, to: 13, name: 'Days of Hajj', about: 'The pilgrims go to Mina, Arafah and Muzdalifah, and back to Makkah.', more: ['Hajj, day by day', '/guide/hajj'] },
   { m: 12, d: 9, name: 'Day of Arafah', about: 'Fasting is recommended for those not on Hajj. It wipes out the minor sins of two years (Sahih Muslim 1162).' },
-  { m: 12, d: 10, name: 'Eid al-Adha', about: 'The feast of sacrifice. Fasting is not allowed today.' },
+  { m: 12, d: 10, name: 'Eid al-Adha', about: 'The feast of sacrifice. Fasting is not allowed today.', more: ['The Eid prayer', '/guide/eid'] },
   { m: 12, d: 11, to: 13, name: 'Days of Tashriq', about: 'Days of eating, drinking and remembering Allah (Sahih Muslim 1141). Fasting is not allowed.' },
 ];
 

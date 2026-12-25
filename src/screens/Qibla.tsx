@@ -13,6 +13,7 @@ import { sunAt, sunOverBearing } from '../lib/sky.ts';
 import { clockText } from '../lib/time.ts';
 import { knock } from '../native/haptics';
 import { compassNeedsPlace, watchHeading, type Heading, type NoHeading } from '../native/heading';
+import { findNearby } from '../native/maps';
 import { useSize } from '../native/size';
 import { nowMs, use24, useNow, type Now } from '../state/clock';
 import { F, useTheme } from '../theme';
@@ -105,6 +106,7 @@ function Finder({ now, root }: { now: Now; root?: boolean }) {
       <WithTheSun now={now} bearing={bearing} />
       <Section title={t('Good to know')}>
         <Row first icon="map-pin" title={t('Your place is {name}', { name: now.place.name })} hint={now.place.gps ? t('Found by GPS') : t('For the exact direction, use your GPS location')} onPress={() => router.push('/place')} />
+        <Row icon="mosque" title={t('Mosques nearby')} hint={t('Opens your maps app')} onPress={() => void findNearby('mosque')} />
         <Txt kind="small" style={{ marginTop: 8 }}>{t('Facing the general direction of the Kaaba is enough when you cannot find the exact line. A small difference does not spoil your prayer.')}</Txt>
       </Section>
     </Page>

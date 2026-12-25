@@ -1,31 +1,34 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DayWindow } from '../../components/Arch';
 import { DuaLook } from '../../components/dua';
 import { Figure } from '../../components/Figure';
-import { PersonSwitch, Say, Source } from '../../components/guide';
+import { CountRounds, PersonSwitch, Say, Source } from '../../components/guide';
 import { StatusInk } from '../../components/StatusInk';
 import { Move, Turning, useArrowKeys } from '../../components/turning';
 import { Btn, goBack, IconBtn, Note, Page, Progress, Row, Section, Sheet, Txt } from '../../components/ui';
 import { RakahWindows } from '../../components/Rakahs';
 import { count, t } from '../../i18n';
+import { POSES } from '../../lib/figures.ts';
 import { ALOUD, FARD, guideById, movesOf, stepsOfGuide, type Move as OneMove, type Step } from '../../lib/guide.ts';
 import { PRAYERS, type Prayer } from '../../lib/prayer.ts';
 import { useAwake } from '../../native/awake';
 import { useSize } from '../../native/size';
 import { useNames } from '../../state/clock';
+import { keepStep, stepOf } from '../../state/guide';
+import { get } from '../../state/store';
 import { F, useTheme } from '../../theme';
 
 type Chosen = { title: string; rakahs: number; aloud: boolean };
 
 /** Something from the guide, one step at a time on the whole screen. A prayer is chosen first. */
 export default function Walk() {
-  const { what } = useLocalSearchParams<{ what?: string }>();
+  const { what, at } = useLocalSearchParams<{ what?: string; at?: string }>();
   const [chosen, setChosen] = useState<Chosen | null>(null);
   const g = guideById(what ?? '');
-  if (g?.walk && g.id !== 'prayer') return <Steps key={g.id} title={t(g.title)} steps={stepsOfGuide(g)} />;
+  if (g?.walk && g.id !== 'prayer') return <Steps key={`${g.id} ${at}`} id={g.id} at={at === undefined ? undefined : Number(at) || 0} title={t(g.title)} steps={stepsOfGuide(g)} />;
   if (!chosen) return <Choose onChoose={setChosen} />;
   return <Steps key={chosen.title} title={chosen.title} steps={movesOf(chosen.rakahs, chosen.aloud)} rakahs={chosen.rakahs} onOther={() => setChosen(null)} />;
 }
@@ -47,17 +50,19 @@ function Choose({ onChoose }: { onChoose: (c: Chosen) => void }) {
 
 const isMove = (s: Step): s is OneMove => 'rakah' in s;
 
-function Steps({ title, steps, rakahs, onOther }: { title: string; steps: Step[]; rakahs?: number; onOther?: () => void }) {
+function Steps({ id = '', at, title, steps, rakahs, onOther }: { id?: string; /** The step to begin with. */ at?: number; title: string; steps: Step[]; rakahs?: number; onOther?: () => void }) {
   useAwake();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const { height } = useSize();
-  const [i, setI] = useState(0);
+  const [i, setI] = useState(() => Math.min(steps.length - 1, Math.max(0, at ?? stepOf(get(), id))));
   const [look, setLook] = useState(false);
   const s = steps[i] as Step | undefined;
+  // An Umrah takes hours. Whoever opens the app again goes on where they were.
+  useEffect(() => keepStep(id, i === steps.length ? 0 : i), [id, i, steps.length]);
   const go = useCallback((by: number) => setI((x) => Math.min(steps.length, Math.max(0, x + by))), [steps.length]);
   useArrowKeys(go);
-  const people = steps.some((x) => isMove(x)) || steps[0].picture === 'takbir';
+  const people = steps.some((x) => x.picture in POSES && x.picture !== 'asking');
   const back = () => (i === 0 || !s ? goBack() : go(-1));
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
@@ -85,6 +90,7 @@ function Steps({ title, steps, rakahs, onOther }: { title: string; steps: Step[]
               <Txt center style={{ marginTop: 6, maxWidth: 420 }}>{t(s.text)}</Txt>
             </View>
             {s.say && <View style={{ marginTop: 18 }}><Say ids={s.say} /></View>}
+            {s.rounds && <View style={{ marginTop: 18 }}><CountRounds of={s.rounds} /></View>}
             <View style={{ marginTop: 14 }}><Source center>{s.src}</Source></View>
           </Turning>
           <View style={[styles.foot, { borderTopColor: c.line, paddingBottom: insets.bottom + 12 }]}>

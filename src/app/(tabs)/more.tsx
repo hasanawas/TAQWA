@@ -17,7 +17,7 @@ const DOORS: [label: string, icon: IconName, to: string][] = [
   ['Hadith', 'book-open', '/hadith'],
   ['Names of Allah', 'star-and-crescent', '/names'],
   ['Zakat', 'hand-coins', '/zakat'],
-  ['How to', 'steps', '/guide'],
+  ['Guide', 'steps', '/guide'],
 ];
 const SETTINGS: [title: string, hint: string, icon: IconName, to: string][] = [
   ['Reminders', 'What rings, when and how', 'bell', '/reminders'],
