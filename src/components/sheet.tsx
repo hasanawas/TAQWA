@@ -28,15 +28,8 @@ export function SheetHost() {
   return useSheets().map((s) => <View key={s.id} style={StyleSheet.absoluteFill}>{s.node}</View>);
 }
 
-export function Panel({ onClose, title, children }: { onClose: () => void; title: string; children: ReactNode }) {
-  const { c, fs } = useTheme();
-  const insets = useSafeAreaInsets();
-  const still = useReducedMotion();
-  const [height, setHeight] = useState(700);
-  const p = useSharedValue(still ? 1 : 0);
-  useEffect(() => {
-    if (!still) p.value = withTiming(1, { duration: 240, easing: Easing.out(Easing.cubic) });
-  }, [p, still]);
+/** Escape on a computer and the back button on a phone close what is on top. */
+export function useBack(onClose: () => void) {
   useEffect(() => {
     if (Platform.OS === 'web') {
       const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -49,6 +42,18 @@ export function Panel({ onClose, title, children }: { onClose: () => void; title
     });
     return () => back.remove();
   }, [onClose]);
+}
+
+export function Panel({ onClose, title, children }: { onClose: () => void; title: string; children: ReactNode }) {
+  const { c, fs } = useTheme();
+  const insets = useSafeAreaInsets();
+  const still = useReducedMotion();
+  const [height, setHeight] = useState(700);
+  const p = useSharedValue(still ? 1 : 0);
+  useEffect(() => {
+    if (!still) p.value = withTiming(1, { duration: 240, easing: Easing.out(Easing.cubic) });
+  }, [p, still]);
+  useBack(onClose);
   const fade = useAnimatedStyle(() => ({ opacity: p.value }));
   const slide = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - p.value) * 60 }], opacity: p.value }));
   return (

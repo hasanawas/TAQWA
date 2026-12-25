@@ -14,6 +14,7 @@ npm i @shkomaghdid/react-native-prayer-times@1.0.1 imanikurd@1.1.1 --ignore-scri
 - `adhkar-en.json`: `en.json` from github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB (MIT)
 - `hadith/`: `ara-*.min.json` and `eng-*.min.json` for bukhari, muslim, tirmidhi, abudawud and ibnmajah from
   github.com/fawazahmed0/hadith-api (public domain), saved without `.min`
+- `quran-api/`: nine translations (`MORE` in build-data.mjs) from the `editions` of github.com/fawazahmed0/quran-api
 - `hisn-ar.json`: `data/ar.json` from github.com/YousefAsalya/Islamic-Pro-azkar-API (MIT)
 
 The Arabic Quran text comes from QUL (Uthmani, Unicode) and is compared letter by

@@ -1,5 +1,4 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Door } from '../../components/Arch';
@@ -8,10 +7,10 @@ import { StatusInk } from '../../components/StatusInk';
 import { TimeButton } from '../../components/time';
 import { Arabic, Bar, Btn, Choice, Press, Row, Section, Stepper, Toggle, Txt } from '../../components/ui';
 import { t } from '../../i18n';
-import { jamaahAt, PRAYERS, TIMES, type Jamaah, type Prayer, type TimeKey } from '../../lib/prayer.ts';
+import { jamaahAt, TIMES, type Jamaah, type Prayer, type TimeKey } from '../../lib/prayer.ts';
 import { endOf, repeatText, whenText, type Reminder } from '../../lib/reminders.ts';
 import { sunnahOf, sunnahTitle } from '../../lib/sunnah.ts';
-import { clockAt, clockText, inWords, MIN, weekday } from '../../lib/time.ts';
+import { clockAt, clockText, inWords, weekday } from '../../lib/time.ts';
 import { FRIDAY, NAME_PRESETS, use24, useNames, useNow, type Now } from '../../state/clock';
 import { markPrayer } from '../../state/log';
 import { editReminder, patch, set, toggleSunnah, useApp, type Mark } from '../../state/store';

@@ -1,6 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
+import type { Dhikr } from '../lib/dhikr.ts';
+import type { Ayah, Plan } from '../lib/quran.ts';
 import { hijriAdjustFor } from '../lib/hijri.ts';
 import { defaultCalc, type Calc, type Jamaah, type Place, type Prayer, type TimeKey } from '../lib/prayer.ts';
 import { defaultReminders, type Quiet, type Reminder } from '../lib/reminders.ts';
@@ -8,9 +10,7 @@ import { defaultReminders, type Quiet, type Reminder } from '../lib/reminders.ts
 export type Mark = 'done' | 'jamaah' | 'late' | 'missed';
 export type TabId = 'quran' | 'tasbih' | 'duas' | 'qibla' | 'log' | 'reminders' | 'calendar' | 'names' | 'hadith';
 export type TodayId = 'prayers' | 'now' | 'hadith' | 'quran' | 'tasbih' | 'week' | 'name' | 'next';
-export type Dhikr = { id: string; ar: string; tr: string; en: string; target: number; note?: string; own?: boolean };
 export type MyDua = { id: string; title: string; ar: string; text: string };
-export type Ayah = { s: number; a: number };
 
 export type State = {
   v: 1;
@@ -37,11 +37,12 @@ export type State = {
     font: 'amiri' | 'scheherazade';
     arabicSize: number;
     meaningSize: number;
-    last: (Ayah & { page: number; at: number }) | null;
+    /** Where the user is reading, latest first. More than one, so a Friday Al-Kahf does not lose the place in Al-Baqarah. */
+    recent: (Ayah & { page: number; at: number })[];
     bookmarks: (Ayah & { at: number })[];
     /** Pages read on each date, for the reading plan. */
     pages: Record<string, number[]>;
-    plan: { pages: number; from: number; start: string } | null;
+    plan: Plan | null;
   };
   tasbih: {
     current: string;
@@ -109,7 +110,7 @@ export const initialState = (): State => ({
   ],
   quran: {
     language: 'en', arabic: true, meaning: true, transliteration: false, font: 'amiri', arabicSize: 28, meaningSize: 16,
-    last: null, bookmarks: [], pages: {}, plan: null,
+    recent: [], bookmarks: [], pages: {}, plan: null,
   },
   tasbih: { current: 'subhanallah', own: [], targets: {}, hidden: [], count: 0, rounds: 0, totals: {}, step: -1 },
   duas: { favourites: [], hidden: [], mine: [], arabicSize: 26, showMeaning: true, showTransliteration: true, progress: {} },

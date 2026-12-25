@@ -63,9 +63,8 @@ function HowBusy({ now }: { now: Now }) {
   const { c } = useTheme();
   const h24 = use24();
   const s = useApp((x) => x);
-  const deps = [s.reminders, s.remindersOn, s.place, s.calc, s.jamaah, s.names, s.quiet, s.pausedUntil, now.key];
-  const rings = useMemo(() => ringsOn(s, now.day), deps);
-  const next = useMemo(() => comingUp(s, now.ms, 8, 1)[0], [...deps, s.log, now.ms]);
+  const rings = useMemo(() => ringsOn(s, now.day), [s, now.day]);
+  const next = useMemo(() => comingUp(s, now.ms, 8, 1)[0], [s, now.ms]);
   const zone = now.place.tz;
   const minutes = (ms: number) => {
     const x = clockAt(ms, zone);

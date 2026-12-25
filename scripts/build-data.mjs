@@ -85,6 +85,20 @@ for (const l of ['en', 'ur', 'id', 'tr', 'bn', 'fr', 'es', 'ru', 'sv', 'zh', 'tr
   });
   write(`quran/${l}.json`, t);
 }
+// More languages, from github.com/fawazahmed0/quran-api. Marks that point to footnotes are taken out.
+const MORE = {
+  ta: 'tam-abdulhameedbaqa', si: 'sin-wwwislamhouseco', ms: 'msa-abdullahmuhamma', hi: 'hin-maulanaazizulha', ml: 'mal-abdulhameedmada',
+  de: 'deu-frankbubenheima', fa: 'fas-islamhousecompe', ha: 'hau-abubakarmahmood', sw: 'swa-alimuhsinalbarw',
+};
+for (const [l, file] of Object.entries(MORE)) {
+  const t = verses.map((s) => s.map(() => ''));
+  for (const v of JSON.parse(fs.readFileSync(path.join(src, 'quran-api', file + '.json'))).quran) {
+    if (t[v.chapter - 1]?.[v.verse - 1] !== '') throw new Error(`${l} has an unexpected ayah ${v.chapter}:${v.verse}`);
+    t[v.chapter - 1][v.verse - 1] = v.text.replace(/\[\d+\]|\*/g, '').replace(/\s+/g, ' ').trim();
+  }
+  t.forEach((s, i) => s.forEach((a, j) => { if (!a) throw new Error(`${l} is empty at ${i + 1}:${j + 1}`); }));
+  write(`quran/${l}.json`, t);
+}
 const hafs = await import(path.join(src, 'node_modules/quran-meta/dist/hafs.js'));
 const juz = Array.from({ length: 30 }, (_, i) => hafs.findSurahAyahByAyahId(hafs.getJuzMeta(i + 1).firstAyahId));
 if (juz[29].join(':') !== '78:1' || juz[1].join(':') !== '2:142') throw new Error('Unexpected juz table');

@@ -1,5 +1,6 @@
 // The small pieces every screen is made of.
 import { router } from 'expo-router';
+import { setStatusBarHidden } from 'expo-status-bar';
 import { useEffect, useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 import {
   Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
@@ -11,7 +12,7 @@ import { t } from '../i18n';
 import { tap } from '../native/haptics';
 import { F, useTheme } from '../theme';
 import { Icon, type IconName } from './Icon';
-import { Panel, showSheet } from './sheet';
+import { Panel, showSheet, useBack } from './sheet';
 
 type Kind = 'title' | 'heading' | 'strong' | 'text' | 'small' | 'tiny' | 'number';
 const KINDS: Record<Kind, { size: number; line: number; font: string }> = {
@@ -197,9 +198,11 @@ type RowProps = {
   right?: ReactNode;
   first?: boolean;
   danger?: boolean;
+  /** False for something that happens right here and opens nothing. */
+  arrow?: boolean;
 };
 /** One line in a list: a title, maybe an explanation, and something on the right. */
-export function Row({ title, hint, icon, value, onPress, right, first, danger }: RowProps) {
+export function Row({ title, hint, icon, value, onPress, right, first, danger, arrow = true }: RowProps) {
   const { c } = useTheme();
   const body = (
     <>
@@ -213,7 +216,7 @@ export function Row({ title, hint, icon, value, onPress, right, first, danger }:
         {hint ? <Txt kind="small">{hint}</Txt> : null}
       </View>
       {value ? <Txt kind="small" style={{ maxWidth: '45%', textAlign: 'right' }}>{value}</Txt> : null}
-      {onPress && !right ? <Icon name="caret-right" size={16} color={c.faint} /> : null}
+      {onPress && !right && arrow ? <Icon name="caret-right" size={16} color={c.faint} /> : null}
     </>
   );
   const style = [styles.row, !first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line }];
@@ -335,6 +338,21 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
     showSheet(id, open ? <Panel key={id} onClose={onClose} title={title}>{children}</Panel> : null);
   });
   useLayoutEffect(() => () => showSheet(id, null), [id]);
+  return null;
+}
+
+/** Covers the whole screen, with the tab bar and the clock too. */
+export function Cover({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  const id = useId();
+  useBack(onClose);
+  useLayoutEffect(() => showSheet(id, children));
+  useLayoutEffect(() => {
+    setStatusBarHidden(true, 'fade');
+    return () => {
+      showSheet(id, null);
+      setStatusBarHidden(false, 'fade');
+    };
+  }, [id]);
   return null;
 }
 

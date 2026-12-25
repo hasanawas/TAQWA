@@ -1,5 +1,172 @@
-import { Soon } from '../components/Soon';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Svg, { Circle, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
+import { router } from 'expo-router';
+import { archPath } from '../components/Arch';
+import { StatusInk } from '../components/StatusInk';
+import { Btn, Note, Page, Row, Section, Txt } from '../components/ui';
+import { t } from '../i18n';
+import { distanceKm, KAABA, qiblaFrom } from '../lib/prayer.ts';
+import { sunAt, sunOverBearing } from '../lib/sky.ts';
+import { clockText } from '../lib/time.ts';
+import { knock } from '../native/haptics';
+import { compassNeedsTap, watchHeading, type Heading } from '../native/heading';
+import { use24, useNow, type Now } from '../state/clock';
+import { F, useTheme } from '../theme';
+
+const POINTS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+const LETTERS = ['N', 'E', 'S', 'W'];
+const pointOf = (bearing: number) => POINTS[Math.round(bearing / 45) % 8];
+/** From -180 (left) to 180 (right). */
+const turn = (from: number, to: number) => ((to - from + 540) % 360) - 180;
+const NEAR = 4;
 
 export function Qibla({ root }: { root?: boolean }) {
-  return <Soon root={root} title="Qibla" icon="compass" />;
+  const now = useNow();
+  if (!now) {
+    return (
+      <Page root={root} title={t('Qibla')}>
+        <Txt style={{ marginVertical: 16 }}>{t('The direction depends on where you are.')}</Txt>
+        <Btn title={t('Choose my place')} onPress={() => router.push('/place')} />
+      </Page>
+    );
+  }
+  return <Finder now={now} root={root} />;
 }
+
+function Finder({ now, root }: { now: Now; root?: boolean }) {
+  const { c } = useTheme();
+  const { width: screen } = useWindowDimensions();
+  const size = Math.min(Math.min(screen, 402) - 40, 330);
+  const { lat, lon } = now.place;
+  const bearing = useMemo(() => qiblaFrom(lat, lon), [lat, lon]);
+  const km = Math.round(distanceKm(lat, lon, KAABA.lat, KAABA.lon));
+  const [heading, setHeading] = useState<Heading | null>(null);
+  const [state, setState] = useState<'ask' | 'waiting' | 'on' | 'none'>(compassNeedsTap() ? 'ask' : 'waiting');
+
+  useEffect(() => {
+    if (state === 'ask' || state === 'none') return;
+    let stop: (() => void) | undefined;
+    let gone = false;
+    void watchHeading(
+      (h) => { setHeading(h); setState('on'); },
+      () => setState('none'),
+    ).then((s) => { if (gone) s(); else stop = s; });
+    return () => { gone = true; stop?.(); };
+    // Starting again on every new state would drop the first readings.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state === 'ask' || state === 'none']);
+
+  const off = heading ? turn(heading.degrees, bearing) : null;
+  const there = off !== null && Math.abs(off) <= NEAR;
+  const was = useRef(false);
+  useEffect(() => {
+    if (there && !was.current) knock();
+    was.current = there;
+  }, [there]);
+
+  // Turn the short way round, never the long way past north.
+  const still = useReducedMotion();
+  const angle = useSharedValue(0);
+  useEffect(() => {
+    if (!heading) return;
+    const next = angle.value + turn(((angle.value % 360) + 360) % 360, (360 - heading.degrees) % 360);
+    angle.value = still ? next : withTiming(next, { duration: 120 });
+  }, [heading, still, angle]);
+  const dial = useAnimatedStyle(() => ({ transform: [{ rotate: `${angle.value}deg` }] }));
+
+  return (
+    <Page root={root} title={t('Qibla')}>
+      <StatusInk />
+      <View style={[styles.wall, { backgroundColor: c.wall }]}>
+        <View style={{ width: size, height: size + 34, alignItems: 'center' }}>
+          {/* The niche of a mosque wall. It lights up when the phone faces the Kaaba. */}
+          <Svg width={54} height={66} style={{ marginBottom: -38, zIndex: 1 }} aria-hidden>
+            <Path d={archPath(50, 62, 2, 2)} fill={there ? '#D6B56D' : '#0B6B50'} stroke={there ? '#D6B56D' : '#A7C4AE'} strokeOpacity={0.8} strokeWidth={1.6} />
+          </Svg>
+          <Animated.View style={[{ width: size, height: size }, dial]}>
+            <Dial size={size} bearing={bearing} there={there} />
+          </Animated.View>
+        </View>
+        <View style={{ alignItems: 'center', gap: 2, minHeight: 62 }} accessibilityLiveRegion="polite">
+          <Txt kind="title" center size={25} color={there ? c.gold : c.onWall}>
+            {there ? t('You are facing the Qibla') : off !== null ? (off > 0 ? t('Turn right {n}°', { n: Math.round(off) }) : t('Turn left {n}°', { n: Math.round(-off) })) : `${Math.round(bearing)}° ${t(pointOf(bearing))}`}
+          </Txt>
+          <Txt kind="small" center color={c.onWallSoft}>
+            {off === null ? t('from north, seen from {place}', { place: now.place.name }) : t('{n}° from north, {km} km to Makkah', { n: Math.round(bearing), km: km.toLocaleString('en') })}
+          </Txt>
+        </View>
+        {state === 'ask' && <Btn title={t('Turn on the compass')} kind="gold" icon="compass" onPress={() => setState('waiting')} style={{ marginTop: 10 }} />}
+      </View>
+
+      {heading && heading.accuracy <= 1 && <Note icon="infinity">{t('The compass is not sure. Move your phone in a figure of eight, away from metal and magnets.')}</Note>}
+      {state === 'none' && <Note icon="compass">{t('There is no compass here. On a phone the circle turns with you. Until then, use a compass, a map or the sun.')}</Note>}
+      {state === 'on' && heading && !heading.trueNorth && <Note>{t('Your phone points to magnetic north, which can be some degrees away from true north. Check once with the sun.')}</Note>}
+
+      <WithTheSun now={now} bearing={bearing} />
+      <Section title={t('Good to know')}>
+        <Row first icon="map-pin" title={t('Your place is {name}', { name: now.place.name })} hint={now.place.gps ? t('Found by GPS') : t('For the exact direction, use your GPS location')} onPress={() => router.push('/place')} />
+        <Txt kind="small" style={{ marginTop: 8 }}>{t('Facing the general direction of the Kaaba is enough when you cannot find the exact line. A small difference does not spoil your prayer.')}</Txt>
+      </Section>
+    </Page>
+  );
+}
+
+/** A dial with north at the top. The Kaaba sits on the rim where the Qibla is. */
+function Dial({ size, bearing, there }: { size: number; bearing: number; there: boolean }) {
+  const on = (deg: number, r: number) => [150 + r * Math.sin((deg * Math.PI) / 180), 150 - r * Math.cos((deg * Math.PI) / 180)];
+  const [kx, ky] = on(bearing, 100);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 300 300" aria-hidden>
+      <Circle cx={150} cy={150} r={138} fill="#0B6B50" fillOpacity={0.35} stroke="#A7C4AE" strokeOpacity={0.45} strokeWidth={1.5} />
+      {Array.from({ length: 72 }, (_, i) => {
+        const deg = i * 5;
+        const main = deg % 30 === 0;
+        const [x1, y1] = on(deg, 134);
+        const [x2, y2] = on(deg, main ? 124 : 129);
+        return <Line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#A7C4AE" strokeOpacity={main ? 0.9 : 0.4} strokeWidth={main ? 2 : 1.2} />;
+      })}
+      {LETTERS.map((l, i) => {
+        const [x, y] = on(i * 90, 108);
+        const near = Math.abs(turn(i * 90, bearing)) < 14;
+        return near ? null : <SvgText key={l} x={x} y={y + 6} textAnchor="middle" fontFamily={F.title} fontSize={17} fill={l === 'N' ? '#FAF8F0' : '#A7C4AE'}>{l}</SvgText>;
+      })}
+      <Line x1={150} y1={150} x2={on(bearing, 78)[0]} y2={on(bearing, 78)[1]} stroke="#D6B56D" strokeWidth={3} strokeLinecap="round" />
+      <Circle cx={150} cy={150} r={6} fill="#D6B56D" />
+      <G transform={`rotate(${bearing} ${kx} ${ky})`}>
+        {there && <Circle cx={kx} cy={ky} r={25} fill="#D6B56D" fillOpacity={0.22} />}
+        <Rect x={kx - 14} y={ky - 14} width={28} height={28} rx={3} fill="#202B26" stroke="#D6B56D" strokeWidth={1.6} />
+        <Rect x={kx - 14} y={ky - 7} width={28} height={4.6} fill="#D6B56D" />
+      </G>
+    </Svg>
+  );
+}
+
+/** Works everywhere and needs no compass: at one moment of the day the sun stands exactly over the Qibla. */
+function WithTheSun({ now, bearing }: { now: Now; bearing: number }) {
+  const h24 = use24();
+  const { lat, lon, tz } = now.place;
+  const show = (ms: number) => clockText(ms, tz, h24).join(' ').trim();
+  const at = useMemo(() => sunOverBearing(now.today.sunrise + 10 * 60_000, now.today.maghrib - 5 * 60_000, lat, lon, bearing), [now.today, lat, lon, bearing]);
+  const behind = useMemo(() => sunOverBearing(now.today.sunrise + 10 * 60_000, now.today.maghrib - 5 * 60_000, lat, lon, (bearing + 180) % 360), [now.today, lat, lon, bearing]);
+  const sun = sunAt(now.ms, lat, lon);
+  const up = sun.altitude > 4 && sun.altitude < 75;
+  const by = Math.round(turn(sun.azimuth, bearing));
+  return (
+    <Section title={t('Check with the sun')}>
+      {at !== null ? (
+        <Row first icon="sun" title={t('At {time} face the sun', { time: show(at) })} hint={t('At that moment today the sun stands over the Qibla. Do not look straight at it: turn until your shadow falls behind you.')} />
+      ) : behind !== null ? (
+        <Row first icon="sun" title={t('At {time} follow your shadow', { time: show(behind) })} hint={t('At that moment today your shadow points to the Qibla.')} />
+      ) : (
+        <Txt kind="small">{t('Today the sun does not stand over the Qibla from here. Use the line below while the sun is out.')}</Txt>
+      )}
+      {up && <Row icon="sun-dim" title={Math.abs(by) < 4 ? t('Right now the sun is over the Qibla') : by > 0 ? t('Now: {n}° to the right of the sun', { n: by }) : t('Now: {n}° to the left of the sun', { n: -by })} hint={t('Face the sun with your eyes down, then turn that far. A fist at arm’s length is about 10°.')} />}
+    </Section>
+  );
+}
+
+const styles = StyleSheet.create({
+  wall: { borderRadius: 24, alignItems: 'center', paddingTop: 16, paddingBottom: 18, paddingHorizontal: 14, marginTop: 8, overflow: 'hidden' },
+});

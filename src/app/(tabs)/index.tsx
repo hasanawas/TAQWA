@@ -9,7 +9,6 @@ import { StatusInk } from '../../components/StatusInk';
 import { Arabic, Btn, Press, Progress, Row, Section, Txt } from '../../components/ui';
 import { count, t } from '../../i18n';
 import NAMES from '../../data/names.json';
-import SURAHS from '../../data/quran/surahs.json';
 import { fromHijri, HIJRI_MONTHS, KEY_DAYS } from '../../lib/hijri.ts';
 import { jamaahAt, PRAYERS, TIMES, type Prayer, type TimeKey } from '../../lib/prayer.ts';
 import { addDays, clockText, dayKey, daysBetween, MONTHS, weekday, WEEKDAYS } from '../../lib/time.ts';
@@ -17,7 +16,8 @@ import { rightNow } from '../../state/right-now';
 import { FRIDAY, use24, useNames, useNow, type Now } from '../../state/clock';
 import { hadithOn, hadithSource, nameOn } from '../../state/daily';
 import { markPrayer } from '../../state/log';
-import { get, hijriAdjust, set, useApp, type TodayId } from '../../state/store';
+import { pageAt, surahs, whereToRead } from '../../state/quran';
+import { hijriAdjust, set, useApp, type TodayId } from '../../state/store';
 import { F, useTheme } from '../../theme';
 
 export default function Today() {
@@ -197,16 +197,18 @@ function HadithToday({ now }: { now: Now }) {
 function Reading({ now }: { now: Now }) {
   const { c } = useTheme();
   const q = useApp((s) => s.quran);
-  const surah = q.last ? SURAHS[q.last.s - 1] : null;
+  const at = whereToRead(q);
+  const surah = surahs[at.s - 1];
+  const fresh = !q.recent.length && !q.plan;
   const done = q.pages[now.key]?.length ?? 0;
   return (
     <Section title={t('Quran')}>
-      <Press onPress={() => router.push(q.last ? `/reader?s=${q.last.s}&a=${q.last.a}` : '/reader?s=1&a=1')} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 8 }}>
+      <Press onPress={() => router.push(`/reader?s=${at.s}&a=${at.a}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 8 }}>
         <View style={{ flex: 1, gap: 2 }}>
-          <Txt kind="strong">{surah ? t('Continue {name}', { name: surah.en }) : t('Begin with Al-Fatihah')}</Txt>
-          <Txt kind="small">{q.last ? t('Ayah {a}, page {p}', { a: q.last.a, p: q.last.page }) : t('Your place is kept each time you read')}</Txt>
+          <Txt kind="strong">{fresh ? t('Begin with Al-Fatihah') : t('Continue {name}', { name: surah.en })}</Txt>
+          <Txt kind="small">{fresh ? t('Your place is kept each time you read') : t('Ayah {a}, page {p}', { a: at.a, p: pageAt(at) })}</Txt>
         </View>
-        <Arabic font="arabicBold" size={26} line={1.5} color={c.primary}>{surah?.ar ?? 'الفاتحة'}</Arabic>
+        <Arabic font="arabicBold" size={26} line={1.5} color={c.primary}>{surah.ar}</Arabic>
       </Press>
       {q.plan ? (
         <View style={{ gap: 6, marginTop: 4 }}>
@@ -239,7 +241,7 @@ function Week({ now }: { now: Now }) {
   const { c } = useTheme();
   const log = useApp((s) => s.log);
   const rest = useApp((s) => s.rest);
-  const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(now.day, i - 6)), [now.key]);
+  const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(now.day, i - 6)), [now.day]);
   return (
     <Section title={t('Your week')}>
       <Press onPress={() => router.push('/log')} accessibilityLabel={t('Your week of prayers. Open the prayer log')} style={[styles.week, { backgroundColor: c.wall }]}>
@@ -286,7 +288,7 @@ function Coming({ now }: { now: Now }) {
         .filter((x) => x.left > 0)
         .sort((a, b) => a.left - b.left)
         .slice(0, 2),
-    [now.key, now.hijri.y, adjust],
+    [now.day, now.hijri.y, adjust],
   );
   return (
     <Section title={t('Coming up')}>

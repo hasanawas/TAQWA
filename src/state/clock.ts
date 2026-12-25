@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { AppState, Platform } from 'react-native';
 import { toHijri, type Hijri } from '../lib/hijri.ts';
 import { current, timesFor, TIMES, type Calc, type Current, type DayTimes, type Place, type TimeKey } from '../lib/prayer.ts';
-import { addDays, clockAt, dayKey, type Day } from '../lib/time.ts';
+import { addDays, clockAt, dayKey, deviceZone, sameDay, type Day } from '../lib/time.ts';
 import { hijriAdjust, useApp, type State } from './store';
 
 // One shared timer per rhythm, so every clock on screen changes together.
@@ -74,9 +74,13 @@ export type Now = {
   on: (day: Day) => DayTimes;
 };
 
+// One object all day, so what is worked out from it is not worked out again every minute.
+let theDay: Day = { y: 0, m: 0, d: 0 };
+
 export function nowFor(ms: number, place: Place, calc: Calc, adjust: number, atMaghrib: boolean): Now {
   const c = clockAt(ms, place.tz);
-  const day: Day = { y: c.y, m: c.m, d: c.d };
+  if (!sameDay(theDay, c)) theDay = { y: c.y, m: c.m, d: c.d };
+  const day = theDay;
   const on = (d: Day) => cachedTimes(place, d, calc, toHijri(d, adjust).m === 9);
   const today = on(day);
   // Some people count the Islamic day from sunset.
@@ -84,6 +88,12 @@ export function nowFor(ms: number, place: Place, calc: Calc, adjust: number, atM
   const yesterday = on(addDays(day, -1));
   const tomorrow = on(addDays(day, 1));
   return { ms, place, day, key: dayKey(day), hijri, today, yesterday, tomorrow, current: current(ms, yesterday, today, tomorrow), on };
+}
+
+/** Today's date at the chosen place, or on the phone before a place is chosen. */
+export function todayKey(place: Place | null): string {
+  const c = clockAt(nowMs(), place?.tz ?? deviceZone());
+  return dayKey(c);
 }
 
 /** Everything about this moment at the chosen place, or null before a place is chosen. */

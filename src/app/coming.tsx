@@ -28,7 +28,7 @@ export default function Coming() {
       out.at(-1)!.items.push(p);
     }
     return out;
-  }, [s, now?.ms]);
+  }, [s, now]);
   return (
     <Page title={t('What is coming')}>
       {!days.length && <Txt style={{ marginTop: 20 }}>{t('Nothing will ring in the next seven days.')}</Txt>}

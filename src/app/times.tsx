@@ -29,7 +29,7 @@ function Month({ now }: { now: Now }) {
   });
   const days = useMemo(
     () => Array.from({ length: daysInMonth(at.y, at.m) }, (_, i): Day => ({ ...at, d: i + 1 })).map((day) => ({ day, h: toHijri(day, adjust), times: now.on(day) })),
-    [at, adjust, now.place, now.on],
+    [at, adjust, now],
   );
   const first = days[0].h;
   const last = days[days.length - 1].h;

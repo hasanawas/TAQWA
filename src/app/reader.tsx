@@ -1,0 +1,228 @@
+import { useAwake } from '../native/awake';
+import { useLocalSearchParams } from 'expo-router';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { scheduleOnRN } from 'react-native-worklets';
+import { Icon } from '../components/Icon';
+import { AyahActions, QuranText, SurahHead } from '../components/quran';
+import { StatusInk } from '../components/StatusInk';
+import { Arabic, Btn, Field, goBack, IconBtn, Press, Progress, Sheet, Txt } from '../components/ui';
+import { t } from '../i18n';
+import { ayahEnd, PAGES, readRef, type Ayah } from '../lib/quran.ts';
+import { todayKey } from '../state/clock';
+import { counts, isSaved, juzAt, keepPlace, LANGUAGES, markPage, pageAt, partsAt, refText, surahs, useText } from '../state/quran';
+import { useApp } from '../state/store';
+import { F, useTheme } from '../theme';
+
+const valid = (s: number, a: number): Ayah => {
+  const surah = s >= 1 && s <= 114 ? Math.floor(s) : 1;
+  return { s: surah, a: a >= 1 && a <= counts[surah - 1] ? Math.floor(a) : 1 };
+};
+
+/** The Quran, one page of the Madinah mushaf at a time. Pages turn to the right, as in a printed copy. */
+export default function Reader() {
+  useAwake();
+  const params = useLocalSearchParams<{ s?: string; a?: string }>();
+  const start = valid(Number(params.s), Number(params.a));
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  const { width: screen } = useWindowDimensions();
+  const [width, setWidth] = useState(Math.min(screen, 402));
+  const [page, setPage] = useState(() => pageAt(start));
+  const [target, setTarget] = useState<Ayah | null>(start.a > 1 ? start : null);
+  const [touched, setTouched] = useState<Ayah | null>(null);
+  const [panel, setPanel] = useState<'text' | 'go' | null>(null);
+  const opened = useRef(0);
+  const swiped = useRef(0);
+  const first = partsAt(page)[0];
+
+  // The place is kept once someone stays on a page, not while they leaf through.
+  useEffect(() => {
+    opened.current = Date.now();
+    const at = target && pageAt(target) === page ? target : { s: first.s, a: first.from };
+    const id = setTimeout(() => keepPlace(at), 4000);
+    return () => clearTimeout(id);
+  }, [page, target, first.s, first.from]);
+
+  const turn = useCallback((by: number, read = false) => {
+    // Reaching the button at the end means the page was read. A quick swipe does not.
+    if (by > 0 && (read || Date.now() - opened.current > 20_000)) markPage(page);
+    setTarget(null);
+    setPage((p) => Math.min(PAGES, Math.max(1, p + by)));
+  }, [page]);
+  const next = useCallback(() => turn(1, true), [turn]);
+  const swipe = useCallback((by: number) => { swiped.current = Date.now(); turn(by); }, [turn]);
+  // In a browser, letting go after a swipe with the mouse also counts as a click.
+  const touch = useCallback((x: Ayah) => { if (Date.now() - swiped.current > 400) setTouched(x); }, []);
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const key = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || document.querySelector('[role=dialog]')) return;
+      if (e.key === 'ArrowLeft') turn(1);
+      if (e.key === 'ArrowRight') turn(-1);
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [turn]);
+
+  return (
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <StatusInk />
+      <View style={[styles.bar, { paddingTop: insets.top + 6, borderBottomColor: c.line }]}>
+        <IconBtn icon="arrow-left" label={t('Back')} onPress={goBack} />
+        <Press onPress={() => setPanel('go')} accessibilityLabel={t('{surah}, page {p}. Go to another page', { surah: surahs[first.s - 1].en, p: page })} style={{ flex: 1, paddingVertical: 2 }}>
+          <Txt kind="strong" numberOfLines={1} style={{ fontFamily: F.title, fontSize: 18 }}>{surahs[first.s - 1].en}</Txt>
+          <Txt kind="tiny">{t('Page {p} · Juz {j}', { p: page, j: juzAt({ s: first.s, a: first.from }) })}</Txt>
+        </Press>
+        <IconBtn icon="magnifying-glass" label={t('Go to a page or an ayah')} onPress={() => setPanel('go')} />
+        <IconBtn icon="text-aa" label={t('Text and language')} onPress={() => setPanel('text')} />
+      </View>
+      <View style={{ flex: 1, overflow: 'hidden' }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+        <Pager page={page} width={width} onTurn={swipe}>
+          {(p) => <PageView page={p} here={p === page} target={target} onTouch={touch} onNext={next} />}
+        </Pager>
+      </View>
+      <Sheet open={!!touched} onClose={() => setTouched(null)} title={touched ? refText(touched) : ''}>{touched && <AyahActions x={touched} onDone={() => setTouched(null)} />}</Sheet>
+      <Sheet open={panel === 'text'} onClose={() => setPanel(null)} title={t('Text and language')}><QuranText /></Sheet>
+      <Sheet open={panel === 'go'} onClose={() => setPanel(null)} title={t('Go to')}>
+        <GoTo onGo={(x, p) => { setTarget(x); setPage(p); setPanel(null); }} />
+      </Sheet>
+    </View>
+  );
+}
+
+function GoTo({ onGo }: { onGo: (x: Ayah | null, page: number) => void }) {
+  const [text, setText] = useState('');
+  const ref = readRef(text, counts);
+  const page = /^\s*\d{1,3}\s*$/.test(text) && +text >= 1 && +text <= PAGES ? +text : null;
+  const go = () => {
+    if (ref) onGo(ref, pageAt(ref));
+    else if (page) onGo(null, page);
+  };
+  return (
+    <View style={{ gap: 14 }}>
+      <Field label={t('A page, or a surah and ayah')} placeholder={t('45 or 2:255')} value={text} onChangeText={setText} autoFocus inputMode={Platform.OS === 'web' ? 'text' : undefined} keyboardType="numbers-and-punctuation" onSubmitEditing={go} hint={ref ? refText(ref) : page ? t('Page {p}, {surah}', { p: page, surah: surahs[partsAt(page)[0].s - 1].en }) : t('Pages go from 1 to 604')} />
+      <Btn title={t('Go')} disabled={!ref && !page} onPress={go} />
+    </View>
+  );
+}
+
+/** Keeps the page and its neighbours side by side. The next page waits on the left. */
+function Pager({ page, width, onTurn, children }: { page: number; width: number; onTurn: (by: number) => void; children: (page: number) => React.ReactNode }) {
+  const still = useReducedMotion();
+  const motion = useApp((s) => s.look.motion) && !still;
+  const x = useSharedValue(page * width);
+  const at = useSharedValue(page);
+  const last = useRef({ page, width });
+  useEffect(() => {
+    const near = Math.abs(last.current.page - page) === 1 && last.current.width === width;
+    last.current = { page, width };
+    at.set(page);
+    x.set(motion && near ? withTiming(page * width, { duration: 220 }) : page * width);
+  }, [page, width, motion, at, x]);
+  const pan = usePanGesture({
+    activeOffsetX: [-18, 18],
+    failOffsetY: [-14, 14],
+    onUpdate: (e) => {
+      'worklet';
+      const edge = (e.translationX < 0 && at.get() === 1) || (e.translationX > 0 && at.get() === PAGES);
+      x.set(at.get() * width + e.translationX * (edge ? 0.25 : 1));
+    },
+    onDeactivate: (e) => {
+      'worklet';
+      const far = Math.abs(e.translationX) > width * 0.22 || Math.abs(e.velocityX) > 550;
+      const by = !far ? 0 : e.translationX > 0 ? 1 : -1;
+      if (by && at.get() + by >= 1 && at.get() + by <= PAGES) scheduleOnRN(onTurn, by);
+      else x.set(withTiming(at.get() * width, { duration: 180 }));
+    },
+  });
+  return (
+    <GestureDetector gesture={pan} touchAction="pan-y">
+      <View collapsable={false} style={{ flex: 1 }}>
+        {[page - 1, page, page + 1].filter((p) => p >= 1 && p <= PAGES).map((p) => (
+          <Leaf key={p} at={p} x={x} width={width} here={p === page}>{children(p)}</Leaf>
+        ))}
+      </View>
+    </GestureDetector>
+  );
+}
+
+/** Each page moves by itself, because a phone only passes touches to what lies inside its parent. */
+function Leaf({ at, x, width, here, children }: { at: number; x: SharedValue<number>; width: number; here: boolean; children: React.ReactNode }) {
+  const move = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() - at * width }] }));
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, move]} aria-hidden={!here} importantForAccessibility={here ? 'auto' : 'no-hide-descendants'}>
+      {children}
+    </Animated.View>
+  );
+}
+
+const PageView = memo(function PageView({ page, here, target, onTouch, onNext }: { page: number; here: boolean; target: Ayah | null; onTouch: (x: Ayah) => void; onNext: () => void }) {
+  const { c, fs } = useTheme();
+  const q = useApp((s) => s.quran);
+  const lang = LANGUAGES.find((l) => l.id === q.language) ?? LANGUAGES[0];
+  const ar = useText('ar');
+  const meaning = useText(q.meaning ? lang.id : null);
+  const latin = useText(q.transliteration ? 'transliteration' : null);
+  const scroll = useRef<ScrollViewInstance>(null);
+  const done = useApp((s) => s.quran.pages[todayKey(s.place)]?.length ?? 0);
+  if (!ar || (q.meaning && !meaning) || (q.transliteration && !latin)) return <ActivityIndicator color={c.primary} style={{ marginTop: 80 }} />;
+  const font = q.font === 'amiri' ? ('quran' as const) : ('quranAlt' as const);
+  const flowing = q.arabic && !q.meaning && !q.transliteration;
+  const isTarget = (s: number, a: number) => here && !!target && target.s === s && target.a === a;
+  return (
+    <ScrollView ref={scroll} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}>
+      {partsAt(page).map(({ s, from, to }) => {
+        const list = Array.from({ length: to - from + 1 }, (_, i) => from + i);
+        return (
+          <View key={s}>
+            {from === 1 && <SurahHead s={s} basmalah={ar[0][0]} size={Math.round(q.arabicSize * 0.9)} font={font} />}
+            {flowing ? (
+              <Arabic font={font} size={q.arabicSize} style={{ textAlign: 'justify', marginTop: from === 1 ? 0 : 14 }}>
+                {list.map((a) => (
+                  <Text key={a} onPress={() => onTouch({ s, a })} style={isTarget(s, a) ? { backgroundColor: c.tint } : isSaved(q, { s, a }) ? { color: c.primary } : undefined}>
+                    {`${ar[s - 1][a - 1]}\u00A0${ayahEnd(a)} `}
+                  </Text>
+                ))}
+              </Arabic>
+            ) : (
+              list.map((a, i) => (
+                <View
+                  key={a}
+                  onLayout={isTarget(s, a) ? (e) => { const y = e.nativeEvent.layout.y; requestAnimationFrame(() => scroll.current?.scrollTo({ y: Math.max(0, y - 12), animated: false })); } : undefined}
+                >
+                  <Press onPress={() => onTouch({ s, a })} accessibilityLabel={t('Ayah {ref}. {text}', { ref: `${s}:${a}`, text: meaning?.[s - 1][a - 1] ?? '' })} style={[styles.ayah, { borderTopColor: c.line, borderTopWidth: i ? StyleSheet.hairlineWidth : 0 }, isTarget(s, a) && { backgroundColor: c.tint }]}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                      <Txt kind="tiny" color={c.primary} style={{ fontFamily: F.strong }}>{`${s}:${a}`}</Txt>
+                      {isSaved(q, { s, a }) && <Icon name="bookmark-simple" size={14} color={c.primary} filled />}
+                    </View>
+                    {q.arabic && <Arabic font={font} size={q.arabicSize}>{`${ar[s - 1][a - 1]}\u00A0${ayahEnd(a)}`}</Arabic>}
+                    {latin && <Txt size={fs(q.meaningSize)} color={c.soft}>{latin[s - 1][a - 1]}</Txt>}
+                    {meaning && <Txt size={q.meaningSize} style={lang.rtl ? { writingDirection: 'rtl', textAlign: 'right', lineHeight: fs(q.meaningSize) * 1.8 } : undefined}>{meaning[s - 1][a - 1]}</Txt>}
+                  </Press>
+                </View>
+              ))
+            )}
+          </View>
+        );
+      })}
+      <View style={{ marginTop: 26, gap: 12 }}>
+        {q.plan ? (
+          <View style={{ gap: 6 }}>
+            <Progress value={done / q.plan.pages} />
+            <Txt kind="small" center>{done >= q.plan.pages ? t("Today's reading is done") : t('{done} of {all} pages today', { done, all: q.plan.pages })}</Txt>
+          </View>
+        ) : null}
+        {page < PAGES ? <Btn title={t('Next page')} kind="soft" icon="arrow-left" onPress={onNext} /> : <Btn title={t('You reached the last page')} kind="soft" icon="check" onPress={() => { markPage(page); goBack(); }} />}
+      </View>
+    </ScrollView>
+  );
+});
+
+const styles = StyleSheet.create({
+  bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingBottom: 6, gap: 4, borderBottomWidth: StyleSheet.hairlineWidth },
+  ayah: { gap: 8, paddingVertical: 14, marginHorizontal: -20, paddingHorizontal: 20 },
+});

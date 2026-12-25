@@ -5,11 +5,12 @@ import { Logo } from '../components/Logo';
 import { Page, Row, Section, Txt } from '../components/ui';
 import { t } from '../i18n';
 import { shareText } from '../native/share';
+import { LANGUAGES } from '../state/quran';
 import { useTheme } from '../theme';
 
 const SOURCES: [string, string][] = [
   ['Quran', 'Uthmani text from the Quranic Universal Library, compared letter by letter with the text of the King Fahd Complex.'],
-  ['Translations of the meaning', "English: Saheeh International. Urdu: Abul A'la Maududi. Indonesian: Ministry of Religious Affairs. Turkish: Diyanet. Bengali: Muhiuddin Khan. French: Muhammad Hamidullah. Spanish: Muhammad Isa García. Russian: Elmir Kuliev. Swedish: Knut Bernström. Chinese: Muhammad Makin. From Tanzil and QuranEnc."],
+  ['Translations of the meaning', `${LANGUAGES.map((l) => `${l.name}: ${l.by}`).join('. ')}. From Tanzil, QuranEnc and the Quran API.`],
   ['Hadith', 'Sahih al-Bukhari and Sahih Muslim, with a few from Tirmidhi, Abu Dawud and Ibn Majah. The English is our own, in simple words.'],
   ['Duas and adhkar', 'Hisn al-Muslim, with the hadith reference of each dua.'],
   ['Prayer times and Qibla', 'Adhan by Batoul Apps, worked out on your phone from the position of the sun.'],
