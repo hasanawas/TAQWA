@@ -41,11 +41,21 @@
           transform: translateZ(0);
         }
       }
-      @media (prefers-color-scheme: dark) { html, body { background: #0b1512; } #root { background: #07130f; } }
+      /* The logo, until the first page of the app stands behind it. */
+      #splash { position: fixed; inset: 0; display: grid; place-items: center; background: #0b6b50; }
+      #splash svg { width: 180px; }
+      #splash.gone { opacity: 0; visibility: hidden; transition: opacity 0.25s 0.1s, visibility 0s 0.35s; }
+      @media (min-width: 640px) and (min-height: 600px) {
+        #splash { inset: auto; width: 402px; height: min(874px, calc(100vh - 48px)); border-radius: 44px; }
+      }
+      @media (prefers-color-scheme: dark) { html, body { background: #0b1512; } #root { background: #07130f; } #splash { background: #064e3b; } }
+      @media (prefers-reduced-motion: reduce) { #splash.gone { transition: none; } }
     </style>
+    <!-- %EARLY% -->
   </head>
   <body>
     <noscript>Taqwa needs JavaScript to run in a browser.</noscript>
     <div id="root"></div>
+    <!-- %SPLASH% -->
   </body>
 </html>

@@ -66,12 +66,13 @@ export const LANGUAGES: MeaningLanguage[] = [
   { id: 'zh', name: '中文', by: 'Muhammad Makin' },
 ];
 
+export const textFile = (id: string) => files[id] ?? files.en;
 const ready = new Map<string, Text>();
 const reading = new Map<string, Promise<Text>>();
 export function loadText(id: string): Promise<Text> {
   const begun = reading.get(id);
   if (begun) return begun;
-  const work = Promise.all([readFile<Text>(files[id] ?? files.en), loadScript(id)]).then(([text]) => {
+  const work = Promise.all([readFile<Text>(textFile(id)), loadScript(id)]).then(([text]) => {
     ready.set(id, text);
     return text;
   });
@@ -79,13 +80,20 @@ export function loadText(id: string): Promise<Text> {
   work.catch(() => reading.delete(id)); // so that the next one who asks tries again
   return work;
 }
-/** A text of the Quran, or null while it is being read from the app. Pass null when it is not needed. */
-export function useText(id: string | null): Text | null {
+/**
+ * A text of the Quran, or null while it is being read from the app. Pass null when it is not needed.
+ * Only a browser without internet may not get it. With `must`, the whole page then fails, see Oops.
+ */
+export function useText(id: string | null, must = false): Text | null {
   const [, again] = useState(0);
   const text = id ? (ready.get(id) ?? null) : null;
   useEffect(() => {
-    if (id && !ready.has(id)) loadText(id).then(() => again((n) => n + 1), () => {});
-  }, [id]);
+    if (!id || ready.has(id)) return;
+    loadText(id).then(
+      () => again((n) => n + 1),
+      (problem) => must && again(() => { throw problem; }),
+    );
+  }, [id, must]);
   return text;
 }
 

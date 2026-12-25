@@ -1,12 +1,8 @@
-import { AmiriQuran_400Regular } from '@expo-google-fonts/amiri-quran/400Regular';
-import { Amiri_400Regular } from '@expo-google-fonts/amiri/400Regular';
-import { Amiri_700Bold } from '@expo-google-fonts/amiri/700Bold';
 import { Figtree_400Regular } from '@expo-google-fonts/figtree/400Regular';
 import { Figtree_500Medium } from '@expo-google-fonts/figtree/500Medium';
 import { Figtree_600SemiBold } from '@expo-google-fonts/figtree/600SemiBold';
 import { Outfit_500Medium } from '@expo-google-fonts/outfit/500Medium';
 import { Outfit_600SemiBold } from '@expo-google-fonts/outfit/600SemiBold';
-import { ScheherazadeNew_400Regular } from '@expo-google-fonts/scheherazade-new/400Regular';
 import * as Font from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -14,8 +10,11 @@ import * as SystemUI from 'expo-system-ui';
 import { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { Oops } from '../components/Oops';
 import { SheetHost, useSheets } from '../components/sheet';
+import { loadArabic } from '../native/arabic';
 import { useFollowMe } from '../native/locate';
+import { useOffline } from '../native/offline';
 import { COLUMN } from '../native/size';
 import { useKeepReminders } from '../native/sync';
 import { beginLanguage, speak, useLanguage } from '../state/language';
@@ -24,7 +23,7 @@ import { ThemeProvider, useTheme } from '../theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
-export const unstable_settings = { anchor: '(tabs)' };
+export const unstable_settings = { anchor: '(tabs)', screenErrorBoundary: Oops };
 
 export default function RootLayout() {
   const [ready, setReady] = useState(false);
@@ -36,12 +35,13 @@ export default function RootLayout() {
         return speak(get().language);
       })
       .finally(() => setReady(true));
-    // The Arabic fonts are larger, so the first screen does not wait for them.
-    Font.loadAsync({ Amiri_400Regular, Amiri_700Bold, AmiriQuran_400Regular, ScheherazadeNew_400Regular }).catch(() => {});
+    loadArabic();
   }, []);
   const show = ready && (fonts || !!problem);
   useEffect(() => {
-    if (show) SplashScreen.hideAsync().catch(() => {});
+    if (!show) return;
+    SplashScreen.hideAsync().catch(() => {});
+    if (Platform.OS === 'web') document.getElementById('splash')?.classList.add('gone');
   }, [show]);
   if (!show) return null;
   return (
@@ -60,6 +60,7 @@ function Frame() {
   const covered = useSheets().length > 0;
   useKeepReminders();
   useFollowMe();
+  useOffline();
   useEffect(() => {
     if (Platform.OS !== 'web') void SystemUI.setBackgroundColorAsync(c.bg);
     else document.documentElement.style.colorScheme = c.dark ? 'dark' : 'light';

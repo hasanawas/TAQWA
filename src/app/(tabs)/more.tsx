@@ -5,6 +5,7 @@ import { archPath } from '../../components/Arch';
 import { Icon, type IconName } from '../../components/Icon';
 import { Page, Press, Row, Section, Txt } from '../../components/ui';
 import { LANGUAGES, t } from '../../i18n';
+import { isWebsite } from '../../native/installed';
 import { useSize } from '../../native/size';
 import { F, useTheme } from '../../theme';
 
@@ -25,6 +26,7 @@ const SETTINGS: [title: string, hint: string, icon: IconName, to: string][] = [
   // All the names, so that a person finds it from any language.
   ['Language', LANGUAGES.map((l) => l.name).join(', '), 'translate', '/settings/language'],
   ['First page and buttons', 'What you see first', 'rows', '/settings/today'],
+  ['Put Taqwa on your home screen', 'It opens like an app, also without internet', 'device-mobile', '/settings/install'],
   ['Home screen widget', 'The next prayer at a glance', 'squares-four', '/settings/widget'],
   ['Your place', 'Town or GPS', 'map-pin', '/place'],
   ['How times are calculated', "Method, Asr, minutes, jama'ah", 'sliders-horizontal', '/settings/times'],
@@ -53,7 +55,7 @@ export default function More() {
         ))}
       </View>
       <Section title={t('Make it yours')}>
-        {SETTINGS.filter(([, , , to]) => to !== '/settings/widget' || Platform.OS !== 'ios').map(([title, hint, icon, to], i) => <Row key={to} first={i === 0} icon={icon} title={t(title)} hint={t(hint)} onPress={() => router.push(to as Href)} />)}
+        {SETTINGS.filter(([, , , to]) => (to === '/settings/widget' ? Platform.OS !== 'ios' : to !== '/settings/install' || isWebsite())).map(([title, hint, icon, to], i) => <Row key={to} first={i === 0} icon={icon} title={t(title)} hint={t(hint)} onPress={() => router.push(to as Href)} />)}
       </Section>
     </Page>
   );

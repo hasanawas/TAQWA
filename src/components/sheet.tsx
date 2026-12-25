@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { Component, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { BackHandler, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -24,8 +24,20 @@ const subscribe = (l: () => void) => {
 };
 export const useSheets = () => useSyncExternalStore(subscribe, () => sheets, () => sheets);
 
+/** A panel that fails is taken away, and the page under it stays. */
+class Guard extends Component<{ id: string; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError = () => ({ failed: true });
+  componentDidCatch() {
+    showSheet(this.props.id, null);
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
 export function SheetHost() {
-  return useSheets().map((s) => <View key={s.id} style={StyleSheet.absoluteFill}>{s.node}</View>);
+  return useSheets().map((s) => <Guard key={s.id} id={s.id}><View style={StyleSheet.absoluteFill}>{s.node}</View></Guard>);
 }
 
 /** Escape on a computer and the back button on a phone close what is on top. */

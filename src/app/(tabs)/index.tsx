@@ -80,17 +80,11 @@ function TodayPage({ now }: { now: Now }) {
   );
 }
 
-/** Without places to break, so that two dates that do not fit on one line part between them. */
-const solid = (s: string) => s.replaceAll(' ', '\u00a0');
-
 function Heading({ now }: { now: Now }) {
-  const { c, scale, fs } = useTheme();
+  const { c, fs } = useTheme();
   const { hijri: h, day } = now;
-  const { width } = useSize();
-  const common = `${t(WEEKDAYS[weekday(day)])}, ${day.d} ${t(MONTHS[day.m - 1])}`;
-  const hijri = `${h.d} ${t(HIJRI_MONTHS[h.m - 1])} ${h.y}`;
-  // The line may only be broken between the two dates, unless one of them is too long for it.
-  const tight = (textWidth(common) + 0.6) * fs(14) > width - 144;
+  const dates = [`${t(WEEKDAYS[weekday(day)])}, ${day.d} ${t(MONTHS[day.m - 1])}`, `${h.d} ${t(HIJRI_MONTHS[h.m - 1])} ${h.y}`];
+  const dot = fs(12, 1.4);
   return (
     <View style={styles.heading}>
       <Press onPress={() => router.push('/place')} accessibilityLabel={t('Place: {name}. Change it', { name: placeName(now.place) })} style={{ flex: 1, paddingVertical: 4 }}>
@@ -98,7 +92,17 @@ function Heading({ now }: { now: Now }) {
           <Txt kind="heading" color={c.onWall} numberOfLines={1} style={{ flexShrink: 1 }}>{placeName(now.place)}</Txt>
           <Icon name="caret-down" size={14} color={c.onWallSoft} />
         </View>
-        <Txt kind="small" most={1.4} color={c.onWallSoft}>{scale > 1.2 ? `${common}\n${hijri}` : tight ? `${common} · ${hijri}` : `${solid(common)}\u00a0· ${solid(hijri)}`}</Txt>
+        {/* On one line, or one below the other. Each has a dot in front, which is cut off where a line begins. */}
+        <View style={{ overflow: 'hidden' }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginLeft: -dot }}>
+            {dates.map((date) => (
+              <View key={date} style={{ flexDirection: 'row', maxWidth: '100%' }}>
+                <Txt kind="small" most={1.4} center color={c.onWallSoft} style={{ width: dot }}>·</Txt>
+                <Txt kind="small" most={1.4} color={c.onWallSoft} style={{ flexShrink: 1 }}>{date}</Txt>
+              </View>
+            ))}
+          </View>
+        </View>
       </Press>
       <Press accessibilityLabel={t('Qibla')} onPress={() => router.push('/qibla')} style={[styles.round, { backgroundColor: c.wallRaised }]}>
         <Icon name="compass" color={c.onWall} />

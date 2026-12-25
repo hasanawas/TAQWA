@@ -68,7 +68,10 @@ async function find(what, seconds = 20) {
 }
 async function tap(what, seconds) {
   const n = await find(what, seconds);
-  if (!check(!!n, `"${what}" is on the screen`)) return false;
+  if (!check(!!n, `"${what}" is on the screen`)) {
+    picture('what-was-there-instead');
+    return false;
+  }
   touch(n);
   await wait(900);
   return true;
@@ -288,6 +291,9 @@ async function run() {
   }
   phone('settings put system font_scale 1.0');
   phone('cmd uimode night no');
+  // Android starts the page of the app anew after such a change, and a link that comes too early is lost.
+  await wait(5000);
+  await open('', 5000);
 
   say('--- in Tamil and in Sinhala');
   for (const [language, name, word] of [['tamil', 'தமிழ்', 'கிப்லா'], ['sinhala', 'සිංහල', 'කිබ්ලාව'], ['english', 'English', 'Qibla']]) {

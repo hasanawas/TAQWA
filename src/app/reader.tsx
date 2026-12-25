@@ -168,9 +168,9 @@ const PageView = memo(function PageView({ page, here, target, onTouch, onNext }:
   const { c, fs } = useTheme();
   const q = useApp((s) => s.quran);
   const lang = LANGUAGES.find((l) => l.id === q.language) ?? LANGUAGES[0];
-  const ar = useText('ar');
-  const meaning = useText(q.meaning ? lang.id : null);
-  const latin = useText(q.transliteration ? 'transliteration' : null);
+  const ar = useText('ar', true);
+  const meaning = useText(q.meaning ? lang.id : null, true);
+  const latin = useText(q.transliteration ? 'transliteration' : null, true);
   const scroll = useRef<ScrollViewInstance>(null);
   const done = useApp((s) => s.quran.pages[todayKey(s.place)]?.length ?? 0);
   if (!ar || (q.meaning && !meaning) || (q.transliteration && !latin)) return <ActivityIndicator color={c.primary} style={{ marginTop: 80 }} />;
