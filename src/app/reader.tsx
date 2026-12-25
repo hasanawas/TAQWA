@@ -1,4 +1,5 @@
 import { useAwake } from '../native/awake';
+import { side } from '../native/side';
 import { useSize } from '../native/size';
 import { useLocalSearchParams } from 'expo-router';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
@@ -205,7 +206,7 @@ const PageView = memo(function PageView({ page, here, target, onTouch, onNext }:
                     </View>
                     {q.arabic && <Arabic font={font} size={q.arabicSize}>{`${ar[s - 1][a - 1]}\u00A0${ayahEnd(a)}`}</Arabic>}
                     {latin && <Txt size={fs(q.meaningSize)} color={c.soft}>{latin[s - 1][a - 1]}</Txt>}
-                    {meaning && <Txt size={q.meaningSize} style={lang.rtl ? { writingDirection: 'rtl', textAlign: 'right', lineHeight: fs(q.meaningSize) * 1.8 } : undefined}>{meaning[s - 1][a - 1]}</Txt>}
+                    {meaning && <Txt size={q.meaningSize} style={lang.rtl ? { writingDirection: 'rtl', textAlign: side('right'), lineHeight: fs(q.meaningSize) * 1.8 } : undefined}>{meaning[s - 1][a - 1]}</Txt>}
                   </Press>
                 </View>
               ))

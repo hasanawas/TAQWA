@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { rtl, t } from '../i18n';
 import { fitWords, longestWord } from '../lib/fit.ts';
 import { tap } from '../native/haptics';
+import { side } from '../native/side';
 import { fieldFont, scriptFont, scriptOf } from '../native/scripts';
 import { useSize } from '../native/size';
 import { F, useTheme } from '../theme';
@@ -49,7 +50,7 @@ export function Txt({ kind = 'text', color, size, most, fit, center, style, chil
       allowFontScaling={false}
       style={[
         // A name in Latin letters or a number also stands on the right there.
-        rtl() && { textAlign: 'right' },
+        rtl() && { textAlign: side('right') },
         // A sentence that begins with a Latin name is still an Arabic one.
         script && rtl() && { writingDirection: 'rtl' },
         { fontFamily: k.font, fontSize: px, lineHeight: line, color: color ?? (kind === 'small' || kind === 'tiny' ? c.soft : c.text) },
@@ -84,7 +85,7 @@ export function Arabic({ size = 26, color, font = 'arabic', center, line, style,
       {...rest}
       {...ARABIC}
       allowFontScaling={false}
-      style={[{ fontFamily: F[font], fontSize: px, lineHeight: Math.round(px * height), color: color ?? c.text, writingDirection: 'rtl', textAlign: center ? 'center' : 'right' }, style]}
+      style={[{ fontFamily: F[font], fontSize: px, lineHeight: Math.round(px * height), color: color ?? c.text, writingDirection: 'rtl', textAlign: center ? 'center' : side('right') }, style]}
     />
   );
 }
@@ -251,7 +252,7 @@ export function Row({ title, hint, icon, value, onPress, right, first, danger, a
       {value ? (
         <View style={styles.rowValue}>
           <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: fs(110) }}>{words}</View>
-          <Txt kind="small" style={{ maxWidth: '45%', textAlign: rtl() ? 'left' : 'right' }}>{value}</Txt>
+          <Txt kind="small" style={{ maxWidth: '45%', textAlign: side(rtl() ? 'left' : 'right') }}>{value}</Txt>
         </View>
       ) : <View style={{ flex: 1 }}>{words}</View>}
       {onPress && !right && arrow ? <Icon name="caret-right" size={16} color={c.faint} /> : null}

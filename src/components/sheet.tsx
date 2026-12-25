@@ -4,6 +4,7 @@ import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, w
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { rtl, t } from '../i18n';
 import { fieldFont } from '../native/scripts';
+import { side } from '../native/side';
 import { F, useTheme } from '../theme';
 import { Icon } from './Icon';
 
@@ -76,7 +77,7 @@ export function Panel({ onClose, title, children }: { onClose: () => void; title
       </Animated.View>
       <Animated.View accessibilityViewIsModal aria-modal role="dialog" aria-label={title} style={[styles.sheet, { backgroundColor: c.bg, maxHeight: height * 0.88, paddingBottom: insets.bottom + 16 }, slide]}>
         <View style={styles.head}>
-          <Text allowFontScaling={false} accessibilityRole="header" style={{ flex: 1, fontFamily: fieldFont({ value: title }, true) ?? F.title, fontSize: fs(20), lineHeight: fs(rtl() ? 32 : 26), textAlign: rtl() ? 'right' : 'left', color: c.text }}>{title}</Text>
+          <Text allowFontScaling={false} accessibilityRole="header" style={{ flex: 1, fontFamily: fieldFont({ value: title }, true) ?? F.title, fontSize: fs(20), lineHeight: fs(rtl() ? 32 : 26), textAlign: side(rtl() ? 'right' : 'left'), color: c.text }}>{title}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel={t('Close')} onPress={onClose} hitSlop={6} style={styles.close}>
             <Icon name="x" color={c.soft} size={22} />
           </Pressable>

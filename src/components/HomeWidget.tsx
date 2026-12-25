@@ -1,8 +1,10 @@
 import { Platform, StyleSheet, Text, useColorScheme, View, type StyleProp, type TextStyle } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
+import { rtl } from '../i18n';
 import { textWidth } from '../lib/fit.ts';
 import { countdown } from '../lib/time.ts';
 import { WIDGET_COLORS, type WidgetColors, type WidgetPlan } from '../lib/widget.ts';
+import { side } from '../native/side';
 import { F } from '../theme';
 import { archPath } from './Arch';
 
@@ -63,7 +65,7 @@ export function HomeWidget({ plan, ms, width, height }: Props) {
       <View style={styles.head}>
         <Line text={name} size={15} color={c.soft} />
         <Line big text={big} size={21} color={c.text} style={{ marginStart: 7 }} />
-        <Line text={date} size={14} color={c.soft} style={{ flex: 1, marginStart: 10, textAlign: 'right' }} />
+        <Line text={date} size={14} color={c.soft} style={{ flex: 1, marginStart: 10, textAlign: side(rtl() ? 'left' : 'right') }} />
       </View>
       <View style={{ flexDirection: 'row' }}>
         {prayers.map(([x, time, prayed], i) => (

@@ -78,7 +78,8 @@ picture('welcome');
 close();
 const store = path.join(run('get_app_container', phone.udid, ID, 'data').trim(), 'Library/Application Support', ID, 'RCTAsyncLocalStorage_V1');
 fs.mkdirSync(store, { recursive: true });
-fs.writeFileSync(path.join(store, 'manifest.json'), JSON.stringify({ 'taqwa.v1': JSON.stringify({ v: 1, welcomed: true, place: colombo }) }));
+const begin = (more) => fs.writeFileSync(path.join(store, 'manifest.json'), JSON.stringify({ 'taqwa.v1': JSON.stringify({ v: 1, welcomed: true, place: colombo, ...more }) }));
+begin();
 open();
 await wait(6000);
 picture('today');
@@ -101,6 +102,15 @@ const visit = async (page, name) => {
   check(running() && change > 2, `/${page} is open (the screen changed by ${change.toFixed(1)})`);
 };
 for (const page of ['quran', 'reader?s=1', 'reader?s=36', 'tasbih', 'duas', 'adhkar/morning', 'more', 'qibla', 'calendar', 'log', 'fasting', 'ramadan', 'hadith', 'names', 'zakat', 'guide', 'guide/prayer', 'guide/walk?what=prayer', 'guide/umrah', 'guide/rounds?of=tawaf', 'times', 'reminders', 'coming', 'settings/look', 'settings/language', 'settings/times', 'settings/data', 'about', 'privacy']) await visit(page);
+
+// The same in Arabic, from right to left.
+close();
+begin({ language: 'ar', names: { preset: 'arabic' }, quran: { language: 'tafsir', meaning: true } });
+open();
+await wait(6000);
+picture('arabic-today');
+before = dots();
+for (const page of ['quran', 'reader?s=36', 'duas', 'hadith', 'guide/prayer', 'reminders', 'zakat']) await visit(page, `arabic-${page.replace(/\W+/g, '-')}`);
 
 run('ui', phone.udid, 'appearance', 'dark');
 run('ui', phone.udid, 'content_size', 'accessibility-large');

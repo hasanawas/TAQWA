@@ -9,6 +9,7 @@ import { Arabic, Btn, Chip, Cover, IconBtn, Page, Press, Progress, Search, Sheet
 import { count, source, t } from '../i18n';
 import { longestWord } from '../lib/fit.ts';
 import { knock, tick } from '../native/haptics';
+import { side } from '../native/side';
 import { shareText } from '../native/share';
 import { useSize } from '../native/size';
 import { useToday } from '../state/clock';
@@ -169,7 +170,7 @@ function NameSheet({ i, go }: { i: number; go: (i: number) => void }) {
           {ar && en ? (
             <>
               <Arabic font={font} size={23}>{ar[x.s - 1][x.a - 1]}</Arabic>
-              <Txt style={LANGUAGES.find((l) => l.id === language)?.rtl && { writingDirection: 'rtl', textAlign: 'right' }}>{en[x.s - 1][x.a - 1]}</Txt>
+              <Txt style={LANGUAGES.find((l) => l.id === language)?.rtl && { writingDirection: 'rtl', textAlign: side('right') }}>{en[x.s - 1][x.a - 1]}</Txt>
             </>
           ) : <View style={{ height: 120 }} />}
           <Press onPress={() => router.push(`/reader?s=${x.s}&a=${x.a}`)} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}><Txt kind="small" color={c.primary} style={{ fontFamily: F.strong }}>{t('Open {ayah}', { ayah: refText(x) })}</Txt></Press>
