@@ -44,7 +44,7 @@ function screen() {
   return [...xml.matchAll(/<node [^>]*>/g)].map(([node]) => {
     const of = (key) => text(new RegExp(` ${key}="([^"]*)"`).exec(node)?.[1] ?? '');
     const [x1, y1, x2, y2] = (of('bounds').match(/\d+/g) ?? [0, 0, 0, 0]).map(Number);
-    return { text: of('text'), label: of('content-desc'), x: (x1 + x2) / 2, y: (y1 + y2) / 2, area: (x2 - x1) * (y2 - y1), type: of('class') };
+    return { text: of('text'), label: of('content-desc'), id: of('resource-id').split('/')[1] ?? '', x: (x1 + x2) / 2, y: (y1 + y2) / 2, area: (x2 - x1) * (y2 - y1), type: of('class') };
   });
 }
 const fits = (n, what) => (what instanceof RegExp ? what.test(n.text) || what.test(n.label) : n.text === what || n.label === what);
@@ -102,20 +102,31 @@ const setClock = (ms) => phone(`cmd alarm set-time ${Math.floor(ms)}`);
 const phoneNow = () => +phone('date +%s') * 1000;
 const inFront = () => phone('dumpsys activity activities').split('\n').some((l) => /ResumedActivity/.test(l) && l.includes(ID));
 
-/** Finds the widgets on the pages of the home screen, and checks that they name the next prayer. */
-async function lookAtWidgets(name) {
-  const now = phoneNow();
-  const day = clockAt(now, colombo.tz);
-  const [next] = [day, addDays(day, 1)].flatMap((d) => Object.entries(timesFor(colombo, d, defaultCalc))).filter(([k, at]) => TIMES.includes(k) && at > now).sort((a, b) => a[1] - b[1])[0];
-  const seen = [];
+/** The pages of the home screen, one after the other. */
+async function homeScreen(name, look = () => {}) {
   phone('input keyevent KEYCODE_HOME');
   for (let i = 0; i < 3; i++) {
     await wait(2500);
     picture(`${name}-${i + 1}`);
-    seen.push(...screen().map((n) => n.text).filter((x) => /^(Fajr|Sunrise|Dhuhr|Jumu'ah|Asr|Maghrib|Isha) in$/.test(x)));
+    look();
     phone('input swipe 900 1300 100 1300 200');
   }
-  check(seen.length >= 2 && seen.every((x) => x.toLowerCase().replace("jumu'ah", 'dhuhr') === `${next} in`), `the widgets say: ${seen.join(', ')}. The next time is ${next}`);
+}
+/** Finds both widgets on the home screen, and checks that they name the next prayer and its time. */
+async function lookAtWidgets(name) {
+  const now = phoneNow();
+  const day = clockAt(now, colombo.tz);
+  const [next, at] = [day, addDays(day, 1)].flatMap((d) => Object.entries(timesFor(colombo, d, defaultCalc))).filter(([k, ms]) => TIMES.includes(k) && ms > now).sort((a, b) => a[1] - b[1])[0];
+  let seen = [];
+  await homeScreen(name, () => {
+    const all = screen();
+    const said = (id) => all.filter((n) => n.id === id && n.area > 0).map((n) => n.text);
+    const clocks = said('clock');
+    const page = said('name').map((what, i) => `${what} ${clocks[i]}`);
+    if (page.length > seen.length) seen = page;
+  });
+  const right = `${next} ${clockText(at, colombo.tz, true)[0]}`;
+  check(seen.length === 2 && seen.every((x) => x.toLowerCase().replace("jumu'ah", 'dhuhr') === right), `the widgets say: ${seen.join(', ')}. The next time is ${right}`);
 }
 
 async function run() {
@@ -209,6 +220,11 @@ async function run() {
     await tap(/^add (to home screen|automatically)$/i);
     await wait(2500);
   }
+  await homeScreen('counting-down');
+  // Two clocks that count down never let the screen stand still, and then the phone does not say what is on it.
+  await open('settings/widget', 3500);
+  await tap('Time of the prayer');
+  await wait(1500);
   await lookAtWidgets('home-screen');
 
   say('--- a real prayer time');
