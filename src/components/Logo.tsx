@@ -1,15 +1,17 @@
-import Svg, { Path } from 'react-native-svg';
-import { MARK_BODY, MARK_DOOR, MARK_LIGHT } from './logo-paths';
+import Svg, { Circle, G, Path } from 'react-native-svg';
+import { LETTER, WORD } from './logo-paths';
 
-type Props = { size: number; body: string; light: string };
+type Props = { height: number; body: string; dots: string; letter?: boolean };
 
-/** The Hidayah mark, cropped to its own edges. */
-export function Logo({ size, body, light }: Props) {
+/** The word تقوى, or only its first letter where there is little room. */
+export function Logo({ height, body, dots, letter }: Props) {
+  const mark = letter ? LETTER : WORD;
   return (
-    <Svg width={(size * 552) / 612} height={size} viewBox="236 206 552 612">
-      <Path d={MARK_BODY} fill={body} />
-      <Path d={MARK_LIGHT} fill={light} />
-      <Path d={MARK_DOOR} fill={light} />
+    <Svg width={height * mark.ratio} height={height} viewBox={mark.viewBox}>
+      <G transform={mark.transform}>
+        <Path d={mark.body} fill={body} />
+        {mark.dots.map(([x, y]) => <Circle key={x} cx={x} cy={y} r={mark.dotR} fill={dots} />)}
+      </G>
     </Svg>
   );
 }

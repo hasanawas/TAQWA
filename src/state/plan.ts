@@ -1,0 +1,35 @@
+import { plan, type Planned, type PlanInput } from '../lib/reminders.ts';
+import { momentOf, type Day } from '../lib/time.ts';
+import { namesOf, uses24 } from './clock';
+import { fillFor } from './daily';
+import { hijriAdjust, type State } from './store';
+
+/** Everything the reminder planner needs, taken from the user's settings. */
+export function planInput(s: State): PlanInput | null {
+  if (!s.place) return null;
+  const adjust = hijriAdjust(s);
+  const prayed = new Set<string>();
+  for (const [date, marks] of Object.entries(s.log)) for (const p of Object.keys(marks)) prayed.add(`${date}|${p}`);
+  return {
+    reminders: s.reminders, place: s.place, calc: s.calc, hijriAdjust: adjust, jamaah: s.jamaah, names: namesOf(s.names), h24: uses24(s.look.clock),
+    pausedUntil: s.pausedUntil, prayed, quiet: s.quiet, sunnahNote: s.sunnahNote, fill: fillFor(adjust),
+  };
+}
+
+/** What will ring after `from`, soonest first. Empty when reminders are off. */
+export function comingUp(s: State, from: number, days: number, limit?: number): Planned[] {
+  const input = planInput(s);
+  return input && s.remindersOn ? plan(input, from, days, limit) : [];
+}
+
+/** Everything that rings on one date, also what has rung already. */
+export function ringsOn(s: State, day: Day): Planned[] {
+  if (!s.place) return [];
+  const start = momentOf(day, 0, s.place.tz);
+  const end = momentOf(day, 24 * 60, s.place.tz);
+  // Marks are left out so that praying does not change how busy the day looks.
+  return comingUp({ ...s, log: {} }, start - 1, 1).filter((p) => p.at < end);
+}
+
+/** The parts of the state that change when reminders ring. */
+export const PLAN_KEYS = ['reminders', 'remindersOn', 'place', 'calc', 'jamaah', 'names', 'hijri', 'look', 'quiet', 'sunnahNote', 'pausedUntil', 'log', 'exact'] as const;

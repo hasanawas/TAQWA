@@ -1,0 +1,30 @@
+{
+  "about": "Corrections to the dua library. 'arabic' fixes misplaced vowel marks. 'replace' fixes the English spelling everywhere. 'items' replaces a whole text by its item number.",
+  "arabic": {
+    "لاَّ": "لَّا",
+    "لاَ": "لَا",
+    "بِفَضْلِكِ": "بِفَضْلِكَ",
+    "قّبرِي": "قَبْرِي",
+    "كَبِيرًَا": "كَبِيرًا"
+  },
+  "replace": {
+    "worth of worship": "worthy of worship",
+    "great angles": "great angels",
+    "best owed": "bestowed",
+    "a I treasure": "a treasure",
+    "take way": "take away",
+    "live and and by": "live and by",
+    "Oh Allah": "O Allah",
+    "of your female slave": "of Your female slave",
+    "Tirmithi": "Tirmidhi",
+    "Tirmiihi": "Tirmidhi",
+    "At- Tirmidhi": "At-Tirmidhi",
+    "Allah swt": "Allah",
+    "and and": "and"
+  },
+  "items": {
+    "61": {
+      "en": "O Allah, by Your knowledge of the unseen and Your power over all creation, let me live as long as You know that life is good for me, and take me when You know that death is better for me. O Allah, I ask You for awe of You in private and in public. I ask You for words of truth when I am pleased and when I am angry. I ask You for a middle path in poverty and in wealth. I ask You for blessings that do not run out and joy that does not end. I ask You to be content with what You decree, for a good life after death, for the delight of looking at Your Face and for the longing to meet You, without harm that hurts or a trial that leads astray. O Allah, make us beautiful with the beauty of faith, and make us guides who are rightly guided."
+    }
+  }
+}

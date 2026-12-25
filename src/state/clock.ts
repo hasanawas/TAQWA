@@ -1,0 +1,148 @@
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { AppState, Platform } from 'react-native';
+import { toHijri, type Hijri } from '../lib/hijri.ts';
+import { current, timesFor, TIMES, type Calc, type Current, type DayTimes, type Place, type TimeKey } from '../lib/prayer.ts';
+import { addDays, clockAt, dayKey, type Day } from '../lib/time.ts';
+import { hijriAdjust, useApp, type State } from './store';
+
+// One shared timer per rhythm, so every clock on screen changes together.
+function ticker(every: number) {
+  let now = Date.now();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const listeners = new Set<() => void>();
+  const beat = () => {
+    now = Date.now();
+    listeners.forEach((l) => l());
+    timer = setTimeout(beat, every - (Date.now() % every) + 5);
+  };
+  AppState.addEventListener('change', (s) => {
+    if (s !== 'active' || !listeners.size) return;
+    clearTimeout(timer);
+    beat();
+  });
+  return {
+    subscribe: (l: () => void) => {
+      if (!listeners.size) {
+        now = Date.now();
+        timer = setTimeout(beat, every - (Date.now() % every) + 5);
+      }
+      listeners.add(l);
+      return () => {
+        listeners.delete(l);
+        if (!listeners.size) clearTimeout(timer);
+      };
+    },
+    read: () => now,
+  };
+}
+const seconds = ticker(1000);
+const minutes = ticker(60_000);
+
+/** For testing on the web: ?now=2026-12-25T18:20 shows the app at that moment. */
+let shift = 0;
+if (Platform.OS === 'web' && typeof window !== 'undefined') {
+  const asked = new URLSearchParams(window.location.search).get('now');
+  if (asked && !Number.isNaN(Date.parse(asked))) shift = Date.parse(asked) - Date.now();
+}
+export const nowMs = () => Date.now() + shift;
+export const useSeconds = () => useSyncExternalStore(seconds.subscribe, seconds.read, seconds.read) + shift;
+export const useMinutes = () => useSyncExternalStore(minutes.subscribe, minutes.read, minutes.read) + shift;
+
+const cache = new Map<string, DayTimes>();
+export function cachedTimes(place: Place, day: Day, calc: Calc, ramadan: boolean): DayTimes {
+  const key = `${place.lat},${place.lon},${place.country}|${dayKey(day)}|${ramadan}|${JSON.stringify(calc)}`;
+  let t = cache.get(key);
+  if (!t) {
+    if (cache.size > 400) cache.clear();
+    t = timesFor(place, day, calc, ramadan);
+    cache.set(key, t);
+  }
+  return t;
+}
+
+export type Now = {
+  ms: number;
+  place: Place;
+  day: Day;
+  key: string;
+  hijri: Hijri;
+  today: DayTimes;
+  yesterday: DayTimes;
+  tomorrow: DayTimes;
+  current: Current;
+  /** Times of any other date at this place. */
+  on: (day: Day) => DayTimes;
+};
+
+export function nowFor(ms: number, place: Place, calc: Calc, adjust: number, atMaghrib: boolean): Now {
+  const c = clockAt(ms, place.tz);
+  const day: Day = { y: c.y, m: c.m, d: c.d };
+  const on = (d: Day) => cachedTimes(place, d, calc, toHijri(d, adjust).m === 9);
+  const today = on(day);
+  // Some people count the Islamic day from sunset.
+  const hijri = toHijri(atMaghrib && ms >= today.maghrib ? addDays(day, 1) : day, adjust);
+  const yesterday = on(addDays(day, -1));
+  const tomorrow = on(addDays(day, 1));
+  return { ms, place, day, key: dayKey(day), hijri, today, yesterday, tomorrow, current: current(ms, yesterday, today, tomorrow), on };
+}
+
+/** Everything about this moment at the chosen place, or null before a place is chosen. */
+export function useNow(): Now | null {
+  const ms = useMinutes();
+  const place = useApp((s) => s.place);
+  const calc = useApp((s) => s.calc);
+  const adjust = useApp(hijriAdjust);
+  const atMaghrib = useApp((s) => s.hijri.atMaghrib);
+  const [, again] = useState(0);
+  const now = place ? nowFor(ms, place, calc, adjust, atMaghrib) : null;
+  const next = now?.current.next.at;
+  // Minutes tick on the minute, and prayer times do too, but a hidden browser tab
+  // can fall behind. Wake up exactly when the next time comes in.
+  useEffect(() => {
+    if (!next) return;
+    const wait = next - nowMs();
+    if (wait <= 0 || wait > 3_600_000) return;
+    const id = setTimeout(() => again((n) => n + 1), wait + 50);
+    return () => clearTimeout(id);
+  }, [next]);
+  return now;
+}
+
+const PRESETS: Record<string, { label: string; names: Record<TimeKey, string> }> = {
+  standard: { label: 'Fajr, Dhuhr, Asr', names: { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' } },
+  srilanka: { label: 'Subah, Luhar, Asar', names: { fajr: 'Subah', sunrise: 'Sunrise', dhuhr: 'Luhar', asr: 'Asar', maghrib: 'Magrib', isha: 'Isha' } },
+  southasia: { label: 'Fajr, Zuhr, Asr', names: { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Zuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' } },
+  malay: { label: 'Subuh, Zohor, Asar', names: { fajr: 'Subuh', sunrise: 'Syuruk', dhuhr: 'Zohor', asr: 'Asar', maghrib: 'Maghrib', isha: 'Isyak' } },
+  indonesian: { label: 'Subuh, Zuhur, Asar', names: { fajr: 'Subuh', sunrise: 'Terbit', dhuhr: 'Zuhur', asr: 'Asar', maghrib: 'Magrib', isha: 'Isya' } },
+  turkish: { label: 'İmsak, Öğle, İkindi', names: { fajr: 'İmsak', sunrise: 'Güneş', dhuhr: 'Öğle', asr: 'İkindi', maghrib: 'Akşam', isha: 'Yatsı' } },
+  arabic: { label: 'الفجر، الظهر، العصر', names: { fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' } },
+};
+export const NAME_PRESETS = PRESETS;
+
+const nameCache = new WeakMap<object, Record<TimeKey, string>>();
+export function namesOf(names: State['names']): Record<TimeKey, string> {
+  let out = nameCache.get(names);
+  if (!out) {
+    const preset = (PRESETS[names.preset] ?? PRESETS.standard).names;
+    out = Object.fromEntries(TIMES.map((k) => [k, names.own[k]?.trim() || preset[k]])) as Record<TimeKey, string>;
+    nameCache.set(names, out);
+  }
+  return out;
+}
+export const useNames = () => namesOf(useApp((s) => s.names));
+/** On Fridays the midday prayer is Jumu'ah. */
+export const FRIDAY = 5;
+
+let deviceUses24: boolean | null = null;
+export function uses24(clock: State['look']['clock']): boolean {
+  if (clock !== 'auto') return clock === '24';
+  if (deviceUses24 === null) {
+    try {
+      deviceUses24 = !new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hour12;
+    } catch {
+      deviceUses24 = false;
+    }
+  }
+  return deviceUses24;
+}
+export const use24 = () => uses24(useApp((s) => s.look.clock));

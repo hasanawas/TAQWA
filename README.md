@@ -1,4 +1,4 @@
-# Hidayah (هداية)
+# Taqwa (تقوى)
 
 **Your Everyday Islamic Companion.** Prayer times, Quran, tasbih, duas and reminders you control.
 Free, with no ads, no account and no tracking.

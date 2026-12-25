@@ -1,0 +1,283 @@
+import { router } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
+import { AppState, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { DayLine } from '../components/DayLine';
+import { Icon, type IconName } from '../components/Icon';
+import { StatusInk } from '../components/StatusInk';
+import { TimeButton } from '../components/time';
+import { Btn, IconBtn, Note, Pick, Press, Row, Section, Sheet, Toggle, Txt, goBack } from '../components/ui';
+import { count, t } from '../i18n';
+import { nameOf, repeatText, whenText, type Group, type Reminder, type Sound } from '../lib/reminders.ts';
+import { PRAYERS } from '../lib/prayer.ts';
+import { TWELVE, TWELVE_SOURCE } from '../lib/sunnah.ts';
+import { addDays, clockAt, clockText, dayKey, daysBetween, MONTHS, parseKey, weekday, WEEKDAYS, type Day } from '../lib/time.ts';
+import { askToBeExact, askToNotify, mayBeExact, mayNotify, RINGS } from '../native/sync';
+import { use24, useNames, useNow, type Now } from '../state/clock';
+import { comingUp, ringsOn } from '../state/plan';
+import { editReminder, patch, set, useApp } from '../state/store';
+import { F, useTheme } from '../theme';
+
+const GROUPS: { id: Exclude<Group, 'prayer'>; title: string; icon: IconName; about: string }[] = [
+  { id: 'sunnah', title: 'Sunnah prayers', icon: 'window', about: 'Before and after the five, Witr, duha and the night prayer' },
+  { id: 'daily', title: 'Every day', icon: 'sun-horizon', about: 'Hadith, adhkar, Quran, before sleep' },
+  { id: 'friday', title: 'Fridays', icon: 'mosque', about: "Al-Kahf, getting ready for Jumu'ah, salawat" },
+  { id: 'fasting', title: 'Fasting', icon: 'moon', about: 'Mondays and Thursdays, white days, Ramadan' },
+  { id: 'good', title: 'Good habits', icon: 'hand-heart', about: 'Charity, parents, neighbours, looking back' },
+  { id: 'own', title: 'Your own', icon: 'note-pencil', about: 'Anything you want to be reminded of' },
+];
+
+export const dayText = (d: Day) => `${t(WEEKDAYS[weekday(d)])}, ${d.d} ${t(MONTHS[d.m - 1])}`;
+
+export function Reminders({ root }: { root?: boolean }) {
+  const now = useNow();
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  const on = useApp((s) => s.remindersOn);
+  return (
+    <ScrollView style={{ flex: 1, backgroundColor: c.bg }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + 36 }}>
+      <StatusInk onWall />
+      <View style={[styles.above, { backgroundColor: c.wall }]} />
+      <View style={{ backgroundColor: c.wall, paddingTop: insets.top + (root ? 14 : 6), paddingBottom: 20 }}>
+        <View style={[styles.head, root && { paddingLeft: 20 }]}>
+          {!root && <IconBtn icon="arrow-left" label={t('Back')} onPress={goBack} color={c.onWall} />}
+          <Txt kind={root ? 'title' : 'heading'} accessibilityRole="header" color={c.onWall} style={{ flex: 1 }}>{t('Reminders')}</Txt>
+          <Toggle label={t('All reminders')} on={on} onChange={(remindersOn) => set({ remindersOn })} />
+        </View>
+        {now ? <HowBusy now={now} /> : <Txt color={c.onWallSoft} style={{ paddingHorizontal: 20 }}>{t('Choose your place first, so the times can be worked out.')}</Txt>}
+      </View>
+      <View style={{ paddingHorizontal: 20 }}>
+        <Allowed />
+        <Five now={now} />
+        <Section title={t('More, only if you want them')}>
+          {GROUPS.map((g, i) => <GroupRow key={g.id} group={g} first={i === 0} />)}
+        </Section>
+        <Quiet now={now} />
+      </View>
+    </ScrollView>
+  );
+}
+
+/** Says plainly how often the phone will ring, so nobody is surprised by it. */
+function HowBusy({ now }: { now: Now }) {
+  const { c } = useTheme();
+  const h24 = use24();
+  const s = useApp((x) => x);
+  const deps = [s.reminders, s.remindersOn, s.place, s.calc, s.jamaah, s.names, s.quiet, s.pausedUntil, now.key];
+  const rings = useMemo(() => ringsOn(s, now.day), deps);
+  const next = useMemo(() => comingUp(s, now.ms, 8, 1)[0], [...deps, s.log, now.ms]);
+  const zone = now.place.tz;
+  const minutes = (ms: number) => {
+    const x = clockAt(ms, zone);
+    return x.h * 60 + x.min;
+  };
+  const paused = s.pausedUntil && s.pausedUntil >= now.key;
+  const soon = next && daysBetween(now.day, clockAt(next.at, zone));
+  return (
+    <View style={{ paddingHorizontal: 20, gap: 14 }}>
+      {!s.remindersOn ? (
+        <Txt color={c.onWallSoft}>{t('Taqwa is silent. Nothing will ring until you turn reminders on again. Your choices below are kept.')}</Txt>
+      ) : (
+        <>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <Txt kind="number" size={52} color={c.onWall}>{rings.length}</Txt>
+            <View style={{ flex: 1 }}>
+              <Txt kind="strong" color={c.onWall}>{paused ? t('Paused until {day}', { day: dayText(parseKey(s.pausedUntil!)) }) : rings.length === 1 ? t('notification today') : t('notifications today')}</Txt>
+              <Txt kind="small" color={c.onWallSoft}>
+                {next ? t('Next: {what}, {when}', { what: next.title.replace(/, [^,]*\d$|, [^,]*[AP]M$/, ''), when: `${soon === 1 ? `${t('tomorrow')} ` : soon ? `${t(WEEKDAYS[weekday(clockAt(next.at, zone))])} ` : ''}${clockText(next.at, zone, h24).join(' ').trim()}` }) : t('Nothing is coming')}
+              </Txt>
+            </View>
+          </View>
+          <DayLine marks={rings.map((r) => ({ minutes: minutes(r.at), main: (PRAYERS as readonly string[]).includes(r.id) }))} now={minutes(now.ms)} quiet={s.quiet.on ? s.quiet : undefined} />
+          <Press onPress={() => router.push('/coming')} style={styles.see}>
+            <Txt kind="small" color={c.onWall} style={{ fontFamily: F.strong }}>{t('See everything that is coming')}</Txt>
+            <Icon name="arrow-right" size={18} color={c.onWall} />
+          </Press>
+        </>
+      )}
+    </View>
+  );
+}
+
+/** Asks for the phone's permission, or says why nothing rings. */
+function Allowed() {
+  const [may, setMay] = useState(true);
+  const [exact, setExact] = useState(true);
+  const [refused, setRefused] = useState(false);
+  useEffect(() => {
+    const look = () => {
+      void mayNotify().then(setMay);
+      void mayBeExact().then(setExact);
+    };
+    look();
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && look());
+    return () => sub.remove();
+  }, []);
+  if (!RINGS) return <Note icon="device-mobile">{t('You are looking at the web version. Reminders ring only in the phone app, but you can try every choice here.')}</Note>;
+  if (!may)
+    return (
+      <View style={{ marginTop: 18, gap: 10 }}>
+        <Txt>{refused ? t('Your phone is blocking notifications from Taqwa. Allow them in the phone settings, under Apps, Taqwa, Notifications.') : t('Your phone does not let Taqwa send notifications yet.')}</Txt>
+        {!refused && <Btn title={t('Allow notifications')} onPress={() => void askToNotify().then((ok) => { setMay(ok); setRefused(!ok); })} />}
+      </View>
+    );
+  if (Platform.OS === 'android' && !exact)
+    return (
+      <View style={{ marginTop: 18, gap: 10 }}>
+        <Txt kind="small">{t('To save battery, your phone may ring a few minutes late. Allow alarms to be on time to the minute.')}</Txt>
+        <Btn kind="soft" title={t('Ring on the exact minute')} onPress={() => void askToBeExact().then(setExact)} />
+      </View>
+    );
+  return null;
+}
+
+/** The five daily prayers, each with what else is on for it. */
+function Five({ now }: { now: Now | null }) {
+  const names = useNames();
+  const h24 = use24();
+  const reminders = useApp((s) => s.reminders);
+  return (
+    <Section title={t('The five prayers')}>
+      {PRAYERS.map((p, i) => {
+        const main = reminders.find((r) => r.id === p);
+        const extra = reminders.filter((r) => r.prayer === p && r.id !== p && r.on).length;
+        const parts = [now ? clockText(now.today[p], now.place.tz, h24).join(' ').trim() : '', extra ? count(extra, '{n} more reminder', '{n} more reminders') : ''].filter(Boolean);
+        return (
+          <Row
+            key={p}
+            first={i === 0}
+            title={names[p]}
+            hint={parts.join(' · ')}
+            onPress={() => router.push(`/prayer/${p}`)}
+            right={main ? <Toggle label={names[p]} on={main.on} onChange={(on) => editReminder(p, { on })} /> : undefined}
+          />
+        );
+      })}
+    </Section>
+  );
+}
+
+function GroupRow({ group, first }: { group: (typeof GROUPS)[number]; first: boolean }) {
+  const { c } = useTheme();
+  const [open, setOpen] = useState(false);
+  const all = useApp((s) => s.reminders);
+  const note = useApp((s) => s.sunnahNote);
+  const list = all.filter((r) => r.group === group.id);
+  const on = list.filter((r) => r.on).length;
+  return (
+    <View style={!first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line }}>
+      <Press onPress={() => setOpen(!open)} accessibilityState={{ expanded: open }} aria-expanded={open} style={styles.group}>
+        <View style={[styles.groupIcon, { backgroundColor: on ? c.primary : c.tint }]}><Icon name={group.icon} size={21} color={on ? c.onPrimary : c.onTint} /></View>
+        <View style={{ flex: 1, gap: 1 }}>
+          <Txt style={{ fontFamily: F.medium }}>{t(group.title)}</Txt>
+          <Txt kind="small" color={on ? c.primary : undefined}>{on ? count(on, '{n} on', '{n} on') : t(group.about)}</Txt>
+        </View>
+        <Icon name={open ? 'caret-up' : 'caret-down'} size={17} color={c.soft} />
+      </Press>
+      {open && (
+        <View style={{ paddingBottom: 14 }}>
+          {group.id === 'sunnah' && (
+            <>
+              <Txt kind="small" style={{ paddingBottom: 6 }}>{`${t(TWELVE)} (${TWELVE_SOURCE})`}</Txt>
+              <Row title={t('Mention them in the prayer reminder')} hint={t('For example: “Sunnah: four before, two after.” No extra notification.')} right={<Toggle label={t('Mention them in the prayer reminder')} on={note} onChange={(sunnahNote) => set({ sunnahNote })} />} />
+            </>
+          )}
+          {list.map((r) => <ReminderRow key={r.id} r={r} />)}
+          {group.id === 'own' && (
+            <>
+              {!list.length && <Txt kind="small" style={{ paddingVertical: 6 }}>{t('Medicine, a class, visiting someone, a dua for a friend. Set the time and the words yourself.')}</Txt>}
+              <Btn kind="soft" icon="plus" title={t('Add a reminder')} onPress={() => router.push('/reminder/new')} style={{ marginTop: 8 }} />
+            </>
+          )}
+        </View>
+      )}
+    </View>
+  );
+}
+
+export function ReminderRow({ r }: { r: Reminder }) {
+  const names = useNames();
+  const h24 = use24();
+  const name = t(nameOf(r, names));
+  return (
+    <Row
+      title={name}
+      hint={`${whenText(r.when, names, h24, r.prayer ? names[r.prayer] : undefined)} · ${repeatText(r.repeat, r.dayBefore)}`}
+      onPress={() => router.push(`/reminder/${r.id}`)}
+      right={<Toggle label={name} on={r.on} onChange={(on) => editReminder(r.id, { on })} />}
+    />
+  );
+}
+
+const PAUSES = [
+  { id: '0', label: 'The rest of today' },
+  { id: '2', label: 'Three days' },
+  { id: '6', label: 'A week' },
+  { id: '9', label: 'Ten days' },
+  { id: '29', label: 'A month' },
+];
+
+/** Everything that makes the app quieter, in one place. */
+function Quiet({ now }: { now: Now | null }) {
+  const quiet = useApp((s) => s.quiet);
+  const pausedUntil = useApp((s) => s.pausedUntil);
+  const [pause, setPause] = useState(false);
+  const [sound, setSound] = useState(false);
+  const paused = !!now && !!pausedUntil && pausedUntil >= now.key;
+  return (
+    <Section title={t('Keep it quiet')}>
+      <Row first icon="moon" title={t('Quiet hours')} hint={quiet.on ? undefined : t('No sound at night or at work')} right={<Toggle label={t('Quiet hours')} on={quiet.on} onChange={(on) => patch('quiet', { on })} />} />
+      {quiet.on && (
+        <View style={{ gap: 4, paddingBottom: 10 }}>
+          <View style={styles.span}>
+            <Txt kind="small">{t('From')}</Txt>
+            <TimeButton title={t('Quiet from')} minutes={quiet.from} onChange={(from) => patch('quiet', { from })} />
+            <Txt kind="small">{t('to')}</Txt>
+            <TimeButton title={t('Quiet until')} minutes={quiet.to} onChange={(to) => patch('quiet', { to })} />
+          </View>
+          <Row first title={t('Still ring for the prayers')} right={<Toggle label={t('Still ring for the prayers')} on={quiet.keepPrayers} onChange={(keepPrayers) => patch('quiet', { keepPrayers })} />} />
+        </View>
+      )}
+      <Row
+        icon={paused ? 'play' : 'pause'}
+        title={paused ? t('Turn reminders back on') : t('Pause for some days')}
+        hint={paused ? t('Quiet until the end of {day}', { day: dayText(parseKey(pausedUntil!)) }) : t('Everything starts again by itself')}
+        onPress={() => (paused ? set({ pausedUntil: null }) : setPause(true))}
+      />
+      <Row icon="bell-ringing" title={t('Sound of all reminders')} hint={t('Or choose it for each one')} onPress={() => setSound(true)} />
+      <Row icon="arrow-counter-clockwise" title={t('Only the five prayers')} hint={t('Switch every other reminder off')} onPress={() => set((s) => ({ reminders: s.reminders.map((r) => ({ ...r, on: (PRAYERS as readonly string[]).includes(r.id) })) }))} />
+      <Sheet open={pause} onClose={() => setPause(false)} title={t('Pause for some days')}>
+        <Txt kind="small" style={{ marginBottom: 6 }}>{t('Nothing rings, not even for the prayers. No reason needed.')}</Txt>
+        {now && PAUSES.map((p, i) => (
+          <Row key={p.id} first={i === 0} title={t(p.label)} value={i ? t('until {day}', { day: dayText(addDays(now.day, +p.id)) }) : undefined} onPress={() => { set({ pausedUntil: dayKey(addDays(now.day, +p.id)) }); setPause(false); }} />
+        ))}
+      </Sheet>
+      <SoundSheet open={sound} onClose={() => setSound(false)} onPick={(x) => set((s) => ({ reminders: s.reminders.map((r) => ({ ...r, sound: x })) }))} />
+    </Section>
+  );
+}
+
+export const SOUNDS: { id: Sound; label: string; hint: string }[] = [
+  { id: 'default', label: "Your phone's sound", hint: 'The same as other notifications' },
+  { id: 'soft', label: 'Soft chime', hint: 'Two gentle notes' },
+  { id: 'none', label: 'No sound', hint: 'It only shows on the screen' },
+];
+
+function SoundSheet({ open, onClose, onPick }: { open: boolean; onClose: () => void; onPick: (s: Sound) => void }) {
+  const list = useApp((s) => s.reminders);
+  const same = list.every((r) => r.sound === list[0].sound) ? list[0].sound : undefined;
+  return (
+    <Sheet open={open} onClose={onClose} title={t('Sound of all reminders')}>
+      <Pick options={SOUNDS.map((s) => ({ ...s, label: t(s.label), hint: t(s.hint) }))} value={same ?? ('' as Sound)} onChange={(s) => { onPick(s); onClose(); }} />
+    </Sheet>
+  );
+}
+
+const styles = StyleSheet.create({
+  above: { position: 'absolute', top: -600, left: 0, right: 0, height: 600 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingLeft: 8, paddingRight: 20, marginBottom: 10, minHeight: 48 },
+  see: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
+  group: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 66, paddingVertical: 11 },
+  groupIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  span: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 48 },
+});

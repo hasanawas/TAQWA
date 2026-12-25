@@ -89,6 +89,9 @@ const hafs = await import(path.join(src, 'node_modules/quran-meta/dist/hafs.js')
 const juz = Array.from({ length: 30 }, (_, i) => hafs.findSurahAyahByAyahId(hafs.getJuzMeta(i + 1).firstAyahId));
 if (juz[29].join(':') !== '78:1' || juz[1].join(':') !== '2:142') throw new Error('Unexpected juz table');
 write('quran/juz.json', juz);
+const pages = Array.from({ length: 604 }, (_, i) => hafs.findSurahAyahByAyahId(hafs.getPageMeta(i + 1).firstAyahId));
+if (pages[1].join(':') !== '2:1' || pages[603].join(':') !== '112:1' || pages[49].join(':') !== '3:1') throw new Error('Unexpected page table');
+write('quran/pages.json', pages);
 
 // ---------------------------------------------------------------- Cities
 const cities = require('all-the-cities');
@@ -104,7 +107,16 @@ const rows = cities
     if (z < 0) z = tz.push(zone) - 1;
     return [c.name, c.country, +lat.toFixed(3), +lon.toFixed(3), z];
   });
-write('cities.json', { tz, rows });
+const { places, aliases } = JSON.parse(fs.readFileSync(path.join(root, 'scripts/extra-places.json')));
+for (const [name, country, lat, lon] of places) {
+  if (rows.some((r) => r[0] === name && r[1] === country)) throw new Error(name + ' is already in the city list');
+  rows.push([name, country, lat, lon, tz.indexOf(tzOf(lat, lon))]);
+}
+for (const target of Object.values(aliases)) {
+  const [name, country] = target.split('|');
+  if (!rows.some((r) => r[0] === name && r[1] === country)) throw new Error('No such city: ' + target);
+}
+write('cities.json', { tz, rows, aliases });
 console.log(rows.length, 'cities,', tz.length, 'time zones');
 
 // ---------------------------------------------------------------- Adhkar
@@ -155,3 +167,51 @@ write('adhkar.json', adhkar.filter((x) => x.order !== 1).map((x) => ({
   id: x.order, when: x.type === 1 ? 'morning' : x.type === 2 ? 'evening' : 'both', count: x.count,
   ar: tidy(x.content.replace(/[﴿﴾]/g, '')), en: tidy(x.translation), ...fromQuran(x.order), tr: passages[x.order] ? '' : tidy(x.transliteration), ref: tidy(x.source), note: tidy(x.fadl),
 })));
+
+// ---------------------------------------------------------------- Dua library
+// Hisn al-Muslim, grouped and titled by dua-library.json. Morning and evening
+// adhkar are left out here because adhkar.json already holds them.
+const { DatabaseSync } = await import('node:sqlite');
+const db = new DatabaseSync(path.join(src, 'node_modules/@shkomaghdid/react-native-prayer-times/assets/custom/muslim_db_v3.0.0.db'), { readOnly: true });
+const library = JSON.parse(fs.readFileSync(path.join(root, 'scripts/dua-library.json')));
+const wording = JSON.parse(fs.readFileSync(path.join(root, 'scripts/dua-wording.json')));
+const rowsOf = db.prepare(`select i._id id, i.chapter_id chapter, i.item ar, i.transliteration tr, i.count n, t.top_note before, t.item_translation en, t.bottom_note after, t.reference ref
+  from azkar_item i join azkar_item_translation t on t.item_id = i._id where t.language = 'en' order by i._id`).all();
+const words = (s) => String(s ?? '').replace(/\s+/g, ' ').replace(/ ([,.:;])/g, '$1').trim();
+const fixed = (s) => Object.entries(wording.replace).reduce((t, [from, to]) => t.replaceAll(from, to), words(s));
+const arabicFixed = (s) => Object.entries(wording.arabic).reduce((t, [from, to]) => t.replaceAll(from, to), words(s));
+const chapters = Object.entries(library.chapters).map(([id, [cat, title]]) => ({
+  id: +id,
+  cat,
+  title,
+  items: rowsOf.filter((r) => r.chapter === +id).map((r) => {
+    const own = wording.items[r.id] ?? {};
+    const refs = library.quran[r.id];
+    const item = {
+      id: r.id,
+      ar: refs ? refs.map(([s, a, b]) => verses[s - 1].slice(a - 1, b).join(' ۝ ')).join('\n') : arabicFixed(r.ar),
+      tr: refs ? '' : words(r.tr),
+      en: own.en ?? (refs ? refs.map(([s, a, b]) => english[s - 1].slice(a - 1, b).join(' ')).join('\n') : fixed(r.en)),
+      n: Number(r.n) || 1,
+      before: own.before ?? fixed(r.before),
+      after: own.after ?? fixed(r.after),
+      ref: refs ? refs.map(([s, a, b]) => `Quran ${s}:${a}${b > a ? '-' + b : ''}`).join(', ') : fixed(r.ref),
+    };
+    if (/[\u0400-\u04ff]/.test(item.en + item.before + item.after + item.ref)) throw new Error('Wrong language in library item ' + r.id);
+    return Object.fromEntries(Object.entries(item).filter(([k, v]) => v !== '' && !(k === 'n' && v === 1)));
+  }),
+}));
+const missing = [...new Set(rowsOf.map((r) => r.chapter))].filter((c) => !library.chapters[c] && c !== 27 && c !== 28);
+if (missing.length) throw new Error('Chapters without a title: ' + missing);
+write('duas.json', { categories: library.categories, chapters });
+
+// ---------------------------------------------------------------- Names of Allah
+// names.json is written by hand. Its letters must match two other lists.
+const plain = (s) => s.normalize('NFD').replace(/[\u0640\u064b-\u065f\u0670\s]/g, '').replace(/[ٱأإآ]/g, 'ا').replace(/ئ/g, 'ي').replace(/ء/g, '');
+const names = JSON.parse(fs.readFileSync(path.join(out, 'names.json')));
+const listA = db.prepare('select name from name order by _id').all().map((r) => plain(r.name));
+const listB = JSON.parse(fs.readFileSync(path.join(src, 'node_modules/imanikurd/data/names_of_allah.json'))).map((r) => plain(r.arabic));
+names.forEach(([ar], i) => {
+  const agree = [listA[i], listB[i]].filter((x) => x === plain(ar)).length;
+  if (agree < 2) console.log(`Name ${i + 1}: ${plain(ar)} | ${listA[i]} | ${listB[i]}`);
+});

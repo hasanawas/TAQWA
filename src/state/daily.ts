@@ -1,0 +1,39 @@
+// What changes from one day to the next: the hadith and the name of Allah.
+import HADITH from '../data/hadith.json';
+import NAMES from '../data/names.json';
+import { toHijri } from '../lib/hijri.ts';
+import type { Fill } from '../lib/reminders.ts';
+import { daysBetween, type Day } from '../lib/time.ts';
+
+export type HadithItem = { id: string; c: string; n: number; title: string; ctx?: string; ar: string; en: string };
+export const HADITHS = HADITH as HadithItem[];
+
+const COLLECTION: Record<string, string> = { b: 'Sahih al-Bukhari', m: 'Sahih Muslim', t: 'Jami at-Tirmidhi', d: 'Sunan Abi Dawud', i: 'Sunan Ibn Majah' };
+export const hadithSource = (h: HadithItem) => `${COLLECTION[h.c]} ${h.n}`;
+
+// Hadith about a season are kept for that season: `month-day` of the Hijri year.
+const SEASON: Record<string, string> = {
+  '1-1': 'm1163', '9-1': 'b38', '9-2': 'b1923', '9-3': 'b1957', '9-4': 'b1894', '9-5': 'b1904', '9-6': 'b1896', '9-7': 'b1903', '9-20': 'b2017', '10-2': 'm1164', '12-1': 'b1521', '12-2': 'b1773',
+};
+const seasonal = new Set(Object.values(SEASON));
+const everyday = HADITHS.filter((h) => !seasonal.has(h.id));
+const START: Day = { y: 2026, m: 12, d: 25 };
+const wrap = (n: number, size: number) => ((n % size) + size) % size;
+
+export function hadithOn(day: Day, hijriAdjust = 0): HadithItem {
+  const h = toHijri(day, hijriAdjust);
+  const id = SEASON[`${h.m}-${h.d}`];
+  return (id && HADITHS.find((x) => x.id === id)) || everyday[wrap(daysBetween(START, day), everyday.length)];
+}
+
+/** Position in the list of names. The first entry, Allah, is left out of the round. */
+export const nameOn = (day: Day) => 1 + wrap(daysBetween(START, day), NAMES.length - 1);
+
+export const fillFor = (hijriAdjust: number) => (what: Fill, day: Day) => {
+  if (what === 'hadith') {
+    const h = hadithOn(day, hijriAdjust);
+    return { title: `Hadith: ${h.title}`, body: `${h.ctx ? `${h.ctx} ` : ''}${h.en} (${hadithSource(h)})` };
+  }
+  const [ar, tr, en] = NAMES[nameOn(day)];
+  return { title: `${tr} · ${ar}`, body: `${en}. A name of Allah to remember today.` };
+};

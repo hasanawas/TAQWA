@@ -1,0 +1,308 @@
+import { router } from 'expo-router';
+import { useMemo } from 'react';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { DayWindow, Door } from '../../components/Arch';
+import { Icon } from '../../components/Icon';
+import { SkyWindow } from '../../components/SkyWindow';
+import { StatusInk } from '../../components/StatusInk';
+import { Arabic, Btn, Press, Progress, Row, Section, Txt } from '../../components/ui';
+import { count, t } from '../../i18n';
+import NAMES from '../../data/names.json';
+import SURAHS from '../../data/quran/surahs.json';
+import { fromHijri, HIJRI_MONTHS, KEY_DAYS } from '../../lib/hijri.ts';
+import { jamaahAt, PRAYERS, TIMES, type Prayer, type TimeKey } from '../../lib/prayer.ts';
+import { addDays, clockText, dayKey, daysBetween, MONTHS, weekday, WEEKDAYS } from '../../lib/time.ts';
+import { rightNow } from '../../state/right-now';
+import { FRIDAY, use24, useNames, useNow, type Now } from '../../state/clock';
+import { hadithOn, hadithSource, nameOn } from '../../state/daily';
+import { markPrayer } from '../../state/log';
+import { get, hijriAdjust, set, useApp, type TodayId } from '../../state/store';
+import { F, useTheme } from '../../theme';
+
+export default function Today() {
+  const now = useNow();
+  return now ? <TodayPage now={now} /> : <NoPlace />;
+}
+
+/** Shown when the welcome steps were skipped. */
+function NoPlace() {
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={{ flex: 1, backgroundColor: c.wall, paddingTop: insets.top, justifyContent: 'center', padding: 28, gap: 14 }}>
+      <StatusInk onWall />
+      <Txt kind="title" color={c.onWall}>{t('Where are you?')}</Txt>
+      <Txt color={c.onWallSoft}>{t('Prayer times and the Qibla depend on your place. It is kept on your phone and never sent anywhere.')}</Txt>
+      <Btn title={t('Choose my place')} onPress={() => router.push('/place')} style={{ backgroundColor: c.gold, marginTop: 10 }} />
+    </View>
+  );
+}
+
+function TodayPage({ now }: { now: Now }) {
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  const { width: screen } = useWindowDimensions();
+  const layout = useApp((s) => s.today);
+  // In a browser on a computer the app sits in a phone-sized frame.
+  const width = Math.min(screen, 402);
+  const parts: Record<TodayId, () => React.ReactNode> = {
+    prayers: () => <Prayers key="prayers" now={now} />,
+    now: () => <RightNow key="now" now={now} />,
+    hadith: () => <HadithToday key="hadith" now={now} />,
+    quran: () => <Reading key="quran" now={now} />,
+    tasbih: () => <Counting key="tasbih" now={now} />,
+    week: () => <Week key="week" now={now} />,
+    name: () => <NameOfDay key="name" now={now} />,
+    next: () => <Coming key="next" now={now} />,
+  };
+  return (
+    <ScrollView style={{ backgroundColor: c.bg }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 28 }}>
+      <StatusInk onWall />
+      <View style={[styles.above, { backgroundColor: c.wall }]} />
+      <View style={{ backgroundColor: c.wall, paddingTop: insets.top + 10 }}>
+        <Heading now={now} />
+        <View style={{ alignItems: 'center', marginTop: 14 }}>
+          <SkyWindow now={now} width={Math.min(width - 76, 312)} />
+        </View>
+      </View>
+      <View style={{ paddingHorizontal: 20 }}>
+        {layout.filter((p) => p.on).map((p) => parts[p.id]?.())}
+        <Press onPress={() => router.push('/settings/today')} style={styles.arrange}>
+          <Icon name="sliders-horizontal" size={19} color={c.primary} />
+          <Txt kind="small" color={c.primary} style={{ fontFamily: F.strong }}>{t('Choose what this page shows')}</Txt>
+        </Press>
+      </View>
+    </ScrollView>
+  );
+}
+
+function Heading({ now }: { now: Now }) {
+  const { c } = useTheme();
+  const { hijri: h, day } = now;
+  return (
+    <View style={styles.heading}>
+      <Press onPress={() => router.push('/place')} accessibilityLabel={t('Place: {name}. Change it', { name: now.place.name })} style={{ flex: 1, paddingVertical: 4 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Txt kind="heading" color={c.onWall} numberOfLines={1} style={{ flexShrink: 1 }}>{now.place.name}</Txt>
+          <Icon name="caret-down" size={14} color={c.onWallSoft} />
+        </View>
+        <Txt kind="small" color={c.onWallSoft} numberOfLines={1}>
+          {`${t(WEEKDAYS[weekday(day)])}, ${day.d} ${t(MONTHS[day.m - 1])} · ${h.d} ${t(HIJRI_MONTHS[h.m - 1])} ${h.y}`}
+        </Txt>
+      </Press>
+      <Press accessibilityLabel={t('Qibla')} onPress={() => router.push('/qibla')} style={[styles.round, { backgroundColor: c.wallRaised }]}>
+        <Icon name="compass" color={c.onWall} />
+      </Press>
+      <Press accessibilityLabel={t('Reminders')} onPress={() => router.push('/reminders')} style={[styles.round, { backgroundColor: c.wallRaised }]}>
+        <Icon name="bell" color={c.onWall} />
+      </Press>
+    </View>
+  );
+}
+
+function Prayers({ now }: { now: Now }) {
+  return (
+    <View style={{ marginTop: 6 }}>
+      {TIMES.map((k, i) => <PrayerRow key={k} k={k} now={now} first={i === 0} />)}
+    </View>
+  );
+}
+
+function PrayerRow({ k, now, first }: { k: TimeKey; now: Now; first: boolean }) {
+  const { c } = useTheme();
+  const names = useNames();
+  const h24 = use24();
+  const isPrayer = k !== 'sunrise';
+  const mark = useApp((s) => (isPrayer ? s.log[now.key]?.[k as Prayer] : undefined));
+  const bell = useApp((s) => s.remindersOn && s.reminders.some((r) => r.on && r.prayer === k));
+  const jamaah = useApp((s) => (isPrayer ? s.jamaah[k as Prayer] : undefined));
+  const at = now.today[k];
+  const [time, half] = clockText(at, now.place.tz, h24);
+  const here = now.current.now === k && now.ms >= at;
+  const name = k === 'dhuhr' && weekday(now.day) === FRIDAY ? t("Jumu'ah") : names[k];
+  const come = now.ms >= at;
+  const note = here ? t('Now') : jamaah?.on ? t("Jama'ah {time}", { time: clockText(jamaahAt(jamaah, at, now.day, now.place.tz), now.place.tz, h24).join(' ').trim() }) : '';
+  return (
+    <View style={[styles.prayer, !first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line }]}>
+      {isPrayer ? (
+        <Press
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: !!mark && mark !== 'missed' }}
+          aria-checked={!!mark && mark !== 'missed'}
+          accessibilityLabel={t('{name} prayed', { name })}
+          disabled={!come}
+          onPress={() => markPrayer(now.key, k as Prayer, mark ? undefined : 'done')}
+          style={styles.doorBtn}
+        >
+          <Door mark={mark} open={here} size={36} />
+        </Press>
+      ) : (
+        <View style={styles.doorBtn}><Icon name="sun-horizon" size={24} color={c.soft} /></View>
+      )}
+      <Press onPress={() => router.push(`/prayer/${k}`)} accessibilityLabel={`${name}, ${time} ${half}${note ? `, ${note}` : ''}`} style={styles.prayerBody}>
+        <View style={{ flex: 1 }}>
+          <Txt style={{ fontFamily: here ? F.strong : F.medium, fontSize: undefined }} size={17} color={isPrayer ? c.text : c.soft}>{name}</Txt>
+          {note ? <Txt kind="tiny" color={here ? c.primary : c.soft}>{note}</Txt> : null}
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
+          <Txt kind="number" size={20} color={isPrayer ? c.text : c.soft}>{time}</Txt>
+          {half ? <Txt kind="tiny" style={{ width: 22 }}>{half}</Txt> : null}
+        </View>
+        <Icon name={bell ? 'bell' : 'bell-slash'} size={19} color={bell ? c.primary : c.faint} filled={bell} />
+      </Press>
+    </View>
+  );
+}
+
+function RightNow({ now }: { now: Now }) {
+  const { c } = useTheme();
+  const state = useApp((s) => s);
+  const ideas = rightNow(now, state).slice(0, 2);
+  if (!ideas.length) return null;
+  return (
+    <Section title={t('Good to do now')}>
+      <View style={{ gap: 10 }}>
+        {ideas.map((i) => (
+          <Press key={i.id} onPress={() => router.push(i.opens as '/')} style={[styles.idea, { backgroundColor: c.tint }]}>
+            <Icon name={i.icon} size={26} color={c.onTint} />
+            <View style={{ flex: 1 }}>
+              <Txt kind="strong" color={c.onTint}>{i.title}</Txt>
+              <Txt kind="small" color={c.dark ? c.soft : '#41574B'}>{i.text}</Txt>
+            </View>
+            <Icon name="arrow-right" size={20} color={c.onTint} />
+          </Press>
+        ))}
+      </View>
+    </Section>
+  );
+}
+
+function HadithToday({ now }: { now: Now }) {
+  const { c } = useTheme();
+  const h = hadithOn(now.day, useApp(hijriAdjust));
+  return (
+    <Section title={t('Hadith of the day')}>
+      <Press onPress={() => router.push('/hadith')} style={{ gap: 8, paddingVertical: 4 }}>
+        {h.ctx ? <Txt kind="small">{t(h.ctx)}</Txt> : null}
+        <Txt size={18} numberOfLines={7}>{t(h.en)}</Txt>
+        <Txt kind="small" color={c.primary} style={{ fontFamily: F.strong }}>{hadithSource(h)}</Txt>
+      </Press>
+    </Section>
+  );
+}
+
+function Reading({ now }: { now: Now }) {
+  const { c } = useTheme();
+  const q = useApp((s) => s.quran);
+  const surah = q.last ? SURAHS[q.last.s - 1] : null;
+  const done = q.pages[now.key]?.length ?? 0;
+  return (
+    <Section title={t('Quran')}>
+      <Press onPress={() => router.push(q.last ? `/reader?s=${q.last.s}&a=${q.last.a}` : '/reader?s=1&a=1')} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 8 }}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Txt kind="strong">{surah ? t('Continue {name}', { name: surah.en }) : t('Begin with Al-Fatihah')}</Txt>
+          <Txt kind="small">{q.last ? t('Ayah {a}, page {p}', { a: q.last.a, p: q.last.page }) : t('Your place is kept each time you read')}</Txt>
+        </View>
+        <Arabic font="arabicBold" size={26} line={1.5} color={c.primary}>{surah?.ar ?? 'الفاتحة'}</Arabic>
+      </Press>
+      {q.plan ? (
+        <View style={{ gap: 6, marginTop: 4 }}>
+          <Progress value={done / q.plan.pages} />
+          <Txt kind="small">{done >= q.plan.pages ? t("Today's reading is done") : t('{done} of {all} pages today', { done, all: q.plan.pages })}</Txt>
+        </View>
+      ) : null}
+    </Section>
+  );
+}
+
+function Counting({ now }: { now: Now }) {
+  const { c } = useTheme();
+  const totals = useApp((s) => s.tasbih.totals[now.key]);
+  const today = totals ? Object.values(totals).reduce((a, b) => a + b, 0) : 0;
+  const start = () => {
+    set((s) => ({ tasbih: { ...s.tasbih, current: 'subhanallah', step: 0, count: 0, rounds: 0 } }));
+    router.push('/tasbih');
+  };
+  return (
+    <Section title={t('Tasbih')}>
+      <Row first icon="beads" title={t('After the prayer')} hint={t('33, 33, then 34')} onPress={start} />
+      <Row icon="repeat" title={t('Count freely')} hint={today ? count(today, '{n} counted today', '{n} counted today') : t('Nothing counted yet today')} onPress={() => router.push('/tasbih')} />
+      <View style={{ height: 0, backgroundColor: c.bg }} />
+    </Section>
+  );
+}
+
+function Week({ now }: { now: Now }) {
+  const { c } = useTheme();
+  const log = useApp((s) => s.log);
+  const rest = useApp((s) => s.rest);
+  const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(now.day, i - 6)), [now.key]);
+  return (
+    <Section title={t('Your week')}>
+      <Press onPress={() => router.push('/log')} accessibilityLabel={t('Your week of prayers. Open the prayer log')} style={[styles.week, { backgroundColor: c.wall }]}>
+        {days.map((d) => {
+          const key = dayKey(d);
+          const n = PRAYERS.filter((p) => log[key]?.[p] && log[key]?.[p] !== 'missed').length;
+          const isToday = key === now.key;
+          return (
+            <View key={key} style={{ alignItems: 'center', gap: 5 }}>
+              <DayWindow share={n / 5} today={isToday} rest={rest[key]} />
+              <Txt kind="tiny" color={isToday ? c.gold : c.onWallSoft}>{t(WEEKDAYS[weekday(d)]).slice(0, 3)}</Txt>
+            </View>
+          );
+        })}
+      </Press>
+    </Section>
+  );
+}
+
+function NameOfDay({ now }: { now: Now }) {
+  const { c } = useTheme();
+  const i = nameOn(now.day);
+  const [ar, tr, en] = NAMES[i];
+  return (
+    <Section title={t('A name of Allah')}>
+      <Press onPress={() => router.push(`/names?n=${i}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 6 }}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Txt kind="strong">{tr}</Txt>
+          <Txt kind="small">{t(en)}</Txt>
+        </View>
+        <Arabic font="arabicBold" size={30} line={1.6} color={c.primary}>{ar}</Arabic>
+      </Press>
+    </Section>
+  );
+}
+
+function Coming({ now }: { now: Now }) {
+  const adjust = useApp(hijriAdjust);
+  const next = useMemo(
+    () =>
+      [0, 1]
+        .flatMap((y) => KEY_DAYS.map((k) => ({ k, day: fromHijri({ y: now.hijri.y + y, m: k.m, d: k.d }, adjust) })))
+        .map((x) => ({ ...x, left: daysBetween(now.day, x.day) }))
+        .filter((x) => x.left > 0)
+        .sort((a, b) => a.left - b.left)
+        .slice(0, 2),
+    [now.key, now.hijri.y, adjust],
+  );
+  return (
+    <Section title={t('Coming up')}>
+      {next.map(({ k, day, left }, i) => (
+        <Row key={k.name} first={i === 0} title={t(k.name)} hint={`${t(WEEKDAYS[weekday(day)])}, ${day.d} ${t(MONTHS[day.m - 1])}`} value={left === 1 ? t('Tomorrow') : t('in {n} days', { n: left })} onPress={() => router.push('/calendar')} />
+      ))}
+    </Section>
+  );
+}
+
+const styles = StyleSheet.create({
+  above: { position: 'absolute', top: -600, left: 0, right: 0, height: 600 },
+  heading: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20 },
+  round: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  prayer: { flexDirection: 'row', alignItems: 'center', minHeight: 58 },
+  doorBtn: { width: 48, height: 52, alignItems: 'flex-start', justifyContent: 'center' },
+  prayerBody: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52 },
+  idea: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 14 },
+  week: { flexDirection: 'row', justifyContent: 'space-between', borderRadius: 18, paddingHorizontal: 14, paddingTop: 16, paddingBottom: 12 },
+  arrange: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', minHeight: 48, marginTop: 26 },
+});

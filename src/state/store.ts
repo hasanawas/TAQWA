@@ -1,0 +1,223 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useSyncExternalStore } from 'react';
+import { AppState } from 'react-native';
+import { hijriAdjustFor } from '../lib/hijri.ts';
+import { defaultCalc, type Calc, type Jamaah, type Place, type Prayer, type TimeKey } from '../lib/prayer.ts';
+import { defaultReminders, type Quiet, type Reminder } from '../lib/reminders.ts';
+
+export type Mark = 'done' | 'jamaah' | 'late' | 'missed';
+export type TabId = 'quran' | 'tasbih' | 'duas' | 'qibla' | 'log' | 'reminders' | 'calendar' | 'names' | 'hadith';
+export type TodayId = 'prayers' | 'now' | 'hadith' | 'quran' | 'tasbih' | 'week' | 'name' | 'next';
+export type Dhikr = { id: string; ar: string; tr: string; en: string; target: number; note?: string; own?: boolean };
+export type MyDua = { id: string; title: string; ar: string; text: string };
+export type Ayah = { s: number; a: number };
+
+export type State = {
+  v: 1;
+  welcomed: boolean;
+  language: string;
+  place: Place | null;
+  places: Place[];
+  /** Update the place by GPS each time the app opens. */
+  follow: boolean;
+  calc: Calc;
+  jamaah: Partial<Record<Prayer, Jamaah>>;
+  names: { preset: string; own: Partial<Record<TimeKey, string>> };
+  hijri: { adjust: number | 'auto'; atMaghrib: boolean };
+  /** 'sun' is light by day and dark from Maghrib to sunrise. */
+  look: { theme: 'system' | 'light' | 'dark' | 'sun'; text: number; clock: 'auto' | '12' | '24'; motion: boolean };
+  haptics: 'all' | 'rounds' | 'off';
+  tabs: TabId[];
+  today: { id: TodayId; on: boolean }[];
+  quran: {
+    language: string;
+    arabic: boolean;
+    meaning: boolean;
+    transliteration: boolean;
+    font: 'amiri' | 'scheherazade';
+    arabicSize: number;
+    meaningSize: number;
+    last: (Ayah & { page: number; at: number }) | null;
+    bookmarks: (Ayah & { at: number })[];
+    /** Pages read on each date, for the reading plan. */
+    pages: Record<string, number[]>;
+    plan: { pages: number; from: number; start: string } | null;
+  };
+  tasbih: {
+    current: string;
+    own: Dhikr[];
+    targets: Record<string, number>;
+    hidden: string[];
+    count: number;
+    rounds: number;
+    totals: Record<string, Record<string, number>>;
+    /** Counting 33, 33, 34 after a prayer: which step, or -1. */
+    step: number;
+  };
+  duas: {
+    favourites: string[];
+    hidden: string[];
+    mine: MyDua[];
+    arabicSize: number;
+    showMeaning: boolean;
+    showTransliteration: boolean;
+    /** How far each set has been counted, per date. */
+    progress: Record<string, { date: string; counts: Record<string, number> }>;
+  };
+  reminders: Reminder[];
+  remindersOn: boolean;
+  exact: boolean;
+  quiet: Quiet;
+  sunnahNote: boolean;
+  pausedUntil: string | null;
+  log: Record<string, Partial<Record<Prayer, Mark>>>;
+  /** Voluntary prayers the user ticked, per date. */
+  sunnah: Record<string, string[]>;
+  hadith: { saved: number[]; arabic: boolean };
+  names99: { saved: number[] };
+  /** Dates the user chose to rest from the prayer log. No reason is asked. */
+  rest: Record<string, true>;
+  makeUp: Record<Prayer | 'fast', number>;
+  fasts: Record<string, true>;
+  zakat: Record<string, number>;
+  zakatCurrency: string;
+};
+
+export const initialState = (): State => ({
+  v: 1,
+  welcomed: false,
+  language: 'en',
+  place: null,
+  places: [],
+  follow: false,
+  calc: defaultCalc,
+  jamaah: {},
+  names: { preset: 'standard', own: {} },
+  hijri: { adjust: 'auto', atMaghrib: false },
+  look: { theme: 'system', text: 1, clock: 'auto', motion: true },
+  haptics: 'all',
+  tabs: ['quran', 'tasbih', 'duas'],
+  today: [
+    { id: 'prayers', on: true },
+    { id: 'now', on: true },
+    { id: 'hadith', on: true },
+    { id: 'quran', on: true },
+    { id: 'week', on: true },
+    { id: 'tasbih', on: true },
+    { id: 'name', on: true },
+    { id: 'next', on: true },
+  ],
+  quran: {
+    language: 'en', arabic: true, meaning: true, transliteration: false, font: 'amiri', arabicSize: 28, meaningSize: 16,
+    last: null, bookmarks: [], pages: {}, plan: null,
+  },
+  tasbih: { current: 'subhanallah', own: [], targets: {}, hidden: [], count: 0, rounds: 0, totals: {}, step: -1 },
+  duas: { favourites: [], hidden: [], mine: [], arabicSize: 26, showMeaning: true, showTransliteration: true, progress: {} },
+  reminders: defaultReminders(),
+  remindersOn: true,
+  exact: false,
+  quiet: { on: false, from: 22 * 60, to: 6 * 60, keepPrayers: true },
+  sunnahNote: true,
+  pausedUntil: null,
+  log: {},
+  sunnah: {},
+  hadith: { saved: [], arabic: true },
+  names99: { saved: [] },
+  rest: {},
+  makeUp: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0, fast: 0 },
+  fasts: {},
+  zakat: {},
+  zakatCurrency: '',
+});
+
+const KEY = 'taqwa.v1';
+let state = initialState();
+const listeners = new Set<() => void>();
+let timer: ReturnType<typeof setTimeout> | null = null;
+
+const isPlain = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+
+/** Puts saved data over the defaults, so settings added in a later version still get a value. */
+export function merge<T>(base: T, saved: unknown): T {
+  if (!isPlain(base) || !isPlain(saved)) return (saved === undefined ? base : saved) as T;
+  const out: Record<string, unknown> = { ...base, ...saved };
+  for (const k of Object.keys(base)) if (k in saved) out[k] = merge((base as Record<string, unknown>)[k], saved[k]);
+  return out as T;
+}
+
+/** Turns saved or imported data into a full state, or throws when it is not ours. */
+export function revive(raw: unknown): State {
+  if (!isPlain(raw) || raw.v !== 1) throw new Error('not a Taqwa backup');
+  const next = merge(initialState(), raw);
+  // New built-in reminders appear in the list. Ones the user deleted stay deleted.
+  const known = new Set(next.reminders.map((r) => r.id));
+  const seen = new Set((raw.seenReminders as string[] | undefined) ?? defaultReminders().map((r) => r.id));
+  next.reminders = [...next.reminders, ...defaultReminders().filter((r) => !known.has(r.id) && !seen.has(r.id))];
+  const cards = new Set(next.today.map((c) => c.id));
+  next.today = [...next.today, ...initialState().today.filter((c) => !cards.has(c.id))];
+  return next;
+}
+export const serialize = () => JSON.stringify({ ...state, seenReminders: defaultReminders().map((r) => r.id) });
+
+export async function load() {
+  try {
+    const raw = await AsyncStorage.getItem(KEY);
+    if (raw) state = revive(JSON.parse(raw));
+  } catch {
+    // Unreadable data is left where it is. The app starts with the defaults and
+    // only replaces it when the user changes something.
+  }
+  listeners.forEach((l) => l());
+}
+
+export async function flush() {
+  if (timer) clearTimeout(timer);
+  timer = null;
+  await AsyncStorage.setItem(KEY, serialize());
+}
+AppState.addEventListener('change', (s) => {
+  if (s !== 'active' && timer) void flush();
+});
+
+export const get = () => state;
+export function set(change: Partial<State> | ((s: State) => Partial<State>)) {
+  state = { ...state, ...(typeof change === 'function' ? change(state) : change) };
+  listeners.forEach((l) => l());
+  timer ??= setTimeout(() => void flush(), 400);
+}
+/** Changes some fields inside one part of the state. */
+export function patch<K extends keyof State>(key: K, change: Partial<State[K]>) {
+  set((s) => ({ [key]: { ...(s[key] as object), ...change } }) as Partial<State>);
+}
+
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
+/** Re-renders when the selected value changes. The selector must not build new objects. */
+export const useApp = <T,>(select: (s: State) => T): T => useSyncExternalStore(subscribe, () => select(state), () => select(state));
+export const onChange = (l: () => void) => subscribe(l);
+
+export async function eraseEverything() {
+  state = initialState();
+  await flush();
+  listeners.forEach((l) => l());
+}
+
+export const hijriAdjust = (s: State) => (s.hijri.adjust === 'auto' ? hijriAdjustFor(s.place?.country ?? '') : s.hijri.adjust);
+
+/** Changes one reminder. */
+export function editReminder(id: string, change: Partial<Reminder>) {
+  set((s) => ({ reminders: s.reminders.map((r) => (r.id === id ? { ...r, ...change } : r)) }));
+}
+export function toggleSunnah(date: string, id: string) {
+  set((s) => {
+    const had = s.sunnah[date] ?? [];
+    const next = had.includes(id) ? had.filter((x) => x !== id) : [...had, id];
+    const all = { ...s.sunnah, [date]: next };
+    if (!next.length) delete all[date];
+    return { sunnah: all };
+  });
+}
+/** Adds an item to a list, or takes it out when it is there. */
+export const flip = <T,>(list: T[], item: T): T[] => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);

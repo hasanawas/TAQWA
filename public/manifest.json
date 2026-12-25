@@ -1,6 +1,6 @@
 {
-  "name": "Hidayah",
-  "short_name": "Hidayah",
+  "name": "Taqwa",
+  "short_name": "Taqwa",
   "description": "Your Everyday Islamic Companion",
   "start_url": "/Hidayah/",
   "scope": "/Hidayah/",
@@ -9,7 +9,23 @@
   "background_color": "#FAF8F0",
   "theme_color": "#064E3B",
   "icons": [
-    { "src": "/Hidayah/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "/Hidayah/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "/Hidayah/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Hidayah/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Hidayah/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

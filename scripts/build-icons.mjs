@@ -1,0 +1,25 @@
+// Copies the icons the app uses out of Phosphor Icons (MIT, github.com/phosphor-icons/core)
+// into src/components/icon-paths.ts. Add a name to the list and run: node scripts/build-icons.mjs
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const src = path.join(root, '.data-src/node_modules/@phosphor-icons/core/assets');
+const regular = `arrow-counter-clockwise arrow-down arrow-left arrow-right arrow-up bed bell bell-ringing bell-slash book-open book-open-text
+bookmark-simple bowl-food calendar-blank calendar-dots caret-down caret-left caret-right caret-up check chart-bar clock cloud-moon cloud-rain coins compass
+copy device-mobile dots-three-circle download-simple drop export eye eye-slash first-aid airplane-tilt flag fork-knife gear-six globe hand-coins hand-heart hash heart
+hourglass-medium house-line infinity info lightbulb link-simple list-checks lock-simple magnifying-glass map-pin minus moon moon-stars mosque navigation-arrow note-pencil
+palette pause pencil-simple play plus question repeat rows seal-check share-network shield-check sliders-horizontal speaker-slash squares-four star-and-crescent
+steps sun sun-dim sun-horizon target text-aa timer translate trash users-three vibrate warning-circle x`.split(/\s+/);
+const fill = ['bell', 'book-open-text', 'bookmark-simple', 'compass', 'dots-three-circle', 'heart', 'check-circle', 'moon', 'sun', 'calendar-dots', 'list-checks', 'navigation-arrow'];
+const read = (weight, file) => [...fs.readFileSync(path.join(src, weight, file + '.svg'), 'utf8').matchAll(/ d="([^"]+)"/g)].map((m) => m[1]).join('');
+const lines = [
+  ...regular.map((n) => `  '${n}': '${read('regular', n)}',`),
+  ...fill.map((n) => `  '${n}-fill': '${read('fill', n + '-fill')}',`),
+];
+fs.writeFileSync(
+  path.join(root, 'src/components/icon-paths.ts'),
+  `// Made by scripts/build-icons.mjs. Phosphor Icons, copyright (c) 2023 Phosphor Icons, MIT License.\nexport const ICONS = {\n${lines.join('\n')}\n} as const;\n`,
+);
+console.log(lines.length, 'icons');
