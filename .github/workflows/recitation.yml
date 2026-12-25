@@ -1,50 +1,12 @@
-# Puts a recitation of the King Fahd Complex into a release, one file for each page of the mushaf.
-# The app gets the pages from there when somebody listens. This only has to run once for a reciter.
 name: Recitation
-
 on:
   push:
     branches: [recitation]
-  workflow_dispatch:
-
-permissions:
-  contents: write
-
-env:
-  RECITER: https://qurancomplex.gov.sa/en/category/moratal/hafs/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE-%D9%85%D8%A7%D9%87%D8%B1-%D8%A7%D9%84%D9%85%D8%B9%D9%8A%D9%82%D9%84%D9%8A/
-  TAG: quran-muaiqly
-
 jobs:
-  recitation:
+  look:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-      - run: node scripts/look.mjs && exit 1
-      - uses: actions/cache@v5
-        with:
-          path: recitation.zip
-          key: ${{ env.TAG }}
-      - name: Get the recording
-        run: |
-          if [ ! -f recitation.zip ]; then
-            link=$(node scripts/recitation.mjs link "$RECITER")
-            echo "from $link"
-            curl -fL --retry 5 -C - -o recitation.zip "$link"
-          fi
-          ls -l recitation.zip && unzip -q recitation.zip -d ayahs
-          find ayahs -type f | sort | head -20
-          find ayahs -type f | wc -l
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-      - name: One file for each page
-        run: node scripts/recitation.mjs pages ayahs pages
-      - run: du -sh pages && cat pages/times.json
-      - name: Put them into the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --latest=false --title "Quran: Maher Al-Muaiqly" --notes "The recitation of Sheikh Maher Al-Muaiqly (Hafs), recorded by the King Fahd Glorious Quran Printing Complex, which offers it for free use in apps: https://qurancomplex.gov.sa/en/?p=3979. One file for each page of the Madinah mushaf. Taqwa plays them from here."
-          ls pages/* | xargs -n 40 gh release upload "$TAG" --clobber
+      - run: |
+          curl -sIL --max-time 60 "https://download.qurancomplex.gov.sa/new-sounds/muaiqly-08/hafs/ayat-12-1-2020.zip" || echo "no answer $?"
+          curl -s --max-time 60 -r 0-200 "https://download.qurancomplex.gov.sa/new-sounds/muaiqly-08/hafs/ayat-12-1-2020.zip" | xxd | head -5 || true
