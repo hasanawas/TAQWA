@@ -1,5 +1,5 @@
-import { Page } from '../../components/ui';
+import { Soon } from '../../components/Soon';
 
 export default function Screen() {
-  return <Page root title="Tasbih">{null}</Page>;
+  return <Soon root title="Tasbih" icon="beads" />;
 }

@@ -1,0 +1,54 @@
+import Constants from 'expo-constants';
+import { Linking, View } from 'react-native';
+import { APP_NAME, APP_NAME_AR, REPO_URL, TAGLINE } from '../brand';
+import { Logo } from '../components/Logo';
+import { Page, Row, Section, Txt } from '../components/ui';
+import { t } from '../i18n';
+import { shareText } from '../native/share';
+import { useTheme } from '../theme';
+
+const SOURCES: [string, string][] = [
+  ['Quran', 'Uthmani text from the Quranic Universal Library, compared letter by letter with the text of the King Fahd Complex.'],
+  ['Translations of the meaning', "English: Saheeh International. Urdu: Abul A'la Maududi. Indonesian: Ministry of Religious Affairs. Turkish: Diyanet. Bengali: Muhiuddin Khan. French: Muhammad Hamidullah. Spanish: Muhammad Isa García. Russian: Elmir Kuliev. Swedish: Knut Bernström. Chinese: Muhammad Makin. From Tanzil and QuranEnc."],
+  ['Hadith', 'Sahih al-Bukhari and Sahih Muslim, with a few from Tirmidhi, Abu Dawud and Ibn Majah. The English is our own, in simple words.'],
+  ['Duas and adhkar', 'Hisn al-Muslim, with the hadith reference of each dua.'],
+  ['Prayer times and Qibla', 'Adhan by Batoul Apps, worked out on your phone from the position of the sun.'],
+  ['Hijri calendar', 'The Umm al-Qura calendar of Makkah, with the change you set for your country.'],
+  ['Towns', 'GeoNames (CC BY 4.0).'],
+  ['Icons and fonts', 'Phosphor Icons. Outfit, Figtree, Amiri and Scheherazade New.'],
+];
+
+export default function About() {
+  const { c } = useTheme();
+  return (
+    <Page title={t('About')}>
+      <View style={{ alignItems: 'center', gap: 6, paddingTop: 22 }}>
+        <Logo height={62} body={c.dark ? '#FAF8F0' : '#064E3B'} dots={c.dark ? '#D6B56D' : '#064E3B'} />
+        <Txt kind="heading" style={{ marginTop: 10 }}>{APP_NAME}</Txt>
+        <Txt kind="small">{t(TAGLINE)}</Txt>
+      </View>
+      <Section title={t('Why it exists')}>
+        <Txt>{t('{name} means being mindful of Allah in everything you do. This app is a service, made in the hope that it makes life easier for at least one Muslim.', { name: `${APP_NAME} (${APP_NAME_AR})` })}</Txt>
+        <Txt style={{ marginTop: 10 }}>{t('It is free, now and later. It has no ads, no account and no tracking. It works without internet, and what you do in it stays on your phone.')}</Txt>
+      </Section>
+      <Section>
+        <Row first icon="share-network" title={t('Tell someone about it')} onPress={() => void shareText(`${APP_NAME} (${APP_NAME_AR}). ${t('Prayer times, Quran, duas and reminders. Free, with no ads and no account.')} https://hasanawas.github.io/TAQWA/`)} />
+        <Row icon="flag" title={t('Report a mistake')} hint={t('Especially in an ayah, a hadith or a dua')} onPress={() => void Linking.openURL(`${REPO_URL}/issues/new`)} />
+      </Section>
+      <Section title={t('Where everything comes from')}>
+        <View style={{ gap: 14, marginTop: 4 }}>
+          {SOURCES.map(([what, from]) => (
+            <View key={what} style={{ gap: 2 }}>
+              <Txt kind="strong">{t(what)}</Txt>
+              <Txt kind="small">{t(from)}</Txt>
+            </View>
+          ))}
+        </View>
+      </Section>
+      <Section title={t('Please know')}>
+        <Txt kind="small">{t('The hadith, duas and notes are still waiting for a review by a qualified scholar. The app helps with daily practice and does not give rulings. For questions about your own situation, ask someone of knowledge you trust.')}</Txt>
+      </Section>
+      <Txt kind="tiny" center style={{ marginTop: 28 }}>{t('Version {v}', { v: Constants.expoConfig?.version ?? '' })}</Txt>
+    </Page>
+  );
+}

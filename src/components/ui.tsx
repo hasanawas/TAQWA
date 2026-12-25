@@ -82,10 +82,13 @@ export function IconBtn({ icon, label, onPress, color, filled, size = 24, style 
   );
 }
 
-export function Btn({ title, onPress, kind = 'main', icon, disabled, style }: { title: string; onPress: () => void; kind?: 'main' | 'soft' | 'plain' | 'danger'; icon?: IconName; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
+/** 'gold' and 'wall' are for buttons on the emerald wall. */
+type BtnKind = 'main' | 'soft' | 'plain' | 'danger' | 'gold' | 'wall';
+export function Btn({ title, onPress, kind = 'main', icon, disabled, style }: { title: string; onPress: () => void; kind?: BtnKind; icon?: IconName; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
   const { c } = useTheme();
-  const bg = kind === 'main' ? c.primary : kind === 'soft' ? c.tint : 'transparent';
-  const fg = kind === 'main' ? c.onPrimary : kind === 'soft' ? c.onTint : kind === 'danger' ? c.danger : c.primary;
+  const [bg, fg] = {
+    main: [c.primary, c.onPrimary], soft: [c.tint, c.onTint], plain: ['transparent', c.primary], danger: ['transparent', c.danger], gold: [c.gold, '#06271E'], wall: ['transparent', c.onWall],
+  }[kind];
   return (
     <Press onPress={onPress} disabled={disabled} accessibilityState={{ disabled }} style={[styles.btn, { backgroundColor: bg }, style]}>
       {icon && <Icon name={icon} size={20} color={fg} />}
@@ -210,12 +213,13 @@ export function Row({ title, hint, icon, value, onPress, right, first, danger }:
         {hint ? <Txt kind="small">{hint}</Txt> : null}
       </View>
       {value ? <Txt kind="small" style={{ maxWidth: '45%', textAlign: 'right' }}>{value}</Txt> : null}
-      {right}
       {onPress && !right ? <Icon name="caret-right" size={16} color={c.faint} /> : null}
     </>
   );
   const style = [styles.row, !first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line }];
-  return onPress ? <Press onPress={onPress} style={style}>{body}</Press> : <View style={style}>{body}</View>;
+  // A button may not sit inside another button, so what is on the right gets its own place.
+  if (onPress && right) return <View style={style}><Press onPress={onPress} style={styles.rowPress}>{body}</Press>{right}</View>;
+  return onPress ? <Press onPress={onPress} style={style}>{body}</Press> : <View style={style}>{body}{right}</View>;
 }
 
 /** A titled group of content. */
@@ -368,6 +372,7 @@ const styles = StyleSheet.create({
   dot: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   chip: { flexDirection: 'row', gap: 6, alignItems: 'center', minHeight: 40, borderRadius: 20, borderWidth: 1, paddingHorizontal: 15 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, paddingVertical: 11 },
+  rowPress: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
   rowIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   sectionHead: { flexDirection: 'row', alignItems: 'center', marginBottom: 6, minHeight: 32 },
   box: { borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 16 },

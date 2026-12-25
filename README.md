@@ -3,7 +3,7 @@
 **Your Everyday Islamic Companion.** Prayer times, Quran, tasbih, duas and reminders you control.
 Free, with no ads, no account and no tracking.
 
-The app is for Android and iPhone. The live version at https://hasanawas.github.io/Hidayah/
+The app is for Android and iPhone. The live version at https://hasanawas.github.io/TAQWA/
 is the same app running in a browser, so progress can be checked from anywhere.
 It updates itself each time `main` changes.
 

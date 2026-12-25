@@ -117,6 +117,11 @@ for (const target of Object.values(aliases)) {
   if (!rows.some((r) => r[0] === name && r[1] === country)) throw new Error('No such city: ' + target);
 }
 write('cities.json', { tz, rows, aliases });
+
+// Country names come with Node (Unicode CLDR). A few are shorter or better known here.
+const COUNTRY = { PS: 'Palestine', HK: 'Hong Kong', MO: 'Macao', MM: 'Myanmar', CG: 'Congo', CD: 'DR Congo', CI: 'Ivory Coast', TR: 'Türkiye' };
+const regions = new Intl.DisplayNames(['en'], { type: 'region' });
+write('countries.json', Object.fromEntries([...new Set(rows.map((r) => r[1]))].sort().map((c) => [c, COUNTRY[c] ?? regions.of(c)])));
 console.log(rows.length, 'cities,', tz.length, 'time zones');
 
 // ---------------------------------------------------------------- Adhkar

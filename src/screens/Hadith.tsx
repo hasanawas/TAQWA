@@ -76,7 +76,7 @@ export function Hadith({ root }: { root?: boolean }) {
       <Chip label={t('Saved')} icon="bookmark-simple" on={tab === 'saved'} onPress={() => setTab('saved')} />
     </View>
   );
-  const arabicSwitch = <Chip label="عربي" on={arabic} onPress={() => patch('hadith', { arabic: !arabic })} />;
+  const arabicSwitch = <View style={!root && { marginRight: 12 }}><Chip label="عربي" on={arabic} onPress={() => patch('hadith', { arabic: !arabic })} /></View>;
   return (
     <>
       {tab === 'today' ? (

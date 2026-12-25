@@ -103,7 +103,7 @@ function Form({ r, change, isNew, save }: { r: Reminder; change: (x: Partial<Rem
 
       <Section title={t('Which days')} action={<Btn kind="plain" title={t('Special days')} onPress={() => setSpecial(true)} style={{ minHeight: 40, paddingVertical: 4, paddingHorizontal: 6 }} />}>
         {days ? (
-          <View style={{ gap: 10 }}>
+          <View style={{ gap: 10, paddingBottom: 14 }}>
             <DayPicker days={days} onChange={(x) => change({ repeat: { type: 'days', days: x } })} />
             <Txt kind="small">{repeatText(r.repeat, r.dayBefore)}</Txt>
           </View>

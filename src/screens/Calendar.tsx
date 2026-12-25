@@ -1,5 +1,5 @@
-import { Page } from '../components/ui';
+import { Soon } from '../components/Soon';
 
 export function Calendar({ root }: { root?: boolean }) {
-  return <Page root={root} title="Calendar">{null}</Page>;
+  return <Soon root={root} title="Hijri calendar" icon="calendar-dots" />;
 }

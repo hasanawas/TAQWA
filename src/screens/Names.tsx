@@ -1,5 +1,5 @@
-import { Page } from '../components/ui';
+import { Soon } from '../components/Soon';
 
 export function Names({ root }: { root?: boolean }) {
-  return <Page root={root} title="Names">{null}</Page>;
+  return <Soon root={root} title="Names of Allah" icon="star-and-crescent" />;
 }

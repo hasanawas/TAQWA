@@ -80,8 +80,7 @@
       "expo-background-task"
     ],
     "experiments": {
-      "typedRoutes": true,
-      "baseUrl": "/Hidayah"
+      "typedRoutes": true
     }
   }
 }

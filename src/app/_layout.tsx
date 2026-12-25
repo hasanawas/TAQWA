@@ -16,6 +16,7 @@ import { Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SheetHost, useSheets } from '../components/sheet';
 import { setLanguage } from '../i18n';
+import { useFollowMe } from '../native/locate';
 import { useKeepReminders } from '../native/sync';
 import { load, useApp } from '../state/store';
 import { ThemeProvider, useTheme } from '../theme';
@@ -53,6 +54,7 @@ function Frame() {
   const covered = useSheets().length > 0;
   setLanguage(language);
   useKeepReminders();
+  useFollowMe();
   useEffect(() => {
     if (Platform.OS !== 'web') void SystemUI.setBackgroundColorAsync(c.bg);
     else document.documentElement.style.colorScheme = c.dark ? 'dark' : 'light';

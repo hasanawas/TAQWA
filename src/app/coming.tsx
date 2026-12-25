@@ -38,7 +38,7 @@ export default function Coming() {
             <Press key={`${p.at}${p.id}`} onPress={() => router.push(p.id.includes('-') || p.opens !== '/' || !(p.id in now.today) ? `/reminder/${p.id}` : `/prayer/${p.id}`)} style={{ flexDirection: 'row', gap: 14, paddingVertical: 11, borderTopWidth: i ? 0.5 : 0, borderTopColor: c.line }}>
               <Txt kind="number" size={15} style={{ width: h24 ? 48 : 72 }}>{clockText(p.at, now.place.tz, h24).join(' ').trim()}</Txt>
               <View style={{ flex: 1 }}>
-                <Txt kind="strong">{p.title}</Txt>
+                <Txt kind="strong">{p.title.replace(`, ${clockText(p.at, now.place.tz, h24).join(' ').trim()}`, '')}</Txt>
                 <Txt kind="small" numberOfLines={3}>{p.body}</Txt>
               </View>
             </Press>

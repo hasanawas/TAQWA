@@ -3,4 +3,4 @@
 export const APP_NAME = 'Taqwa';
 export const APP_NAME_AR = 'تقوى';
 export const TAGLINE = 'Your Everyday Islamic Companion';
-export const REPO_URL = 'https://github.com/hasanawas/Hidayah';
+export const REPO_URL = 'https://github.com/hasanawas/TAQWA';

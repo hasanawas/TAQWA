@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useMemo } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,6 +22,8 @@ import { F, useTheme } from '../../theme';
 
 export default function Today() {
   const now = useNow();
+  const welcomed = useApp((s) => s.welcomed);
+  if (!welcomed) return <Redirect href="/welcome" />;
   return now ? <TodayPage now={now} /> : <NoPlace />;
 }
 
@@ -34,7 +36,7 @@ function NoPlace() {
       <StatusInk onWall />
       <Txt kind="title" color={c.onWall}>{t('Where are you?')}</Txt>
       <Txt color={c.onWallSoft}>{t('Prayer times and the Qibla depend on your place. It is kept on your phone and never sent anywhere.')}</Txt>
-      <Btn title={t('Choose my place')} onPress={() => router.push('/place')} style={{ backgroundColor: c.gold, marginTop: 10 }} />
+      <Btn title={t('Choose my place')} kind="gold" onPress={() => router.push('/place')} style={{ marginTop: 10 }} />
     </View>
   );
 }

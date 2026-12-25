@@ -7,16 +7,17 @@
     <title>%WEB_TITLE%</title>
     <meta name="description" content="Prayer times, Quran, tasbih, duas and reminders. Free, no ads, no account." />
     <meta name="theme-color" content="#064E3B" />
-    <link rel="icon" type="image/svg+xml" href="/Hidayah/favicon.svg" />
-    <link rel="manifest" href="/Hidayah/manifest.json" />
-    <link rel="apple-touch-icon" href="/Hidayah/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="%BASE%/favicon.svg" />
+    <link rel="manifest" href="%BASE%/manifest.json" />
+    <link rel="apple-touch-icon" href="%BASE%/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <script>
-      // GitHub serves /hidayah and /Hidayah alike, but the app only knows one of them.
-      if (/^\/hidayah(\/|$)/i.test(location.pathname) && !/^\/Hidayah(\/|$)/.test(location.pathname)) {
-        location.replace(location.href.replace(/\/hidayah/i, '/Hidayah'));
-      }
+      // GitHub can serve the address in any mix of capitals, but the app only knows one.
+      (function (base) {
+        var path = location.pathname;
+        if (base && path.indexOf(base) && path.toLowerCase().indexOf(base.toLowerCase()) === 0) location.replace(base + path.slice(base.length) + location.search + location.hash);
+      })('%BASE%');
     </script>
     <style id="expo-reset">
       html, body { height: 100%; margin: 0; background: #e9ede4; }

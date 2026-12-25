@@ -1,5 +1,5 @@
-import { Page } from '../components/ui';
+import { Soon } from '../components/Soon';
 
 export function Log({ root }: { root?: boolean }) {
-  return <Page root={root} title="Log">{null}</Page>;
+  return <Soon root={root} title="Prayer log" icon="list-checks" />;
 }
