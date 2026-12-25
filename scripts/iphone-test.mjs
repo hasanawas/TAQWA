@@ -10,7 +10,8 @@ const ID = process.env.APP_ID ?? 'io.github.hasanawas.taqwa.test';
 const colombo = { name: 'Colombo', country: 'LK', lat: 6.927, lon: 79.861, tz: 'Asia/Colombo' };
 fs.mkdirSync(out, { recursive: true });
 
-const run = (...args) => execFileSync('xcrun', ['simctl', ...args], { encoding: 'utf8', maxBuffer: 1 << 27, timeout: 300_000 });
+const simctl = (minutes, ...args) => execFileSync('xcrun', ['simctl', ...args], { encoding: 'utf8', maxBuffer: 1 << 27, timeout: minutes * 60_000 });
+const run = (...args) => simctl(5, ...args);
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 const say = (text) => console.log(`${new Date().toISOString().slice(11, 19)} ${text}`);
 const problems = [];
@@ -46,7 +47,9 @@ const allowLinks = () => {
 };
 const running = () => run('spawn', phone.udid, 'launchctl', 'list').includes(ID);
 
-run('bootstatus', phone.udid, '-b');
+// The first start of a new phone moves its data over, which took more than five minutes once.
+simctl(20, 'bootstatus', phone.udid, '-b');
+say('the phone is on');
 allowLinks();
 run('install', phone.udid, app);
 run('location', phone.udid, 'set', `${colombo.lat},${colombo.lon}`);
