@@ -575,7 +575,7 @@ export const GUIDES: Guide[] = [
       {
         title: 'Step by step',
         steps: [
-          { title: 'Get ready', text: 'Trim your nails, take a ghusl and put on your ihram. For men it is two plain cloths and sandals, with nothing on the head. Women wear their usual modest clothes.', picture: 'ihram', src: 'Jami at-Tirmidhi 830, Sahih al-Bukhari 1542' },
+          { title: 'Get ready', text: "Trim your nails, take a ghusl and put on your ihram. For men it is two plain cloths and sandals, with nothing on the head. Women wear their usual modest clothes. Then pray two rak'ahs.", picture: 'ihram', src: 'Jami at-Tirmidhi 830, Sahih al-Bukhari 1542, Sahih Muslim 1184' },
           { title: 'Begin at the miqat', text: 'This is the border on each road to Makkah. In a plane the crew tells you, so get dressed before. Decide in your heart to do Umrah and say the first words. Then say the others often, until your tawaf:', picture: 'intention', say: ['umrah', '270'], src: 'Sahih al-Bukhari 1524' },
           { title: 'Tawaf', text: 'With wudu, walk around the Kaaba seven times, with it on your left. Each round begins and ends at the Black Stone: point to it and say “Allahu akbar”. On the way say any dua or Quran you like. From the Yemeni corner to the Black Stone say:', picture: 'kaaba', say: ['272'], src: 'Sahih al-Bukhari 1613 and 1641', rounds: 'tawaf' },
           { title: "Two rak'ahs", text: "Cover both shoulders and pray two rak'ahs behind Maqam Ibrahim, or anywhere in the mosque if it is full. Recite Al-Kafirun in the first and Al-Ikhlas in the second. Then drink Zamzam.", picture: 'sujud', src: 'Quran 2:125, Sahih Muslim 1218 and 2473' },
@@ -600,6 +600,7 @@ export const GUIDES: Guide[] = [
       {
         title: 'Good to know',
         lines: [
+          { title: 'You need a permit', text: 'Book your Umrah in the Nusuk app before you go. The rules can change, so look again before you travel.', src: 'Saudi Ministry of Hajj and Umrah' },
           { title: 'You do not have to touch the Black Stone', text: 'Point to it from where you are, and push no one.', src: 'Sahih al-Bukhari 1613' },
           { title: 'Men, in a first tawaf', text: 'Leave the right shoulder bare, and walk the first three rounds with quick, short steps if there is room.', src: 'Abu Dawud 1884, Sahih al-Bukhari 1604' },
           { title: 'Not sure how many rounds?', text: 'Go by the lower number.' },
@@ -607,12 +608,14 @@ export const GUIDES: Guide[] = [
           { title: 'You cannot walk that far', text: 'Use a wheelchair or a cart. The Prophet ﷺ told Umm Salama to ride.', src: 'Sahih al-Bukhari 1633' },
           { title: 'Your period', text: 'You can enter ihram and do everything else. Only wait with the tawaf until it is over.', src: 'Sahih al-Bukhari 1650' },
           { title: 'Afraid that you cannot finish?', text: 'Say at the miqat that you will stop where Allah stops you. Then you can leave ihram and owe nothing.', src: 'Sahih al-Bukhari 5089' },
+          { title: 'Another Umrah while you are in Makkah', text: "Leave the sacred area to put on ihram. The nearest place is the Mosque of Aisha at Tan'im.", src: 'Sahih al-Bukhari 1784' },
           { title: 'The reward', text: 'From one Umrah to the next, the sins in between are forgiven. In Ramadan it is worth a Hajj.', src: 'Sahih al-Bukhari 1773 and 1782' },
         ],
       },
     ],
     differ: [
       "Shafi'is and Hanbalis say Umrah is a duty once in your life. Hanafis and Malikis say it is Sunnah.",
+      "Shafi'is and Hanbalis accept the words for someone who may not be able to finish. For Hanafis and Malikis they change nothing.",
       'For most scholars a tawaf without wudu does not count. Hanafis say it counts, but you owe something for it.',
       "How much hair to cut: Malikis and Hanbalis say from the whole head, Hanafis at least a quarter, Shafi'is at least three hairs.",
     ],
@@ -639,6 +642,7 @@ export const GUIDES: Guide[] = [
       {
         title: 'Good to know',
         lines: [
+          { title: 'You need a permit', text: 'No one may do Hajj without one. You get it through the Hajj office of your country, or through Nusuk Hajj.', src: 'Saudi Ministry of Hajj and Umrah' },
           { title: 'Before you leave home', text: 'Pay what you owe, make peace with people and write your will.', src: 'Sahih al-Bukhari 2449 and 2738' },
           { title: 'What to leave in ihram', text: 'The same as for Umrah.', go: '/guide/umrah' },
           { title: 'The 10th in another order', text: 'There is no harm in it.', src: 'Sahih al-Bukhari 1736' },

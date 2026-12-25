@@ -52,9 +52,9 @@ const isMove = (s: Step): s is OneMove => 'rakah' in s;
 
 function Steps({ id = '', at, title, steps, rakahs, onOther }: { id?: string; /** The step to begin with. */ at?: number; title: string; steps: Step[]; rakahs?: number; onOther?: () => void }) {
   useAwake();
-  const { c } = useTheme();
+  const { c, fs } = useTheme();
   const insets = useSafeAreaInsets();
-  const { height } = useSize();
+  const { width, height } = useSize();
   const [i, setI] = useState(() => Math.min(steps.length - 1, Math.max(0, at ?? stepOf(get(), id))));
   const [look, setLook] = useState(false);
   const s = steps[i] as Step | undefined;
@@ -63,6 +63,8 @@ function Steps({ id = '', at, title, steps, rakahs, onOther }: { id?: string; /*
   const go = useCallback((by: number) => setI((x) => Math.min(steps.length, Math.max(0, x + by))), [steps.length]);
   useArrowKeys(go);
   const people = steps.some((x) => x.picture in POSES && x.picture !== 'asking');
+  // Beside a short title in the bar, or below the picture where large text needs the room.
+  const inBar = width >= fs(330);
   const back = () => (i === 0 || !s ? goBack() : go(-1));
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
@@ -73,7 +75,7 @@ function Steps({ id = '', at, title, steps, rakahs, onOther }: { id?: string; /*
           <Txt kind="strong" numberOfLines={1} accessibilityRole="header" size={18} most={1.3} style={{ fontFamily: F.title }}>{title}</Txt>
           <Txt kind="tiny">{!s ? t('Finished') : isMove(s) ? t("Rak'ah {n} of {all}", { n: s.rakah, all: rakahs ?? 2 }) : t('Step {n} of {all}', { n: i + 1, all: steps.length })}</Txt>
         </View>
-        {people && s && <View style={{ paddingHorizontal: 10 }}><PersonSwitch /></View>}
+        {people && s && inBar && <View style={{ paddingHorizontal: 10 }}><PersonSwitch /></View>}
         <IconBtn icon="text-aa" label={t('Text size and lines')} onPress={() => setLook(true)} />
       </View>
       <View style={{ paddingHorizontal: 20 }}><Progress value={i / steps.length} height={4} /></View>
@@ -83,6 +85,7 @@ function Steps({ id = '', at, title, steps, rakahs, onOther }: { id?: string; /*
           <Turning id={String(i)} at={i} onTurn={go}>
             <View style={{ alignItems: 'center' }}>
               <Figure picture={s.picture} width={height < 700 ? 150 : 190} />
+              {people && !inBar && s.picture in POSES && <PersonSwitch />}
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 10, marginTop: 18 }}>
                 <Txt kind="title" size={25} center accessibilityRole="header">{t(s.title)}</Txt>
                 {isMove(s) && s.voice && <View style={[styles.voice, { backgroundColor: c.tint }]}><Txt kind="tiny" color={c.onTint}>{s.voice === 'aloud' ? t('Aloud') : t('Quietly')}</Txt></View>}
