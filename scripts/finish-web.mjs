@@ -17,7 +17,7 @@ const letters = those(/\/(Outfit|Figtree)_\w+\./);
 
 // The browser learns at once what it will need, instead of one step after the other: the letters,
 // the first pages, and the words of the visitor's language.
-const words = Object.fromEntries([['en', []]]);
+const words = Object.fromEntries([['en', []], ['ar', those(/\/(i18n\/ar|IBMPlexSansArabic_\w+|Alexandria_\w+)\./)]]);
 const early = `${letters.map((f) => `<link rel="preload" href="${f}" as="font" type="font/ttf" crossorigin>`).join('')}
     ${those(/\/web\/(index|_layout|welcome)-/).map((f) => `<link rel="preload" href="${f}" as="script">`).join('')}
     <script>

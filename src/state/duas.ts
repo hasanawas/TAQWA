@@ -2,9 +2,10 @@ import { useMemo } from 'react';
 import type { IconName } from '../components/Icon';
 import ADHKAR_DATA from '../data/adhkar.json';
 import LIBRARY from '../data/duas.json';
-import { t } from '../i18n';
+import { rtl, source, t } from '../i18n';
 import { arabicOf, roundOf, SET_TOPIC, stepsOf, wholeSet, type Adhkar, type Dua, type Passage, type SetId, type SetInput, type Topic } from '../lib/duas.ts';
 import type { Prayer } from '../lib/prayer.ts';
+import { bare } from '../lib/quran.ts';
 import { knock, tick } from '../native/haptics';
 import { todayKey, useNow } from './clock';
 import { surahName, surahs } from './quran';
@@ -39,6 +40,7 @@ export function nameOfDua(d: Dua): string {
   if (d.title) return d.title;
   if (d.id === 'm11') return t('Sayyid al-Istighfar');
   if (d.q) return d.q.map(([s, a, b]) => (s === 2 && a === 255 ? t('Ayat al-Kursi') : a === 1 && b === surahs[s - 1].count ? surahName(s) : `${surahName(s)} ${a}${b > a ? `-${b}` : ''}`)).join(', ');
+  if (rtl() && d.ar) return bare(d.ar.split('\n')[0]);
   return (d.tr ?? t(d.en ?? d.before ?? '')).split('\n')[0];
 }
 /** Where a dua is said, for the line above it in lists. */
@@ -53,9 +55,14 @@ export function toggleSavedDua(id: string) {
   patch('duas', { favourites: flip(get().duas.favourites, id) });
 }
 
+/** The meaning in the language of the app. Whoever reads the app in Arabic needs none, except of duas they wrote. */
+export const meaningOf = (d: Dua): string | undefined => (d.title ? d.en : !d.en || (rtl() && d.ar) ? undefined : t(d.en));
+/** The Arabic in Latin letters, which is no use to someone who reads Arabic. */
+export const soundOf = (d: Dua): string | undefined => (rtl() ? undefined : d.tr);
+
 /** As plain text, to copy or share. */
 export function duaText(d: Dua): string {
-  return [d.title, d.before && t(d.before), arabicOf(d), d.tr, d.en && t(d.en), d.n > 1 && t('{n} times', { n: d.n }), d.ref].filter(Boolean).join('\n\n');
+  return [d.title, d.before && t(d.before), arabicOf(d), soundOf(d), meaningOf(d), d.n > 1 && t('{n} times', { n: d.n }), d.ref && source(d.ref)].filter(Boolean).join('\n\n');
 }
 
 export type SetState = { round: string; prayer: Prayer | null; all: Dua[]; steps: Dua[]; full: boolean; more: number };

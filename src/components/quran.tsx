@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { t } from '../i18n';
+import { rtl, t } from '../i18n';
 import type { Ayah } from '../lib/quran.ts';
 import { copyText, shareText } from '../native/share';
 import { isSaved, keepPlace, LANGUAGES, refText, surahs, toggleSaved, useText } from '../state/quran';
@@ -17,11 +17,11 @@ export function SurahHead({ s, basmalah, size, font }: { s: number; basmalah: st
   const x = surahs[s - 1];
   return (
     <View style={{ gap: 14, marginTop: 14, marginBottom: 10 }}>
-      <View style={[styles.head, { backgroundColor: c.wall }]} accessible accessibilityRole="header" accessibilityLabel={`${t(x.en)}, ${t(x.meaning)}`}>
+      <View style={[styles.head, { backgroundColor: c.wall }]} accessible accessibilityRole="header" accessibilityLabel={rtl() ? `سورة ${x.ar}` : `${x.en}, ${x.meaning}`}>
         <Svg width={30} height={36} style={styles.left} aria-hidden><Path d={archPath(26, 32, 2, 2, 3)} fill="none" stroke={c.gold} strokeWidth={1.4} /></Svg>
         <View style={{ alignItems: 'center', gap: 1 }}>
           <Arabic font="arabicBold" center size={25} line={1.6} color={c.onWall}>{`سورة ${x.ar}`}</Arabic>
-          <Txt kind="tiny" center color={c.onWallSoft}>{`${t(x.en)} · ${t(x.meaning)} · ${t('{n} ayahs', { n: x.count })} · ${x.type === 'meccan' ? t('Makkah') : t('Madinah')}`}</Txt>
+          <Txt kind="tiny" center color={c.onWallSoft}>{`${rtl() ? '' : `${x.en} · ${x.meaning} · `}${t('{n} ayahs', { n: x.count })} · ${x.type === 'meccan' ? t('Makkah') : t('Madinah')}`}</Txt>
         </View>
         <Svg width={30} height={36} style={styles.right} aria-hidden><Path d={archPath(26, 32, 2, 2, 3)} fill="none" stroke={c.gold} strokeWidth={1.4} /></Svg>
       </View>
@@ -71,7 +71,7 @@ export function QuranText() {
     <>
       {line('arabic', t('Arabic'), undefined, true)}
       {line('meaning', t('Meaning'))}
-      {line('transliteration', t('Arabic in Latin letters'), t('A help for beginners. It cannot show every sound'))}
+      {!rtl() && line('transliteration', t('Arabic in Latin letters'), t('A help for beginners. It cannot show every sound'))}
       <Row title={t('Language of the meaning')} hint={`${lang.name}, ${lang.by}`} onPress={() => setLanguages(true)} />
       <Section title={t('Arabic letters')}>
         <Choice label={t('Arabic letters')} options={[{ id: 'amiri', label: 'Amiri' }, { id: 'scheherazade', label: 'Scheherazade' }]} value={q.font} onChange={(font) => patch('quran', { font })} />

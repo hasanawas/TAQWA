@@ -62,8 +62,8 @@ export function HomeWidget({ plan, ms, width, height }: Props) {
     <View style={[styles.panel, { width, height, backgroundColor: c.paper, borderColor: c.edge }]}>
       <View style={styles.head}>
         <Line text={name} size={15} color={c.soft} />
-        <Line big text={big} size={21} color={c.text} style={{ marginLeft: 7 }} />
-        <Line text={date} size={14} color={c.soft} style={{ flex: 1, marginLeft: 10, textAlign: 'right' }} />
+        <Line big text={big} size={21} color={c.text} style={{ marginStart: 7 }} />
+        <Line text={date} size={14} color={c.soft} style={{ flex: 1, marginStart: 10, textAlign: 'right' }} />
       </View>
       <View style={{ flexDirection: 'row' }}>
         {prayers.map(([x, time, prayed], i) => (

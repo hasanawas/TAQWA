@@ -23,10 +23,16 @@ for (const id of TRANSLATED) {
   });
   test(`${id}: names, numbers and full stops are where the English has them`, () => {
     for (const [text, own] of Object.entries<string>(words)) {
-      assert.equal(holders(own), holders(text), text);
-      for (const n of numbers(text)) assert.ok(numbers(own).includes(n), `${text}: ${n} is missing`);
-      assert.equal(/[.!?]$/.test(own), /[.!?]$/.test(text), text);
-      assert.equal(own, own.trim(), text);
+      // A text that counts has a form for 2, which often has no number in it, one for 3 to 10 and one for the rest.
+      const forms = own.split('|');
+      assert.ok(forms.length === 1 || forms.length === 3, text);
+      for (const form of forms) {
+        if (forms.length === 1 || form !== forms[0]) assert.equal(holders(form), holders(text), text);
+        // "1 page" can be said without a number.
+        for (const n of numbers(text)) assert.ok(numbers(form).includes(n) || (n === '1' && /^1 /.test(text)) || (n === '2' && !holders(text)), `${text}: ${n} is missing`);
+        assert.equal(/[.!?؟]$/.test(form), /[.!?]$/.test(text), text);
+        assert.equal(form, form.trim(), text);
+      }
     }
   });
 }
@@ -39,6 +45,8 @@ test('a text finds its translation, and stays English without one', () => {
   assert.equal(source('Sahih Muslim 37 and 38, Quran 2:255'), 'Buch 37 und 38, Koran 2:255');
   // Half a sentence in another language would be worse than none.
   assert.equal(source('Reported by al-Hakim and Sahih Muslim 3'), 'Reported by al-Hakim and Sahih Muslim 3');
+  setWords({ '{n} pages': 'zwei Seiten|{n} Seiten|{n} viele' });
+  assert.deepEqual([2, 3, 10, 11, 99, 100, 103].map((n) => t('{n} pages', { n })), ['zwei Seiten', '3 Seiten', '10 Seiten', '11 viele', '99 viele', '100 viele', '103 Seiten']);
   setWords();
   assert.equal(source('Sahih Muslim 37 and 38'), 'Sahih Muslim 37 and 38');
 });

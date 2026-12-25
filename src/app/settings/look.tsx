@@ -62,7 +62,7 @@ export default function Look() {
         <Txt kind="small" style={{ marginTop: 4 }}>{t('The Quran, duas and hadith have their own text size on their pages.')}</Txt>
       </Section>
       <Section title={t('Clock')}>
-        <Choice label={t('Clock')} options={[{ id: 'auto', label: t('Like my phone') }, { id: '12', label: '6:15 PM' }, { id: '24', label: '18:15' }]} value={look.clock} onChange={(clock) => patch('look', { clock })} />
+        <Choice label={t('Clock')} options={[{ id: 'auto', label: t('Like my phone') }, { id: '12', label: `6:15 ${t('PM')}` }, { id: '24', label: '18:15' }]} value={look.clock} onChange={(clock) => patch('look', { clock })} />
       </Section>
       <Section title={t('Vibration')}>
         <Choice label={t('Vibration')} options={[{ id: 'all', label: t('All') }, { id: 'rounds', label: t('Only rounds') }, { id: 'off', label: t('Off') }]} value={haptics} onChange={(id) => set({ haptics: id })} />

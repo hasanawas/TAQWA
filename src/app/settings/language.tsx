@@ -11,7 +11,7 @@ export default function Language() {
   return (
     <Page title={t('Language')}>
       <Pick options={[{ id: 'auto', label: t('Like my phone'), hint: phone?.name }, ...LANGUAGES.map((l) => ({ id: l.id, label: l.name }))]} value={choice} onChange={chooseLanguage} />
-      <Note>{t('The meaning of the duas and hadith, and the guide, are only in English for now. Someone of knowledge has to check them before they appear in another language.')}</Note>
+      <Note>{t('The words of this app, such as the guide, still have to be read by someone of knowledge, in both languages.')}</Note>
       <Section title={t('Help with the words')}>
         <Row first icon="flag" title={t('Does a word sound wrong?')} hint={t('Tell us how you would say it. This opens GitHub')} onPress={() => void Linking.openURL(`${REPO_URL}/issues/new`)} />
       </Section>

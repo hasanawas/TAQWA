@@ -72,7 +72,7 @@ function Form({ r, change, isNew, save }: { r: Reminder; change: (x: Partial<Rem
   return (
     <Page
       title={isNew ? t('New reminder') : t(nameOf(r, names))}
-      right={!isNew ? <View style={{ paddingRight: 12 }}><Toggle label={t('This reminder')} on={r.on} onChange={(on) => change({ on })} /></View> : undefined}
+      right={!isNew ? <View style={{ paddingEnd: 12 }}><Toggle label={t('This reminder')} on={r.on} onChange={(on) => change({ on })} /></View> : undefined}
       footer={isNew ? <Btn title={t('Save reminder')} disabled={!r.title.trim()} onPress={save} /> : undefined}
     >
       <View style={[styles.preview, { backgroundColor: c.wall }]}>

@@ -158,7 +158,7 @@ function NameSheet({ i, go }: { i: number; go: (i: number) => void }) {
         <IconBtn icon="caret-right" color={c.onWall} label={t('Next name')} onPress={() => go((i + 1) % NAMES.length)} />
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Btn kind={known ? 'soft' : 'main'} icon={known ? 'check' : undefined} title={known ? t('Learned') : t('I know this name')} onPress={() => toggleKnown(i)} style={{ flex: 1, marginRight: 8 }} />
+        <Btn kind={known ? 'soft' : 'main'} icon={known ? 'check' : undefined} title={known ? t('Learned') : t('I know this name')} onPress={() => toggleKnown(i)} style={{ flex: 1, marginEnd: 8 }} />
         <IconBtn icon="bookmark-simple" filled={saved} color={saved ? c.primary : c.soft} label={saved ? t('Take out of saved') : t('Save this name')} onPress={() => toggleSavedName(i)} />
         <IconBtn icon="share-network" color={c.soft} label={t('Share')} onPress={() => void shareText(text)} />
       </View>

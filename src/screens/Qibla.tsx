@@ -17,6 +17,7 @@ import { findNearby } from '../native/maps';
 import { useSize } from '../native/size';
 import { nowMs, use24, useNow, type Now } from '../state/clock';
 import { placeName } from '../lib/cities.ts';
+import { scriptFont, scriptOf } from '../native/scripts';
 import { F, useTheme } from '../theme';
 
 const points = () => [t('north'), t('north-east'), t('east'), t('south-east'), t('south'), t('south-west'), t('west'), t('north-west')];
@@ -131,7 +132,7 @@ function Dial({ size, bearing, there }: { size: number; bearing: number; there: 
       {LETTERS.map((l, i) => {
         const [x, y] = on(i * 90, 108);
         const near = Math.abs(turn(i * 90, bearing)) < 14;
-        return near ? null : <SvgText key={l} x={x} y={y + 6} textAnchor="middle" fontFamily={F.title} fontSize={17} fill={l === 'N' ? '#FAF8F0' : '#A7C4AE'}>{l}</SvgText>;
+        return near ? null : <SvgText key={l} x={x} y={y + 6} textAnchor="middle" fontFamily={scriptFont(scriptOf(t(l)) ?? '', true) ?? F.title} fontSize={17} fill={l === 'N' ? '#FAF8F0' : '#A7C4AE'}>{t(l)}</SvgText>;
       })}
       <Line x1={150} y1={150} x2={on(bearing, 78)[0]} y2={on(bearing, 78)[1]} stroke="#D6B56D" strokeWidth={3} strokeLinecap="round" />
       <Circle cx={150} cy={150} r={6} fill="#D6B56D" />

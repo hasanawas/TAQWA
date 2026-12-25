@@ -39,7 +39,7 @@ export function Reminders({ root }: { root?: boolean }) {
       <StatusInk onWall />
       <View style={[styles.above, { backgroundColor: c.wall }]} />
       <View style={{ backgroundColor: c.wall, paddingTop: insets.top + (root ? 14 : 6), paddingBottom: 20 }}>
-        <View style={[styles.head, root && { paddingLeft: 20 }]}>
+        <View style={[styles.head, root && { paddingStart: 20 }]}>
           {!root && <IconBtn icon="arrow-left" label={t('Back')} onPress={goBack} color={c.onWall} />}
           <Txt kind={root ? 'title' : 'heading'} accessibilityRole="header" color={c.onWall} style={{ flex: 1 }}>{t('Reminders')}</Txt>
           <Toggle label={t('All reminders')} on={on} onChange={(remindersOn) => set({ remindersOn })} />
@@ -336,9 +336,9 @@ function SoundSheet({ open, onClose, onPick }: { open: boolean; onClose: () => v
 
 const styles = StyleSheet.create({
   above: { position: 'absolute', top: -600, left: 0, right: 0, height: 600 },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingLeft: 8, paddingRight: 20, marginBottom: 10, minHeight: 48 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingStart: 8, paddingEnd: 20, marginBottom: 10, minHeight: 48 },
   see: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
   group: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 66, paddingVertical: 11 },
   groupIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  span: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 48 },
+  span: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingStart: 48 },
 });

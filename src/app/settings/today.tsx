@@ -26,7 +26,7 @@ const move = <T,>(list: T[], i: number, by: number): T[] => {
 function Order({ i, last, name, onMove }: { i: number; last: number; name: string; onMove: (by: number) => void }) {
   const { c } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', marginRight: -4 }}>
+    <View style={{ flexDirection: 'row', marginEnd: -4 }}>
       <View style={{ opacity: i === 0 ? 0.25 : 1 }}><IconBtn icon="arrow-up" size={20} color={c.primary} label={t('Move {name} up', { name })} onPress={() => i > 0 && onMove(-1)} style={{ width: 40 }} /></View>
       <View style={{ opacity: i === last ? 0.25 : 1 }}><IconBtn icon="arrow-down" size={20} color={c.primary} label={t('Move {name} down', { name })} onPress={() => i < last && onMove(1)} style={{ width: 40 }} /></View>
     </View>

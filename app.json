@@ -85,7 +85,8 @@
       [
         "expo-localization",
         {
-          "supportedLocales": ["en", "ta", "si"]
+          "supportedLocales": ["en", "ar"],
+          "supportsRTL": false
         }
       ],
       [

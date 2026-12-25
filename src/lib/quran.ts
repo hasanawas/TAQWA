@@ -59,6 +59,8 @@ export const skeleton = (s: string) =>
     .replace(/\u0629/g, '\u0647')
     .replace(/\s+/g, ' ')
     .trim();
+/** Arabic without its vowel marks, for small letters and names in a list. */
+export const bare = (s: string) => s.replace(/[\u0610-\u061a\u0640\u064b-\u065f\u0670\u06d6-\u06ed]/g, '').replace(/\u0671/g, '\u0627');
 export const isArabic = (s: string) => /[\u0600-\u06ff]/.test(s);
 
 export type Plan = { pages: number; from: number; start: string };

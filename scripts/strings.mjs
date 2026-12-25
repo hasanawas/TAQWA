@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
-import { BOOKS } from '../src/i18n/index.ts';
+import { BOOKS, rare } from '../src/i18n/index.ts';
 import { DHIKR } from '../src/lib/dhikr.ts';
 import { GUIDES, SHELVES } from '../src/lib/guide.ts';
 
@@ -15,7 +15,7 @@ const read = (file) => fs.readFileSync(path.join(src, file), 'utf8');
 
 /** Properties of tables whose text is shown to people. */
 const SHOWN = new Set(['label', 'hint', 'title', 'about', 'text', 'name', 'short', 'note', 'intro', 'where', 'rakahs', 'brief', 'body', 'en', 'hadith', 'now', 'more']);
-/** Files with other texts: long religious ones, which stay in English until somebody with knowledge has read their translation, and names of translators. */
+/** Files with other texts: data, names of translators, and the guide, which is read below. */
 const LEFT_OUT = /^(data|i18n)\/|^lib\/(guide|fit|figures)\.ts$|^state\/quran\.ts$|^components\/(logo|icon)-paths\.ts$|^(theme|brand)\./;
 /** Names of calculation methods, and the sets of prayer names. */
 const NAMES = { 'lib/prayer.ts': ['name'], 'state/clock.ts': ['label', 'name'] };
@@ -60,19 +60,30 @@ export function interfaceTexts() {
   const files = fs.readdirSync(src, { recursive: true }).map((f) => f.replaceAll('\\', '/')).filter((f) => /\.tsx?$/.test(f) && !LEFT_OUT.test(f)).sort();
   for (const file of files) add(textsOf(file), file);
   add(JSON.parse(read('data/names.json')).map(([, , meaning]) => meaning), 'data/names.json');
-  add(JSON.parse(read('data/quran/surah-meanings.json')), 'data/quran/surah-meanings.json');
   add([...BOOKS, 'and'], 'i18n/index.ts');
-  // The pages of the guide have a name in every language. What they say is left out, see above.
-  add([...SHELVES.map((shelf) => shelf.title), ...GUIDES.flatMap((guide) => [guide.title, guide.about])], 'lib/guide.ts');
-  // Names, in the letters of each language: surahs, the names of Allah, words of remembrance and Sri Lankan towns.
+  // The guide: everything people read in it. What is said in the prayer, and where it is from, is not translated.
+  const guide = (part) => (Array.isArray(part) ? part.flatMap(guide) : Object.entries(part).flatMap(([key, value]) => (['differ', 'title', 'text', 'intro', 'about'].includes(key) ? value : value instanceof Object ? guide(value) : [])));
+  add([...SHELVES.map((shelf) => shelf.title), ...guide(GUIDES)], 'lib/guide.ts');
+  // Names, in the letters of each language: surahs, the names of Allah and words of remembrance.
   add(JSON.parse(read('data/quran/surahs.json')).map((surah) => surah.en), 'data/quran/surahs.json');
   add(JSON.parse(read('data/names.json')).map(([, name]) => name), 'data/names.json');
   add(DHIKR.map((dhikr) => dhikr.tr), 'lib/dhikr.ts');
-  add(['Mecca', 'Medina', ...JSON.parse(read('data/cities.txt')).rows.filter(([, country]) => country === 'LK').map(([town]) => town)], 'data/cities.txt');
+  add(['Mecca', 'Medina'], 'data/cities.txt');
+  add(['N', 'E', 'S', 'W'], 'screens/Qibla.tsx');
   // The council of Sri Lanka writes its name in the languages of its country.
   add(['All Ceylon Jamiyyathul Ulama (ACJU)'], 'lib/prayer.ts');
   const duas = JSON.parse(read('data/duas.json'));
   add([...duas.categories.map(([, title]) => title), ...duas.chapters.map((chapter) => chapter.title)], 'data/duas.json');
+  // What to do with a dua and what is known about it. The Arabic itself needs no translation.
+  const notes = (list) => list.flatMap((dua) => [dua.before, dua.after]).filter(Boolean);
+  add(notes(duas.chapters.flatMap((chapter) => chapter.items)), 'data/duas.json');
+  for (const file of ['data/adhkar.json', 'data/guide.json']) add(notes(JSON.parse(read(file))), file);
+  const sources = [];
+  for (const table of [GUIDES, duas, JSON.parse(read('data/adhkar.json')), JSON.parse(read('data/guide.json'))]) {
+    JSON.stringify(table, (key, value) => ((key === 'src' || key === 'ref') && value ? sources.push(value) && value : value));
+  }
+  add(sources.filter(rare), 'data/duas.json');
+  add(JSON.parse(read('data/hadith.json')).flatMap((hadith) => [hadith.title, hadith.ctx]).filter(Boolean), 'data/hadith.json');
   return texts;
 }
 export const wordsOf = (language) => JSON.parse(read(`i18n/${language}.txt`));

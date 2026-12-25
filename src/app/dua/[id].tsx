@@ -15,7 +15,7 @@ export default function DuaPage() {
   if (!topic) return <Redirect href="/duas" />;
   const set = isSetTopic(topic.id);
   return (
-    <Page title={t(topic.title)} scrollRef={scroll} right={<IconBtn icon="text-aa" label={t('Text size and lines')} onPress={() => setLook(true)} style={{ marginRight: 4 }} />}>
+    <Page title={t(topic.title)} scrollRef={scroll} right={<IconBtn icon="text-aa" label={t('Text size and lines')} onPress={() => setLook(true)} style={{ marginEnd: 4 }} />}>
       {set && <Btn title={t('Say them one by one')} kind="soft" icon="list-checks" onPress={() => router.push(`/adhkar/${set}`)} style={{ marginTop: 6 }} />}
       {topic.items.map((d, i) => (
         <View key={d.id} onLayout={d.id === at && i > 0 ? (e) => { const y = e.nativeEvent.layout.y; requestAnimationFrame(() => scroll.current?.scrollTo({ y: Math.max(0, y - 8), animated: false })); } : undefined}>

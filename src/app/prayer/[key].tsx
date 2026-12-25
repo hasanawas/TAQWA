@@ -7,7 +7,7 @@ import { NoPlace } from '../../components/NoPlace';
 import { StatusInk } from '../../components/StatusInk';
 import { TimeButton } from '../../components/time';
 import { Arabic, Bar, Btn, Choice, Press, Row, Section, Stepper, Toggle, Txt } from '../../components/ui';
-import { source, t } from '../../i18n';
+import { rtl, source, t } from '../../i18n';
 import { longestWord } from '../../lib/fit.ts';
 import { jamaahAt, prayerName, TIMES, type Jamaah, type Prayer, type TimeKey } from '../../lib/prayer.ts';
 import { endOf, repeatText, whenText, type Reminder } from '../../lib/reminders.ts';
@@ -59,7 +59,7 @@ function One({ k, now }: { k: TimeKey; now: Now }) {
           <View style={{ flex: 1, gap: 2 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
               <Txt kind="title" accessibilityRole="header" color={c.onWall}>{name}</Txt>
-              <Arabic font="arabicBold" size={22} line={1.5} color={c.onWallSoft}>{prayerName(NAME_PRESETS.arabic.names, k, now.day)}</Arabic>
+              {!rtl() && <Arabic font="arabicBold" size={22} line={1.5} color={c.onWallSoft}>{prayerName(NAME_PRESETS.arabic.names, k, now.day)}</Arabic>}
             </View>
             <Txt kind="number" size={34} color={c.onWall}>{text(at)}</Txt>
             <Txt kind="small" color={c.onWallSoft}>{isPrayer ? `${t('Until {time}', { time: text(end) })}${left ? ` · ${left}` : ''}` : t('The time for {fajr} has ended', { fajr: names.fajr })}</Txt>

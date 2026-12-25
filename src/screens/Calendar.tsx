@@ -48,15 +48,15 @@ export function Calendar({ root }: { root?: boolean }) {
     : ha.m === hb.m ? `${t(HIJRI_MONTHS[ha.m - 1])} ${ha.y}` : `${t(HIJRI_MONTHS[ha.m - 1])} – ${t(HIJRI_MONTHS[hb.m - 1])} ${hb.y}`;
   const isNow = hijri ? y === h0.y && m === h0.m : y === today.y && m === today.m;
   return (
-    <Page root={root} title={t('Calendar')} right={<IconBtn icon="sliders-horizontal" label={t('Move the Islamic date')} onPress={() => router.push('/settings/hijri')} style={root ? { marginRight: -10 } : { marginRight: 4 }} />}>
+    <Page root={root} title={t('Calendar')} right={<IconBtn icon="sliders-horizontal" label={t('Move the Islamic date')} onPress={() => router.push('/settings/hijri')} style={root ? { marginEnd: -10 } : { marginEnd: 4 }} />}>
       <Chosen day={chosen} today={today} />
       <View style={styles.month}>
-        <IconBtn icon="caret-left" size={20} label={t('Month before')} onPress={() => go(-1)} style={{ marginLeft: -12 }} />
+        <IconBtn icon="caret-left" size={20} label={t('Month before')} onPress={() => go(-1)} style={{ marginStart: -12 }} />
         <View style={{ flex: 1, alignItems: 'center' }}>
           <Txt kind="heading">{`${t((hijri ? HIJRI_MONTHS : MONTHS)[m - 1])} ${y}`}</Txt>
           <Txt kind="small" center>{span}</Txt>
         </View>
-        <IconBtn icon="caret-right" size={20} label={t('Next month')} onPress={() => go(1)} style={{ marginRight: -12 }} />
+        <IconBtn icon="caret-right" size={20} label={t('Next month')} onPress={() => go(1)} style={{ marginEnd: -12 }} />
       </View>
       <MonthGrid days={days}>
         {(d) => <Cell day={d} h={toHijri(d, adjust)} hijri={hijri} isToday={dayKey(d) === todayKey} on={dayKey(d) === dayKey(chosen)} onPress={() => setPicked(dayKey(d))} />}
@@ -106,7 +106,7 @@ function Chosen({ day, today }: { day: Day; today: Day }) {
       <View style={{ flex: 1, gap: 3 }}>
         <Txt kind="small" color={c.gold} style={{ fontFamily: F.strong }}>{away(daysBetween(today, day))}</Txt>
         <Txt kind="heading" size={23} color={c.onWall}>{`${h.d} ${t(HIJRI_MONTHS[h.m - 1])}`}</Txt>
-        <Arabic size={20} line={1.6} color={c.onWallSoft} style={{ textAlign: 'left' }}>{`${HIJRI_MONTHS_AR[h.m - 1]} ${h.y}`}</Arabic>
+        <Arabic size={20} line={1.6} color={c.onWallSoft} style={{ textAlign: 'start' }}>{`${HIJRI_MONTHS_AR[h.m - 1]} ${h.y}`}</Arabic>
         <Txt kind="small" color={c.onWallSoft}>{longDate(day)}</Txt>
         {keys.map((k) => (
           <View key={k.name} style={{ marginTop: 6 }}>

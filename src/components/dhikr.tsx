@@ -19,7 +19,7 @@ export function DhikrList({ onDone, onAdd }: { onDone: () => void; onAdd: () => 
       <Press key={d.id} onPress={() => { choose(d.id); onDone(); }} style={[styles.line, { borderTopColor: c.line }]}>
         <View style={{ flex: 1, gap: 1 }}>
           <Txt kind="strong">{t(d.tr) || d.ar}</Txt>
-          {d.en ? <Txt kind="small" numberOfLines={2}>{t(d.en)}</Txt> : null}
+          {d.en && t(d.en) !== t(d.tr) ? <Txt kind="small" numberOfLines={2}>{t(d.en)}</Txt> : null}
           {n ? <Txt kind="tiny" color={c.primary}>{t('{n} today', { n })}</Txt> : null}
         </View>
         {d.ar && d.ar.length < 40 ? <Arabic size={21} line={1.6} style={{ maxWidth: '42%' }}>{d.ar}</Arabic> : null}

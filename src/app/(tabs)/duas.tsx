@@ -6,10 +6,11 @@ import { Icon } from '../../components/Icon';
 import { SetWindow } from '../../components/SetWindow';
 import { Btn, Chip, IconBtn, Page, Press, Row, Search, Section, Sheet, Txt } from '../../components/ui';
 import { count, t } from '../../i18n';
+import { bare } from '../../lib/quran.ts';
 import { END, findDuas, minutesFor, SETS, setFor, type Found, type SetId } from '../../lib/duas.ts';
 import { useSize } from '../../native/size';
 import { useNames, useNow } from '../../state/clock';
-import { ADHKAR, asDua, CATEGORIES, homeOf, nameOfDua, saidIn, SET_NAMES, topicById, TOPICS, useSet } from '../../state/duas';
+import { ADHKAR, asDua, CATEGORIES, homeOf, meaningOf, nameOfDua, saidIn, SET_NAMES, topicById, TOPICS, useSet } from '../../state/duas';
 import { flip, patch, useApp } from '../../state/store';
 import { F, useTheme } from '../../theme';
 
@@ -21,9 +22,9 @@ export default function Duas() {
   const [words, setWords] = useState('');
   const [panel, setPanel] = useState<'often' | 'form' | null>(null);
   const fits = now ? setFor(now) : 'morning';
-  const found = useMemo(() => findDuas(words, TOPICS, [...duas.mine.map(asDua), ...ADHKAR]).slice(0, 60), [words, duas.mine]);
+  const found = useMemo(() => findDuas(words, TOPICS, [...duas.mine.map(asDua), ...ADHKAR], t).slice(0, 60), [words, duas.mine]);
   const search = <Search value={words} onChange={setWords} placeholder={t('Search: travel, rain, worry')} />;
-  const add = <IconBtn icon="plus" label={t('Add your own dua')} onPress={() => setPanel('form')} style={{ marginRight: -10 }} />;
+  const add = <IconBtn icon="plus" label={t('Add your own dua')} onPress={() => setPanel('form')} style={{ marginEnd: -10 }} />;
   const form = <Sheet open={panel === 'form'} onClose={() => setPanel(null)} title={t('Add your own dua')}><DuaForm onDone={() => { setPanel(null); router.push('/topics/mine'); }} /></Sheet>;
 
   if (words.trim()) {
@@ -142,7 +143,7 @@ function Result({ x: { topic, d }, first }: { x: Found; first: boolean }) {
     <Press onPress={open} style={[styles.result, !first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line }]}>
       <View style={{ flex: 1, gap: 2 }}>
         <Txt numberOfLines={topic ? 2 : 1} style={{ fontFamily: F.medium }}>{topic ? t(topic.title) : nameOfDua(d!)}</Txt>
-        {d ? <Txt kind="small" numberOfLines={2}>{topic ? t(d.en ?? d.before ?? '') : `${homeOf(d)}. ${t(d.en ?? '')}`}</Txt> : <Txt kind="small">{count(topic!.items.length, '1 dua', '{n} duas')}</Txt>}
+        {d ? <Txt kind="small" numberOfLines={2}>{topic ? (meaningOf(d) ?? (d.ar ? bare(d.ar) : t(d.before ?? ''))) : [homeOf(d), meaningOf(d)].filter(Boolean).join('. ')}</Txt> : <Txt kind="small">{count(topic!.items.length, '1 dua', '{n} duas')}</Txt>}
       </View>
       <Icon name="caret-right" size={16} color={c.faint} />
     </Press>
@@ -155,6 +156,6 @@ const styles = StyleSheet.create({
   sets: { flexDirection: 'row', marginTop: 16 },
   small: { flex: 1, alignItems: 'center', paddingVertical: 4 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  change: { minHeight: 44, paddingHorizontal: 8, marginRight: -8 },
+  change: { minHeight: 44, paddingHorizontal: 8, marginEnd: -8 },
   result: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, minHeight: 58 },
 });

@@ -295,6 +295,19 @@ async function run() {
   await wait(5000);
   await open('', 5000);
 
+  say('--- in Arabic');
+  await open('settings/language', 3500);
+  await tap(/^العربية$/);
+  check(!!(await find(/^اللغة$/, 20)), 'the app speaks Arabic');
+  for (const page of ['', 'quran', 'reader?s=36', 'duas', 'hadith', 'guide/prayer', 'reminders']) {
+    await open(page, 3500);
+    picture(`arabic-${page.replace(/\W+/g, '-') || 'first-page'}`);
+    check(inFront(), `/${page} is open in Arabic`);
+  }
+  await open('settings/language', 3500);
+  await tap(/^English$/);
+  check(!!(await find(/^Language$/, 20)), 'and English again');
+
   say('--- after the phone was switched off and on');
   adb('reboot');
   await wait(15_000);

@@ -4,7 +4,7 @@ import { FlatList, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { archPath } from '../../components/Arch';
 import { Arabic, Btn, Chip, IconBtn, Page, Press, Progress, Row, Search, Sheet, Stepper, Txt } from '../../components/ui';
-import { count, t } from '../../i18n';
+import { count, rtl, t } from '../../i18n';
 import { fold } from '../../lib/cities.ts';
 import { isArabic, PAGES, planState, readRef, skeleton, type Ayah } from '../../lib/quran.ts';
 import { todayKey } from '../../state/clock';
@@ -16,7 +16,7 @@ type Tab = 'surah' | 'juz' | 'saved';
 type Item = { key: string; at: Ayah; number?: number; title: string; hint?: string; ar?: string; saved?: boolean };
 const open = (x: Ayah) => router.push(`/reader?s=${x.s}&a=${x.a}`);
 
-const surahItem = (s: Surah): Item => ({ key: `s${s.n}`, at: { s: s.n, a: 1 }, number: s.n, title: t(s.en), hint: `${t(s.meaning)} · ${count(s.count, '{n} ayah', '{n} ayahs')}`, ar: s.ar });
+const surahItem = (s: Surah): Item => ({ key: `s${s.n}`, at: { s: s.n, a: 1 }, number: s.n, title: t(s.en), hint: `${rtl() ? '' : `${s.meaning} · `}${count(s.count, '{n} ayah', '{n} ayahs')}`, ar: s.ar });
 
 export default function QuranTab() {
   const { c } = useTheme();
@@ -31,7 +31,7 @@ export default function QuranTab() {
     if (tab === 'saved') return q.bookmarks.map((b) => ({ key: `b${b.s}:${b.a}`, at: b, title: refText(b), hint: t('Page {p}', { p: pageAt(b) }), ar: surahs[b.s - 1].ar, saved: true }));
     return surahs.map(surahItem);
   }, [tab, q.bookmarks]);
-  const bar = <IconBtn icon={searching ? 'x' : 'magnifying-glass'} label={searching ? t('Close search') : t('Search the Quran')} onPress={() => { setSearching(!searching); setWords(''); }} style={{ marginRight: -10 }} />;
+  const bar = <IconBtn icon={searching ? 'x' : 'magnifying-glass'} label={searching ? t('Close search') : t('Search the Quran')} onPress={() => { setSearching(!searching); setWords(''); }} style={{ marginEnd: -10 }} />;
   return (
     <Page root title={t('Quran')} right={bar} list={
       <FlatList
@@ -78,9 +78,9 @@ function Line({ item, words }: { item: Item; words: string }) {
           {item.hint ? (text ? <Txt kind="small" numberOfLines={3}>{around(item.hint, words)}</Txt> : <Txt kind="small">{item.hint}</Txt>) : null}
           {text && item.ar ? <Arabic font="quran" size={20} numberOfLines={2}>{item.ar}</Arabic> : null}
         </View>
-        {!text && item.ar ? <Arabic font="arabicBold" size={21} line={1.5} color={c.primary}>{item.ar}</Arabic> : null}
+        {!text && item.ar && !rtl() ? <Arabic font="arabicBold" size={21} line={1.5} color={c.primary}>{item.ar}</Arabic> : null}
       </Press>
-      {item.saved ? <IconBtn icon="x" size={18} color={c.soft} label={t('Remove {name}', { name: item.title })} onPress={() => toggleSaved(item.at)} style={{ marginRight: -12 }} /> : null}
+      {item.saved ? <IconBtn icon="x" size={18} color={c.soft} label={t('Remove {name}', { name: item.title })} onPress={() => toggleSaved(item.at)} style={{ marginEnd: -12 }} /> : null}
     </View>
   );
 }
@@ -111,7 +111,7 @@ function Continue() {
           <Txt kind="heading" size={21} color={c.onWall}>{t(surah.en)}</Txt>
           <Txt kind="small" color={c.onWallSoft}>{t('Ayah {a}, page {p}', { a: at.a, p: pageAt(at) })}</Txt>
         </View>
-        <Arabic font="arabicBold" size={33} line={1.5} color={c.gold}>{surah.ar}</Arabic>
+        {!rtl() && <Arabic font="arabicBold" size={33} line={1.5} color={c.gold}>{surah.ar}</Arabic>}
       </Press>
       {others.map((r) => <Row key={r.page} icon="book-open" title={refText(r)} hint={t('Also being read, page {p}', { p: r.page })} first onPress={() => open(r)} />)}
     </>

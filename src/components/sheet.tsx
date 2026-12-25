@@ -2,7 +2,8 @@ import { Component, useEffect, useState, useSyncExternalStore, type ReactNode } 
 import { BackHandler, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { t } from '../i18n';
+import { rtl, t } from '../i18n';
+import { fieldFont } from '../native/scripts';
 import { F, useTheme } from '../theme';
 import { Icon } from './Icon';
 
@@ -75,7 +76,7 @@ export function Panel({ onClose, title, children }: { onClose: () => void; title
       </Animated.View>
       <Animated.View accessibilityViewIsModal aria-modal role="dialog" aria-label={title} style={[styles.sheet, { backgroundColor: c.bg, maxHeight: height * 0.88, paddingBottom: insets.bottom + 16 }, slide]}>
         <View style={styles.head}>
-          <Text allowFontScaling={false} accessibilityRole="header" style={{ flex: 1, fontFamily: F.title, fontSize: fs(20), lineHeight: fs(26), color: c.text }}>{title}</Text>
+          <Text allowFontScaling={false} accessibilityRole="header" style={{ flex: 1, fontFamily: fieldFont({ value: title }, true) ?? F.title, fontSize: fs(20), lineHeight: fs(rtl() ? 32 : 26), textAlign: rtl() ? 'right' : 'left', color: c.text }}>{title}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel={t('Close')} onPress={onClose} hitSlop={6} style={styles.close}>
             <Icon name="x" color={c.soft} size={22} />
           </Pressable>
@@ -90,5 +91,5 @@ const styles = StyleSheet.create({
   wrap: { flex: 1, justifyContent: 'flex-end' },
   sheet: { borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingHorizontal: 20, paddingTop: 12 },
   head: { flexDirection: 'row', alignItems: 'center', minHeight: 48, marginBottom: 4 },
-  close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -10 },
+  close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginEnd: -10 },
 });

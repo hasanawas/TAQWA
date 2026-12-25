@@ -42,7 +42,7 @@ export function TimeSheet({ open, title, minutes, onChange, onClose }: { open: b
       {!h24 && (
         <Choice
           label={t('Morning or evening')}
-          options={[{ id: 0, label: 'AM' }, { id: 1, label: 'PM' }]}
+          options={[{ id: 0, label: t('AM') }, { id: 1, label: t('PM') }]}
           value={hour < 12 ? 0 : 1}
           onChange={(x) => setHour((hour % 12) + x * 12)}
           style={{ marginBottom: 14 }}

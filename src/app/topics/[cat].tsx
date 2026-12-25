@@ -27,7 +27,7 @@ function Saved() {
   const [look, setLook] = useState(false);
   const list = favourites.map((id) => duaById(id, mine)).filter((d) => !!d);
   return (
-    <Page title={t('Saved duas')} right={<IconBtn icon="text-aa" label={t('Text size and lines')} onPress={() => setLook(true)} style={{ marginRight: 4 }} />}>
+    <Page title={t('Saved duas')} right={<IconBtn icon="text-aa" label={t('Text size and lines')} onPress={() => setLook(true)} style={{ marginEnd: 4 }} />}>
       {list.map((d, i) => (
         <DuaView key={d.id} d={d} first={i === 0} name={homeOf(d)} />
       ))}
@@ -42,7 +42,7 @@ function Mine() {
   const [editing, setEditing] = useState<MyDua | null>(null);
   const [open, setOpen] = useState(false);
   return (
-    <Page title={t('Written by you')} right={<IconBtn icon="plus" label={t('Add your own dua')} onPress={() => { setEditing(null); setOpen(true); }} style={{ marginRight: 4 }} />}>
+    <Page title={t('Written by you')} right={<IconBtn icon="plus" label={t('Add your own dua')} onPress={() => { setEditing(null); setOpen(true); }} style={{ marginEnd: 4 }} />}>
       {mine.map((m, i) => (
         <DuaView key={m.id} d={asDua(m)} first={i === 0} name={m.title}>
           <IconBtn icon="pencil-simple" label={t('Change {name}', { name: m.title })} onPress={() => { setEditing(m); setOpen(true); }} />

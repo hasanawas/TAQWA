@@ -53,5 +53,5 @@ export const Figure = memo(function Figure({ picture, width, n }: Props) {
 });
 
 const styles = StyleSheet.create({
-  n: { position: 'absolute', left: -4, top: -2, minWidth: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
+  n: { position: 'absolute', start: -4, top: -2, minWidth: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
 });

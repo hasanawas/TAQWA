@@ -7,7 +7,7 @@ import { t } from '../i18n';
 import { textWidth } from '../lib/fit.ts';
 import { HIJRI_MONTHS, toHijri } from '../lib/hijri.ts';
 import { TIMES } from '../lib/prayer.ts';
-import { clockText, dayKey, daysInMonth, MONTHS, weekday, WEEKDAYS, type Day } from '../lib/time.ts';
+import { clockText, dayKey, daysInMonth, MONTHS, weekday, TINY_DAYS, WEEKDAYS, type Day } from '../lib/time.ts';
 import { shareText } from '../native/share';
 import { useSize } from '../native/size';
 import { FRIDAY, use24, useNames, useNow, type Now } from '../state/clock';
@@ -53,12 +53,12 @@ function Month({ now }: { now: Now }) {
   return (
     <Page title={t('Prayer times')} right={<IconBtn icon={done ? 'check' : 'share-network'} label={done ? t('Copied') : t('Share this month')} onPress={() => void share()} />}>
       <View style={styles.month}>
-        <IconBtn icon="caret-left" size={20} label={t('Month before')} onPress={() => go(-1)} style={{ marginLeft: -12 }} />
+        <IconBtn icon="caret-left" size={20} label={t('Month before')} onPress={() => go(-1)} style={{ marginStart: -12 }} />
         <View style={{ flex: 1, alignItems: 'center' }}>
           <Txt kind="heading">{`${t(MONTHS[at.m - 1])} ${at.y}`}</Txt>
           <Txt kind="small" center>{`${t(HIJRI_MONTHS[first.m - 1])}${first.m === last.m ? '' : ` – ${t(HIJRI_MONTHS[last.m - 1])}`} ${last.y} · ${placeName(now.place)}`}</Txt>
         </View>
-        <IconBtn icon="caret-right" size={20} label={t('Next month')} onPress={() => go(1)} style={{ marginRight: -12 }} />
+        <IconBtn icon="caret-right" size={20} label={t('Next month')} onPress={() => go(1)} style={{ marginEnd: -12 }} />
       </View>
       {wide && (
         <View style={[styles.line, { borderTopWidth: 0, paddingBottom: 6 }]}>
@@ -94,7 +94,7 @@ function Month({ now }: { now: Now }) {
             style={[styles.line, { borderTopColor: c.line }, isToday && styles.today, isToday && { backgroundColor: c.wall }]}
           >
             <View style={styles.date}>
-              <Txt kind="number" size={15} color={isToday ? c.onWall : friday ? c.primary : c.text}>{`${day.d} `}<Txt kind="tiny" color={isToday ? c.onWallSoft : friday ? c.primary : c.soft}>{t(WEEKDAYS[weekday(day)]).slice(0, 2)}</Txt></Txt>
+              <Txt kind="number" size={15} color={isToday ? c.onWall : friday ? c.primary : c.text}>{`${day.d} `}<Txt kind="tiny" color={isToday ? c.onWallSoft : friday ? c.primary : c.soft}>{t(TINY_DAYS[weekday(day)])}</Txt></Txt>
               <Txt kind="tiny" size={12} color={isToday ? c.onWallSoft : c.soft}>{h.d}</Txt>
             </View>
             {TIMES.map((k) => (

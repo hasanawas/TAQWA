@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { Field, Page, Pick, Section, Txt } from '../../components/ui';
-import { t } from '../../i18n';
+import { rtl, t } from '../../i18n';
 import { NAME_PRESETS, NAMED } from '../../state/clock';
 import { patch, useApp } from '../../state/store';
 
@@ -14,7 +14,7 @@ export default function PrayerNames() {
       <Section title={t('Or write your own')}>
         <View style={{ gap: 14, marginTop: 6 }}>
           {NAMED.map((k) => (
-            <Field key={k} label={NAME_PRESETS.standard.names[k]} placeholder={preset.names[k]} value={names.own[k] ?? ''} maxLength={18} onChangeText={(text) => patch('names', { own: { ...names.own, [k]: text } })} />
+            <Field key={k} label={(rtl() ? NAME_PRESETS.arabic : NAME_PRESETS.standard).names[k]} placeholder={preset.names[k]} value={names.own[k] ?? ''} maxLength={18} onChangeText={(text) => patch('names', { own: { ...names.own, [k]: text } })} />
           ))}
         </View>
       </Section>

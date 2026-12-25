@@ -100,7 +100,7 @@ export const sounds = (s: string) =>
 
 export type Found = { topic?: Topic; d?: Dua };
 /** Topics whose title has the words, then the duas that have them in the meaning, the Arabic or its sound. */
-export function findDuas(query: string, topics: Topic[], others: Dua[] = []): Found[] {
+export function findDuas(query: string, topics: Topic[], others: Dua[] = [], say: (text: string) => string = (text) => text): Found[] {
   const arabic = isArabic(query);
   const words = fold(query).split(' ').filter(Boolean);
   const letters = skeleton(query);
@@ -108,8 +108,8 @@ export function findDuas(query: string, topics: Topic[], others: Dua[] = []): Fo
   if (arabic ? letters.length < 2 : !words.length) return [];
   const all = (text: string) => words.every((w) => fold(text).includes(w));
   const has = (d: Dua) =>
-    arabic ? skeleton(d.ar ?? '').includes(letters) : all(`${d.title ?? ''} ${d.en ?? ''} ${d.before ?? ''} ${d.ref ?? ''}`) || (sound.length > 3 && sounds(d.tr ?? '').includes(sound));
-  const titles = arabic ? [] : topics.filter((x) => all(x.title));
+    arabic ? skeleton(`${d.ar ?? ''} ${d.title ?? ''} ${say(d.before ?? '')}`).includes(letters) : all(`${d.title ?? ''} ${d.en ?? ''} ${d.before ?? ''} ${d.ref ?? ''}`) || (sound.length > 3 && sounds(d.tr ?? '').includes(sound));
+  const titles = topics.filter((x) => (arabic ? skeleton(say(x.title)).includes(letters) : all(x.title)));
   return [
     ...titles.map((topic) => ({ topic })),
     ...others.filter(has).map((d) => ({ d })),

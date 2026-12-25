@@ -17,7 +17,7 @@ import { addDays, clockText, dayKey, daysBetween, MONTHS, SHORT_DAYS, TINY_DAYS,
 import { useSize } from '../../native/size';
 import { rightNow } from '../../state/right-now';
 import { use24, useNames, useNow, type Now } from '../../state/clock';
-import { hadithOn, hadithSource, nameOn } from '../../state/daily';
+import { hadithOn, hadithSource, hadithWords, nameOn } from '../../state/daily';
 import { markPrayer } from '../../state/log';
 import { pageAt, surahName, surahs, whereToRead } from '../../state/quran';
 import { hijriAdjust, isRest, set, useApp, type TodayId } from '../../state/store';
@@ -94,7 +94,7 @@ function Heading({ now }: { now: Now }) {
         </View>
         {/* On one line, or one below the other. Each has a dot in front, which is cut off where a line begins. */}
         <View style={{ overflow: 'hidden' }}>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginLeft: -dot }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginStart: -dot }}>
             {dates.map((date) => (
               <View key={date} style={{ flexDirection: 'row', maxWidth: '100%' }}>
                 <Txt kind="small" most={1.4} center color={c.onWallSoft} style={{ width: dot }}>·</Txt>
@@ -204,7 +204,7 @@ function HadithToday({ now }: { now: Now }) {
     <Section title={t('Hadith of the day')}>
       <Press onPress={() => router.push('/hadith')} style={{ gap: 8, paddingVertical: 4 }}>
         {h.ctx ? <Txt kind="small">{t(h.ctx)}</Txt> : null}
-        <Txt size={18} numberOfLines={7}>{t(h.en)}</Txt>
+        <Txt size={18} numberOfLines={7}>{hadithWords(h)}</Txt>
         <Txt kind="small" color={c.primary} style={{ fontFamily: F.strong }}>{hadithSource(h)}</Txt>
       </Press>
     </Section>

@@ -10,7 +10,7 @@ import { DhikrForm, DhikrList, ThisDhikr } from '../../components/dhikr';
 import { Icon, type IconName } from '../../components/Icon';
 import { StatusInk } from '../../components/StatusInk';
 import { Arabic, Cover, Press, Sheet, Txt } from '../../components/ui';
-import { t } from '../../i18n';
+import { rtl, t } from '../../i18n';
 import { AFTER_PRAYER, beadsFor, litBeads, type Dhikr } from '../../lib/dhikr.ts';
 import { beat, dhikrById, restart, targetOf, undo } from '../../state/tasbih';
 import { useApp } from '../../state/store';
@@ -71,8 +71,8 @@ export default function Tasbih() {
         )}
         <View style={{ gap: 4, alignItems: 'center', paddingHorizontal: 22 }}>
           {d.ar ? <Arabic center size={d.ar.length > 70 ? 23 : d.ar.length > 34 ? 28 : 36} line={1.75} color={c.onWall}>{d.ar}</Arabic> : <Txt kind="title" center color={c.onWall}>{t(d.tr)}</Txt>}
-          {d.ar && d.tr && d.ar.length < 70 ? <Txt center kind="strong" color={c.onWall}>{t(d.tr)}</Txt> : null}
-          {d.en ? <Txt center kind="small" color={c.onWallSoft}>{t(d.en)}</Txt> : null}
+          {d.ar && d.tr && d.ar.length < 70 && !rtl() ? <Txt center kind="strong" color={c.onWall}>{t(d.tr)}</Txt> : null}
+          {d.en && t(d.en) !== t(d.tr) ? <Txt center kind="small" color={c.onWallSoft}>{t(d.en)}</Txt> : null}
         </View>
         <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
           <View style={StyleSheet.absoluteFill}><Beads size={size} beads={beads} lit={litBeads(tasbih.count, target, beads)} full={full} /></View>

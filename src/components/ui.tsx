@@ -8,9 +8,10 @@ import {
 } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { t } from '../i18n';
+import { rtl, t } from '../i18n';
 import { fitWords, longestWord } from '../lib/fit.ts';
 import { tap } from '../native/haptics';
+import { fieldFont, scriptFont, scriptOf } from '../native/scripts';
 import { useSize } from '../native/size';
 import { F, useTheme } from '../theme';
 import { Icon, type IconName } from './Icon';
@@ -30,25 +31,43 @@ const KINDS: Record<Kind, { size: number; line: number; font: string }> = {
 
 type TxtProps = TextProps & { kind?: Kind; color?: string; size?: number; /** The most this text may grow, where the room is fixed. */ most?: number; /** A width its longest word must fit in, so that no word is broken. */ fit?: number; center?: boolean; style?: StyleProp<TextStyle> };
 // The theme works out every size, also from the phone's own setting. So the phone must not scale again.
-export function Txt({ kind = 'text', color, size, most, fit, center, style, ...rest }: TxtProps) {
+/** Lists are put together with a comma, and Arabic has one of its own. */
+const written = (children: TextProps['children']) =>
+  rtl() && typeof children === 'string' ? children.replace(/([\u0600-\u06ff]), /g, '$1، ').replace(/, (?=[\u0600-\u06ff])/g, '، ') : children;
+
+export function Txt({ kind = 'text', color, size, most, fit, center, style, children, ...rest }: TxtProps) {
   const { c, fs } = useTheme();
   const k = KINDS[kind];
   const base = size ?? k.size;
   const full = fs(base, most);
-  const px = fit && typeof rest.children === 'string' ? fitWords(rest.children, full, fit) : full;
+  const px = fit && typeof children === 'string' ? fitWords(children, full, fit) : full;
   const line = Math.round(px * (k.line / k.size) * 10) / 10;
+  const script = scriptOf(children);
   return (
     <Text
       {...rest}
       allowFontScaling={false}
       style={[
+        // A name in Latin letters or a number also stands on the right there.
+        rtl() && { textAlign: 'right' },
+        // A sentence that begins with a Latin name is still an Arabic one.
+        script && rtl() && { writingDirection: 'rtl' },
         { fontFamily: k.font, fontSize: px, lineHeight: line, color: color ?? (kind === 'small' || kind === 'tiny' ? c.soft : c.text) },
         kind === 'number' && { fontVariant: ['tabular-nums'] },
         center && { textAlign: 'center' },
         style,
+        script && inScript(script, { fontFamily: k.font, fontSize: px, lineHeight: line }, style),
       ]}
-    />
+    >
+      {written(children)}
+    </Text>
   );
+}
+const STRONG: string[] = [F.title, F.strong];
+/** Arabic words of the interface have fonts of their own, and need a little more room above and below. */
+function inScript(script: string, usual: { fontFamily: string; fontSize: number; lineHeight: number }, style: StyleProp<TextStyle>): TextStyle {
+  const { fontFamily, fontSize, lineHeight } = { ...usual, ...StyleSheet.flatten(style) };
+  return { fontFamily: scriptFont(script, STRONG.includes(fontFamily)) ?? fontFamily, lineHeight: Math.max(lineHeight, Math.round(fontSize * 1.5)) };
 }
 
 // Tells the browser's or iPhone's screen reader to use its Arabic voice.
@@ -113,7 +132,8 @@ export function Toggle({ on, onChange, label, disabled }: { on: boolean; onChang
   useEffect(() => {
     x.value = still ? (on ? 1 : 0) : withTiming(on ? 1 : 0, { duration: 160 });
   }, [on, still, x]);
-  const knob = useAnimatedStyle(() => ({ transform: [{ translateX: x.value * 20 }] }));
+  const way = rtl() ? -1 : 1;
+  const knob = useAnimatedStyle(() => ({ transform: [{ translateX: x.value * way * 20 }] }));
   return (
     <Press
       accessibilityRole="switch"
@@ -231,7 +251,7 @@ export function Row({ title, hint, icon, value, onPress, right, first, danger, a
       {value ? (
         <View style={styles.rowValue}>
           <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: fs(110) }}>{words}</View>
-          <Txt kind="small" style={{ maxWidth: '45%', textAlign: 'right' }}>{value}</Txt>
+          <Txt kind="small" style={{ maxWidth: '45%', textAlign: rtl() ? 'left' : 'right' }}>{value}</Txt>
         </View>
       ) : <View style={{ flex: 1 }}>{words}</View>}
       {onPress && !right && arrow ? <Icon name="caret-right" size={16} color={c.faint} /> : null}
@@ -245,7 +265,7 @@ export function Row({ title, hint, icon, value, onPress, right, first, danger, a
   return (
     <View style={[style, { flexWrap: 'wrap' }]}>
       {onPress ? <Press onPress={onPress} style={left}>{body}</Press> : <View style={left}>{body}</View>}
-      <View style={{ marginLeft: 'auto' }}>{right}</View>
+      <View style={{ marginStart: 'auto' }}>{right}</View>
     </View>
   );
 }
@@ -292,7 +312,7 @@ export function Field({ label, hint, style, ...rest }: TextInputProps & { label:
         placeholderTextColor={c.soft}
         {...rest}
         style={[
-          styles.field, { borderColor: c.line, backgroundColor: c.raised, color: c.text, fontFamily: F.text, fontSize: fs(16) },
+          styles.field, { borderColor: c.line, backgroundColor: c.raised, color: c.text, fontFamily: fieldFont(rest) ?? F.text, fontSize: fs(16), textAlign: rtl() ? 'right' : undefined, writingDirection: rtl() ? 'rtl' : 'auto' },
           // Phones let the field grow with its words, a browser has to be asked.
           Platform.OS === 'web' && rest.multiline && ({ fieldSizing: 'content' } as object), style,
         ]}
@@ -317,9 +337,9 @@ export function Search({ value, onChange, placeholder, autoFocus }: { value: str
         autoFocus={autoFocus}
         autoCorrect={false}
         returnKeyType="search"
-        style={[{ flex: 1, minWidth: 0, height: 48, color: c.text, fontFamily: F.text, fontSize: fs(16, 1.35) }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
+        style={[{ flex: 1, minWidth: 0, height: 48, color: c.text, fontFamily: fieldFont({ value, placeholder }) ?? F.text, fontSize: fs(16, 1.35), textAlign: rtl() ? 'right' : undefined, writingDirection: rtl() ? 'rtl' : 'auto' }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
       />
-      {value ? <IconBtn icon="x" size={18} label={t('Clear search')} onPress={() => onChange('')} style={{ marginRight: -10 }} /> : null}
+      {value ? <IconBtn icon="x" size={18} label={t('Clear search')} onPress={() => onChange('')} style={{ marginEnd: -10 }} /> : null}
     </View>
   );
 }
@@ -332,7 +352,7 @@ export function Bar({ title, right, back = true, color }: { title?: string; righ
   return (
     <View style={[styles.bar, { paddingTop: insets.top + 6 }]}>
       {back ? <IconBtn icon="arrow-left" label={t('Back')} onPress={goBack} color={color} /> : <View style={{ width: 12 }} />}
-      <Txt kind="heading" numberOfLines={2} accessibilityRole="header" color={color} style={{ flex: 1, marginRight: right ? 0 : 12 }}>{title}</Txt>
+      <Txt kind="heading" numberOfLines={2} accessibilityRole="header" color={color} style={{ flex: 1, marginEnd: right ? 0 : 12 }}>{title}</Txt>
       {right}
     </View>
   );

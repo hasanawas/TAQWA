@@ -11,7 +11,7 @@ import { Icon } from '../components/Icon';
 import { AyahActions, QuranText, SurahHead } from '../components/quran';
 import { StatusInk } from '../components/StatusInk';
 import { Arabic, Btn, Field, goBack, IconBtn, Press, Progress, Sheet, Txt } from '../components/ui';
-import { t } from '../i18n';
+import { rtl, t } from '../i18n';
 import { ayahEnd, PAGES, readRef, type Ayah } from '../lib/quran.ts';
 import { todayKey } from '../state/clock';
 import { counts, isSaved, juzAt, keepPlace, LANGUAGES, markPage, pageAt, partsAt, refText, surahName, surahs, useText } from '../state/quran';
@@ -220,7 +220,7 @@ const PageView = memo(function PageView({ page, here, target, onTouch, onNext }:
             <Txt kind="small" center>{done >= q.plan.pages ? t("Today's reading is done") : t('{done} of {all} pages today', { done, all: q.plan.pages })}</Txt>
           </View>
         ) : null}
-        {page < PAGES ? <Btn title={t('Next page')} kind="soft" icon="arrow-left" onPress={onNext} /> : <Btn title={t('You reached the last page')} kind="soft" icon="check" onPress={() => { markPage(page); goBack(); }} />}
+        {page < PAGES ? <Btn title={t('Next page')} kind="soft" icon={rtl() ? 'arrow-right' : 'arrow-left'} onPress={onNext} /> : <Btn title={t('You reached the last page')} kind="soft" icon="check" onPress={() => { markPage(page); goBack(); }} />}
       </View>
     </ScrollView>
   );

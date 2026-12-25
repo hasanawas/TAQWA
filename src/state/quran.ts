@@ -15,6 +15,7 @@ import ru from '../data/quran/ru.txt';
 import si from '../data/quran/si.txt';
 import sv from '../data/quran/sv.txt';
 import sw from '../data/quran/sw.txt';
+import tafsir from '../data/quran/tafsir.txt';
 import ta from '../data/quran/ta.txt';
 import tr from '../data/quran/tr.txt';
 import transliteration from '../data/quran/transliteration.txt';
@@ -41,10 +42,12 @@ export const partsAt = (page: number) => partsOf(AR_PAGES, counts, page);
 export const juzStart = (n: number): Ayah => ({ s: AR_JUZ[n - 1][0], a: AR_JUZ[n - 1][1] });
 
 type Text = string[][];
-const files: Record<string, number> = { ar, transliteration, en, ur, ta, si, id, ms, tr, bn, hi, ml, fa, fr, de, es, ru, sv, sw, ha, zh };
+const files: Record<string, number> = { ar, transliteration, en, ur, ta, si, id, ms, tr, bn, hi, ml, fa, fr, de, es, ru, sv, sw, ha, zh, tafsir };
 export type MeaningLanguage = { id: string; name: string; by: string; rtl?: boolean };
+/** `ar` is the Quran itself, so the explanation in Arabic has a name of its own. */
 export const LANGUAGES: MeaningLanguage[] = [
   { id: 'en', name: 'English', by: 'Saheeh International' },
+  { id: 'tafsir', name: 'العربية', by: 'التفسير الميسر، مجمع الملك فهد', rtl: true },
   { id: 'ta', name: 'தமிழ்', by: 'Abdulhameed Baqavi' },
   { id: 'si', name: 'සිංහල', by: 'IslamHouse' },
   { id: 'ur', name: 'اردو', by: "Abul A'la Maududi", rtl: true },

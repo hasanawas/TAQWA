@@ -4,6 +4,7 @@ import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
+import { rtl } from '../i18n';
 import { useApp } from '../state/store';
 import { useTheme } from '../theme';
 import { Icon } from './Icon';
@@ -24,14 +25,15 @@ export function Turning({ id, at, onTurn, children }: { id: string; at: number; 
   const still = useReducedMotion();
   const motion = useApp((s) => s.look.motion) && !still;
   const x = useSharedValue(0);
+  const way = rtl() ? -1 : 1;
   const last = useRef(at);
   useEffect(() => {
     const by = Math.sign(at - last.current);
     last.current = at;
     if (!motion || !by) return void x.set(0);
-    x.set(by * 34);
+    x.set(by * way * 34);
     x.set(withTiming(0, { duration: 200 }));
-  }, [id, at, motion, x]);
+  }, [id, at, motion, way, x]);
   const pan = usePanGesture({
     activeOffsetX: [-20, 20],
     failOffsetY: [-14, 14],
@@ -41,7 +43,7 @@ export function Turning({ id, at, onTurn, children }: { id: string; at: number; 
     },
     onDeactivate: (e) => {
       'worklet';
-      if (Math.abs(e.translationX) > 64 || Math.abs(e.velocityX) > 550) scheduleOnRN(onTurn, e.translationX < 0 ? 1 : -1);
+      if (Math.abs(e.translationX) > 64 || Math.abs(e.velocityX) > 550) scheduleOnRN(onTurn, e.translationX * way < 0 ? 1 : -1);
       x.set(withTiming(0, { duration: 160 }));
     },
   });
@@ -63,8 +65,8 @@ export function useArrowKeys(turn: (by: number) => void, space?: () => void) {
     if (Platform.OS !== 'web') return;
     const key = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || document.querySelector('[role=dialog]')) return;
-      if (e.key === 'ArrowRight') turn(1);
-      if (e.key === 'ArrowLeft') turn(-1);
+      if (e.key === 'ArrowRight') turn(rtl() ? -1 : 1);
+      if (e.key === 'ArrowLeft') turn(rtl() ? 1 : -1);
       if (space && e.code === 'Space' && (e.target === document.body || (e.target as HTMLElement).tabIndex < 0)) {
         e.preventDefault();
         space();

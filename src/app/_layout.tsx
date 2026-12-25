@@ -17,6 +17,7 @@ import { useFollowMe } from '../native/locate';
 import { useOffline } from '../native/offline';
 import { COLUMN } from '../native/size';
 import { useKeepReminders } from '../native/sync';
+import { rtl } from '../i18n';
 import { beginLanguage, speak, useLanguage } from '../state/language';
 import { get, load, useApp } from '../state/store';
 import { ThemeProvider, useTheme } from '../theme';
@@ -68,8 +69,9 @@ function Frame() {
   useEffect(() => {
     if (Platform.OS === 'web') document.documentElement.lang = language;
   }, [language]);
+  // Everything inside follows this direction. A browser also wants to be told in its own way.
   return (
-    <View key={language} style={{ flex: 1, width: '100%', maxWidth: COLUMN, alignSelf: 'center', backgroundColor: c.bg }}>
+    <View key={language} {...(Platform.OS === 'web' ? ({ dir: rtl() ? 'rtl' : 'ltr' } as object) : null)} style={{ direction: rtl() ? 'rtl' : 'ltr', flex: 1, width: '100%', maxWidth: COLUMN, alignSelf: 'center', backgroundColor: c.bg }}>
       {/* While a panel is open, screen readers only see the panel. */}
       <View style={{ flex: 1 }} aria-hidden={covered} importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: motion ? 'default' : 'none' }} />

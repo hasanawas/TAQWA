@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { Choice, Note, Page, Progress, Row, Section, Sheet, Stepper, Txt } from '../components/ui';
-import { t } from '../i18n';
+import { rtl, t } from '../i18n';
 import { repeatText, type Reminder } from '../lib/reminders.ts';
 import { amountText, currencyIn, NISAB, noWealth, parseAmount, zakatOf, type Wealth } from '../lib/zakat.ts';
 import { useToday } from '../state/clock';
@@ -111,9 +111,9 @@ function Amount({ label, hint, value, unit, onChange, first }: { label: string; 
           onFocus={() => setText(value ? String(value) : '')}
           onChangeText={(x) => { setText(x); onChange(parseAmount(x)); }}
           onBlur={() => setText(null)}
-          style={[styles.input, { color: c.text, fontSize: fs(17), outlineStyle: 'none' } as object]}
+          style={[styles.input, { textAlign: rtl() ? 'left' : 'right' }, { color: c.text, fontSize: fs(17), outlineStyle: 'none' } as object]}
         />
-        {unit === 'g' ? <Txt kind="small">g</Txt> : null}
+        {unit === 'g' ? <Txt kind="small">{t('g')}</Txt> : null}
       </View>
     </View>
   );
@@ -180,6 +180,6 @@ const styles = StyleSheet.create({
   card: { borderRadius: 24, padding: 20, marginTop: 6 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 66, paddingVertical: 10 },
   box: { flexDirection: 'row', alignItems: 'center', gap: 6, width: 156, minHeight: 46, borderRadius: 14, borderWidth: 1, paddingHorizontal: 12 },
-  input: { flex: 1, minWidth: 0, height: 44, textAlign: 'right', fontFamily: F.number, padding: 0 },
+  input: { flex: 1, minWidth: 0, height: 44, fontFamily: F.number, padding: 0 },
   sign: { width: 84, height: 44, borderRadius: 14, borderWidth: 1, textAlign: 'center', fontFamily: F.medium, fontSize: 16 },
 });

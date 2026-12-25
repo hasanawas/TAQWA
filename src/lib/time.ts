@@ -76,10 +76,10 @@ export function clockText(ms: number, tz: string, h24: boolean): [string, string
   return minutesText(h * 60 + min, h24);
 }
 export function minutesText(total: number, h24: boolean): [string, string] {
-  const t = ((Math.round(total) % 1440) + 1440) % 1440;
-  const h = Math.floor(t / 60);
-  const mm = String(t % 60).padStart(2, '0');
-  return h24 ? [`${String(h).padStart(2, '0')}:${mm}`, ''] : [`${h % 12 || 12}:${mm}`, h < 12 ? 'AM' : 'PM'];
+  const min = ((Math.round(total) % 1440) + 1440) % 1440;
+  const h = Math.floor(min / 60);
+  const mm = String(min % 60).padStart(2, '0');
+  return h24 ? [`${String(h).padStart(2, '0')}:${mm}`, ''] : [`${h % 12 || 12}:${mm}`, t(h < 12 ? 'AM' : 'PM')];
 }
 
 /** Time left, as "1:24:09" in the last hours or "24:09" in the last hour. */

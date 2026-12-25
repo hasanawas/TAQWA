@@ -1,4 +1,5 @@
 import Svg, { Path } from 'react-native-svg';
+import { rtl } from '../i18n';
 import { ICONS } from './icon-paths';
 
 // Icons drawn for this app, because no icon set has them. Same grid and line weight.
@@ -18,13 +19,17 @@ const beads = Array.from({ length: 9 }, (_, i) => {
 
 export type IconName = keyof typeof ICONS | keyof typeof OWN | 'beads';
 
+/** Arrows point the other way where people read from right to left. */
+const TURNED: Partial<Record<IconName, IconName>> = { 'arrow-left': 'arrow-right', 'arrow-right': 'arrow-left', 'caret-left': 'caret-right', 'caret-right': 'caret-left' };
+
 /** Next to long words an icon keeps its size, also in a browser. */
 const firm = { flexShrink: 0 };
 
 type Props = { name: IconName; size?: number; color: string; filled?: boolean };
 
 /** Decoration only. Give the button or row around it the label that screen readers need. */
-export function Icon({ name, size = 24, color, filled }: Props) {
+export function Icon({ name: asked, size = 24, color, filled }: Props) {
+  const name = (rtl() && TURNED[asked]) || asked;
   if (name in OWN) {
     return (
       <Svg width={size} height={size} viewBox="0 0 256 256" aria-hidden style={firm}>

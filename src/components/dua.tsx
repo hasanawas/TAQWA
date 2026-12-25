@@ -3,12 +3,12 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
-import { source, t } from '../i18n';
+import { rtl, source, t } from '../i18n';
 import { passagesOf, SETS, type Dua, type SetId } from '../lib/duas.ts';
 import { BASMALAH } from '../lib/quran.ts';
 import { knock, tick } from '../native/haptics';
 import { copyText, shareText } from '../native/share';
-import { duaText, SET_NAMES, toggleSavedDua } from '../state/duas';
+import { duaText, meaningOf, SET_NAMES, soundOf, toggleSavedDua } from '../state/duas';
 import { flip, get, patch, useApp, type MyDua } from '../state/store';
 import { F, useTheme } from '../theme';
 import { archPath } from './Arch';
@@ -22,6 +22,8 @@ export const isShort = (d: Dua) => (d.ar ?? '').replace(/[^\u0621-\u064a\u0671]/
 export function DuaText({ d, center = isShort(d) }: { d: Dua; center?: boolean }) {
   const { c } = useTheme();
   const { arabicSize, showMeaning, showTransliteration } = useApp((s) => s.duas);
+  const meaning = meaningOf(d);
+  const sound = soundOf(d);
   const quran = useApp((s) => s.quran.font) === 'amiri' ? 'quran' : 'quranAlt';
   return (
     <View style={{ gap: 14 }}>
@@ -34,8 +36,8 @@ export function DuaText({ d, center = isShort(d) }: { d: Dua; center?: boolean }
             </View>
           ))
         : d.ar ? <Arabic font={d.uthmani ? quran : undefined} center={center} size={arabicSize}>{d.ar}</Arabic> : null}
-      {showTransliteration && d.tr ? <Txt center={center} color={c.soft}>{d.tr}</Txt> : null}
-      {d.en && (showMeaning || !d.ar) ? <Txt center={center && !!d.ar} size={17}>{t(d.en)}</Txt> : null}
+      {showTransliteration && sound ? <Txt center={center} color={c.soft}>{sound}</Txt> : null}
+      {meaning && (showMeaning || !d.ar) ? <Txt center={center && !!d.ar} size={17}>{meaning}</Txt> : null}
       {d.after ? <Txt center={center && !!d.ar} kind="small">{t(d.after)}</Txt> : null}
     </View>
   );
@@ -49,7 +51,7 @@ export function DuaActions({ d, center, children }: { d: Dua; center?: boolean; 
   return (
     <View style={{ gap: 2 }}>
       {d.ref ? <Txt kind="small" center={center} color={c.primary} style={{ fontFamily: F.strong }}>{source(d.ref)}</Txt> : null}
-      <View style={[styles.actions, center && { justifyContent: 'center', marginLeft: 0 }]}>
+      <View style={[styles.actions, center && { justifyContent: 'center', marginStart: 0 }]}>
         <IconBtn icon="bookmark-simple" filled={saved} color={saved ? c.primary : c.soft} label={saved ? t('Take out of saved') : t('Save this dua')} onPress={() => toggleSavedDua(d.id)} />
         <IconBtn icon={copied ? 'check' : 'copy'} color={copied ? c.primary : c.soft} label={t('Copy')} onPress={() => void copyText(duaText(d)).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); })} />
         <IconBtn icon="share-network" color={c.soft} label={t('Share')} onPress={() => void shareText(duaText(d))} />
@@ -142,8 +144,8 @@ export function DuaLook({ steps }: { steps?: boolean }) {
     <>
       <Arabic center size={d.arabicSize}>{'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ'}</Arabic>
       <Row first title={t('Size of the Arabic')} right={<Stepper label={t('Size of the Arabic')} value={d.arabicSize} min={20} max={48} step={2} onChange={(arabicSize) => patch('duas', { arabicSize })} />} />
-      {line('showTransliteration', t('Arabic in Latin letters'), t('A help for beginners. It cannot show every sound'))}
-      {line('showMeaning', t('Meaning'))}
+      {!rtl() && line('showTransliteration', t('Arabic in Latin letters'), t('A help for beginners. It cannot show every sound'))}
+      {!rtl() && line('showMeaning', t('Meaning'))}
       {steps && line('goOn', t('Go on by itself'), t('The next dua comes once you have counted one'))}
     </>
   );
@@ -186,6 +188,6 @@ export function DuaForm({ m, set, onDone }: { m?: MyDua; set?: SetId; onDone: (i
 
 const styles = StyleSheet.create({
   item: { paddingVertical: 20, gap: 14 },
-  actions: { flexDirection: 'row', alignItems: 'center', marginLeft: -10 },
+  actions: { flexDirection: 'row', alignItems: 'center', marginStart: -10 },
   level: { position: 'absolute', left: 1, right: 1, top: 1, bottom: 1, overflow: 'hidden' },
 });
