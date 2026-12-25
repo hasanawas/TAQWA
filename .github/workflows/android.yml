@@ -27,29 +27,40 @@ jobs:
     env: { KIND: emulator, ARCHITECTURES: x86_64 }
     steps: &build
       - uses: actions/checkout@v7
+      # When only the test has changed, the app made from the same files before is used again.
+      - uses: actions/cache@v6
+        id: built
+        with:
+          path: app-release.apk
+          key: ${{ env.KIND }}-${{ hashFiles('src/**', 'modules/**', 'assets/**', 'app.json', 'app.config.ts', 'metro.config.js', 'tsconfig.json', 'package-lock.json') }}
       - uses: actions/setup-node@v7
+        if: steps.built.outputs.cache-hit != 'true'
         with:
           node-version: 24
           cache: npm
       - uses: actions/setup-java@v6
+        if: steps.built.outputs.cache-hit != 'true'
         with:
           distribution: temurin
           java-version: 17
           cache: gradle
           cache-dependency-path: package-lock.json
-      - run: npm ci
-      - run: npx expo prebuild --platform android --no-install
-      # The servers with the build tools can be out of reach for a moment.
-      - run: for i in 1 2 3 4; do ./gradlew help --console=plain -q && exit 0; sleep 30; done; exit 1
-        working-directory: android
-      # Legacy packaging keeps the machine code packed, which makes the download much smaller.
-      - run: ./gradlew :app:assembleRelease --console=plain "-PreactNativeArchitectures=$ARCHITECTURES" -Pexpo.useLegacyPackaging=true "-Dorg.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g"
-        working-directory: android
-      - run: ls -l android/app/build/outputs/apk/release
+      - name: Build
+        if: steps.built.outputs.cache-hit != 'true'
+        run: |
+          npm ci
+          npx expo prebuild --platform android --no-install
+          cd android
+          # The servers with the build tools can be out of reach for a moment.
+          for i in 1 2 3 4; do ./gradlew help --console=plain -q && break; sleep 30; done
+          # Legacy packaging keeps the machine code packed, which makes the download much smaller.
+          ./gradlew :app:assembleRelease --console=plain "-PreactNativeArchitectures=$ARCHITECTURES" -Pexpo.useLegacyPackaging=true "-Dorg.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g"
+          cp app/build/outputs/apk/release/app-release.apk ..
+      - run: ls -l app-release.apk
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ env.KIND }}
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: app-release.apk
           retention-days: 5
 
   phone-app:

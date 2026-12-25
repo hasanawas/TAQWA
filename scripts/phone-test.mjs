@@ -73,6 +73,16 @@ async function tap(what, seconds) {
   await wait(900);
   return true;
 }
+/** Scrolls until something can be pressed. At the very bottom the bar of the phone would take the press. */
+async function scrollTo(what) {
+  const height = Number(/\d+x(\d+)/.exec(phone('wm size'))?.[1] ?? 2400);
+  for (let i = 0; i < 8; i++) {
+    const n = screen().find((x) => x.area > 0 && fits(x, what));
+    if (n && n.y < height * 0.88) return;
+    phone('input swipe 500 1600 500 1000 400');
+    await wait(900);
+  }
+}
 const open = async (page, ms = 2500) => {
   phone(`am start -W -a android.intent.action.VIEW -d 'taqwa://${page}' ${ID}`);
   await wait(ms);
@@ -173,8 +183,7 @@ async function run() {
   say('--- a reminder that is tried');
   await open('reminder/fajr');
   picture('reminder');
-  for (let i = 0; i < 6 && !screen().some((n) => fits(n, 'Try it now')); i++) phone('input swipe 500 1600 500 700 250');
-  await wait(800);
+  await scrollTo('Try it now');
   await tap('Try it now');
   await wait(2500);
   check(shown().length === 1, `it is shown at once: ${titles()}`);
@@ -193,8 +202,7 @@ async function run() {
   for (const what of ['A small window', 'The five prayers']) {
     await open('settings/widget', 3500);
     if (what === 'A small window') picture('widget-settings');
-    for (let i = 0; i < 5 && !screen().some((n) => fits(n, `Add: ${what}`)); i++) phone('input swipe 500 1600 500 800 250');
-    await wait(800);
+    await scrollTo(`Add: ${what}`);
     await tap(`Add: ${what}`);
     await wait(2500);
     picture('the-question-of-the-phone');
