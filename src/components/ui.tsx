@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { t } from '../i18n';
 import { fitWords, longestWord } from '../lib/fit.ts';
 import { tap } from '../native/haptics';
-import { scriptFont, scriptOf } from '../native/scripts';
+import { fieldFont, scriptFont, scriptOf } from '../native/scripts';
 import { useSize } from '../native/size';
 import { F, useTheme } from '../theme';
 import { Icon, type IconName } from './Icon';
@@ -300,7 +300,11 @@ export function Field({ label, hint, style, ...rest }: TextInputProps & { label:
         accessibilityLabel={label}
         placeholderTextColor={c.soft}
         {...rest}
-        style={[styles.field, { borderColor: c.line, backgroundColor: c.raised, color: c.text, fontFamily: F.text, fontSize: fs(16) }, style]}
+        style={[
+          styles.field, { borderColor: c.line, backgroundColor: c.raised, color: c.text, fontFamily: fieldFont(rest) ?? F.text, fontSize: fs(16) },
+          // Phones let the field grow with its words, a browser has to be asked.
+          Platform.OS === 'web' && rest.multiline && ({ fieldSizing: 'content' } as object), style,
+        ]}
       />
       {hint ? <Txt kind="tiny">{hint}</Txt> : null}
     </View>
@@ -322,7 +326,7 @@ export function Search({ value, onChange, placeholder, autoFocus }: { value: str
         autoFocus={autoFocus}
         autoCorrect={false}
         returnKeyType="search"
-        style={[{ flex: 1, minWidth: 0, height: 48, color: c.text, fontFamily: F.text, fontSize: fs(16, 1.35) }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
+        style={[{ flex: 1, minWidth: 0, height: 48, color: c.text, fontFamily: fieldFont({ value, placeholder }) ?? F.text, fontSize: fs(16, 1.35) }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
       />
       {value ? <IconBtn icon="x" size={18} label={t('Clear search')} onPress={() => onChange('')} style={{ marginRight: -10 }} /> : null}
     </View>

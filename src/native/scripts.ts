@@ -31,3 +31,8 @@ const holds = (children: ReactNode, letters: RegExp): boolean =>
 export const scriptOf = (children: ReactNode) => Object.keys(SCRIPTS).find((id) => holds(children, SCRIPTS[id].letters));
 /** The font for a script, or undefined while the phone's own letters have to do. */
 export const scriptFont = (id: string, strong: boolean) => (ready.has(id) ? SCRIPTS[id][strong ? 'strong' : 'plain'] : undefined);
+/** The font for a field, by the letters that stand in it. */
+export function fieldFont({ value, placeholder }: { value?: string; placeholder?: string }) {
+  const script = scriptOf(value || placeholder);
+  return script && scriptFont(script, false);
+}
