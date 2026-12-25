@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>%WEB_TITLE%</title>
+    <meta name="description" content="Prayer times, Quran, tasbih, duas and reminders. Free, no ads, no account." />
+    <meta name="theme-color" content="#064E3B" />
+    <link rel="manifest" href="/Hidayah/manifest.json" />
+    <link rel="apple-touch-icon" href="/Hidayah/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <script>
+      // GitHub serves /hidayah and /Hidayah alike, but the app only knows one of them.
+      if (/^\/hidayah(\/|$)/i.test(location.pathname) && !/^\/Hidayah(\/|$)/.test(location.pathname)) {
+        location.replace(location.href.replace(/\/hidayah/i, '/Hidayah'));
+      }
+    </script>
+    <style id="expo-reset">
+      html, body { height: 100%; margin: 0; background: #e9ede4; }
+      body { overflow: hidden; }
+      #root { display: flex; height: 100%; flex: 1; margin: 0 auto; background: #faf8f0; }
+      /* On a computer the app is shown at phone size. */
+      @media (min-width: 640px) and (min-height: 600px) {
+        body { display: grid; place-items: center; }
+        #root {
+          position: relative; width: 402px; height: min(874px, calc(100vh - 48px)); overflow: hidden;
+          border-radius: 44px; box-shadow: 0 0 0 10px #202b26, 0 24px 60px rgba(6, 78, 59, 0.28);
+          transform: translateZ(0);
+        }
+      }
+      @media (prefers-color-scheme: dark) { html, body { background: #0b1512; } #root { background: #07130f; } }
+    </style>
+  </head>
+  <body>
+    <noscript>Hidayah needs JavaScript to run in a browser.</noscript>
+    <div id="root"></div>
+  </body>
+</html>

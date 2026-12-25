@@ -1,32 +1,55 @@
 {
   "expo": {
-    "name": "hidayah",
+    "name": "Hidayah",
     "slug": "hidayah",
-    "version": "1.0.0",
+    "scheme": "hidayah",
+    "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#FAF8F0",
+    "description": "Your Everyday Islamic Companion. Free, private and offline.",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "io.github.hasanawas.hidayah",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
+      "package": "io.github.hasanawas.hidayah",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0B6B50",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro",
+      "name": "Hidayah",
+      "shortName": "Hidayah",
+      "themeColor": "#064E3B",
+      "backgroundColor": "#FAF8F0"
     },
     "plugins": [
       "expo-router",
-      "expo-audio",
       "expo-font",
-      "expo-splash-screen",
-      "expo-localization"
-    ]
+      "expo-localization",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#064E3B",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "baseUrl": "/Hidayah"
+    }
   }
 }
