@@ -98,8 +98,10 @@ internal object Widgets {
     if (plan == null || next == null) {
       // No place was chosen yet, or the app was not opened for weeks.
       val open = plan?.say("open") ?: context.getString(R.string.widget_open)
+      views.show(count = false, head = true, row = false)
       views.text(R.id.name, open, if (wide) 17f else fit(open, size.width * 0.7f, 17f))
-      views.setViewVisibility(R.id.row, View.GONE)
+      views.setTextViewText(R.id.clock, "")
+      views.setTextViewText(R.id.at, "")
       return views
     }
 
@@ -110,14 +112,11 @@ internal object Widgets {
     val big = if (!count) next.clock else if (left >= 10 * 3600_000L) "00:00:00" else "0:00:00" // as wide as the countdown can get
     val today = plan.days[next.day]
     val bigId = if (count) R.id.left else R.id.clock
-    if (count) {
-      views.setChronometer(R.id.left, SystemClock.elapsedRealtime() + left, null, true)
-      views.setChronometerCountDown(R.id.left, true)
-      views.setViewVisibility(R.id.left, View.VISIBLE)
-      views.setViewVisibility(R.id.clock, View.GONE)
-    } else {
-      views.setTextViewText(R.id.clock, big)
-    }
+    val head = !wide || size.height >= 122
+    views.show(count, head, row = true)
+    views.setChronometer(R.id.left, SystemClock.elapsedRealtime() + left, null, count)
+    views.setChronometerCountDown(R.id.left, true)
+    views.setTextViewText(R.id.clock, big)
 
     if (!wide) {
       // The window is narrow at the top, where its arch closes.
@@ -128,10 +127,8 @@ internal object Widgets {
       return views
     }
 
-    val head = size.height >= 122
     val doors = size.height >= 84
     val grow = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && head) min(size.height / 142, size.width / 320).coerceIn(1f, 1.7f) else 1f
-    views.setViewVisibility(R.id.head, if (head) View.VISIBLE else View.GONE)
     views.text(R.id.name, name, 15 * grow)
     views.size(bigId, 21 * grow)
     views.text(R.id.at, today.date, 14 * grow)
@@ -147,12 +144,22 @@ internal object Widgets {
       views.setViewVisibility(DOORS[i], if (doors) View.VISIBLE else View.GONE)
       views.setImageViewResource(DOORS[i], if (prayer.prayed) R.drawable.widget_door_lit else if (here) R.drawable.widget_door_next else R.drawable.widget_door)
       views.setContentDescription(DOORS[i], if (prayer.prayed) plan.say("prayed") else null)
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && grow > 1) {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         views.setViewLayoutWidth(DOORS[i], 21 * grow, TypedValue.COMPLEX_UNIT_DIP)
         views.setViewLayoutHeight(DOORS[i], 26 * grow, TypedValue.COMPLEX_UNIT_DIP)
       }
     }
     return views
+  }
+
+  /**
+   * What can be seen. The phone may draw a picture over the one before it, and that one then keeps everything
+   * that is not said again. So whatever can differ between two pictures has to be said in both.
+   */
+  private fun RemoteViews.show(count: Boolean, head: Boolean, row: Boolean) {
+    for ((id, seen) in listOf(R.id.left to count, R.id.clock to !count, R.id.head to head, R.id.row to row)) {
+      setViewVisibility(id, if (seen) View.VISIBLE else View.GONE)
+    }
   }
 
   private fun RemoteViews.text(id: Int, text: String, size: Float) {
