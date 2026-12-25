@@ -30,11 +30,12 @@ export default function Data() {
   };
   return (
     <Page title={t('Your data')}>
-      <Txt style={{ marginTop: 8 }}>{t('Everything you mark, save and set lives only on this phone. There is no account and nobody else can see it.')}</Txt>
+      <Txt style={{ marginTop: 8 }}>{t('Everything you mark, save and set stays on this phone. There is no account and nobody else can see it.')}</Txt>
       <Section>
         <Row first icon="download-simple" title={t('Save a backup')} hint={t('One small file. Keep it in your cloud drive or send it to your new phone')} onPress={() => void save()} />
         <Row icon="arrow-counter-clockwise" title={t('Bring a backup back')} hint={t('Replaces what is on this phone')} onPress={() => void open()} />
         <Row icon="trash" danger title={t('Delete everything')} hint={t('Your marks, saved items and settings')} onPress={() => setErase(true)} />
+        <Row icon="shield-check" title={t('Privacy')} hint={t('What the app asks for and why')} onPress={() => router.push('/privacy')} />
       </Section>
       {said ? <Note icon="warning-circle">{said}</Note> : null}
       <Sheet open={!!found} onClose={() => setFound(null)} title={t('Use this backup?')}>

@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { router } from 'expo-router';
 import { Linking, View } from 'react-native';
 import { APP_NAME, APP_NAME_AR, REPO_URL, TAGLINE } from '../brand';
 import { Logo } from '../components/Logo';
@@ -35,6 +36,7 @@ export default function About() {
       <Section>
         <Row first icon="share-network" title={t('Tell someone about it')} onPress={() => void shareText(`${APP_NAME} (${APP_NAME_AR}). ${t('Prayer times, Quran, duas and reminders. Free, with no ads and no account.')} https://hasanawas.github.io/TAQWA/`)} />
         <Row icon="flag" title={t('Report a mistake')} hint={t('Especially in an ayah, a hadith or a dua')} onPress={() => void Linking.openURL(`${REPO_URL}/issues/new`)} />
+        <Row icon="shield-check" title={t('Privacy')} hint={t('What stays on your phone')} onPress={() => router.push('/privacy')} />
       </Section>
       <Section title={t('Where everything comes from')}>
         <View style={{ gap: 14, marginTop: 4 }}>

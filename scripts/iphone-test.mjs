@@ -61,7 +61,7 @@ const visit = async (page, name) => {
   picture(name ?? page.replace(/\W+/g, '-'));
   check(running(), `/${page} is open`);
 };
-for (const page of ['quran', 'reader?s=1', 'reader?s=36', 'tasbih', 'duas', 'adhkar/morning', 'more', 'qibla', 'calendar', 'log', 'fasting', 'hadith', 'names', 'zakat', 'guide', 'guide/prayer', 'guide/walk?what=prayer', 'times', 'reminders', 'coming', 'settings/look', 'settings/times', 'settings/data', 'about']) await visit(page);
+for (const page of ['quran', 'reader?s=1', 'reader?s=36', 'tasbih', 'duas', 'adhkar/morning', 'more', 'qibla', 'calendar', 'log', 'fasting', 'hadith', 'names', 'zakat', 'guide', 'guide/prayer', 'guide/walk?what=prayer', 'guide/umrah', 'guide/rounds?of=tawaf', 'times', 'reminders', 'coming', 'settings/look', 'settings/times', 'settings/data', 'about', 'privacy']) await visit(page);
 
 run('ui', phone.udid, 'appearance', 'dark');
 run('ui', phone.udid, 'content_size', 'accessibility-large');
