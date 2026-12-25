@@ -12,6 +12,7 @@ import { useTheme } from '../theme';
 const SOURCES: [string, string][] = [
   ['Quran', 'Uthmani text from the Quranic Universal Library, compared letter by letter with the text of the King Fahd Complex.'],
   ['Translations of the meaning', `${LANGUAGES.map((l) => `${l.name}: ${l.by}`).join('. ')}. From Tanzil, QuranEnc and the Quran API.`],
+  ['Recitation', 'Maher Al-Muaiqly, published by the King Fahd Complex in Madinah.'],
   ['Hadith', 'Sahih al-Bukhari and Sahih Muslim, with a few from Tirmidhi, Abu Dawud and Ibn Majah. The English is our own, in simple words.'],
   ['Duas and adhkar', 'Hisn al-Muslim, and duas from the Quran. Each has its source.'],
   ['Prayer times and Qibla', 'Adhan by Batoul Apps, worked out on your phone from the position of the sun.'],

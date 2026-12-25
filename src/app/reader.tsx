@@ -9,12 +9,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Icon } from '../components/Icon';
 import { AyahActions, QuranText, SurahHead } from '../components/quran';
+import { RecitalBar } from '../components/recital';
 import { StatusInk } from '../components/StatusInk';
 import { Arabic, Btn, Field, goBack, IconBtn, Press, Progress, Sheet, Txt } from '../components/ui';
 import { rtl, t } from '../i18n';
 import { ayahEnd, PAGES, readRef, type Ayah } from '../lib/quran.ts';
 import { todayKey } from '../state/clock';
 import { counts, isSaved, juzAt, keepPlace, LANGUAGES, markPage, pageAt, partsAt, refText, surahName, surahs, useText } from '../state/quran';
+import { readTimes, recite, useRecital } from '../state/recite';
 import { useApp } from '../state/store';
 import { F, useTheme } from '../theme';
 
@@ -42,6 +44,14 @@ function Pages({ start }: { start: Ayah }) {
   const opened = useRef(0);
   const swiped = useRef(0);
   const first = partsAt(page)[0];
+  const recital = useRecital();
+  const [heardOn, setHeardOn] = useState(recital?.page);
+  // The page turns with the recitation, unless someone is reading elsewhere meanwhile.
+  if (recital?.page !== heardOn) {
+    setHeardOn(recital?.page);
+    if (recital && page === heardOn) setPage(recital.page);
+  }
+  useEffect(() => void readTimes().catch(() => {}), []);
 
   // The place is kept once someone stays on a page, not while they leaf through.
   useEffect(() => {
@@ -78,17 +88,21 @@ function Pages({ start }: { start: Ayah }) {
       <View style={[styles.bar, { paddingTop: insets.top + 6, borderBottomColor: c.line }]}>
         <IconBtn icon="arrow-left" label={t('Back')} onPress={goBack} />
         <Press onPress={() => setPanel('go')} accessibilityLabel={t('{surah}, page {p}. Go to another page', { surah: surahName(first.s), p: page })} style={{ flex: 1, paddingVertical: 2 }}>
-          <Txt kind="strong" numberOfLines={1} size={18} most={1.3} style={{ fontFamily: F.title }}>{surahName(first.s)}</Txt>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Txt kind="strong" numberOfLines={1} size={18} most={1.3} style={{ fontFamily: F.title, flexShrink: 1 }}>{surahName(first.s)}</Txt>
+            <Icon name="caret-down" size={14} color={c.soft} />
+          </View>
           <Txt kind="tiny">{t('Page {p} · Juz {j}', { p: page, j: juzAt({ s: first.s, a: first.from }) })}</Txt>
         </Press>
-        <IconBtn icon="magnifying-glass" label={t('Go to a page or an ayah')} onPress={() => setPanel('go')} />
+        {!recital && <IconBtn icon="play" label={t('Listen to this page')} onPress={() => recite(target && pageAt(target) === page ? target : { s: first.s, a: first.from })} />}
         <IconBtn icon="text-aa" label={t('Text and language')} onPress={() => setPanel('text')} />
       </View>
       <View style={{ flex: 1, overflow: 'hidden' }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         <Pager page={page} width={width} onTurn={swipe}>
-          {(p) => <PageView page={p} here={p === page} target={target} onTouch={touch} onNext={next} />}
+          {(p) => <PageView page={p} here={p === page} target={target} heard={recital?.page === p ? recital.at : null} onTouch={touch} onNext={next} />}
         </Pager>
       </View>
+      <RecitalBar low onOpen={() => { if (recital) setPage(recital.page); }} />
       <Sheet open={!!touched} onClose={() => setTouched(null)} title={touched ? refText(touched) : ''}>{touched && <AyahActions x={touched} onDone={() => setTouched(null)} />}</Sheet>
       <Sheet open={panel === 'text'} onClose={() => setPanel(null)} title={t('Text and language')}><QuranText /></Sheet>
       <Sheet open={panel === 'go'} onClose={() => setPanel(null)} title={t('Go to')}>
@@ -164,7 +178,14 @@ function Leaf({ at, x, width, here, children }: { at: number; x: SharedValue<num
   );
 }
 
-const PageView = memo(function PageView({ page, here, target, onTouch, onNext }: { page: number; here: boolean; target: Ayah | null; onTouch: (x: Ayah) => void; onNext: () => void }) {
+type Place = { s: number; a?: number };
+type Spot = { y: number; height: number };
+/** Tells where on the page a surah or an ayah stands. */
+function Placed({ s, a, show = false, onPlace, children }: Place & { show?: boolean; onPlace: (place: Place, spot: Spot, show: boolean) => void; children: React.ReactNode }) {
+  return <View onLayout={(e) => onPlace({ s, a }, e.nativeEvent.layout, show)}>{children}</View>;
+}
+
+const PageView = memo(function PageView({ page, here, target, heard, onTouch, onNext }: { page: number; here: boolean; target: Ayah | null; /** The ayah that is being recited. */ heard: Ayah | null; onTouch: (x: Ayah) => void; onNext: () => void }) {
   const { c, fs } = useTheme();
   const q = useApp((s) => s.quran);
   const lang = LANGUAGES.find((l) => l.id === q.language) ?? LANGUAGES[0];
@@ -172,17 +193,41 @@ const PageView = memo(function PageView({ page, here, target, onTouch, onNext }:
   const meaning = useText(q.meaning ? lang.id : null, true);
   const latin = useText(q.transliteration ? 'transliteration' : null, true);
   const scroll = useRef<ScrollViewInstance>(null);
+  const places = useRef({ surahs: {} as Record<number, { y: number; height: number }>, ayahs: {} as Record<string, number>, room: 0 });
+  const calm = useReducedMotion();
+  const motion = useApp((s) => s.look.motion) && !calm;
+  const flowing = q.arabic && !q.meaning && !q.transliteration;
+  const keep = useCallback((place: Place, { y, height }: Spot, show: boolean) => {
+    if (place.a === undefined) places.current.surahs[place.s] = { y, height };
+    else places.current.ayahs[`${place.s}:${place.a}`] = y;
+    if (show) requestAnimationFrame(() => scroll.current?.scrollTo({ y: Math.max(0, y - 12), animated: false }));
+  }, []);
+  // The page follows the recitation, so that the ayah stands in the upper part of the screen.
+  useEffect(() => {
+    if (!here || !heard || !ar) return;
+    const { surahs: blocks, ayahs, room } = places.current;
+    const block = blocks[heard.s];
+    if (!block) return;
+    let y = block.y + (ayahs[`${heard.s}:${heard.a}`] ?? 0);
+    if (flowing) {
+      // One long text has no place for each ayah, but its letters tell about where it begins.
+      const { from, to } = partsAt(page).find((x) => x.s === heard.s)!;
+      const letters = (a: number, b: number) => ar[heard.s - 1].slice(a - 1, b - 1).reduce((sum, v) => sum + v.length + 3, 0);
+      y = block.y + (block.height * letters(from, heard.a)) / letters(from, to + 1);
+    }
+    scroll.current?.scrollTo({ y: Math.max(0, y - room * (flowing ? 0.3 : 0.12)), animated: motion });
+  }, [here, heard, ar, flowing, page, motion]);
   const done = useApp((s) => s.quran.pages[todayKey(s.place)]?.length ?? 0);
   if (!ar || (q.meaning && !meaning) || (q.transliteration && !latin)) return <ActivityIndicator color={c.primary} style={{ marginTop: 80 }} />;
   const font = q.font === 'amiri' ? ('quran' as const) : ('quranAlt' as const);
-  const flowing = q.arabic && !q.meaning && !q.transliteration;
-  const isTarget = (s: number, a: number) => here && !!target && target.s === s && target.a === a;
+  const isHeard = (s: number, a: number) => heard?.s === s && heard.a === a;
+  const isTarget = (s: number, a: number) => isHeard(s, a) || (!heard && here && !!target && target.s === s && target.a === a);
   return (
-    <ScrollView ref={scroll} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}>
+    <ScrollView ref={scroll} onLayout={(e) => { places.current.room = e.nativeEvent.layout.height; }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}>
       {partsAt(page).map(({ s, from, to }) => {
         const list = Array.from({ length: to - from + 1 }, (_, i) => from + i);
         return (
-          <View key={s}>
+          <Placed key={s} s={s} onPlace={keep}>
             {from === 1 && <SurahHead s={s} basmalah={ar[0][0]} size={Math.round(q.arabicSize * 0.9)} font={font} />}
             {flowing ? (
               <Arabic font={font} size={q.arabicSize} style={{ textAlign: 'justify', marginTop: from === 1 ? 0 : 14 }}>
@@ -194,10 +239,7 @@ const PageView = memo(function PageView({ page, here, target, onTouch, onNext }:
               </Arabic>
             ) : (
               list.map((a, i) => (
-                <View
-                  key={a}
-                  onLayout={isTarget(s, a) ? (e) => { const y = e.nativeEvent.layout.y; requestAnimationFrame(() => scroll.current?.scrollTo({ y: Math.max(0, y - 12), animated: false })); } : undefined}
-                >
+                <Placed key={a} s={s} a={a} show={!heard && isTarget(s, a)} onPlace={keep}>
                   <Press onPress={() => onTouch({ s, a })} accessibilityLabel={t('Ayah {ref}. {text}', { ref: `${s}:${a}`, text: meaning?.[s - 1][a - 1] ?? '' })} style={[styles.ayah, { borderTopColor: c.line, borderTopWidth: i ? StyleSheet.hairlineWidth : 0 }, isTarget(s, a) && { backgroundColor: c.tint }]}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                       <Txt kind="tiny" color={c.primary} style={{ fontFamily: F.strong }}>{`${s}:${a}`}</Txt>
@@ -207,10 +249,10 @@ const PageView = memo(function PageView({ page, here, target, onTouch, onNext }:
                     {latin && <Txt size={fs(q.meaningSize)} color={c.soft}>{latin[s - 1][a - 1]}</Txt>}
                     {meaning && <Txt size={q.meaningSize} style={lang.rtl ? { writingDirection: 'rtl', textAlign: 'right', lineHeight: fs(q.meaningSize) * 1.8 } : undefined}>{meaning[s - 1][a - 1]}</Txt>}
                   </Press>
-                </View>
+                </Placed>
               ))
             )}
-          </View>
+          </Placed>
         );
       })}
       <View style={{ marginTop: 26, gap: 12 }}>

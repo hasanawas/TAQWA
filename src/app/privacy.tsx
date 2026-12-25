@@ -12,6 +12,7 @@ const ASKS: [what: string, why: string][] = [
 
 const LEAVING: [what: string, why: string][] = [
   ['Mosques nearby', 'Your maps app does the search. It has its own rules.'],
+  ['Listening to the Quran', 'The recitation comes from GitHub, page by page, the first time you listen. GitHub sees your internet address (IP), but not who you are.'],
   ['Report a mistake', 'This opens GitHub. What you write there is public.'],
   ['Share', 'You choose the app and the person.'],
   ['A backup', 'It is a file that you save or send yourself. Whoever has the file can read it.'],

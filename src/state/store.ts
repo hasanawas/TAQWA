@@ -63,6 +63,8 @@ export type State = {
     /** Pages read on each date, for the reading plan. */
     pages: Record<string, number[]>;
     plan: Plan | null;
+    /** Listening: how fast, how often each ayah is heard, and whether the next page follows. */
+    listen: { speed: number; repeat: number; goOn: boolean };
   };
   tasbih: {
     current: string;
@@ -148,7 +150,7 @@ export const initialState = (): State => ({
   ],
   quran: {
     language: 'en', arabic: true, meaning: true, transliteration: false, font: 'amiri', arabicSize: 28, meaningSize: 16,
-    recent: [], bookmarks: [], pages: {}, plan: null,
+    recent: [], bookmarks: [], pages: {}, plan: null, listen: { speed: 1, repeat: 1, goOn: true },
   },
   tasbih: { current: 'subhanallah', own: [], targets: {}, hidden: [], count: 0, rounds: 0, totals: {}, step: -1 },
   duas: { favourites: [], often: [10, 70, 71, 6, 96, 36, 26, 1], full: [], hidden: [], times: {}, mine: [], arabicSize: 26, showMeaning: true, showTransliteration: true, goOn: true, progress: {} },

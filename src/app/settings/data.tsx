@@ -5,12 +5,15 @@ import { Btn, Note, Page, Row, Section, Sheet, Txt } from '../../components/ui';
 import { count, t } from '../../i18n';
 import { dayKey } from '../../lib/time.ts';
 import { openBackup, saveBackup } from '../../native/backup';
+import { dropRecordings, keptRecordings } from '../../native/recordings';
+import { stopReciting } from '../../state/recite';
 import { eraseEverything, flush, revive, serialize, set, type State } from '../../state/store';
 
 export default function Data() {
   const [said, setSaid] = useState('');
   const [found, setFound] = useState<State | null>(null);
   const [erase, setErase] = useState(false);
+  const [kept, setKept] = useState(keptRecordings);
   const save = async () => {
     const d = new Date();
     try {
@@ -37,6 +40,12 @@ export default function Data() {
         <Row icon="trash" danger title={t('Delete everything')} hint={t('Your marks, saved items and settings')} onPress={() => setErase(true)} />
         <Row icon="shield-check" title={t('Privacy')} hint={t('What the app asks for and why')} onPress={() => router.push('/privacy')} />
       </Section>
+      {kept?.pages ? (
+        <Section title={t('Recitation')}>
+          <Txt kind="small">{t('Pages you listened to stay on this phone, so that they play without internet.')}</Txt>
+          <Row first icon="trash" title={t('Delete the recordings')} hint={`${count(kept.pages, '1 page', '{n} pages')} · ${Math.max(1, Math.round(kept.bytes / 1e6))} MB`} onPress={() => { stopReciting(); dropRecordings(); setKept(keptRecordings()); }} />
+        </Section>
+      ) : null}
       {said ? <Note icon="warning-circle">{said}</Note> : null}
       <Sheet open={!!found} onClose={() => setFound(null)} title={t('Use this backup?')}>
         <Txt>{`${t('It has {days} and {marks}.', { days: count(Object.keys(found?.log ?? {}).length, 'one day of prayers', '{n} days of prayers'), marks: count(found?.quran.bookmarks.length ?? 0, 'one Quran bookmark', '{n} Quran bookmarks') })} ${t('What is on this phone now will be replaced.')}`}</Txt>
