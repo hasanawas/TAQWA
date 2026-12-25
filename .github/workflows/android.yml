@@ -1,0 +1,128 @@
+# Builds the Android app, uses it on an emulator, and puts the file on the releases page.
+# It is signed with a test key. The app for the store needs a key of its own.
+name: Android test build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'public/**', 'tests/**', '.github/workflows/pages.yml', 'scripts/finish-web.mjs']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android
+  cancel-in-progress: true
+
+env:
+  TAQWA_TEST: 1
+  EXPO_NO_TELEMETRY: 1
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { kind: phones, architectures: 'arm64-v8a,armeabi-v7a' }
+          - { kind: emulator, architectures: x86_64 }
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      - run: ./gradlew :app:assembleRelease --console=plain -PreactNativeArchitectures=${{ matrix.architectures }} "-Dorg.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g"
+        working-directory: android
+      - run: ls -l android/app/build/outputs/apk/release
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.kind }}
+          path: android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 5
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@v7
+        with:
+          name: emulator
+      - name: Let the emulator use the processor directly
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          script: node scripts/phone-test.mjs app-release.apk pictures
+      - name: Pictures of the test
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pictures
+          path: pictures
+          retention-days: 14
+      - name: The same pictures as text
+        if: always()
+        run: |
+          command -v convert >/dev/null || sudo apt-get install -y -q imagemagick >/dev/null
+          for f in pictures/*.png; do
+            echo "::group::$f"
+            echo "PICTURE $(basename "$f" .png)"
+            convert "$f" -resize 540x -quality 60 webp:- | base64 -w 1000
+            echo "::endgroup::"
+          done
+
+  publish:
+    needs: [build, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: phones
+      - run: |
+          mv app-release.apk Taqwa-test.apk
+          cat > notes.md <<'NOTES'
+          The newest test version of Taqwa for Android phones, with working reminders.
+
+          1. Open this page on your phone and tap **Taqwa-test.apk** below.
+          2. Your phone asks if you allow apps from your browser. Allow it once.
+          3. Open the file and install it. A newer test version installs over the older one and keeps your data.
+
+          Google may warn that it does not know the app. That is normal for an app that is not in the Play Store yet.
+          NOTES
+          echo >> notes.md
+          echo "Built from ${GITHUB_SHA::7}. It passed the tests on an emulator." >> notes.md
+          gh release view android-test >/dev/null 2>&1 || gh release create android-test --prerelease --target "$GITHUB_SHA" --title "Android test version" --notes-file notes.md
+          gh release upload android-test Taqwa-test.apk --clobber
+          gh release edit android-test --notes-file notes.md

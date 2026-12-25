@@ -1,0 +1,229 @@
+// Uses the app on an Android phone or emulator the way a person would, and checks that reminders ring.
+//   node scripts/phone-test.mjs <app.apk> [folder for the pictures]
+// It needs adb and a phone that may be emptied: the app is installed fresh and the clock is moved.
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { defaultCalc, PRAYERS, timesFor } from '../src/lib/prayer.ts';
+import { clockAt, clockText } from '../src/lib/time.ts';
+
+const [apk, out = 'phone-pictures'] = process.argv.slice(2);
+const ID = process.env.APP_ID ?? 'io.github.hasanawas.taqwa.test';
+const colombo = { name: 'Colombo', country: 'LK', lat: 6.927, lon: 79.861, tz: 'Asia/Colombo' };
+fs.mkdirSync(out, { recursive: true });
+
+const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8', maxBuffer: 1 << 27, timeout: 120_000 });
+const phone = (command) => adb('shell', command).trim();
+const maybe = (command) => {
+  try {
+    return phone(command);
+  } catch {
+    return '';
+  }
+};
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+const say = (text) => console.log(`${new Date().toISOString().slice(11, 19)} ${text}`);
+
+const problems = [];
+const check = (ok, text) => {
+  say(`${ok ? 'ok     ' : 'PROBLEM'} ${text}`);
+  if (!ok) problems.push(text);
+  return ok;
+};
+
+let pictures = 0;
+function picture(name) {
+  const file = path.join(out, `${String(++pictures).padStart(2, '0')}-${name}.png`);
+  fs.writeFileSync(file, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 27, timeout: 60_000 }));
+}
+
+/** Everything the screen says, with its place. */
+function screen() {
+  const xml = phone('rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml 2>/dev/null || true');
+  const text = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replaceAll('&quot;', '"').replaceAll('&apos;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
+  return [...xml.matchAll(/<node [^>]*>/g)].map(([node]) => {
+    const of = (key) => text(new RegExp(` ${key}="([^"]*)"`).exec(node)?.[1] ?? '');
+    const [x1, y1, x2, y2] = (of('bounds').match(/\d+/g) ?? [0, 0, 0, 0]).map(Number);
+    return { text: of('text'), label: of('content-desc'), x: (x1 + x2) / 2, y: (y1 + y2) / 2, area: (x2 - x1) * (y2 - y1), type: of('class') };
+  });
+}
+const fits = (n, what) => (what instanceof RegExp ? what.test(n.text) || what.test(n.label) : n.text === what || n.label === what);
+/** Waits until the screen shows something. */
+async function find(what, seconds = 20) {
+  for (const end = Date.now() + seconds * 1000; ; await wait(700)) {
+    const found = screen().filter((n) => n.area > 0 && fits(n, what)).sort((a, b) => a.area - b.area)[0];
+    if (found) return found;
+    if (Date.now() > end) return null;
+  }
+}
+async function tap(what, seconds) {
+  const n = await find(what, seconds);
+  if (!check(!!n, `"${what}" is on the screen`)) return false;
+  phone(`input tap ${Math.round(n.x)} ${Math.round(n.y)}`);
+  await wait(900);
+  return true;
+}
+const open = async (page, ms = 2500) => {
+  phone(`am start -W -a android.intent.action.VIEW -d 'taqwa://${page}' ${ID}`);
+  await wait(ms);
+};
+const start = () => phone(`monkey -p ${ID} -c android.intent.category.LAUNCHER 1`);
+const APP = ID.replaceAll('.', '\\.');
+/** The reminders the phone itself holds: all of them, and those it will ring on the exact minute. */
+function alarms() {
+  const all = [...maybe('dumpsys alarm').matchAll(new RegExp(`RTC_WAKEUP #\\d+: Alarm\\{[^}]*${APP}\\}([\\s\\S]*?)(?=#\\d+: Alarm\\{|\\n\\s*\\n|$)`, 'g'))].map(([, x]) => x);
+  return { all: all.length, exact: all.filter((x) => /window=0\b/.test(x)).length };
+}
+/** The notifications on the phone now. Taqwa names them "time|reminder|…". */
+const shown = () =>
+  [...phone('dumpsys notification --noredact').matchAll(new RegExp(`NotificationRecord\\(\\w+: pkg=${APP} [^\\n]*? tag=(\\S+)[\\s\\S]*?(?=NotificationRecord\\(|$)`, 'g'))].map(([x, tag]) => ({ tag, title: /android\.title=(?:String \()?(.*?)\)?\n/.exec(x)?.[1] ?? '?' }));
+const titles = () => shown().map((n) => n.title).join(' | ');
+const setClock = (ms) => phone(`cmd alarm set-time ${Math.floor(ms)}`);
+const phoneNow = () => +phone('date +%s') * 1000;
+const inFront = () => phone('dumpsys activity activities').split('\n').some((l) => /ResumedActivity/.test(l) && l.includes(ID));
+
+async function run() {
+  adb('root'); // to move the clock
+  await wait(2000);
+  adb('wait-for-device');
+  phone('settings put global auto_time 0');
+  phone('cmd alarm set-timezone Asia/Colombo');
+  phone('settings put system time_12_24 24');
+  adb('install', '-r', apk);
+  phone('logcat -c');
+
+  say('--- the first time the app is opened');
+  adb('emu', 'geo', 'fix', String(colombo.lon), String(colombo.lat));
+  const began = Date.now();
+  start();
+  check(!!(await find('Bismillah, begin', 60)), `the welcome page is there after ${((Date.now() - began) / 1000).toFixed(1)} s`);
+  picture('welcome');
+  await tap('Bismillah, begin');
+  await tap('Use my location');
+  await tap(/^(While using the app|Only this time)$/i);
+  if (!(await find('Do these times look right?', 40))) {
+    say('GPS gave nothing, so the town is typed');
+    await tap(/search for your town/i);
+    phone('input text colombo');
+    await tap('Sri Lanka');
+  }
+  check(!!(await find('Do these times look right?', 10)), 'the place is found');
+  picture('times');
+  const day = clockAt(phoneNow(), colombo.tz);
+  const today = timesFor(colombo, day, defaultCalc);
+  const words = screen().map((n) => `${n.text} ${n.label}`).join('\n');
+  for (const p of PRAYERS) check(words.includes(clockText(today[p], colombo.tz, true)[0]), `${p} at ${clockText(today[p], colombo.tz, true)[0]}`);
+  await tap('They look right');
+  picture('how-many-reminders');
+  await tap('Open Taqwa');
+  await tap(/^Allow$/i);
+  check(!!(await find('Ring on the exact minute?')), 'exact times are asked for');
+  picture('exact-times');
+  await tap('Allow exact times');
+  await tap(/setting alarms and reminders/i);
+  picture('the-page-of-the-phone');
+  phone('input keyevent KEYCODE_BACK');
+  await wait(9000);
+  picture('today');
+  check(inFront(), 'the app is open');
+  const planned = alarms();
+  check(planned.all >= 100, `${planned.all} reminders are planned on the phone`);
+  check(planned.exact === planned.all, `${planned.exact} of them on the exact minute`);
+
+  say('--- a reminder that is tried');
+  await open('reminder/fajr');
+  picture('reminder');
+  for (let i = 0; i < 6 && !screen().some((n) => fits(n, 'Try it now')); i++) phone('input swipe 500 1600 500 700 250');
+  await wait(800);
+  await tap('Try it now');
+  await wait(2500);
+  check(shown().length === 1, `it is shown at once: ${titles()}`);
+
+  say('--- a real prayer time');
+  phone('input keyevent KEYCODE_HOME');
+  await wait(2000);
+  phone(`am kill ${ID}`);
+  await wait(1000);
+  check(!maybe(`pidof ${ID}`), 'the app is closed');
+  const now = phoneNow();
+  const next = PRAYERS.map((p) => ({ p, at: today[p] })).find((x) => x.at > now + 60_000) ?? { p: 'fajr', at: timesFor(colombo, clockAt(now + 24 * 3600_000, colombo.tz), defaultCalc).fajr };
+  setClock(next.at - 20_000);
+  say(`the clock now says ${phone('date')}, ${next.p} is 20 seconds away`);
+  let rang = 0;
+  for (let i = 0; i < 60 && !rang; i++) {
+    await wait(1000);
+    if (shown().some((n) => n.tag.startsWith(`${next.at}|${next.p}|`))) rang = phoneNow();
+  }
+  check(!!rang, `${next.p} rang: ${titles()}`);
+  if (rang) check(Math.abs(rang - next.at) < 8000, `${Math.round((rang - next.at) / 1000)} seconds after its time`);
+  phone('cmd statusbar expand-notifications');
+  await wait(2500);
+  picture('notification');
+  const note = await find(new RegExp(`^${next.p}`, 'i'), 6);
+  if (check(!!note, 'the notification can be read')) {
+    phone(`input tap ${Math.round(note.x)} ${Math.round(note.y)}`);
+    await wait(4000);
+    picture('opened-from-the-notification');
+    check(inFront(), 'tapping it opens the app');
+  } else phone('cmd statusbar collapse');
+
+  say('--- exact times taken back in the settings of the phone');
+  phone(`appops set ${ID} SCHEDULE_EXACT_ALARM deny`);
+  await wait(3000);
+  check(alarms().exact === 0, 'the phone drops the exact reminders');
+  await open('reminders', 9000);
+  picture('exact-times-missing');
+  const loose = alarms();
+  check(loose.all >= 100 && !loose.exact, `the app plans ${loose.all} reminders again, without exact times`);
+  phone(`appops set ${ID} SCHEDULE_EXACT_ALARM allow`);
+  await open('', 9000);
+  const tight = alarms();
+  check(tight.all >= 100 && tight.exact === tight.all, `allowed again: ${tight.exact} of ${tight.all} on the exact minute`);
+
+  say('--- every page');
+  const pages = ['', 'quran', 'reader?s=1', 'reader?s=36', 'tasbih', 'duas', 'adhkar/morning', 'more', 'qibla', 'calendar', 'log', 'fasting', 'hadith', 'names', 'zakat', 'guide', 'guide/prayer', 'guide/walk?what=prayer', 'times', 'reminders', 'coming', 'settings/look', 'settings/times', 'settings/data', 'about'];
+  for (const page of pages) {
+    await open(page, page.startsWith('reader') ? 4500 : 2200);
+    picture(page.replace(/\W+/g, '-') || 'first-page');
+    check(inFront(), `/${page} is open`);
+  }
+
+  say('--- dark, and with large text');
+  phone('cmd uimode night yes');
+  phone('settings put system font_scale 1.3');
+  for (const page of ['', 'quran', 'settings/today']) {
+    await open(page, 3500);
+    picture(`dark-large-${page.replace(/\W+/g, '-') || 'first-page'}`);
+  }
+  phone('settings put system font_scale 1.0');
+  phone('cmd uimode night no');
+
+  say('--- after the phone was switched off and on');
+  adb('reboot');
+  await wait(15_000);
+  adb('wait-for-device');
+  for (let i = 0; i < 90 && maybe('getprop sys.boot_completed') !== '1'; i++) await wait(2000);
+  let again = alarms();
+  for (let i = 0; i < 30 && again.all < 100; i++) {
+    await wait(2000);
+    again = alarms();
+  }
+  check(again.all >= 100 && again.exact === again.all, `${again.all} reminders are still planned, without opening the app`);
+
+  const log = phone('logcat -d -v brief AndroidRuntime:E ReactNativeJS:W *:S');
+  const bad = log.split('\n').filter((l) => /FATAL|ReactNativeJS/.test(l) && !/new NativeEventEmitter/.test(l));
+  check(!bad.length, `the log of the phone has ${bad.length} errors`);
+  if (bad.length) console.log(log.slice(0, 6000));
+}
+
+try {
+  await run();
+} catch (e) {
+  check(false, String(e).slice(0, 600));
+  try {
+    picture('where-it-stopped');
+    console.log(phone('logcat -d -v brief AndroidRuntime:E ReactNativeJS:V *:S').slice(-6000));
+  } catch {}
+}
+say(problems.length ? `${problems.length} problems:\n- ${problems.join('\n- ')}` : 'Everything works.');
+process.exit(problems.length ? 1 : 0);

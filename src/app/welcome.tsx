@@ -14,7 +14,7 @@ import { Arabic, Btn, IconBtn, Note, Pick, Press, Section, Txt } from '../compon
 import { t } from '../i18n';
 import { PRAYERS } from '../lib/prayer.ts';
 import { useSize } from '../native/size';
-import { askToNotify, RINGS } from '../native/sync';
+import { askToBeExact, askToNotify, mayBeExact, RINGS } from '../native/sync';
 import { useNow } from '../state/clock';
 import { choosePlace, countryName } from '../state/places';
 import { set, useApp } from '../state/store';
@@ -30,7 +30,16 @@ function finish(level?: Level) {
     reminders: level ? s.reminders.map((r) => ({ ...r, on: FIVE.includes(r.id) ? level !== 'none' : EXTRA.includes(r.id) ? level === 'more' : r.on })) : s.reminders,
   }));
   router.replace('/');
-  if (level && level !== 'none') void askToNotify();
+}
+
+/** Asks for what the phone has to allow. Answers false when exact times are still missing. */
+async function allowed(level: Level) {
+  if (level === 'none') return true;
+  try {
+    return !(await askToNotify()) || (await mayBeExact());
+  } catch {
+    return true; // The reminders page says what is missing.
+  }
 }
 
 export default function Welcome() {
@@ -38,10 +47,11 @@ export default function Welcome() {
   const [level, setLevel] = useState<Level>('five');
   if (step === 0) return <Hello onNext={() => setStep(1)} />;
   return (
-    <Step step={step} onBack={() => setStep(step - 1)}>
+    <Step step={step} onBack={() => setStep(step - 1)} onSkip={() => finish(step > 3 ? level : undefined)}>
       {step === 1 && <Where onNext={() => setStep(2)} />}
       {step === 2 && <Times onNext={() => setStep(3)} />}
-      {step === 3 && <HowMuch level={level} setLevel={setLevel} />}
+      {step === 3 && <HowMuch level={level} setLevel={setLevel} onNext={() => void allowed(level).then((ok) => (ok ? finish(level) : setStep(4)))} />}
+      {step === 4 && <OnTheMinute onNext={() => finish(level)} />}
     </Step>
   );
 }
@@ -91,7 +101,7 @@ function Hello({ onNext }: { onNext: () => void }) {
 }
 
 /** The frame of the three questions: a doorway for each, lit when it is answered. */
-function Step({ step, onBack, children }: { step: number; onBack: () => void; children: React.ReactNode }) {
+function Step({ step, onBack, onSkip, children }: { step: number; onBack: () => void; onSkip: () => void; children: React.ReactNode }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   return (
@@ -99,10 +109,10 @@ function Step({ step, onBack, children }: { step: number; onBack: () => void; ch
       <StatusInk />
       <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
         <IconBtn icon="arrow-left" label={t('Back')} onPress={onBack} />
-        <View style={styles.doors} accessible accessibilityLabel={t('Step {n} of 3', { n: step })}>
+        <View style={styles.doors} accessible accessibilityLabel={t('Step {n} of 3', { n: Math.min(step, 3) })}>
           {[1, 2, 3].map((n) => <Door key={n} size={26} mark={n < step ? 'done' : undefined} open={n === step} />)}
         </View>
-        <Press onPress={() => finish()} style={styles.skip}><Txt kind="small" color={c.primary} style={{ fontFamily: F.strong }}>{t('Skip')}</Txt></Press>
+        <Press onPress={onSkip} style={styles.skip}><Txt kind="small" color={c.primary} style={{ fontFamily: F.strong }}>{t('Skip')}</Txt></Press>
       </View>
       <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 14, paddingBottom: insets.bottom + 28, flexGrow: 1 }}>
         {children}
@@ -140,7 +150,7 @@ function Times({ onNext }: { onNext: () => void }) {
   );
 }
 
-function HowMuch({ level, setLevel }: { level: Level; setLevel: (l: Level) => void }) {
+function HowMuch({ level, setLevel, onNext }: { level: Level; setLevel: (l: Level) => void; onNext: () => void }) {
   const place = useApp((s) => s.place);
   return (
     <>
@@ -157,7 +167,21 @@ function HowMuch({ level, setLevel }: { level: Level; setLevel: (l: Level) => vo
       />
       {!RINGS && <Note icon="device-mobile">{t('You are looking at the web version. Reminders ring only in the phone app.')}</Note>}
       <View style={{ flex: 1, minHeight: 24 }} />
-      <Btn title={place ? t('Open {app}', { app: APP_NAME }) : t('Finish')} onPress={() => finish(level)} />
+      <Btn title={place ? t('Open {app}', { app: APP_NAME }) : t('Finish')} onPress={onNext} />
+    </>
+  );
+}
+
+/** Only on Android, where exact times need a switch in the phone's settings. */
+function OnTheMinute({ onNext }: { onNext: () => void }) {
+  return (
+    <>
+      <Txt kind="title" accessibilityRole="header">{t('Ring on the exact minute?')}</Txt>
+      <Txt style={{ marginTop: 10 }}>{t('To save battery, Android may ring a reminder up to an hour late. For a prayer time, that is too late.')}</Txt>
+      <Txt style={{ marginTop: 12 }}>{t('The next button opens a page of your phone with one switch. Turn it on, then come back.')}</Txt>
+      <View style={{ flex: 1, minHeight: 24 }} />
+      <Btn title={t('Allow exact times')} onPress={() => void askToBeExact().then((ok) => ok && onNext(), onNext)} />
+      <Btn title={t('Not now')} kind="plain" onPress={onNext} style={{ marginTop: 4 }} />
     </>
   );
 }

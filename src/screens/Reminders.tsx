@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { AppState, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { AppState, Linking, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DayLine } from '../components/DayLine';
 import { Icon, type IconName } from '../components/Icon';
@@ -53,6 +53,7 @@ export function Reminders({ root }: { root?: boolean }) {
           {GROUPS.map((g, i) => <GroupRow key={g.id} group={g} first={i === 0} />)}
         </Section>
         <Quiet now={now} />
+        {RINGS && <OnTime />}
       </View>
     </ScrollView>
   );
@@ -98,36 +99,77 @@ function HowBusy({ now }: { now: Now }) {
   );
 }
 
-/** Asks for the phone's permission, or says why nothing rings. */
-function Allowed() {
+/** What the phone allows. It is asked again each time the person comes back from the phone's settings. */
+function useAllowed(ask: () => Promise<boolean>) {
   const [may, setMay] = useState(true);
-  const [exact, setExact] = useState(true);
-  const [refused, setRefused] = useState(false);
   useEffect(() => {
-    const look = () => {
-      void mayNotify().then(setMay);
-      void mayBeExact().then(setExact);
-    };
+    const look = () => void ask().then(setMay, () => {});
     look();
     const sub = AppState.addEventListener('change', (s) => s === 'active' && look());
     return () => sub.remove();
-  }, []);
+  }, [ask]);
+  return [may, setMay] as const;
+}
+
+/** Asks for the phone's permission, or says why nothing rings. */
+function Allowed() {
+  const [may, setMay] = useAllowed(mayNotify);
+  const [exact, setExact] = useAllowed(mayBeExact);
+  const [refused, setRefused] = useState(false);
   if (!RINGS) return <Note icon="device-mobile">{t('You are looking at the web version. Reminders ring only in the phone app, but you can try every choice here.')}</Note>;
   if (!may)
     return (
       <View style={{ marginTop: 18, gap: 10 }}>
         <Txt>{refused ? t('Your phone is blocking notifications from Taqwa. Allow them in the phone settings, under Apps, Taqwa, Notifications.') : t('Your phone does not let Taqwa send notifications yet.')}</Txt>
-        {!refused && <Btn title={t('Allow notifications')} onPress={() => void askToNotify().then((ok) => { setMay(ok); setRefused(!ok); })} />}
+        <Btn title={refused ? t('Open phone settings') : t('Allow notifications')} onPress={() => void (refused ? Linking.openSettings() : askToNotify().then((ok) => { setMay(ok); setRefused(!ok); }))} />
       </View>
     );
-  if (Platform.OS === 'android' && !exact)
+  if (!exact)
     return (
       <View style={{ marginTop: 18, gap: 10 }}>
-        <Txt kind="small">{t('To save battery, your phone may ring a few minutes late. Allow alarms to be on time to the minute.')}</Txt>
-        <Btn kind="soft" title={t('Ring on the exact minute')} onPress={() => void askToBeExact().then(setExact)} />
+        <Txt>{t('To save battery, your phone may ring a reminder up to an hour late. Allow exact times, and it rings on the minute.')}</Txt>
+        <Btn title={t('Allow exact times')} onPress={() => void askToBeExact().then(setExact, () => Linking.openSettings())} />
       </View>
     );
   return null;
+}
+
+/** Some phones save battery by ringing late, or by stopping apps that are not opened often. */
+function OnTime() {
+  const [may] = useAllowed(mayBeExact);
+  const alarm = useApp((s) => s.exact);
+  const [help, setHelp] = useState(false);
+  const android = Platform.OS === 'android';
+  const tips = android
+    ? [
+        t('Open the phone settings of Taqwa and allow notifications.'),
+        t('Under Battery, choose “Unrestricted” or “No restrictions”. On Xiaomi, Oppo, Vivo, Huawei and Samsung phones, also allow the app to start by itself, and take it off the list of sleeping apps.'),
+        t('Turn off Do Not Disturb, or let Taqwa through.'),
+        t('Open the app once every few weeks. It then plans the next reminders.'),
+      ]
+    : [
+        t('Open the phone settings of Taqwa and allow notifications with sounds.'),
+        t('Check that no Focus is on, or let Taqwa through.'),
+        t('If notifications come in a daily summary, take Taqwa out of it.'),
+        t('Open the app every few days. An iPhone only keeps the next 60 reminders.'),
+      ];
+  return (
+    <Section title={t('Ringing on time')}>
+      {android && may && <Row first icon="clock" title={t('Ring like an alarm clock')} hint={t('Only if reminders come late. Your phone then shows a small clock at the top of the screen')} right={<Toggle label={t('Ring like an alarm clock')} on={alarm} onChange={(exact) => set({ exact })} />} />}
+      <Row first={!android || !may} icon="question" title={t('A reminder did not ring?')} onPress={() => setHelp(true)} />
+      <Sheet open={help} onClose={() => setHelp(false)} title={t('A reminder did not ring?')}>
+        <View style={{ gap: 12 }}>
+          {tips.map((tip, i) => (
+            <View key={tip} style={{ flexDirection: 'row', gap: 12 }}>
+              <Txt kind="number">{i + 1}</Txt>
+              <Txt style={{ flex: 1 }}>{tip}</Txt>
+            </View>
+          ))}
+          <Btn kind="soft" icon="gear-six" title={t('Open phone settings')} onPress={() => void Linking.openSettings()} style={{ marginTop: 6 }} />
+        </View>
+      </Sheet>
+    </Section>
+  );
 }
 
 /** The five daily prayers, each with what else is on for it. */

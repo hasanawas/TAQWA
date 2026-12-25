@@ -72,8 +72,11 @@ async function syncOnce() {
   const s = get();
   const { granted } = await Notifications.getPermissionsAsync();
   if (!granted) return;
+  // Part of the key, because a reminder keeps the way it was planned: after the phone
+  // allows exact times, or takes that back and drops them, each one has to be planned again.
+  const delivery = !(await mayBeExact()) ? 'about' : s.exact ? 'alarmClock' : 'bestEffort';
   const wanted = new Map<string, Planned>();
-  const key = (p: Planned) => `${p.at}|${p.id}|${hash(`${p.title}|${p.body}|${p.sound}|${p.vibrate}|${s.exact}`)}`;
+  const key = (p: Planned) => `${p.at}|${p.id}|${hash(`${p.title}|${p.body}|${p.sound}|${p.vibrate}|${delivery}`)}`;
   const coming = comingUp(s, Date.now(), DAYS);
   const list = fitted(coming, s.reminders, LIMIT);
   for (const p of list) wanted.set(key(p), p);
@@ -98,7 +101,7 @@ async function syncOnce() {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: p.at,
         channelId: channelId(p.sound, p.vibrate),
-        delivery: s.exact ? 'alarmClock' : 'bestEffort',
+        delivery: delivery === 'alarmClock' ? delivery : 'bestEffort',
       },
     });
   }
@@ -115,8 +118,15 @@ export async function askToNotify(): Promise<boolean> {
   if (granted) void syncReminders();
   return granted;
 }
+/** Without this permission, Android may hold a reminder back for up to an hour. */
 export const mayBeExact = async () => Platform.OS !== 'android' || (await Notifications.getExactAlarmPermissionsAsync()).granted;
-export const askToBeExact = async () => Platform.OS !== 'android' || (await Notifications.requestExactAlarmPermissionsAsync()).granted;
+/** Opens the phone's page with the switch. Answers once the person is back in the app. */
+export async function askToBeExact(): Promise<boolean> {
+  if (Platform.OS !== 'android') return true;
+  const { granted } = await Notifications.requestExactAlarmPermissionsAsync();
+  if (granted) void syncReminders();
+  return granted;
+}
 
 /** Shows a reminder right now, so its sound can be tried. */
 export async function tryReminder(p: Pick<Planned, 'title' | 'body' | 'sound' | 'vibrate' | 'opens'>): Promise<boolean> {
