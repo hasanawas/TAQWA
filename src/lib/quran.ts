@@ -46,6 +46,9 @@ export const arabicDigits = (n: number) => String(n).replace(/\d/g, (d) => Strin
 /** The rosette that closes an ayah, with its number inside. */
 export const ayahEnd = (n: number) => `\u06dd${arabicDigits(n)}`;
 
+/** Written before every surah except the ninth. In the first one it is ayah 1. */
+export const BASMALAH = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ';
+
 /** Leaves only what stays the same however a word is spelled, so "العالمين" also finds "ٱلْعَـٰلَمِينَ". */
 export const skeleton = (s: string) =>
   s

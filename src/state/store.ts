@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import type { Dhikr } from '../lib/dhikr.ts';
+import type { SetId } from '../lib/duas.ts';
 import type { Ayah, Plan } from '../lib/quran.ts';
 import { hijriAdjustFor } from '../lib/hijri.ts';
 import { defaultCalc, type Calc, type Jamaah, type Place, type Prayer, type TimeKey } from '../lib/prayer.ts';
@@ -10,7 +11,8 @@ import { defaultReminders, type Quiet, type Reminder } from '../lib/reminders.ts
 export type Mark = 'done' | 'jamaah' | 'late' | 'missed';
 export type TabId = 'quran' | 'tasbih' | 'duas' | 'qibla' | 'log' | 'reminders' | 'calendar' | 'names' | 'hadith';
 export type TodayId = 'prayers' | 'now' | 'hadith' | 'quran' | 'tasbih' | 'week' | 'name' | 'next';
-export type MyDua = { id: string; title: string; ar: string; text: string };
+/** A dua the user wrote. `sets` are the ones it is also said with. */
+export type MyDua = { id: string; title: string; ar: string; text: string; n?: number; sets?: SetId[] };
 
 export type State = {
   v: 1;
@@ -57,13 +59,22 @@ export type State = {
   };
   duas: {
     favourites: string[];
+    /** Topics at the top of the page. */
+    often: number[];
+    /** The sets said in full. The others are said in their short form. */
+    full: SetId[];
+    /** Duas left out of a set, as "set/id". */
     hidden: string[];
+    /** The user's own number for a dua, by "set/id". */
+    times: Record<string, number>;
     mine: MyDua[];
     arabicSize: number;
     showMeaning: boolean;
     showTransliteration: boolean;
-    /** How far each set has been counted, per date. */
-    progress: Record<string, { date: string; counts: Record<string, number> }>;
+    /** Go to the next dua of a set once one is counted. */
+    goOn: boolean;
+    /** How far each set has been said. `date` is the day, and for a prayer also its name. `at` is the dua on show. */
+    progress: Partial<Record<SetId, { date: string; at?: string; done?: boolean; counts: Record<string, number> }>>;
   };
   reminders: Reminder[];
   remindersOn: boolean;
@@ -113,7 +124,7 @@ export const initialState = (): State => ({
     recent: [], bookmarks: [], pages: {}, plan: null,
   },
   tasbih: { current: 'subhanallah', own: [], targets: {}, hidden: [], count: 0, rounds: 0, totals: {}, step: -1 },
-  duas: { favourites: [], hidden: [], mine: [], arabicSize: 26, showMeaning: true, showTransliteration: true, progress: {} },
+  duas: { favourites: [], often: [10, 70, 71, 6, 96, 36, 26, 1], full: [], hidden: [], times: {}, mine: [], arabicSize: 26, showMeaning: true, showTransliteration: true, goOn: true, progress: {} },
   reminders: defaultReminders(),
   remindersOn: true,
   exact: false,

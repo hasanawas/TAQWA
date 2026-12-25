@@ -166,7 +166,8 @@ const fromQuran = (list) => ({
   q: list,
   ar: list.map(([s, a, b]) => verses[s - 1].slice(a - 1, b).join(' ۝ ')).join('\n'),
   tr: list.map(([s, a, b]) => verses[s - 1].slice(a - 1, b).map((v) => latin(v) + '.').join(' ').replace(/,\./g, '.')).join('\n'),
-  en: list.map(([s, a, b]) => english[s - 1].slice(a - 1, b).join(' ')).join('\n'),
+  // The translation has no mark at the end of an ayah, so the numbers keep them apart.
+  en: list.map(([s, a, b]) => english[s - 1].slice(a - 1, b).map((v, i) => (b > a ? `${v} (${a + i})` : v)).join(' ')).join('\n'),
 });
 const quranRef = (list) => list.map(([s, a, b]) => `Quran ${s}:${a}${b > a ? '-' + b : ''}`).join(', ');
 const full = (item) => Object.fromEntries(Object.entries(item).filter(([k, v]) => v !== '' && v !== undefined && !(k === 'n' && v === 1)));

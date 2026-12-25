@@ -1,10 +1,10 @@
 // The small pieces every screen is made of.
 import { router } from 'expo-router';
 import { setStatusBarHidden } from 'expo-status-bar';
-import { useEffect, useId, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
 import {
   Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
-  type PressableProps, type ScrollViewProps, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle,
+  type PressableProps, type ScrollViewInstance, type ScrollViewProps, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -301,14 +301,14 @@ export function Bar({ title, right, back = true, color }: { title?: string; righ
   return (
     <View style={[styles.bar, { paddingTop: insets.top + 6 }]}>
       {back ? <IconBtn icon="arrow-left" label={t('Back')} onPress={goBack} color={color} /> : <View style={{ width: 12 }} />}
-      <Txt kind="heading" numberOfLines={1} accessibilityRole="header" color={color} style={{ flex: 1 }}>{title}</Txt>
+      <Txt kind="heading" numberOfLines={2} accessibilityRole="header" color={color} style={{ flex: 1 }}>{title}</Txt>
       {right}
     </View>
   );
 }
 
 /** A scrolling page with a top bar. Pass `root` for pages that sit in the bottom bar. */
-export function Page({ title, right, root, children, footer, scroll, list }: { title: string; right?: ReactNode; root?: boolean; children?: ReactNode; footer?: ReactNode; scroll?: ScrollViewProps; /** A long list that scrolls by itself, in place of `children`. */ list?: ReactNode }) {
+export function Page({ title, right, root, children, footer, scroll, scrollRef, list }: { title: string; right?: ReactNode; root?: boolean; children?: ReactNode; footer?: ReactNode; scroll?: ScrollViewProps; scrollRef?: Ref<ScrollViewInstance>; /** A long list that scrolls by itself, in place of `children`. */ list?: ReactNode }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   return (
@@ -322,7 +322,7 @@ export function Page({ title, right, root, children, footer, scroll, list }: { t
         <Bar title={title} right={right} />
       )}
       {list ?? (
-        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} {...scroll} contentContainerStyle={[{ paddingHorizontal: 20, paddingBottom: (root ? 24 : insets.bottom + 32) }, scroll?.contentContainerStyle]}>
+        <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} {...scroll} contentContainerStyle={[{ paddingHorizontal: 20, paddingBottom: (root ? 24 : insets.bottom + 32) }, scroll?.contentContainerStyle]}>
           {children}
         </ScrollView>
       )}

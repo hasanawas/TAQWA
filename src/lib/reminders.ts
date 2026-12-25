@@ -206,7 +206,7 @@ export const ideaReminders = (): Reminder[] => [
   { ...base, id: 'evening', group: 'daily', title: 'Evening adhkar', body: 'Close the day with the remembrance of Allah.', when: { type: 'prayer', anchor: 'asr', offset: 30 }, repeat: everyDay, opens: '/adhkar/evening' },
   { ...base, id: 'quran', group: 'daily', title: 'Read the Quran', body: 'Pick up where you stopped. Even a few ayahs count.', when: { type: 'clock', minutes: 20 * 60 + 30 }, repeat: everyDay, opens: '/quran' },
   { ...base, id: 'mulk', group: 'daily', title: 'Surah Al-Mulk', body: 'Thirty ayahs before you sleep.', when: { type: 'clock', minutes: 21 * 60 + 45 }, repeat: everyDay, opens: '/reader?s=67&a=1' },
-  { ...base, id: 'sleep', group: 'daily', title: 'Duas before sleep', body: 'A few words before you rest.', when: { type: 'clock', minutes: 22 * 60 }, repeat: everyDay, opens: '/dua/29' },
+  { ...base, id: 'sleep', group: 'daily', title: 'Duas before sleep', body: 'A few words before you rest.', when: { type: 'clock', minutes: 22 * 60 }, repeat: everyDay, opens: '/adhkar/sleep' },
   { ...base, id: 'kahf', group: 'friday', title: 'Surah Al-Kahf', body: 'It is Friday.', when: { type: 'clock', minutes: 9 * 60 }, repeat: { type: 'days', days: [5] }, opens: '/reader?s=18&a=1' },
   { ...base, id: 'jumuah', group: 'friday', title: "Get ready for Jumu'ah", body: 'Take a bath, wear clean clothes and go early.', when: { type: 'prayer', anchor: 'dhuhr', offset: -60 }, repeat: { type: 'days', days: [5] }, opens: '/' },
   { ...base, id: 'salawat', group: 'friday', title: 'Salawat on the Prophet ﷺ', body: 'Send many blessings on him on Friday.', when: { type: 'clock', minutes: 14 * 60 }, repeat: { type: 'days', days: [5] }, opens: '/tasbih' },

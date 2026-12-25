@@ -1,5 +1,6 @@
 import type { IconName } from '../components/Icon';
 import { t } from '../i18n';
+import { roundOf, type SetId } from '../lib/duas.ts';
 import { isRamadan, isWhiteDay, noFasting, toHijri } from '../lib/hijri.ts';
 import { addDays, HOUR, inWords, MIN, weekday } from '../lib/time.ts';
 import { FRIDAY, type Now } from './clock';
@@ -11,7 +12,7 @@ export type Idea = { id: string; icon: IconName; title: string; text: string; op
 export function rightNow(now: Now, s: State): Idea[] {
   const { ms, today, yesterday, tomorrow, hijri, day } = now;
   const out: Idea[] = [];
-  const doneToday = (set: string) => s.duas.progress[set]?.date === now.key && s.duas.progress[set].counts.done === 1;
+  const said = (set: SetId) => s.duas.progress[set]?.date === roundOf(set, now).key && s.duas.progress[set].done;
   const friday = weekday(day) === FRIDAY;
   const between = (a: number, b: number) => ms >= a && ms < b;
   const lastThird = ms < today.fajr ? yesterday.lastThird : today.lastThird;
@@ -19,8 +20,8 @@ export function rightNow(now: Now, s: State): Idea[] {
 
   if (isRamadan(hijri) && between(today.maghrib - HOUR, today.maghrib)) out.push({ id: 'iftar', icon: 'bowl-food', title: t('Iftar in {time}', { time: inWords(today.maghrib - ms) }), text: t('The dua for breaking your fast'), opens: '/dua/69' });
   if (between(lastThird, ms < today.fajr ? today.fajr : tomorrow.fajr)) out.push({ id: 'night', icon: 'moon-stars', title: t('The last third of the night'), text: t('A time when duas are answered (Sahih al-Bukhari 1145)'), opens: '/duas' });
-  if (between(today.fajr, today.dhuhr - HOUR) && !doneToday('morning')) out.push({ id: 'morning', icon: 'sun-horizon', title: t('Morning adhkar'), text: t('Begin the day with remembrance'), opens: '/adhkar/morning' });
-  if (between(today.asr, today.isha) && !doneToday('evening')) out.push({ id: 'evening', icon: 'cloud-moon', title: t('Evening adhkar'), text: t('Close the day with remembrance'), opens: '/adhkar/evening' });
+  if (between(today.fajr, today.dhuhr - HOUR) && !said('morning')) out.push({ id: 'morning', icon: 'sun-horizon', title: t('Morning adhkar'), text: t('Begin the day with remembrance'), opens: '/adhkar/morning' });
+  if (between(today.asr, today.isha) && !said('evening')) out.push({ id: 'evening', icon: 'cloud-moon', title: t('Evening adhkar'), text: t('Close the day with remembrance'), opens: '/adhkar/evening' });
   if (friday && between(today.sunrise, today.maghrib)) out.push({ id: 'kahf', icon: 'book-open-text', title: t('Surah Al-Kahf'), text: t('A Friday reading'), opens: '/reader?s=18&a=1' });
   if (friday && between(today.asr, today.maghrib)) out.unshift({ id: 'hour', icon: 'hands', title: t('Make dua before Maghrib'), text: t('Many scholars place the Friday hour of answered dua here'), opens: '/duas' });
   if (between(today.duhaStart, today.duhaEnd)) out.push({ id: 'duha', icon: 'sun', title: t('Time for duha'), text: t('Two rak\'ahs or more, for another {time}', { time: inWords(today.duhaEnd - ms) }), opens: '/guide/voluntary' });
@@ -34,6 +35,6 @@ export function rightNow(now: Now, s: State): Idea[] {
       else if ([1, 4].includes(weekday(next))) out.push({ id: 'monthu', icon: 'bowl-food', title: t('Fast tomorrow?'), text: t('The Prophet ﷺ used to fast on Mondays and Thursdays'), opens: '/fasting' });
     }
   }
-  if (ms >= today.isha + 60 * MIN || ms < today.fajr - 3 * HOUR) out.push({ id: 'sleep', icon: 'bed', title: t('Duas before sleep'), text: t('A few words before you rest'), opens: '/dua/29' });
+  if ((ms >= today.isha + 60 * MIN || ms < today.fajr - 3 * HOUR) && !said('sleep')) out.push({ id: 'sleep', icon: 'bed', title: t('Duas before sleep'), text: t('A few words before you rest'), opens: '/adhkar/sleep' });
   return out;
 }
