@@ -89,7 +89,7 @@ function HowBusy({ now }: { now: Now }) {
             <View style={{ flex: 1 }}>
               <Txt kind="strong" color={c.onWall}>{paused ? t('Paused until {day}', { day: dayText(parseKey(s.pausedUntil!)) }) : rings.length === 1 ? t('notification today') : t('notifications today')}</Txt>
               <Txt kind="small" color={c.onWallSoft}>
-                {next ? t('Next: {what}, {when}', { what: next.title.replace(/, [^,]*\d$|, [^,]*[AP]M$/, ''), when: `${soon === 1 ? `${t('tomorrow')} ` : soon ? `${t(WEEKDAYS[weekday(clockAt(next.at, zone))])} ` : ''}${clockText(next.at, zone, h24).join(' ').trim()}` }) : t('Nothing is coming')}
+                {next ? t('Next: {what}, {when}', { what: next.title.replace(/[,،] [^,،]*\d(\s?([AP]M|[صم]))?$/, ''), when: `${soon === 1 ? `${t('tomorrow')} ` : soon ? `${t(WEEKDAYS[weekday(clockAt(next.at, zone))])} ` : ''}${clockText(next.at, zone, h24).join(' ').trim()}` }) : t('Nothing is coming')}
               </Txt>
             </View>
           </View>

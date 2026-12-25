@@ -9,8 +9,10 @@ export type Mark24 = { minutes: number; main: boolean };
 
 /** One day from midnight to midnight, with a light wherever the phone will ring. */
 export function DayLine({ marks, now, quiet }: { marks: Mark24[]; now?: number; quiet?: { from: number; to: number } }) {
-  const { c } = useTheme();
+  const { c, scale, fs } = useTheme();
   const h24 = use24();
+  // The words for midnight and noon are long. In large text there is only room for these two.
+  const hours = scale > 1.2 && !h24 ? [0, 720] : [0, 360, 720, 1080];
   const at = (m: number) => `${(m / 1440) * 100}%` as const;
   const quietParts = !quiet ? [] : quiet.from <= quiet.to ? [[quiet.from, quiet.to]] : [[quiet.from, 1440], [0, quiet.to]];
   return (
@@ -23,8 +25,8 @@ export function DayLine({ marks, now, quiet }: { marks: Mark24[]; now?: number; 
           <View key={i} style={[styles.dot, { start: at(m.minutes), backgroundColor: m.main ? c.gold : c.onWall }, !m.main && styles.small]} />
         ))}
       </View>
-      <View style={{ height: 18 }}>
-        {[0, 360, 720, 1080].map((m) => (
+      <View style={{ height: fs(18) }}>
+        {hours.map((m) => (
           <Txt key={m} kind="tiny" color={c.onWallSoft} style={{ position: 'absolute', start: at(m) }}>{h24 ? minutesText(m, true)[0] : m === 0 ? t('Midnight') : m === 720 ? t('Noon') : minutesText(m, false).join(' ').replace(':00', '')}</Txt>
         ))}
       </View>
