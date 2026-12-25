@@ -10,7 +10,7 @@ import { TIMES } from '../../lib/prayer.ts';
 import { defaultReminders, nameOf, prayerText, repeatText, sunnahText, whenText, type Anchor, type Reminder, type Repeat } from '../../lib/reminders.ts';
 import { dayKey, parseKey } from '../../lib/time.ts';
 import { tryReminder } from '../../native/sync';
-import { SOUNDS } from '../../screens/Reminders';
+import { SoundPick } from '../../screens/Reminders';
 import { use24, useNames, useToday } from '../../state/clock';
 import { fillFor } from '../../state/daily';
 import { editReminder, hijriAdjust, set, useApp } from '../../state/store';
@@ -130,8 +130,8 @@ function Form({ r, change, isNew, save }: { r: Reminder; change: (x: Partial<Rem
       </Section>
 
       <Section title={t('How it rings')}>
-        <Pick options={SOUNDS.map((s) => ({ ...s, label: t(s.label), hint: t(s.hint) }))} value={r.sound} onChange={(sound) => change({ sound })} />
-        <Row title={t('Vibrate')} right={<Toggle label={t('Vibrate')} on={r.vibrate} onChange={(vibrate) => change({ vibrate })} />} />
+        <SoundPick value={r.sound} onChange={(sound) => change({ sound })} />
+        {r.sound !== 'own' && <Row title={t('Vibrate')} right={<Toggle label={t('Vibrate')} on={r.vibrate} onChange={(vibrate) => change({ vibrate })} />} />}
         {r.prayer && r.prayer !== 'sunrise' && (
           <Row title={t('Stay quiet if I have prayed')} hint={t('Marking the prayer in the app stops this reminder')} right={<Toggle label={t('Stay quiet if I have prayed')} on={!!r.skipIfPrayed} onChange={(skipIfPrayed) => change({ skipIfPrayed })} />} />
         )}

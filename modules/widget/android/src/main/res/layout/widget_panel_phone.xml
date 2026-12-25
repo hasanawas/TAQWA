@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The id and the outline tell the phone that this widget has corners of its own. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@android:id/background"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@drawable/widget_panel"
+  android:clipToOutline="true"
+  android:theme="@style/TaqwaWidget.Phone">
+
+  <include layout="@layout/widget_panel" />
+</FrameLayout>

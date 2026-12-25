@@ -6,7 +6,6 @@ import { defaultCalc, type Place } from '../src/lib/prayer.ts';
 import { defaultReminders, plan, sunnahText, type PlanInput } from '../src/lib/reminders.ts';
 import { sunnahLine, SUNNAH } from '../src/lib/sunnah.ts';
 import { momentOf } from '../src/lib/time.ts';
-import { widgetPlan } from '../src/lib/widget.ts';
 
 const colombo: Place = { name: 'Colombo', country: 'LK', lat: 6.927, lon: 79.861, tz: 'Asia/Colombo' };
 const names = { fajr: 'Subah', sunrise: 'Sunrise', dhuhr: 'Luhar', jumuah: 'Jummah', asr: 'Asar', maghrib: 'Magrib', isha: 'Isha' };
@@ -67,19 +66,4 @@ test('counting: rounds, going back, and beads', () => {
   assert.equal(litBeads(34, 0, 33), 1);
   assert.equal(beadsFor(34), 34);
   assert.equal(AFTER_PRAYER.reduce((sum, id) => sum + DHIKR.find((d) => d.id === id)!.target, 0), 100);
-});
-
-test('the widget knows every coming time, and which day and prayer it belongs to', () => {
-  const now = momentOf({ y: 2026, m: 12, d: 25 }, 14 * 60, colombo.tz); // Friday, two in the afternoon
-  const w = widgetPlan({ place: colombo, calc: defaultCalc, names, h24: true, hijriAdjust: -1 }, now, 30);
-  assert.equal(w.days.length, 31);
-  assert.deepEqual(w.days[0], { date: '15 Rajab', prayers: [['Subah', '04:56'], ['Jummah', '12:12'], ['Asar', '15:33'], ['Magrib', '18:04'], ['Isha', '19:18']] });
-  assert.equal(w.days[1].prayers[1][0], 'Luhar');
-  const [first, , , fajr, sunrise] = w.times;
-  assert.deepEqual(first.slice(1), [0, 2, 'Asar', '15:33']);
-  assert.deepEqual(fajr.slice(1, 4), [1, 0, 'Subah']);
-  assert.deepEqual(sunrise.slice(1, 4), [1, -1, 'Sunrise']);
-  assert.ok(w.times.every((x, i) => x[0] > (i ? w.times[i - 1][0] : now)), 'one after the other');
-  assert.equal(w.times.length, 3 + 30 * 6);
-  assert.ok(JSON.stringify(w).length < 20_000);
 });

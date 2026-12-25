@@ -1,5 +1,5 @@
 import { router, type Href } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { archPath } from '../../components/Arch';
 import { Icon, type IconName } from '../../components/Icon';
@@ -23,6 +23,7 @@ const SETTINGS: [title: string, hint: string, icon: IconName, to: string][] = [
   ['Reminders', 'What rings, when and how', 'bell', '/reminders'],
   ['Look and feel', 'Light, dark, text size, vibration', 'palette', '/settings/look'],
   ['First page and buttons', 'What you see first', 'rows', '/settings/today'],
+  ['Home screen widget', 'The next prayer at a glance', 'squares-four', '/settings/widget'],
   ['Your place', 'Town or GPS', 'map-pin', '/place'],
   ['How times are calculated', "Method, Asr, minutes, jama'ah", 'sliders-horizontal', '/settings/times'],
   ['Prayer names', 'Fajr or Subah, Dhuhr or Luhar', 'text-aa', '/settings/names'],
@@ -50,7 +51,7 @@ export default function More() {
         ))}
       </View>
       <Section title={t('Make it yours')}>
-        {SETTINGS.map(([title, hint, icon, to], i) => <Row key={to} first={i === 0} icon={icon} title={t(title)} hint={t(hint)} onPress={() => router.push(to as Href)} />)}
+        {SETTINGS.filter(([, , , to]) => to !== '/settings/widget' || Platform.OS !== 'ios').map(([title, hint, icon, to], i) => <Row key={to} first={i === 0} icon={icon} title={t(title)} hint={t(hint)} onPress={() => router.push(to as Href)} />)}
       </Section>
     </Page>
   );

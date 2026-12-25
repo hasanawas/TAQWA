@@ -1,0 +1,6 @@
+<!-- A pointed window with a lamp hanging in it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="160dp" android:height="172dp" android:viewportWidth="160" android:viewportHeight="172">
+  <path android:pathData="M3 155V120.66A128.39 128.39 0 0 1 80 3A128.39 128.39 0 0 1 157 120.66V155A14 14 0 0 1 143 169H17A14 14 0 0 1 3 155Z" android:fillColor="?attr/widgetPaper" android:strokeColor="?attr/widgetEdge" android:strokeWidth="1.8" />
+  <path android:pathData="M80 5V30" android:strokeColor="?attr/widgetLamp" android:strokeWidth="1.2" android:strokeAlpha="0.7" />
+  <path android:pathData="M80 30A5.5 5.5 0 0 1 80 41A5.5 5.5 0 0 1 80 30Z" android:fillColor="?attr/widgetLamp" />
+</vector>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="widget_next">Next prayer</string>
+  <string name="widget_next_about">A small window with the next prayer and the time left</string>
+  <string name="widget_day">The five prayers</string>
+  <string name="widget_open">Open Taqwa</string>
+  <string name="widget_day_about">All five times of the day, and the time left until the next one</string>
+
+  <attr name="widgetPaper" format="color" />
+  <attr name="widgetEdge" format="color" />
+  <attr name="widgetLamp" format="color" />
+  <attr name="widgetText" format="color" />
+  <attr name="widgetSoft" format="color" />
+  <attr name="widgetHere" format="color" />
+
+  <!-- The three looks a person can choose from. -->
+  <style name="TaqwaWidget.Emerald" parent="">
+    <item name="widgetPaper">#064E3B</item>
+    <item name="widgetEdge">#73A7C4AE</item>
+    <item name="widgetLamp">#D6B56D</item>
+    <item name="widgetText">#FAF8F0</item>
+    <item name="widgetSoft">#C5D8CB</item>
+    <item name="widgetHere">#1FFFFFFF</item>
+  </style>
+  <!-- Light or dark, as the phone. The other colors are in values-night. -->
+  <style name="TaqwaWidget.Phone" parent="">
+    <item name="widgetPaper">@color/widget_paper</item>
+    <item name="widgetEdge">@color/widget_edge</item>
+    <item name="widgetLamp">@color/widget_lamp</item>
+    <item name="widgetText">@color/widget_text</item>
+    <item name="widgetSoft">@color/widget_soft</item>
+    <item name="widgetHere">@color/widget_here</item>
+  </style>
+  <!-- See-through, so that the wallpaper stays visible. -->
+  <style name="TaqwaWidget.Clear" parent="">
+    <item name="widgetPaper">#73000000</item>
+    <item name="widgetEdge">#80FFFFFF</item>
+    <item name="widgetLamp">#EBCB8B</item>
+    <item name="widgetText">#FFFFFF</item>
+    <item name="widgetSoft">#F0FFFFFF</item>
+    <item name="widgetHere">#29FFFFFF</item>
+  </style>
+
+  <color name="widget_paper">#FAF8F0</color>
+  <color name="widget_edge">#D5DCCF</color>
+  <color name="widget_lamp">#0B6B50</color>
+  <color name="widget_text">#202B26</color>
+  <color name="widget_soft">#55635B</color>
+  <color name="widget_here">#E2ECE1</color>
+
+  <dimen name="widget_corner">24dp</dimen>
+</resources>

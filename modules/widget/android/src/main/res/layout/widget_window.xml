@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Heights are shares of the window, so that it can have any size. The code fits the text to it. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent">
+
+  <ImageView
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:importantForAccessibility="no"
+    android:scaleType="fitXY"
+    android:src="@drawable/widget_window" />
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="30" />
+
+    <TextView
+      android:id="@+id/name"
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="16"
+      android:gravity="center"
+      android:fontFamily="sans-serif"
+      android:includeFontPadding="false"
+      android:maxLines="1"
+      android:textColor="?attr/widgetSoft"
+      android:textSize="15dp" />
+
+    <Chronometer
+      android:id="@+id/left"
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="26"
+      android:fontFeatureSettings="tnum"
+      android:gravity="center"
+      android:visibility="gone"
+      android:fontFamily="sans-serif-medium"
+      android:includeFontPadding="false"
+      android:maxLines="1"
+      android:textColor="?attr/widgetText"
+      android:textSize="30dp" />
+
+    <TextView
+      android:id="@+id/clock"
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="26"
+      android:gravity="center"
+      android:fontFamily="sans-serif-medium"
+      android:includeFontPadding="false"
+      android:maxLines="1"
+      android:textColor="?attr/widgetText"
+      android:textSize="30dp" />
+
+    <TextView
+      android:id="@+id/at"
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="15"
+      android:gravity="center"
+      android:fontFamily="sans-serif"
+      android:includeFontPadding="false"
+      android:maxLines="1"
+      android:textColor="?attr/widgetSoft"
+      android:textSize="14dp" />
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="13" />
+  </LinearLayout>
+</FrameLayout>

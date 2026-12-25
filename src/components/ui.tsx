@@ -91,13 +91,13 @@ export function IconBtn({ icon, label, onPress, color, filled, size = 24, style 
 
 /** 'gold' and 'wall' are for buttons on the emerald wall. */
 type BtnKind = 'main' | 'soft' | 'plain' | 'danger' | 'gold' | 'wall';
-export function Btn({ title, onPress, kind = 'main', icon, disabled, style }: { title: string; onPress: () => void; kind?: BtnKind; icon?: IconName; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
+export function Btn({ title, label, onPress, kind = 'main', icon, disabled, style }: { title: string; /** For screen readers, when the title alone could mean several things. */ label?: string; onPress: () => void; kind?: BtnKind; icon?: IconName; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
   const { c } = useTheme();
   const [bg, fg] = {
     main: [c.primary, c.onPrimary], soft: [c.tint, c.onTint], plain: ['transparent', c.primary], danger: ['transparent', c.danger], gold: [c.gold, '#06271E'], wall: ['transparent', c.onWall],
   }[kind];
   return (
-    <Press onPress={onPress} disabled={disabled} accessibilityState={{ disabled }} style={[styles.btn, { backgroundColor: bg }, style]}>
+    <Press onPress={onPress} disabled={disabled} accessibilityLabel={label} accessibilityState={{ disabled }} style={[styles.btn, { backgroundColor: bg }, style]}>
       {icon && <Icon name={icon} size={20} color={fg} />}
       <Txt kind="strong" color={fg} center style={{ flexShrink: 1 }}>{title}</Txt>
     </Press>

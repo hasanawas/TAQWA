@@ -4,8 +4,8 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { defaultCalc, PRAYERS, timesFor } from '../src/lib/prayer.ts';
-import { clockAt, clockText } from '../src/lib/time.ts';
+import { defaultCalc, PRAYERS, TIMES, timesFor } from '../src/lib/prayer.ts';
+import { addDays, clockAt, clockText } from '../src/lib/time.ts';
 
 const [apk, out = 'phone-pictures'] = process.argv.slice(2);
 const ID = process.env.APP_ID ?? 'io.github.hasanawas.taqwa.test';
@@ -81,7 +81,7 @@ const start = () => phone(`monkey -p ${ID} -c android.intent.category.LAUNCHER 1
 const APP = ID.replaceAll('.', '\\.');
 /** The reminders the phone itself holds: all of them, and those it will ring on the exact minute. */
 function alarms() {
-  const all = [...maybe('dumpsys alarm').matchAll(new RegExp(`RTC_WAKEUP #\\d+: Alarm\\{[^}]*${APP}\\}([\\s\\S]*?)(?=#\\d+: Alarm\\{|\\n\\s*\\n|$)`, 'g'))].map(([, x]) => x);
+  const all = [...maybe('dumpsys alarm').matchAll(new RegExp(`RTC_WAKEUP #\\d+: Alarm\\{[^}]*${APP}\\}([\\s\\S]*?)(?=\\w+ #\\d+: Alarm\\{|\\n\\s*\\n|$)`, 'g'))].map(([, x]) => x);
   return { all: all.length, exact: all.filter((x) => /window=0\b/.test(x)).length };
 }
 /** The notifications on the phone now. Taqwa names them "time|reminder|…". */
@@ -91,6 +91,22 @@ const titles = () => shown().map((n) => n.title).join(' | ');
 const setClock = (ms) => phone(`cmd alarm set-time ${Math.floor(ms)}`);
 const phoneNow = () => +phone('date +%s') * 1000;
 const inFront = () => phone('dumpsys activity activities').split('\n').some((l) => /ResumedActivity/.test(l) && l.includes(ID));
+
+/** Finds the widgets on the pages of the home screen, and checks that they name the next prayer. */
+async function lookAtWidgets(name) {
+  const now = phoneNow();
+  const day = clockAt(now, colombo.tz);
+  const [next] = [day, addDays(day, 1)].flatMap((d) => Object.entries(timesFor(colombo, d, defaultCalc))).filter(([k, at]) => TIMES.includes(k) && at > now).sort((a, b) => a[1] - b[1])[0];
+  const seen = [];
+  phone('input keyevent KEYCODE_HOME');
+  for (let i = 0; i < 3; i++) {
+    await wait(2500);
+    picture(`${name}-${i + 1}`);
+    seen.push(...screen().map((n) => n.text).filter((x) => /^(Fajr|Sunrise|Dhuhr|Jumu'ah|Asr|Maghrib|Isha) in$/.test(x)));
+    phone('input swipe 900 1300 100 1300 200');
+  }
+  check(seen.length >= 2 && seen.every((x) => x.toLowerCase().replace("jumu'ah", 'dhuhr') === `${next} in`), `the widgets say: ${seen.join(', ')}. The next time is ${next}`);
+}
 
 async function run() {
   adb('root'); // to move the clock
@@ -110,7 +126,6 @@ async function run() {
   phone('logcat -c');
 
   say('--- the first time the app is opened');
-  adb('emu', 'geo', 'fix', String(colombo.lon), String(colombo.lat));
   const began = Date.now();
   start();
   check(!!(await find('Bismillah, begin', 60)), `the welcome page is there after ${((Date.now() - began) / 1000).toFixed(1)} s`);
@@ -118,8 +133,16 @@ async function run() {
   await tap('Bismillah, begin');
   await tap('Use my location');
   await tap(/^(While using the app|Only this time)$/i);
-  if (!(await find('Do these times look right?', 40))) {
+  await wait(2500);
+  picture('looking-for-the-place');
+  let found = null;
+  for (let i = 0; i < 18 && !found; i++) {
+    adb('emu', 'geo', 'fix', String(colombo.lon), String(colombo.lat));
+    found = await find('Do these times look right?', 2);
+  }
+  if (!found) {
     say('GPS gave nothing, so the town is typed');
+    picture('place-not-found');
     await tap(/search for your town/i);
     phone('input text colombo');
     await tap('Sri Lanka');
@@ -156,6 +179,30 @@ async function run() {
   await wait(2500);
   check(shown().length === 1, `it is shown at once: ${titles()}`);
 
+  say('--- a sound of your own');
+  await tap(/^A sound of your own/);
+  await tap('Choose the sound');
+  await wait(2500);
+  picture('the-sound-page-of-the-phone');
+  check(!inFront() && !!(await find('Sound', 5)), 'the phone offers to pick a sound');
+  phone('input keyevent KEYCODE_BACK');
+  await wait(1500);
+  await tap(/^Your phone's sound/);
+
+  say('--- the widget');
+  for (const what of ['A small window', 'The five prayers']) {
+    await open('settings/widget', 3500);
+    if (what === 'A small window') picture('widget-settings');
+    for (let i = 0; i < 5 && !screen().some((n) => fits(n, `Add: ${what}`)); i++) phone('input swipe 500 1600 500 800 250');
+    await wait(800);
+    await tap(`Add: ${what}`);
+    await wait(2500);
+    picture('the-question-of-the-phone');
+    await tap(/^add (to home screen|automatically)$/i);
+    await wait(2500);
+  }
+  await lookAtWidgets('home-screen');
+
   say('--- a real prayer time');
   phone('input keyevent KEYCODE_HOME');
   await wait(2000);
@@ -184,15 +231,17 @@ async function run() {
     check(inFront(), 'tapping it opens the app');
   } else phone('cmd statusbar collapse');
 
+  await lookAtWidgets('home-screen-later');
+
   say('--- exact times taken back in the settings of the phone');
-  phone(`appops set ${ID} SCHEDULE_EXACT_ALARM deny`);
+  phone(`appops set --uid ${ID} SCHEDULE_EXACT_ALARM deny`);
   await wait(3000);
   check(alarms().exact === 0, 'the phone drops the exact reminders');
   await open('reminders', 9000);
   picture('exact-times-missing');
   const loose = alarms();
   check(loose.all >= 100 && !loose.exact, `the app plans ${loose.all} reminders again, without exact times`);
-  phone(`appops set ${ID} SCHEDULE_EXACT_ALARM allow`);
+  phone(`appops set --uid ${ID} SCHEDULE_EXACT_ALARM allow`);
   await open('', 9000);
   const tight = alarms();
   check(tight.all >= 100 && tight.exact === tight.all, `allowed again: ${tight.exact} of ${tight.all} on the exact minute`);

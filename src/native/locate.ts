@@ -22,7 +22,10 @@ export async function locate(): Promise<LocateResult> {
     const { granted } = await Location.requestForegroundPermissionsAsync();
     if (!granted) return { problem: 'denied' };
     const recent = await Location.getLastKnownPositionAsync({ maxAge: 10 * 60_000, requiredAccuracy: 3000 }).catch(() => null);
-    const spot = recent ?? (await soon(Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), 20_000));
+    const spot = recent
+      ?? (await soon(Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), 12_000)
+        // Some phones know no mobile masts or Wi-Fi around them, or are not allowed to use them. Then the satellites are left.
+        .catch(() => soon(Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High, mayShowUserSettingsDialog: false }), 20_000)));
     const { latitude: lat, longitude: lon } = spot.coords;
     const { place, km } = nearestCity(await loadCities(), lat, lon);
     // Far from any listed city, the phone's own time zone is the better guess.

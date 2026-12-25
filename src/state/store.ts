@@ -7,6 +7,7 @@ import type { Ayah, Plan } from '../lib/quran.ts';
 import { hijriAdjustFor } from '../lib/hijri.ts';
 import { defaultCalc, type Calc, type Jamaah, type Names, type Place, type Prayer } from '../lib/prayer.ts';
 import { defaultReminders, type Quiet, type Reminder } from '../lib/reminders.ts';
+import type { WidgetLook } from '../lib/widget.ts';
 import { noWealth, type Wealth } from '../lib/zakat.ts';
 
 export type Mark = 'done' | 'jamaah' | 'late' | 'missed';
@@ -39,6 +40,10 @@ export type State = {
     calendar: 'hijri' | 'gregorian';
     /** Who the pictures of the prayer show. */
     person: 'man' | 'woman';
+    /** The colors of the widget on the home screen. */
+    widget: WidgetLook;
+    /** The widget counts down to the next prayer. If not, it shows its time. */
+    widgetLeft: boolean;
   };
   haptics: 'all' | 'rounds' | 'off';
   tabs: TabId[];
@@ -123,7 +128,7 @@ export const initialState = (): State => ({
   jamaah: {},
   names: { preset: 'standard', own: {} },
   hijri: { adjust: 'auto', atMaghrib: false },
-  look: { theme: 'system', text: 1, clock: 'auto', motion: true, week: 'auto', calendar: 'hijri', person: 'man' },
+  look: { theme: 'system', text: 1, clock: 'auto', motion: true, week: 'auto', calendar: 'hijri', person: 'man', widget: 'emerald', widgetLeft: true },
   haptics: 'all',
   tabs: ['quran', 'tasbih', 'duas'],
   today: [

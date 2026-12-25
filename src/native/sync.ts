@@ -1,14 +1,17 @@
 // Keeps the phone's own list of notifications equal to what the user chose.
 // The phone rings them by itself, so nothing depends on the internet or on the app being open.
+import * as Application from 'expo-application';
 import * as BackgroundTask from 'expo-background-task';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import * as TaskManager from 'expo-task-manager';
 import { useEffect } from 'react';
-import { AppState, Platform } from 'react-native';
+import { AppState, Linking, Platform } from 'react-native';
 import { fitted, type Planned, type Sound } from '../lib/reminders.ts';
 import { comingUp, PLAN_KEYS } from '../state/plan';
 import { get, load, onChange, type State } from '../state/store';
+import { widgetOf } from '../state/widget';
+import { showWidget } from './widget';
 
 export const RINGS = true;
 
@@ -17,13 +20,14 @@ const LIMIT = Platform.OS === 'ios' ? 60 : 400;
 const DAYS = 30;
 const TASK = 'keep-reminders';
 
-const CHANNELS: Record<Sound, string> = { default: "Phone's sound", soft: 'Soft chime', none: 'No sound' };
-const channelId = (sound: Sound, vibrate: boolean) => `${sound}-${vibrate ? 'v' : 'q'}`;
+const CHANNELS: Record<Sound, string> = { default: "Phone's sound", soft: 'Soft chime', own: 'A sound of your own', none: 'No sound' };
+/** Android keeps the sound in a channel. There is one for the user's own sound, so it only has to be chosen once. */
+const channelId = (sound: Sound, vibrate: boolean) => (sound === 'own' ? sound : `${sound}-${vibrate ? 'v' : 'q'}`);
 
 async function makeChannels() {
   if (Platform.OS !== 'android') return;
   for (const sound of Object.keys(CHANNELS) as Sound[]) {
-    for (const vibrate of [true, false]) {
+    for (const vibrate of sound === 'own' ? [true] : [true, false]) {
       await Notifications.setNotificationChannelAsync(channelId(sound, vibrate), {
         name: vibrate ? CHANNELS[sound] : `${CHANNELS[sound]}, no vibration`,
         importance: sound === 'none' && !vibrate ? Notifications.AndroidImportance.LOW : Notifications.AndroidImportance.HIGH,
@@ -70,6 +74,7 @@ export function syncReminders(): Promise<void> {
 
 async function syncOnce() {
   const s = get();
+  await showWidget(widgetOf(s, Date.now(), DAYS)).catch(() => {});
   const { granted } = await Notifications.getPermissionsAsync();
   if (!granted) return;
   // Part of the key, because a reminder keeps the way it was planned: after the phone
@@ -126,6 +131,17 @@ export async function askToBeExact(): Promise<boolean> {
   const { granted } = await Notifications.requestExactAlarmPermissionsAsync();
   if (granted) void syncReminders();
   return granted;
+}
+
+/** Android lets people pick any sound on their phone. */
+export const OWN_SOUND = Platform.OS === 'android';
+/** Opens the page of the phone where that sound is picked. */
+export async function pickOwnSound() {
+  await makeChannels();
+  await Linking.sendIntent('android.settings.CHANNEL_NOTIFICATION_SETTINGS', [
+    { key: 'android.provider.extra.APP_PACKAGE', value: Application.applicationId ?? '' },
+    { key: 'android.provider.extra.CHANNEL_ID', value: channelId('own', true) },
+  ]).catch(() => Linking.openSettings());
 }
 
 /** Shows a reminder right now, so its sound can be tried. */

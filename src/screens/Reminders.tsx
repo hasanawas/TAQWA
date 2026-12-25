@@ -12,7 +12,7 @@ import { nameOf, repeatText, whenText, type Group, type Reminder, type Sound } f
 import { PRAYERS } from '../lib/prayer.ts';
 import { TWELVE, TWELVE_SOURCE } from '../lib/sunnah.ts';
 import { addDays, clockAt, clockText, dayKey, daysBetween, MONTHS, parseKey, weekday, WEEKDAYS, type Day } from '../lib/time.ts';
-import { askToBeExact, askToNotify, mayBeExact, mayNotify, RINGS } from '../native/sync';
+import { askToBeExact, askToNotify, mayBeExact, mayNotify, OWN_SOUND, pickOwnSound, RINGS } from '../native/sync';
 import { use24, useNames, useNow, type Now } from '../state/clock';
 import { comingUp, ringsOn } from '../state/plan';
 import { editReminder, patch, set, useApp } from '../state/store';
@@ -53,6 +53,11 @@ export function Reminders({ root }: { root?: boolean }) {
           {GROUPS.map((g, i) => <GroupRow key={g.id} group={g} first={i === 0} />)}
         </Section>
         <Quiet now={now} />
+        {Platform.OS !== 'ios' && (
+          <Section title={t('Rather without a sound?')}>
+            <Row first icon="squares-four" title={t('Home screen widget')} hint={t('The next prayer at a glance. It never rings')} onPress={() => router.push('/settings/widget')} />
+          </Section>
+        )}
         {RINGS && <OnTime />}
       </View>
     </ScrollView>
@@ -298,18 +303,33 @@ function Quiet({ now }: { now: Now | null }) {
   );
 }
 
-export const SOUNDS: { id: Sound; label: string; hint: string }[] = [
+const SOUNDS: { id: Sound; label: string; hint: string }[] = [
   { id: 'default', label: "Your phone's sound", hint: 'The same as other notifications' },
   { id: 'soft', label: 'Soft chime', hint: 'Two gentle notes' },
+  { id: 'own', label: 'A sound of your own', hint: 'Anything on your phone, for example an adhan' },
   { id: 'none', label: 'No sound', hint: 'It only shows on the screen' },
 ];
+
+export function SoundPick({ value, onChange }: { value?: Sound; onChange: (s: Sound) => void }) {
+  return (
+    <>
+      <Pick options={SOUNDS.filter((s) => s.id !== 'own' || OWN_SOUND).map((s) => ({ ...s, label: t(s.label), hint: t(s.hint) }))} value={value ?? ('' as Sound)} onChange={onChange} />
+      {value === 'own' && OWN_SOUND && (
+        <>
+          <Btn kind="soft" icon="bell-ringing" title={t('Choose the sound')} onPress={() => void pickOwnSound()} style={{ marginTop: 6 }} />
+          <Txt kind="small" style={{ marginTop: 8, marginBottom: 6 }}>{t('Your phone opens its page for this. Tap “Sound” there and pick one. Whether it vibrates is set there too.')}</Txt>
+        </>
+      )}
+    </>
+  );
+}
 
 function SoundSheet({ open, onClose, onPick }: { open: boolean; onClose: () => void; onPick: (s: Sound) => void }) {
   const list = useApp((s) => s.reminders);
   const same = list.every((r) => r.sound === list[0].sound) ? list[0].sound : undefined;
   return (
     <Sheet open={open} onClose={onClose} title={t('Sound of all reminders')}>
-      <Pick options={SOUNDS.map((s) => ({ ...s, label: t(s.label), hint: t(s.hint) }))} value={same ?? ('' as Sound)} onChange={(s) => { onPick(s); onClose(); }} />
+      <SoundPick value={same} onChange={(s) => { onPick(s); if (s !== 'own') onClose(); }} />
     </Sheet>
   );
 }

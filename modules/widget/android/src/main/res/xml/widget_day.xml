@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app draws it again at every prayer time. The period is only a safety net. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+  android:description="@string/widget_day_about"
+  android:initialLayout="@layout/widget_panel_emerald"
+  android:minWidth="230dp"
+  android:minHeight="56dp"
+  android:minResizeWidth="200dp"
+  android:minResizeHeight="50dp"
+  android:previewImage="@drawable/widget_day_preview"
+  android:resizeMode="horizontal|vertical"
+  android:targetCellWidth="4"
+  android:targetCellHeight="2"
+  android:updatePeriodMillis="14400000"
+  android:widgetCategory="home_screen|keyguard" />

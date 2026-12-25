@@ -7,6 +7,9 @@ The app is for Android and iPhone. The live version at https://hasanawas.github.
 is the same app running in a browser, so progress can be checked from anywhere.
 It updates itself each time `main` changes.
 
+The newest Android test version is on the [releases page](https://github.com/hasanawas/TAQWA/releases/tag/android-test).
+GitHub builds it, uses it on an emulator, and only publishes it when everything works (`.github/workflows/android.yml`).
+
 ## Run it
 
 ```
@@ -27,4 +30,5 @@ npm test
 - `src/app` holds the screens. Each file is one screen.
 - `src/components` holds shared pieces of the interface.
 - `src/lib` holds the logic: prayer times, Hijri dates, Qibla, reminders.
+- `modules/widget` is the Android widget with the next prayer. The app sends it its plan from `src/lib/widget.ts`.
 - `src/data` holds the offline data. Rebuild it with `npm run build-data`, see `scripts/README.md`.

@@ -117,7 +117,8 @@ function Prayers({ now }: { now: Now }) {
 }
 
 function PrayerRow({ k, now, first }: { k: TimeKey; now: Now; first: boolean }) {
-  const { c } = useTheme();
+  const { c, fs } = useTheme();
+  const { width } = useSize();
   const names = useNames();
   const h24 = use24();
   const isPrayer = k !== 'sunrise';
@@ -129,6 +130,8 @@ function PrayerRow({ k, now, first }: { k: TimeKey; now: Now; first: boolean }) 
   const here = now.current.now === k && now.ms >= at;
   const name = prayerName(names, k, now.day);
   const come = now.ms >= at;
+  // What the name has beside the door, the time and the bell.
+  const room = width - 135 - fs(20) * 2.8 - (half ? 4 + fs(22) : 0);
   const note = here ? t('Now') : jamaah?.on ? t("Jama'ah {time}", { time: clockText(jamaahAt(jamaah, at, now.day, now.place.tz), now.place.tz, h24).join(' ').trim() }) : '';
   return (
     <View style={[styles.prayer, !first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line }]}>
@@ -149,12 +152,12 @@ function PrayerRow({ k, now, first }: { k: TimeKey; now: Now; first: boolean }) 
       )}
       <Press onPress={() => router.push(`/prayer/${k}`)} accessibilityLabel={`${name}, ${time} ${half}${note ? `, ${note}` : ''}`} style={styles.prayerBody}>
         <View style={{ flex: 1 }}>
-          <Txt style={{ fontFamily: here ? F.strong : F.medium, fontSize: undefined }} size={17} color={isPrayer ? c.text : c.soft}>{name}</Txt>
+          <Txt size={17} fit={room} style={{ fontFamily: here ? F.strong : F.medium }} color={isPrayer ? c.text : c.soft}>{name}</Txt>
           {note ? <Txt kind="tiny" color={here ? c.primary : c.soft}>{note}</Txt> : null}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
           <Txt kind="number" size={20} color={isPrayer ? c.text : c.soft}>{time}</Txt>
-          {half ? <Txt kind="tiny" style={{ width: 22 }}>{half}</Txt> : null}
+          {half ? <Txt kind="tiny" numberOfLines={1} style={{ minWidth: fs(22) }}>{half}</Txt> : null}
         </View>
         <Icon name={bell ? 'bell' : 'bell-slash'} size={19} color={bell ? c.primary : c.faint} filled={bell} />
       </Press>

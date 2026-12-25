@@ -18,7 +18,8 @@ export type Repeat =
   | { type: 'monthly'; d: number }
   | { type: 'once'; date: string };
 
-export type Sound = 'default' | 'soft' | 'none';
+/** 'own' is a sound the user picked in the settings of an Android phone. */
+export type Sound = 'default' | 'soft' | 'own' | 'none';
 export type Group = 'prayer' | 'sunnah' | 'daily' | 'friday' | 'fasting' | 'good' | 'own';
 /** Texts that change every day. */
 export type Fill = 'hadith' | 'name';

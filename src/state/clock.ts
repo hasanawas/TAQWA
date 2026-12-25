@@ -1,3 +1,4 @@
+import { getCalendars } from 'expo-localization';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { AppState, Platform } from 'react-native';
 import { toHijri, type Hijri } from '../lib/hijri.ts';
@@ -161,16 +162,32 @@ export const useNames = () => namesOf(useApp((s) => s.names));
 /** On Fridays the midday prayer is Jumu'ah. */
 export const FRIDAY = 5;
 
-let deviceUses24: boolean | null = null;
-export function uses24(clock: State['look']['clock']): boolean {
-  if (clock !== 'auto') return clock === '24';
-  if (deviceUses24 === null) {
-    try {
-      deviceUses24 = !new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hour12;
-    } catch {
-      deviceUses24 = false;
-    }
+// Android keeps 18:15 or 6:15 PM apart from the language, where Intl cannot see it. So the phone itself is asked.
+function askPhone(): boolean {
+  try {
+    const own = Platform.OS === 'web' ? null : getCalendars()[0].uses24hourClock;
+    return own ?? !new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hour12;
+  } catch {
+    return false;
   }
-  return deviceUses24;
 }
-export const use24 = () => uses24(useApp((s) => s.look.clock));
+let phoneUses24 = askPhone();
+const watching = new Set<() => void>();
+AppState.addEventListener('change', (s) => {
+  const now = s === 'active' ? askPhone() : phoneUses24;
+  if (now === phoneUses24) return;
+  phoneUses24 = now;
+  watching.forEach((tell) => tell());
+});
+const watchPhone = (tell: () => void) => {
+  watching.add(tell);
+  return () => void watching.delete(tell);
+};
+const readPhone = () => phoneUses24;
+
+export const uses24 = (clock: State['look']['clock']): boolean => (clock === 'auto' ? phoneUses24 : clock === '24');
+export function use24(): boolean {
+  const clock = useApp((s) => s.look.clock);
+  const phone = useSyncExternalStore(watchPhone, readPhone, readPhone);
+  return clock === 'auto' ? phone : clock === '24';
+}
