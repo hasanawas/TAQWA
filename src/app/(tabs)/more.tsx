@@ -4,7 +4,7 @@ import Svg, { Path } from 'react-native-svg';
 import { archPath } from '../../components/Arch';
 import { Icon, type IconName } from '../../components/Icon';
 import { Page, Press, Row, Section, Txt } from '../../components/ui';
-import { t } from '../../i18n';
+import { LANGUAGES, t } from '../../i18n';
 import { useSize } from '../../native/size';
 import { F, useTheme } from '../../theme';
 
@@ -22,6 +22,8 @@ const DOORS: [label: string, icon: IconName, to: string][] = [
 const SETTINGS: [title: string, hint: string, icon: IconName, to: string][] = [
   ['Reminders', 'What rings, when and how', 'bell', '/reminders'],
   ['Look and feel', 'Light, dark, text size, vibration', 'palette', '/settings/look'],
+  // All the names, so that a person finds it from any language.
+  ['Language', LANGUAGES.map((l) => l.name).join(', '), 'translate', '/settings/language'],
   ['First page and buttons', 'What you see first', 'rows', '/settings/today'],
   ['Home screen widget', 'The next prayer at a glance', 'squares-four', '/settings/widget'],
   ['Your place', 'Town or GPS', 'map-pin', '/place'],

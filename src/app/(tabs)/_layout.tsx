@@ -7,6 +7,7 @@ import { Icon } from '../../components/Icon';
 import { TABS } from '../../components/tabs';
 import { Press, Txt } from '../../components/ui';
 import { t } from '../../i18n';
+import { useSize } from '../../native/size';
 import { useApp } from '../../state/store';
 import { F, useTheme } from '../../theme';
 
@@ -24,6 +25,7 @@ function Bottom({ state, navigateToTab, insets }: BottomTabBarProps) {
   const { c } = useTheme();
   const tabs = useApp((s) => s.tabs);
   const here = state.routes[state.index]?.name;
+  const room = (useSize().width - 12) / (tabs.length + 2) - 4;
   return (
     <View accessibilityRole="tablist" style={[styles.bar, { backgroundColor: c.raised, borderTopColor: c.line, paddingBottom: Math.max(insets.bottom, 8) }]}>
       {(['today', ...tabs, 'more'] as const).map((id) => {
@@ -43,7 +45,7 @@ function Bottom({ state, navigateToTab, insets }: BottomTabBarProps) {
                 <Icon name={tab.icon} size={on ? 22 : 24} color={on ? c.onPrimary : c.soft} filled={on} />
               </View>
             </View>
-            <Txt kind="tiny" most={1.35} numberOfLines={1} color={on ? c.text : c.soft} style={{ fontFamily: on ? F.strong : F.medium }}>{t(tab.label)}</Txt>
+            <Txt kind="tiny" most={1.35} fit={room} numberOfLines={1} color={on ? c.text : c.soft} style={{ fontFamily: on ? F.strong : F.medium }}>{t(tab.label)}</Txt>
           </Press>
         );
       })}

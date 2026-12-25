@@ -271,7 +271,7 @@ async function run() {
   check(tight.all >= 100 && tight.exact === tight.all, `allowed again: ${tight.exact} of ${tight.all} on the exact minute`);
 
   say('--- every page');
-  const pages = ['', 'quran', 'reader?s=1', 'reader?s=36', 'tasbih', 'duas', 'adhkar/morning', 'more', 'qibla', 'calendar', 'log', 'fasting', 'ramadan', 'hadith', 'names', 'zakat', 'guide', 'guide/prayer', 'guide/walk?what=prayer', 'guide/umrah', 'guide/rounds?of=tawaf', 'times', 'reminders', 'coming', 'settings/look', 'settings/times', 'settings/data', 'about', 'privacy'];
+  const pages = ['', 'quran', 'reader?s=1', 'reader?s=36', 'tasbih', 'duas', 'adhkar/morning', 'more', 'qibla', 'calendar', 'log', 'fasting', 'ramadan', 'hadith', 'names', 'zakat', 'guide', 'guide/prayer', 'guide/walk?what=prayer', 'guide/umrah', 'guide/rounds?of=tawaf', 'times', 'reminders', 'coming', 'settings/look', 'settings/language', 'settings/times', 'settings/data', 'about', 'privacy'];
   for (const page of pages) {
     await open(page, page.startsWith('reader') ? 4500 : 2200);
     picture(page.replace(/\W+/g, '-') || 'first-page');
@@ -288,6 +288,18 @@ async function run() {
   }
   phone('settings put system font_scale 1.0');
   phone('cmd uimode night no');
+
+  say('--- in Tamil and in Sinhala');
+  for (const [language, name, word] of [['tamil', 'தமிழ்', 'கிப்லா'], ['sinhala', 'සිංහල', 'කිබ්ලාව'], ['english', 'English', 'Qibla']]) {
+    await open('settings/language', 3000);
+    await tap(name);
+    await open('more', 3000);
+    check(!!(await find(word, 8)), `the pages are in ${name}`);
+    await open('', 3500);
+    picture(`first-page-in-${language}`);
+    const planned = alarms();
+    check(planned.all >= 100, `${planned.all} reminders after choosing ${name}`);
+  }
 
   say('--- after the phone was switched off and on');
   adb('reboot');

@@ -7,7 +7,8 @@ import { NoPlace } from '../../components/NoPlace';
 import { StatusInk } from '../../components/StatusInk';
 import { TimeButton } from '../../components/time';
 import { Arabic, Bar, Btn, Choice, Press, Row, Section, Stepper, Toggle, Txt } from '../../components/ui';
-import { t } from '../../i18n';
+import { source, t } from '../../i18n';
+import { longestWord } from '../../lib/fit.ts';
 import { jamaahAt, prayerName, TIMES, type Jamaah, type Prayer, type TimeKey } from '../../lib/prayer.ts';
 import { endOf, repeatText, whenText, type Reminder } from '../../lib/reminders.ts';
 import { sunnahOf, sunnahTitle } from '../../lib/sunnah.ts';
@@ -90,14 +91,16 @@ function Adjust({ k }: { k: TimeKey }) {
 }
 
 function MarkIt({ p, date, mark }: { p: Prayer; date: string; mark?: Mark }) {
-  const { c } = useTheme();
+  const { c, fs } = useTheme();
+  // Two beside each other, as long as no word has to be broken.
+  const least = Math.max(...MARKS.map((m) => longestWord(t(m.label)))) * fs(15) + 70;
   return (
     <Section title={t('How did it go?')}>
       <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {MARKS.map((m) => {
           const on = mark === m.id;
           return (
-            <Press key={m.id} accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on} onPress={() => markPrayer(date, p, on ? undefined : m.id)} style={[styles.mark, { borderColor: on ? c.primary : c.line, backgroundColor: on ? c.tint : c.raised }]}>
+            <Press key={m.id} accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on} onPress={() => markPrayer(date, p, on ? undefined : m.id)} style={[styles.mark, { minWidth: least, borderColor: on ? c.primary : c.line, backgroundColor: on ? c.tint : c.raised }]}>
               <Door size={34} mark={m.id} />
               <Txt style={{ fontFamily: on ? F.strong : F.medium, flexShrink: 1 }} size={15}>{t(m.label)}</Txt>
             </Press>
@@ -125,7 +128,7 @@ function SunnahPart({ p, now, friday }: { p: Prayer; now: Now; friday: boolean }
             <View style={[styles.tick, { borderColor: on ? c.primary : c.faint, backgroundColor: on ? c.primary : 'transparent' }]}>{on && <Icon name="check" size={15} color={c.onPrimary} />}</View>
             <View style={{ flex: 1 }}>
               <Txt style={{ fontFamily: F.medium }}>{name}</Txt>
-              <Txt kind="small">{`${t(s.rakahs)}. ${t(s.about)} (${s.source})`}</Txt>
+              <Txt kind="small">{`${t(s.rakahs)}. ${t(s.about)} (${source(s.source)})`}</Txt>
             </View>
           </Press>
         );

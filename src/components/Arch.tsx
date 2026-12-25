@@ -25,7 +25,7 @@ export function Door({ size = 32, mark, open, onWall }: DoorProps) {
   const line = onWall ? c.onWallSoft : open || mark ? c.primary : c.faint;
   const fill = lit ? (onWall ? c.wallRaised : c.dark ? '#0B6B50' : c.primary) : open ? (onWall ? '#A7C4AE33' : c.tint) : 'transparent';
   return (
-    <Svg width={(size * 28) / 36} height={size} viewBox="0 0 28 36" aria-hidden>
+    <Svg width={(size * 28) / 36} height={size} viewBox="0 0 28 36" style={{ flexShrink: 0 }} aria-hidden>
       <Path d={archPath(w, h, 2, 2, 2)} fill={fill} stroke={lit ? fill : line} strokeWidth={1.8} strokeDasharray={mark === 'missed' ? '3 3' : undefined} />
       {lit && <Circle cx={14} cy={21} r={5} fill={c.gold} />}
       {mark === 'jamaah' && (

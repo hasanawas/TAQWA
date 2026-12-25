@@ -8,7 +8,7 @@ import { SetWindow } from '../../components/SetWindow';
 import { StatusInk } from '../../components/StatusInk';
 import { Move, Turning, useArrowKeys } from '../../components/turning';
 import { Btn, Choice, goBack, IconBtn, Press, Progress, Row, Sheet, Stepper, Toggle, Txt } from '../../components/ui';
-import { count, t } from '../../i18n';
+import { count, source, t } from '../../i18n';
 import { END, minutesFor, SETS, stepsOf, wholeSet, type Dua, type SetId } from '../../lib/duas.ts';
 import { useAwake } from '../../native/awake';
 import { useSize } from '../../native/size';
@@ -164,7 +164,7 @@ function TheList({ set, all, full, counts, here, onPick, onAdd }: { set: SetId; 
               <View style={{ width: 24, alignItems: 'center' }}>{done && on ? <Icon name="check" size={18} color={c.primary} /> : <Txt kind="tiny" color={here === d.id ? c.primary : c.soft}>{i + 1}</Txt>}</View>
               <View style={{ flex: 1 }}>
                 <Txt numberOfLines={1} style={{ fontFamily: here === d.id ? F.strong : F.medium }}>{name}</Txt>
-                <Txt kind="small" numberOfLines={1}>{`${n > 1 ? `${t('{n} times', { n })} · ` : ''}${d.title ? t('Your own') : d.ref}`}</Txt>
+                <Txt kind="small" numberOfLines={1}>{`${n > 1 ? `${t('{n} times', { n })} · ` : ''}${d.title ? t('Your own') : source(d.ref)}`}</Txt>
               </View>
             </Press>
             <Toggle label={t('Show {name}', { name: name.slice(0, 40) })} on={on} onChange={() => patch('duas', { hidden: flip(hidden, `${set}/${d.id}`) })} />

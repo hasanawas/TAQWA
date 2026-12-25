@@ -9,8 +9,10 @@ import {
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { t } from '../i18n';
-import { fitWords } from '../lib/fit.ts';
+import { fitWords, longestWord } from '../lib/fit.ts';
 import { tap } from '../native/haptics';
+import { scriptFont, scriptOf } from '../native/scripts';
+import { useSize } from '../native/size';
 import { F, useTheme } from '../theme';
 import { Icon, type IconName } from './Icon';
 import { Panel, showSheet, useBack } from './sheet';
@@ -35,18 +37,27 @@ export function Txt({ kind = 'text', color, size, most, fit, center, style, ...r
   const base = size ?? k.size;
   const full = fs(base, most);
   const px = fit && typeof rest.children === 'string' ? fitWords(rest.children, full, fit) : full;
+  const line = Math.round(px * (k.line / k.size) * 10) / 10;
+  const script = scriptOf(rest.children);
   return (
     <Text
       {...rest}
       allowFontScaling={false}
       style={[
-        { fontFamily: k.font, fontSize: px, lineHeight: Math.round(px * (k.line / k.size) * 10) / 10, color: color ?? (kind === 'small' || kind === 'tiny' ? c.soft : c.text) },
+        { fontFamily: k.font, fontSize: px, lineHeight: line, color: color ?? (kind === 'small' || kind === 'tiny' ? c.soft : c.text) },
         kind === 'number' && { fontVariant: ['tabular-nums'] },
         center && { textAlign: 'center' },
         style,
+        script && inScript(script, { fontFamily: k.font, fontSize: px, lineHeight: line }, style),
       ]}
     />
   );
+}
+const STRONG: string[] = [F.title, F.strong];
+/** Tamil and Sinhala have fonts of their own, and their letters reach higher and lower than Latin ones. */
+function inScript(script: string, usual: { fontFamily: string; fontSize: number; lineHeight: number }, style: StyleProp<TextStyle>): TextStyle {
+  const { fontFamily, fontSize, lineHeight } = { ...usual, ...StyleSheet.flatten(style) };
+  return { fontFamily: scriptFont(script, STRONG.includes(fontFamily)) ?? fontFamily, lineHeight: Math.max(lineHeight, Math.round(fontSize * 1.5)) };
 }
 
 // Tells the browser's or iPhone's screen reader to use its Arabic voice.
@@ -149,13 +160,16 @@ export function Stepper({ value, onChange, min = -Infinity, max = Infinity, step
 export type Option<T> = { id: T; label: string; hint?: string };
 /** A row of choices where one is picked. */
 export function Choice<T extends string | number>({ options, value, onChange, label, style }: { options: Option<T>[]; value: T; onChange: (id: T) => void; label: string; style?: StyleProp<ViewStyle> }) {
-  const { c } = useTheme();
+  const { c, fs } = useTheme();
+  // One under the other when a word would not fit beside the others.
+  const each = (useSize().width - 48) / options.length - 14;
+  const tall = options.some((o) => longestWord(o.label) * fs(14) > each);
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={[styles.choice, { backgroundColor: c.sunken }, style]}>
+    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={[styles.choice, { backgroundColor: c.sunken }, tall && { flexDirection: 'column' }, style]}>
       {options.map((o) => {
         const on = o.id === value;
         return (
-          <Press key={String(o.id)} accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on} onPress={() => onChange(o.id)} hitSlop={{ top: 4, bottom: 4 }} style={[styles.choiceItem, on && { backgroundColor: c.primary }]}>
+          <Press key={String(o.id)} accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on} onPress={() => onChange(o.id)} hitSlop={{ top: 4, bottom: 4 }} style={[tall ? styles.choiceLine : styles.choiceItem, on && { backgroundColor: c.primary }]}>
             <Txt kind="small" center color={on ? c.onPrimary : c.text} style={{ fontFamily: F.strong }}>{o.label}</Txt>
           </Press>
         );
@@ -210,6 +224,12 @@ type RowProps = {
 /** One line in a list: a title, maybe an explanation, and something on the right. */
 export function Row({ title, hint, icon, value, onPress, right, first, danger, arrow = true }: RowProps) {
   const { c, fs } = useTheme();
+  const words = (
+    <>
+      <Txt style={{ fontFamily: F.medium }} color={danger ? c.danger : c.text}>{title}</Txt>
+      {hint ? <Txt kind="small" style={{ marginTop: 1 }}>{hint}</Txt> : null}
+    </>
+  );
   const body = (
     <>
       {icon && (
@@ -217,11 +237,12 @@ export function Row({ title, hint, icon, value, onPress, right, first, danger, a
           <Icon name={icon} size={20} color={danger ? c.danger : c.onTint} />
         </View>
       )}
-      <View style={{ flex: 1, gap: 1 }}>
-        <Txt style={{ fontFamily: F.medium }} color={danger ? c.danger : c.text}>{title}</Txt>
-        {hint ? <Txt kind="small">{hint}</Txt> : null}
-      </View>
-      {value ? <Txt kind="small" style={{ maxWidth: '45%', textAlign: 'right' }}>{value}</Txt> : null}
+      {value ? (
+        <View style={styles.rowValue}>
+          <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: fs(110) }}>{words}</View>
+          <Txt kind="small" style={{ maxWidth: '45%', textAlign: 'right' }}>{value}</Txt>
+        </View>
+      ) : <View style={{ flex: 1 }}>{words}</View>}
       {onPress && !right && arrow ? <Icon name="caret-right" size={16} color={c.faint} /> : null}
     </>
   );
@@ -229,10 +250,10 @@ export function Row({ title, hint, icon, value, onPress, right, first, danger, a
   if (!right) return onPress ? <Press onPress={onPress} style={style}>{body}</Press> : <View style={style}>{body}</View>;
   // A button may not sit inside another button, so what is on the right gets its own place.
   // It moves to a line of its own when it would leave too little room for large text.
-  const words = [styles.rowWords, { flexBasis: fs(110) + (icon ? 48 : 0) }];
+  const left = [styles.rowWords, { flexBasis: fs(110) + (icon ? 48 : 0) }];
   return (
     <View style={[style, { flexWrap: 'wrap' }]}>
-      {onPress ? <Press onPress={onPress} style={words}>{body}</Press> : <View style={words}>{body}</View>}
+      {onPress ? <Press onPress={onPress} style={left}>{body}</Press> : <View style={left}>{body}</View>}
       <View style={{ marginLeft: 'auto' }}>{right}</View>
     </View>
   );
@@ -316,7 +337,7 @@ export function Bar({ title, right, back = true, color }: { title?: string; righ
   return (
     <View style={[styles.bar, { paddingTop: insets.top + 6 }]}>
       {back ? <IconBtn icon="arrow-left" label={t('Back')} onPress={goBack} color={color} /> : <View style={{ width: 12 }} />}
-      <Txt kind="heading" numberOfLines={2} accessibilityRole="header" color={color} style={{ flex: 1 }}>{title}</Txt>
+      <Txt kind="heading" numberOfLines={2} accessibilityRole="header" color={color} style={{ flex: 1, marginRight: right ? 0 : 12 }}>{title}</Txt>
       {right}
     </View>
   );
@@ -401,11 +422,14 @@ const styles = StyleSheet.create({
   stepper: { flexDirection: 'row', alignItems: 'center' },
   stepBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   choice: { flexDirection: 'row', borderRadius: 24, padding: 4 },
+  choiceLine: { minHeight: 44, borderRadius: 20, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 6 },
   choiceItem: { flex: 1, minHeight: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, paddingVertical: 6 },
   pick: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 13, minHeight: 52 },
   dot: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   chip: { flexDirection: 'row', gap: 6, alignItems: 'center', minHeight: 40, borderRadius: 20, borderWidth: 1, paddingHorizontal: 15 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, paddingVertical: 11 },
+  // The value goes under the title when they do not fit side by side.
+  rowValue: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 2 },
   rowWords: { flexGrow: 1, flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 36 },
   rowIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   sectionHead: { flexDirection: 'row', alignItems: 'center', marginBottom: 6, minHeight: 32 },

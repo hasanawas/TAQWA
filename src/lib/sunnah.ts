@@ -1,5 +1,6 @@
 // The voluntary prayers that go with the day, with where each one comes from.
 // Schools differ in how many they count, so the texts give the range people follow.
+import { t } from '../i18n/index.ts';
 import type { Prayer, TimeKey } from './prayer.ts';
 
 export type SunnahId =
@@ -43,10 +44,10 @@ export const sunnahOf = (p: Prayer, friday: boolean) =>
   : p === 'isha' ? SUNNAH.filter((s) => s.prayer === p || s.id === 'witr')
   : SUNNAH.filter((s) => s.prayer === p);
 
-export const sunnahTitle = (s: Sunnah, names: Record<TimeKey, string>) => (s.prayer ? s.title.replace('{p}', names[s.prayer]) : s.title);
+export const sunnahTitle = (s: Sunnah, names: Record<TimeKey, string>) => t(s.title, s.prayer && { p: names[s.prayer] });
 
 /** "Sunnah: four before, two after." or nothing. */
 export function sunnahLine(p: Prayer, friday: boolean): string {
-  const parts = sunnahOf(p, friday).flatMap((s) => (s.brief ? [s.brief] : []));
-  return parts.length ? `Sunnah: ${parts.join(', ')}.` : '';
+  const parts = sunnahOf(p, friday).flatMap((s) => (s.brief ? [t(s.brief)] : []));
+  return parts.length ? t('Sunnah: {what}.', { what: parts.join(', ') }) : '';
 }

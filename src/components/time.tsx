@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { t } from '../i18n';
-import { minutesText, WEEKDAYS } from '../lib/time.ts';
+import { minutesText, TINY_DAYS, WEEKDAYS } from '../lib/time.ts';
 import { use24, useWeekStart } from '../state/clock';
 import { F, useTheme } from '../theme';
 import { Btn, Choice, IconBtn, Press, Sheet, Txt } from './ui';
@@ -93,7 +93,7 @@ export function DayPicker({ days, onChange }: { days: number[]; onChange: (days:
         const on = all || days.includes(d);
         return (
           <Press key={d} accessibilityRole="checkbox" accessibilityLabel={t(WEEKDAYS[d])} accessibilityState={{ checked: on }} aria-checked={on} onPress={() => flip(d)} style={[styles.day, { backgroundColor: on ? c.primary : 'transparent', borderColor: on ? c.primary : c.line }]}>
-            <Txt kind="small" color={on ? c.onPrimary : c.soft} style={{ fontFamily: F.strong }}>{t(WEEKDAYS[d]).slice(0, 2)}</Txt>
+            <Txt kind="small" color={on ? c.onPrimary : c.soft} style={{ fontFamily: F.strong }}>{t(TINY_DAYS[d])}</Txt>
           </Press>
         );
       })}

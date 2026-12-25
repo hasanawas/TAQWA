@@ -1,0 +1,65 @@
+import { getLocales } from 'expo-localization';
+import { useEffect, useSyncExternalStore } from 'react';
+import { LANGUAGES, setWords, type Dictionary } from '../i18n';
+import si from '../i18n/si.txt';
+import ta from '../i18n/ta.txt';
+import { readFile } from '../native/file';
+import { loadScript } from '../native/scripts';
+import { get, set, useApp } from './store';
+
+const files: Record<string, number> = { ta, si };
+const known = new Map<string, Dictionary | undefined>([['en', undefined]]);
+const watching = new Set<() => void>();
+let spoken = 'en';
+
+/** The first language of the phone that the app speaks. */
+export const phoneLanguage = () => getLocales().map((l) => l.languageCode).find((id) => LANGUAGES.some((l) => l.id === id)) ?? 'en';
+export const languageOf = (choice: string) => (choice === 'auto' ? phoneLanguage() : choice in files ? choice : 'en');
+
+/** Gets the words and letters of a language, and from then on t() uses them. */
+export async function speak(choice: string) {
+  const id = languageOf(choice);
+  if (!known.has(id)) {
+    try {
+      const [words] = await Promise.all([readFile<Dictionary>(files[id]), loadScript(id)]);
+      known.set(id, words);
+    } catch {
+      return; // the app goes on in the language it has
+    }
+  }
+  if (spoken === id || languageOf(get().language) !== id) return;
+  spoken = id;
+  setWords(known.get(id));
+  watching.forEach((tell) => tell());
+}
+
+/** The language on the screen. It follows the one that is chosen as soon as its words are there. */
+export function useLanguage(): string {
+  const choice = useApp((s) => s.language);
+  useEffect(() => void speak(choice), [choice]);
+  return useSyncExternalStore(watch, now, now);
+}
+const now = () => spoken;
+const watch = (tell: () => void) => {
+  watching.add(tell);
+  return () => void watching.delete(tell);
+};
+
+/** Names of the prayers as people write them in this language. */
+const NAMES: Record<string, string> = { en: 'standard', ta: 'tamil', si: 'sinhala' };
+/** The prayer names and the meaning of the Quran come along, unless the person chose others. */
+const follow = (before: string, id: string) =>
+  set((s) => ({
+    names: s.names.preset === NAMES[before] ? { ...s.names, preset: NAMES[id] } : s.names,
+    quran: s.quran.language === before ? { ...s.quran, language: id } : s.quran,
+  }));
+export function chooseLanguage(choice: string) {
+  const before = languageOf(get().language);
+  set({ language: choice });
+  follow(before, languageOf(choice));
+}
+/** The first time, everything begins in the language of the phone. */
+export function beginLanguage() {
+  const s = get();
+  if (!s.welcomed && s.language === 'auto' && phoneLanguage() !== 'en') follow('en', phoneLanguage());
+}

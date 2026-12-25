@@ -9,9 +9,10 @@ import { StatusInk } from '../../components/StatusInk';
 import { Arabic, Btn, Press, Progress, Row, Section, Txt } from '../../components/ui';
 import { count, t } from '../../i18n';
 import NAMES from '../../data/names.json';
+import { textWidth } from '../../lib/fit.ts';
 import { fromHijri, HIJRI_MONTHS, KEY_DAYS } from '../../lib/hijri.ts';
 import { jamaahAt, prayerName, PRAYERS, TIMES, type Prayer, type TimeKey } from '../../lib/prayer.ts';
-import { addDays, clockText, dayKey, daysBetween, MONTHS, weekday, WEEKDAYS } from '../../lib/time.ts';
+import { addDays, clockText, dayKey, daysBetween, MONTHS, SHORT_DAYS, TINY_DAYS, weekday, WEEKDAYS } from '../../lib/time.ts';
 import { useSize } from '../../native/size';
 import { rightNow } from '../../state/right-now';
 import { use24, useNames, useNow, type Now } from '../../state/clock';
@@ -82,10 +83,13 @@ function TodayPage({ now }: { now: Now }) {
 const solid = (s: string) => s.replaceAll(' ', '\u00a0');
 
 function Heading({ now }: { now: Now }) {
-  const { c, scale } = useTheme();
+  const { c, scale, fs } = useTheme();
   const { hijri: h, day } = now;
+  const { width } = useSize();
   const common = `${t(WEEKDAYS[weekday(day)])}, ${day.d} ${t(MONTHS[day.m - 1])}`;
   const hijri = `${h.d} ${t(HIJRI_MONTHS[h.m - 1])} ${h.y}`;
+  // The line may only be broken between the two dates, unless one of them is too long for it.
+  const tight = (textWidth(common) + 0.6) * fs(14) > width - 144;
   return (
     <View style={styles.heading}>
       <Press onPress={() => router.push('/place')} accessibilityLabel={t('Place: {name}. Change it', { name: now.place.name })} style={{ flex: 1, paddingVertical: 4 }}>
@@ -93,7 +97,7 @@ function Heading({ now }: { now: Now }) {
           <Txt kind="heading" color={c.onWall} numberOfLines={1} style={{ flexShrink: 1 }}>{now.place.name}</Txt>
           <Icon name="caret-down" size={14} color={c.onWallSoft} />
         </View>
-        <Txt kind="small" most={1.4} color={c.onWallSoft}>{scale > 1.2 ? `${common}\n${hijri}` : `${solid(common)}\u00a0· ${solid(hijri)}`}</Txt>
+        <Txt kind="small" most={1.4} color={c.onWallSoft}>{scale > 1.2 ? `${common}\n${hijri}` : tight ? `${common} · ${hijri}` : `${solid(common)}\u00a0· ${solid(hijri)}`}</Txt>
       </Press>
       <Press accessibilityLabel={t('Qibla')} onPress={() => router.push('/qibla')} style={[styles.round, { backgroundColor: c.wallRaised }]}>
         <Icon name="compass" color={c.onWall} />
@@ -246,11 +250,13 @@ function Counting({ now }: { now: Now }) {
 }
 
 function Week({ now }: { now: Now }) {
-  const { c } = useTheme();
+  const { c, fs } = useTheme();
   const log = useApp((s) => s.log);
   const rest = useApp((s) => s.rest);
   const restFrom = useApp((s) => s.restFrom);
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(now.day, i - 6)), [now.day]);
+  const room = (useSize().width - 68) / 7 - 4;
+  const names = SHORT_DAYS.every((name) => textWidth(t(name)) * fs(12.5) <= room) ? SHORT_DAYS : TINY_DAYS;
   return (
     <Section title={t('Your week')}>
       <Press onPress={() => router.push('/log')} accessibilityLabel={t('Your week of prayers. Open the prayer log')} style={[styles.week, { backgroundColor: c.wall }]}>
@@ -261,7 +267,7 @@ function Week({ now }: { now: Now }) {
           return (
             <View key={key} style={{ alignItems: 'center', gap: 5 }}>
               <DayWindow share={n / 5} today={isToday} rest={isRest({ rest, restFrom }, key)} />
-              <Txt kind="tiny" color={isToday ? c.gold : c.onWallSoft}>{t(WEEKDAYS[weekday(d)]).slice(0, 3)}</Txt>
+              <Txt kind="tiny" color={isToday ? c.gold : c.onWallSoft}>{t(names[weekday(d)])}</Txt>
             </View>
           );
         })}

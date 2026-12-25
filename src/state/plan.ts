@@ -32,4 +32,4 @@ export function ringsOn(s: State, day: Day): Planned[] {
 }
 
 /** The parts of the state that change when reminders ring. */
-export const PLAN_KEYS = ['reminders', 'remindersOn', 'place', 'calc', 'jamaah', 'names', 'hijri', 'look', 'quiet', 'sunnahNote', 'pausedUntil', 'rest', 'restFrom', 'restQuiet', 'log', 'exact'] as const;
+export const PLAN_KEYS = ['language', 'reminders', 'remindersOn', 'place', 'calc', 'jamaah', 'names', 'hijri', 'look', 'quiet', 'sunnahNote', 'pausedUntil', 'rest', 'restFrom', 'restQuiet', 'log', 'exact'] as const;

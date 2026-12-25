@@ -15,11 +15,11 @@ import { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SheetHost, useSheets } from '../components/sheet';
-import { setLanguage } from '../i18n';
 import { useFollowMe } from '../native/locate';
 import { COLUMN } from '../native/size';
 import { useKeepReminders } from '../native/sync';
-import { load, useApp } from '../state/store';
+import { beginLanguage, speak, useLanguage } from '../state/language';
+import { get, load, useApp } from '../state/store';
 import { ThemeProvider, useTheme } from '../theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -30,7 +30,12 @@ export default function RootLayout() {
   const [ready, setReady] = useState(false);
   const [fonts, problem] = Font.useFonts({ Outfit_500Medium, Outfit_600SemiBold, Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold });
   useEffect(() => {
-    void load().finally(() => setReady(true));
+    void load()
+      .then(() => {
+        beginLanguage();
+        return speak(get().language);
+      })
+      .finally(() => setReady(true));
     // The Arabic fonts are larger, so the first screen does not wait for them.
     Font.loadAsync({ Amiri_400Regular, Amiri_700Bold, AmiriQuran_400Regular, ScheherazadeNew_400Regular }).catch(() => {});
   }, []);
@@ -50,16 +55,18 @@ export default function RootLayout() {
 
 function Frame() {
   const { c } = useTheme();
-  const language = useApp((s) => s.language);
+  const language = useLanguage();
   const motion = useApp((s) => s.look.motion);
   const covered = useSheets().length > 0;
-  setLanguage(language);
   useKeepReminders();
   useFollowMe();
   useEffect(() => {
     if (Platform.OS !== 'web') void SystemUI.setBackgroundColorAsync(c.bg);
     else document.documentElement.style.colorScheme = c.dark ? 'dark' : 'light';
   }, [c]);
+  useEffect(() => {
+    if (Platform.OS === 'web') document.documentElement.lang = language;
+  }, [language]);
   return (
     <View key={language} style={{ flex: 1, width: '100%', maxWidth: COLUMN, alignSelf: 'center', backgroundColor: c.bg }}>
       {/* While a panel is open, screen readers only see the panel. */}

@@ -18,20 +18,23 @@ const beads = Array.from({ length: 9 }, (_, i) => {
 
 export type IconName = keyof typeof ICONS | keyof typeof OWN | 'beads';
 
+/** Next to long words an icon keeps its size, also in a browser. */
+const firm = { flexShrink: 0 };
+
 type Props = { name: IconName; size?: number; color: string; filled?: boolean };
 
 /** Decoration only. Give the button or row around it the label that screen readers need. */
 export function Icon({ name, size = 24, color, filled }: Props) {
   if (name in OWN) {
     return (
-      <Svg width={size} height={size} viewBox="0 0 256 256" aria-hidden>
+      <Svg width={size} height={size} viewBox="0 0 256 256" aria-hidden style={firm}>
         <Path d={OWN[name as keyof typeof OWN]} stroke={color} strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" fill={filled ? color : 'none'} fillOpacity={filled ? 0.28 : 1} />
       </Svg>
     );
   }
   const d = name === 'beads' ? beads : (filled && (ICONS as Record<string, string>)[`${name}-fill`]) || ICONS[name as keyof typeof ICONS];
   return (
-    <Svg width={size} height={size} viewBox="0 0 256 256" aria-hidden>
+    <Svg width={size} height={size} viewBox="0 0 256 256" aria-hidden style={firm}>
       <Path d={d} fill={color} />
     </Svg>
   );

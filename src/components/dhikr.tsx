@@ -1,7 +1,7 @@
 // The panels of the tasbih: choosing, changing and adding a dhikr.
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { t } from '../i18n';
+import { source, t } from '../i18n';
 import type { Dhikr } from '../lib/dhikr.ts';
 import { patch, useApp } from '../state/store';
 import { allDhikr, choose, countedToday, startAfterPrayer } from '../state/tasbih';
@@ -53,7 +53,7 @@ export function ThisDhikr({ d, guided, onEdit, onDone }: { d: Dhikr; guided: boo
     <>
       {d.ar ? <Arabic center size={26} style={{ marginBottom: 6 }}>{d.ar}</Arabic> : null}
       {d.note ? <Txt kind="small" center>{t(d.note)}</Txt> : null}
-      {d.source ? <Txt kind="tiny" center color={c.primary} style={{ marginTop: 4 }}>{d.source}</Txt> : null}
+      {d.source ? <Txt kind="tiny" center color={c.primary} style={{ marginTop: 4 }}>{source(d.source)}</Txt> : null}
       <View style={[styles.totals, { backgroundColor: c.sunken }]}>
         <View style={{ flex: 1, alignItems: 'center' }}><Txt kind="number" size={26}>{String(today)}</Txt><Txt kind="tiny">{t('today')}</Txt></View>
         <View style={{ flex: 1, alignItems: 'center' }}><Txt kind="number" size={26}>{String(ever)}</Txt><Txt kind="tiny">{t('in all')}</Txt></View>

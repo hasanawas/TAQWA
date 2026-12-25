@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
-import { t } from '../i18n';
+import { source, t } from '../i18n';
 import { passagesOf, SETS, type Dua, type SetId } from '../lib/duas.ts';
 import { BASMALAH } from '../lib/quran.ts';
 import { knock, tick } from '../native/haptics';
@@ -48,7 +48,7 @@ export function DuaActions({ d, center, children }: { d: Dua; center?: boolean; 
   const [copied, setCopied] = useState(false);
   return (
     <View style={{ gap: 2 }}>
-      {d.ref ? <Txt kind="small" center={center} color={c.primary} style={{ fontFamily: F.strong }}>{d.ref}</Txt> : null}
+      {d.ref ? <Txt kind="small" center={center} color={c.primary} style={{ fontFamily: F.strong }}>{source(d.ref)}</Txt> : null}
       <View style={[styles.actions, center && { justifyContent: 'center', marginLeft: 0 }]}>
         <IconBtn icon="bookmark-simple" filled={saved} color={saved ? c.primary : c.soft} label={saved ? t('Take out of saved') : t('Save this dua')} onPress={() => toggleSavedDua(d.id)} />
         <IconBtn icon={copied ? 'check' : 'copy'} color={copied ? c.primary : c.soft} label={t('Copy')} onPress={() => void copyText(duaText(d)).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); })} />
@@ -79,7 +79,7 @@ export function DuaView({ d, first, name, children }: { d: Dua; first?: boolean;
           {d.n > 1 && <CountArch n={d.n} said={said} width={54} onPress={say} />}
         </View>
       ) : (
-        <Txt kind="small" color={c.primary} style={{ fontFamily: F.strong }}>{d.ref}</Txt>
+        <Txt kind="small" color={c.primary} style={{ fontFamily: F.strong }}>{source(d.ref)}</Txt>
       )}
     </View>
   );

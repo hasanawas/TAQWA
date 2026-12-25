@@ -6,7 +6,8 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { archPath } from '../components/Arch';
 import { EveryDay } from '../components/EveryDay';
 import { Arabic, Btn, Chip, Cover, IconBtn, Page, Press, Progress, Search, Sheet, Txt } from '../components/ui';
-import { count, t } from '../i18n';
+import { count, source, t } from '../i18n';
+import { longestWord } from '../lib/fit.ts';
 import { knock, tick } from '../native/haptics';
 import { shareText } from '../native/share';
 import { useSize } from '../native/size';
@@ -46,8 +47,12 @@ export function Names({ root }: { root?: boolean }) {
 
 /** The 99 names as a wall of windows. */
 function Wall({ asked, root }: { asked: number; root?: boolean }) {
-  const { c } = useTheme();
+  const { c, fs } = useTheme();
   const { width } = useSize();
+  // Two in a row where the meanings are long words or the text is large.
+  const longest = useMemo(() => Math.max(...NAMES.map((name) => longestWord(t(name.en)))), []);
+  const columns = longest * fs(11.4) > (width - 40) / 3 - 8 ? 2 : 3;
+  const room = (width - 40) / columns - 8;
   const { day } = useToday();
   const known = useApp((s) => s.names99.known);
   const saved = useApp((s) => s.names99.saved);
@@ -61,7 +66,7 @@ function Wall({ asked, root }: { asked: number; root?: boolean }) {
     return show === 'all' ? found : show === 'new' ? found.filter((i) => !known.includes(i)) : found.filter((i) => saved.includes(i));
   }, [words, show, known, saved]);
   // Three to a row. Empty places keep the last row in line.
-  const cells = useMemo(() => [...list, ...Array.from({ length: (3 - (list.length % 3)) % 3 }, () => -1)], [list]);
+  const cells = useMemo(() => [...list, ...Array.from({ length: (columns - (list.length % columns)) % columns }, () => -1)], [list, columns]);
 
   const head = (
     <View style={{ paddingBottom: 14 }}>
@@ -100,16 +105,17 @@ function Wall({ asked, root }: { asked: number; root?: boolean }) {
       <Page root={root} title={t('Names of Allah')} list={
         <FlatList
           data={cells}
-          numColumns={3}
+          key={columns}
+          numColumns={columns}
           keyExtractor={(i, at) => (i < 0 ? `empty${at}` : String(i))}
           initialNumToRender={5}
           extraData={known}
           renderItem={({ item: i }) =>
-            i < 0 ? <View style={styles.cell} /> : (
+            i < 0 ? <View style={{ flex: 1 }} /> : (
               <Press onPress={() => setOpen(i)} accessibilityLabel={`${NAMES[i].tr}, ${t(NAMES[i].en)}${known.includes(i) ? `, ${t('learned')}` : ''}`} style={styles.cell}>
-                <NameWindow i={i} width={94} lit={known.includes(i)} />
-                <Txt kind="strong" size={14} center fit={98} style={{ marginTop: 6 }}>{NAMES[i].tr}</Txt>
-                <Txt kind="tiny" center fit={98}>{t(NAMES[i].en)}</Txt>
+                <NameWindow i={i} width={columns === 3 ? 94 : 112} lit={known.includes(i)} />
+                <Txt kind="strong" size={14} center fit={room} style={{ marginTop: 6 }}>{NAMES[i].tr}</Txt>
+                <Txt kind="tiny" center fit={room}>{t(NAMES[i].en)}</Txt>
               </Press>
             )
           }
@@ -169,7 +175,7 @@ function NameSheet({ i, go }: { i: number; go: (i: number) => void }) {
           <Press onPress={() => router.push(`/reader?s=${x.s}&a=${x.a}`)} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}><Txt kind="small" color={c.primary} style={{ fontFamily: F.strong }}>{t('Open {ayah}', { ayah: refText(x) })}</Txt></Press>
         </View>
       )}
-      {n.hadith && <Txt kind="small">{t('This name is known from a hadith: {source}.', { source: n.hadith })}</Txt>}
+      {n.hadith && <Txt kind="small">{t('This name is known from a hadith: {source}.', { source: source(n.hadith) })}</Txt>}
       {!x && !n.hadith && <Txt kind="small">{t('This name is only in the list of Jami at-Tirmidhi (3507).')}</Txt>}
     </View>
   );
@@ -250,7 +256,7 @@ const styles = StyleSheet.create({
   day: { flexDirection: 'row', alignItems: 'center', gap: 18, borderRadius: 24, paddingVertical: 18, paddingHorizontal: 20, marginTop: 6 },
   learn: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 18, marginBottom: 18 },
   tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
-  cell: { width: '33.33%', alignItems: 'center', paddingHorizontal: 4, paddingVertical: 10 },
+  cell: { flex: 1, alignItems: 'center', paddingHorizontal: 4, paddingVertical: 10 },
   big: { flexDirection: 'row', alignItems: 'center', borderRadius: 24, paddingVertical: 20 },
   card: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });

@@ -34,7 +34,7 @@ export default function Tasbih() {
   const full = target > 0 && tasbih.count >= target;
   const allDone = guided && full && tasbih.step === AFTER_PRAYER.length - 1;
   const beads = beadsFor(target);
-  const size = Math.min(Math.min(width, 440) - 56, Math.max(230, height - insets.top - 500));
+  const size = Math.min(Math.min(width, 440) - 56, Math.max(height < 620 ? 192 : 230, height - insets.top - 500));
 
   useEffect(() => {
     if (!still && tasbih.count) pop.value = withSequence(withTiming(1.07, { duration: 60 }), withTiming(1, { duration: 130 }));

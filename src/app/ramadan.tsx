@@ -8,7 +8,7 @@ import { IconBtn, Page, Row, Section, Txt } from '../components/ui';
 import { t } from '../i18n';
 import { textWidth } from '../lib/fit.ts';
 import { fromHijri, hijriMonthLength } from '../lib/hijri.ts';
-import { addDays, clockText, dayKey, daysBetween, inWords, MONTHS, weekday, WEEKDAYS, type Day } from '../lib/time.ts';
+import { addDays, clockText, dayKey, daysBetween, inWords, SHORT_DAYS, SHORT_MONTHS, weekday, type Day } from '../lib/time.ts';
 import { shareText } from '../native/share';
 import { useSize } from '../native/size';
 import { dayText } from '../screens/Reminders';
@@ -22,7 +22,7 @@ export default function RamadanPage() {
   return now ? <Month now={now} /> : <NoPlace title={t('Ramadan')} />;
 }
 
-const short = (d: Day) => `${t(WEEKDAYS[weekday(d)]).slice(0, 3)} ${d.d} ${t(MONTHS[d.m - 1]).slice(0, 3)}`;
+const short = (d: Day) => `${t(SHORT_DAYS[weekday(d)])} ${d.d} ${t(SHORT_MONTHS[d.m - 1])}`;
 
 function Month({ now }: { now: Now }) {
   const { c, fs } = useTheme();

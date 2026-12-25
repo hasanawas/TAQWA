@@ -26,6 +26,7 @@ import MEANINGS from '../data/quran/surah-meanings.json';
 import SURAHS from '../data/quran/surahs.json';
 import { juzOf, pageOf, partsOf, planState, type Ayah } from '../lib/quran.ts';
 import { readFile } from '../native/file';
+import { loadScript } from '../native/scripts';
 import { todayKey } from './clock';
 import { get, patch, type State } from './store';
 
@@ -67,7 +68,7 @@ const reading = new Map<string, Promise<Text>>();
 export function loadText(id: string): Promise<Text> {
   const begun = reading.get(id);
   if (begun) return begun;
-  const work = readFile<Text>(files[id] ?? files.en).then((text) => {
+  const work = Promise.all([readFile<Text>(files[id] ?? files.en), loadScript(id)]).then(([text]) => {
     ready.set(id, text);
     return text;
   });

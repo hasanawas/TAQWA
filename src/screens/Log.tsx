@@ -123,7 +123,7 @@ export function DaySheet({ date }: { date: string }) {
           })}
           <Section title={t('Voluntary prayers')} style={{ marginTop: 18 }}>
             <View style={styles.chips}>
-              {SUNNAH.filter((s) => (friday ? s.prayer !== 'dhuhr' : s.id !== 'sunnah-jumuah')).map((s) => <Chip key={s.id} label={sunnahTitle({ ...s, title: t(s.title) }, names)} on={!!sunnah?.includes(s.id)} onPress={() => toggleSunnah(date, s.id)} />)}
+              {SUNNAH.filter((s) => (friday ? s.prayer !== 'dhuhr' : s.id !== 'sunnah-jumuah')).map((s) => <Chip key={s.id} label={sunnahTitle(s, names)} on={!!sunnah?.includes(s.id)} onPress={() => toggleSunnah(date, s.id)} />)}
             </View>
           </Section>
         </>

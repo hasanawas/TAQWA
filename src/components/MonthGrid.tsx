@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { t } from '../i18n';
-import { dayKey, daysInMonth, MONTHS, weekday, WEEKDAYS, type Day } from '../lib/time.ts';
+import { dayKey, daysInMonth, MONTHS, TINY_DAYS, weekday, type Day } from '../lib/time.ts';
 import { useToday, useWeekStart } from '../state/clock';
 import { useTheme } from '../theme';
 import { IconBtn, Press, Txt } from './ui';
@@ -14,7 +14,7 @@ export function MonthGrid({ days, color, children }: { days: Day[]; color?: stri
     <View>
       <View style={styles.row} aria-hidden>
         {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-          <Txt key={i} kind="tiny" center color={color} style={styles.cell}>{t(WEEKDAYS[(i + first) % 7]).slice(0, 2)}</Txt>
+          <Txt key={i} kind="tiny" center color={color} style={styles.cell}>{t(TINY_DAYS[(i + first) % 7])}</Txt>
         ))}
       </View>
       <View style={styles.row}>

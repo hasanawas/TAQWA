@@ -7,7 +7,9 @@ import { router } from 'expo-router';
 import * as TaskManager from 'expo-task-manager';
 import { useEffect } from 'react';
 import { AppState, Linking, Platform } from 'react-native';
+import { t } from '../i18n';
 import { fitted, type Planned, type Sound } from '../lib/reminders.ts';
+import { speak } from '../state/language';
 import { comingUp, PLAN_KEYS } from '../state/plan';
 import { get, load, onChange, type State } from '../state/store';
 import { widgetOf } from '../state/widget';
@@ -29,7 +31,7 @@ async function makeChannels() {
   for (const sound of Object.keys(CHANNELS) as Sound[]) {
     for (const vibrate of sound === 'own' ? [true] : [true, false]) {
       await Notifications.setNotificationChannelAsync(channelId(sound, vibrate), {
-        name: vibrate ? CHANNELS[sound] : `${CHANNELS[sound]}, no vibration`,
+        name: vibrate ? t(CHANNELS[sound]) : t('{sound}, no vibration', { sound: t(CHANNELS[sound]) }),
         importance: sound === 'none' && !vibrate ? Notifications.AndroidImportance.LOW : Notifications.AndroidImportance.HIGH,
         sound: sound === 'none' ? null : sound === 'soft' ? 'soft.wav' : 'default',
         enableVibrate: vibrate,
@@ -74,6 +76,7 @@ export function syncReminders(): Promise<void> {
 
 async function syncOnce() {
   const s = get();
+  await speak(s.language);
   await showWidget(widgetOf(s, Date.now(), DAYS)).catch(() => {});
   const { granted } = await Notifications.getPermissionsAsync();
   if (!granted) return;
@@ -87,7 +90,7 @@ async function syncOnce() {
   for (const p of list) wanted.set(key(p), p);
   if (coming.length > LIMIT) {
     const last = coming[list.findIndex((p, i) => p !== coming[i]) - 1] ?? coming[LIMIT - 1]; // after this one, reminders are missing
-    const note: Planned = { at: last.at + 60_000, id: 'more', title: 'Open Taqwa to keep your reminders', body: 'Your phone only holds a set number of reminders. Opening the app once adds the next ones.', sound: 'none', vibrate: false, opens: '/' };
+    const note: Planned = { at: last.at + 60_000, id: 'more', title: t('Open Taqwa to keep your reminders'), body: t('Your phone only holds a set number of reminders. Opening the app once adds the next ones.'), sound: 'none', vibrate: false, opens: '/' };
     wanted.set(key(note), note);
   }
   await makeChannels();
@@ -159,6 +162,7 @@ Notifications.setNotificationHandler({
 TaskManager.defineTask(TASK, async () => {
   try {
     await load();
+    await speak(get().language);
     await syncReminders();
     return BackgroundTask.BackgroundTaskResult.Success;
   } catch {

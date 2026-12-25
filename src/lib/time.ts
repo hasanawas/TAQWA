@@ -1,5 +1,6 @@
 // Dates and clock times in the time zone of the chosen place, which may differ
 // from the phone's own zone when someone checks another city.
+import { t } from '../i18n/index.ts';
 
 export type Day = { y: number; m: number; d: number }; // m is 1 to 12
 
@@ -94,8 +95,8 @@ export function inWords(ms: number): string {
   const total = Math.max(0, Math.round(ms / MIN));
   const h = Math.floor(total / 60);
   const m = total % 60;
-  if (!h) return `${m} min`;
-  return m ? `${h} h ${m} min` : `${h} h`;
+  if (!h) return t('{n} min', { n: m });
+  return m ? t('{h} h {m} min', { h, m }) : t('{n} h', { n: h });
 }
 
 const SATURDAY = 'AF BH DJ DZ EG IQ IR JO KW LY OM QA SD SY'.split(' ');
@@ -104,4 +105,8 @@ const SUNDAY = 'AG AS BD BR BS BT BW BZ CA CO DM DO ET GT GU HK HN ID IL IN JM J
 export const weekStartIn = (country: string) => (SATURDAY.includes(country) ? 6 : SUNDAY.includes(country) ? 0 : country === 'MV' ? 5 : 1);
 
 export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+/** For lists of days, and for narrow columns. */
+export const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+export const TINY_DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+export const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

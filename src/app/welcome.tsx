@@ -11,11 +11,12 @@ import { Logo } from '../components/Logo';
 import { PlaceFinder } from '../components/PlaceFinder';
 import { StatusInk } from '../components/StatusInk';
 import { Arabic, Btn, IconBtn, Note, Pick, Press, Section, Txt } from '../components/ui';
-import { t } from '../i18n';
+import { LANGUAGES, t } from '../i18n';
 import { PRAYERS } from '../lib/prayer.ts';
 import { useSize } from '../native/size';
 import { askToBeExact, askToNotify, mayBeExact, RINGS } from '../native/sync';
 import { useNow } from '../state/clock';
+import { chooseLanguage, languageOf } from '../state/language';
 import { choosePlace, countryName } from '../state/places';
 import { set, useApp } from '../state/store';
 import { F, useTheme } from '../theme';
@@ -66,12 +67,16 @@ const PROMISES: [IconName, string][] = [
 function Hello({ onNext }: { onNext: () => void }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const w = Math.round(Math.min(214, useSize().height * 0.25));
+  const { height } = useSize();
+  const w = Math.round(Math.min(214, height * (height < 620 ? 0.19 : 0.25)));
   return (
     <View style={{ flex: 1, backgroundColor: c.wall }}>
       <StatusInk onWall />
       <ScrollView contentContainerStyle={[styles.hello, { paddingTop: insets.top + 24 }]} showsVerticalScrollIndicator={false}>
-        <Arabic center size={23} line={1.8} color={c.onWallSoft} accessibilityLabel={t('In the name of Allah, the Most Gracious, the Most Merciful')}>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</Arabic>
+        <View style={{ gap: 10 }}>
+          <Languages />
+          <Arabic center size={23} line={1.8} color={c.onWallSoft} accessibilityLabel={t('In the name of Allah, the Most Gracious, the Most Merciful')}>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</Arabic>
+        </View>
         <View style={[styles.arch, { width: w, height: w * 1.224, gap: w * 0.055, paddingTop: w * 0.2 }]}>
           <Svg width={w} height={w * 1.224} viewBox="0 0 214 262" style={StyleSheet.absoluteFill}>
             <Path d={archPath(212, 260, 1, 1, 10)} fill="#0B6B50" />
@@ -96,6 +101,21 @@ function Hello({ onNext }: { onNext: () => void }) {
         <Btn title={t('Bismillah, begin')} kind="gold" onPress={onNext} />
         <Btn title={t('Look around first')} kind="wall" onPress={() => finish()} />
       </View>
+    </View>
+  );
+}
+
+/** Each language in its own letters, so that everyone finds theirs. */
+function Languages() {
+  const { c } = useTheme();
+  const now = languageOf(useApp((s) => s.language));
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel={t('Language')} style={styles.languages}>
+      {LANGUAGES.map(({ id, name }) => (
+        <Press key={id} accessibilityRole="radio" accessibilityState={{ checked: id === now }} aria-checked={id === now} onPress={() => chooseLanguage(id)} style={[styles.language, id === now && { backgroundColor: c.wallRaised }]}>
+          <Txt kind="small" color={id === now ? c.onWall : c.onWallSoft} style={{ fontFamily: F.strong }}>{name}</Txt>
+        </Press>
+      ))}
     </View>
   );
 }
@@ -188,6 +208,8 @@ function OnTheMinute({ onNext }: { onNext: () => void }) {
 
 const styles = StyleSheet.create({
   hello: { flexGrow: 1, paddingHorizontal: 26, paddingBottom: 12, gap: 22, justifyContent: 'space-between' },
+  languages: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 4 },
+  language: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center' },
   arch: { alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
   top: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8 },
   doors: { flex: 1, flexDirection: 'row', justifyContent: 'center', gap: 10 },

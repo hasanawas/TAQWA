@@ -125,7 +125,7 @@ export type State = {
 export const initialState = (): State => ({
   v: 1,
   welcomed: false,
-  language: 'en',
+  language: 'auto',
   place: null,
   places: [],
   follow: false,

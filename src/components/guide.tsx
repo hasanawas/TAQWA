@@ -2,7 +2,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { t } from '../i18n';
+import { source, t } from '../i18n';
 import type { Guide, Line, Part, Step } from '../lib/guide.ts';
 import { findNearby } from '../native/maps';
 import { roundsNow, SEVEN, type Rounds } from '../lib/rounds.ts';
@@ -21,7 +21,7 @@ export const open = (path: string) => (path.startsWith('maps:') ? void findNearb
 /** Where something comes from. */
 export function Source({ children, center }: { children?: string; center?: boolean }) {
   const { c } = useTheme();
-  return children ? <Txt kind="small" center={center} color={c.primary} style={{ fontFamily: F.medium }}>{t(children)}</Txt> : null;
+  return children ? <Txt kind="small" center={center} color={c.primary} style={{ fontFamily: F.medium }}>{source(children)}</Txt> : null;
 }
 
 /** The words of a step: Arabic, its sound and its meaning. */

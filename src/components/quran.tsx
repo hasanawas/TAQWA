@@ -17,11 +17,11 @@ export function SurahHead({ s, basmalah, size, font }: { s: number; basmalah: st
   const x = surahs[s - 1];
   return (
     <View style={{ gap: 14, marginTop: 14, marginBottom: 10 }}>
-      <View style={[styles.head, { backgroundColor: c.wall }]} accessible accessibilityRole="header" accessibilityLabel={`${x.en}, ${x.meaning}`}>
+      <View style={[styles.head, { backgroundColor: c.wall }]} accessible accessibilityRole="header" accessibilityLabel={`${x.en}, ${t(x.meaning)}`}>
         <Svg width={30} height={36} style={styles.left} aria-hidden><Path d={archPath(26, 32, 2, 2, 3)} fill="none" stroke={c.gold} strokeWidth={1.4} /></Svg>
         <View style={{ alignItems: 'center', gap: 1 }}>
           <Arabic font="arabicBold" center size={25} line={1.6} color={c.onWall}>{`سورة ${x.ar}`}</Arabic>
-          <Txt kind="tiny" center color={c.onWallSoft}>{`${x.en} · ${x.meaning} · ${t('{n} ayahs', { n: x.count })} · ${x.type === 'meccan' ? t('Makkah') : t('Madinah')}`}</Txt>
+          <Txt kind="tiny" center color={c.onWallSoft}>{`${x.en} · ${t(x.meaning)} · ${t('{n} ayahs', { n: x.count })} · ${x.type === 'meccan' ? t('Makkah') : t('Madinah')}`}</Txt>
         </View>
         <Svg width={30} height={36} style={styles.right} aria-hidden><Path d={archPath(26, 32, 2, 2, 3)} fill="none" stroke={c.gold} strokeWidth={1.4} /></Svg>
       </View>

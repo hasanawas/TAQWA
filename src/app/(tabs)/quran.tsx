@@ -16,7 +16,7 @@ type Tab = 'surah' | 'juz' | 'saved';
 type Item = { key: string; at: Ayah; number?: number; title: string; hint?: string; ar?: string; saved?: boolean };
 const open = (x: Ayah) => router.push(`/reader?s=${x.s}&a=${x.a}`);
 
-const surahItem = (s: Surah): Item => ({ key: `s${s.n}`, at: { s: s.n, a: 1 }, number: s.n, title: s.en, hint: `${s.meaning} · ${count(s.count, '{n} ayah', '{n} ayahs')}`, ar: s.ar });
+const surahItem = (s: Surah): Item => ({ key: `s${s.n}`, at: { s: s.n, a: 1 }, number: s.n, title: s.en, hint: `${t(s.meaning)} · ${count(s.count, '{n} ayah', '{n} ayahs')}`, ar: s.ar });
 
 export default function QuranTab() {
   const { c } = useTheme();
@@ -191,7 +191,7 @@ function useFound(query: string, language: string): Item[] {
     const arabic = isArabic(q);
     const f = fold(q).replace(/^surah? /, '');
     const plain = (s: string) => fold(s).replace(/[ ]/g, '');
-    const out: Item[] = surahs.filter((s) => (arabic ? skeleton(s.ar).includes(skeleton(q)) : /^\d+$/.test(q) ? String(s.n) === q : f.length > 1 && (plain(s.en).includes(f.replace(/ /g, '')) || fold(s.meaning).includes(f)))).map(surahItem);
+    const out: Item[] = surahs.filter((s) => (arabic ? skeleton(s.ar).includes(skeleton(q)) : /^\d+$/.test(q) ? String(s.n) === q : f.length > 1 && (plain(s.en).includes(f.replace(/ /g, '')) || fold(`${s.meaning} ${t(s.meaning)}`).includes(f)))).map(surahItem);
     if (texts && q.length > 2 && !/^\d+$/.test(q)) {
       const needle = arabic ? skeleton(q) : fold(q);
       const hay = arabic ? texts.bones : texts.folded;
@@ -213,7 +213,7 @@ function around(text: string, words: string) {
 
 const styles = StyleSheet.create({
   wall: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 20, paddingHorizontal: 18, paddingVertical: 16, marginTop: 4 },
-  tabs: { flexDirection: 'row', gap: 8, paddingVertical: 12 },
+  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingVertical: 12 },
   line: { flexDirection: 'row', alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth },
   lineBody: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 11, minHeight: 62 },
   number: { width: 34, height: 40, alignItems: 'center', justifyContent: 'center' },

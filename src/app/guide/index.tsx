@@ -5,6 +5,7 @@ import { Icon } from '../../components/Icon';
 import { Page, Press, Row, Section, Txt } from '../../components/ui';
 import { t } from '../../i18n';
 import type { Picture } from '../../lib/figures.ts';
+import { longestWord } from '../../lib/fit.ts';
 import { guideById, SHELVES } from '../../lib/guide.ts';
 import { useSize } from '../../native/size';
 import { useTheme } from '../../theme';
@@ -15,7 +16,10 @@ const SHOW: Picture[] = ['takbir', 'ruku', 'sujud', 'pointing'];
 export default function GuideIndex() {
   const { c } = useTheme();
   const room = useSize().width - 40;
-  const each = Math.floor((room - 2 * 16) / 3);
+  // Three to a row, or two when a title would get too small to read.
+  const third = Math.floor((room - 2 * 16) / 3);
+  const roomy = SHELVES.every((s) => s.ids.every((id) => longestWord(t(guideById(id)!.title)) * 12 <= third));
+  const each = roomy ? third : Math.floor((room - 16) / 2);
   return (
     <Page title={t('Guide')}>
       <Press onPress={() => open('/guide/walk?what=prayer')} style={[styles.practise, { backgroundColor: c.tint }]}>

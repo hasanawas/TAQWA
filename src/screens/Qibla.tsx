@@ -18,9 +18,9 @@ import { useSize } from '../native/size';
 import { nowMs, use24, useNow, type Now } from '../state/clock';
 import { F, useTheme } from '../theme';
 
-const POINTS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+const points = () => [t('north'), t('north-east'), t('east'), t('south-east'), t('south'), t('south-west'), t('west'), t('north-west')];
 const LETTERS = ['N', 'E', 'S', 'W'];
-const pointOf = (bearing: number) => POINTS[Math.round(bearing / 45) % 8];
+const pointOf = (bearing: number) => points()[Math.round(bearing / 45) % 8];
 /** From -180 (left) to 180 (right). */
 const turn = (from: number, to: number) => ((to - from + 540) % 360) - 180;
 const NEAR = 4;
@@ -84,7 +84,7 @@ function Finder({ now, root }: { now: Now; root?: boolean }) {
         </View>
         <View style={{ alignItems: 'center', gap: 2, minHeight: 62 }} accessibilityLiveRegion="polite">
           <Txt kind="title" center size={25} color={there ? c.gold : c.onWall}>
-            {there ? t('You are facing the Qibla') : off !== null ? (off > 0 ? t('Turn right {n}°', { n: Math.round(off) }) : t('Turn left {n}°', { n: Math.round(-off) })) : `${Math.round(bearing)}° ${t(pointOf(bearing))}`}
+            {there ? t('You are facing the Qibla') : off !== null ? (off > 0 ? t('Turn right {n}°', { n: Math.round(off) }) : t('Turn left {n}°', { n: Math.round(-off) })) : `${Math.round(bearing)}° ${pointOf(bearing)}`}
           </Txt>
           <Txt kind="small" center color={c.onWallSoft}>
             {off === null ? t('from north, seen from {place}', { place: now.place.name }) : t('{n}° from north, {km} km to Makkah', { n: Math.round(bearing), km: km.toLocaleString('en') })}

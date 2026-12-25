@@ -33,7 +33,7 @@ export function TimesGrid({ now, onWall }: { now: Now; onWall?: boolean }) {
   );
 }
 
-export const methodName = (id: string) => (id === 'custom' ? t('My own angles') : (METHODS.find((m) => m.id === id)?.name ?? id));
+export const methodName = (id: string) => (id === 'custom' ? t('My own angles') : t(METHODS.find((m) => m.id === id)?.name ?? id));
 
 export function MethodRow({ now, first }: { now: Now; first?: boolean }) {
   const calc = useApp((s) => s.calc);
@@ -47,7 +47,7 @@ export function MethodRow({ now, first }: { now: Now; first?: boolean }) {
         <Pick
           options={[
             { id: 'auto', label: t('Automatic'), hint: t('Follows your country. Now: {name}', { name: methodName(auto) }) },
-            ...METHODS.map((m) => ({ id: m.id, label: m.name, hint: t(m.where) })),
+            ...METHODS.map((m) => ({ id: m.id, label: t(m.name), hint: t(m.where) })),
             { id: 'custom', label: t('My own angles'), hint: t('Set the angles for Fajr and Isha yourself') },
           ]}
           value={calc.method}
@@ -67,13 +67,13 @@ export function ZoneRow({ now }: { now: Now }) {
   const own = zoneOf(now.place.lat, now.place.lon);
   return (
     <>
-      <Row title={t('Zone')} hint={ZONES[zone - 1].name} onPress={() => setOpen(true)} />
+      <Row title={t('Zone')} hint={t(ZONES[zone - 1].name)} onPress={() => setOpen(true)} />
       <Sheet open={open} onClose={() => setOpen(false)} title={t('Zone')}>
         <Txt kind="small" style={{ marginBottom: 6 }}>{t('Mosques in one zone share a timetable. If you live near a border, choose the one your mosque uses.')}</Txt>
         <Pick
           options={[
-            { id: '0', label: t('Automatic'), hint: t('From your place. Now: {name}', { name: ZONES[own - 1].name }) },
-            ...ZONES.map((z, i) => ({ id: String(i + 1), label: z.name, hint: t('Zone {n}', { n: i + 1 }) })),
+            { id: '0', label: t('Automatic'), hint: t('From your place. Now: {name}', { name: t(ZONES[own - 1].name) }) },
+            ...ZONES.map((z, i) => ({ id: String(i + 1), label: t(z.name), hint: t('Zone {n}', { n: i + 1 }) })),
           ]}
           value={String(calc.zone)}
           onChange={(id) => { patch('calc', { zone: Number(id) }); setOpen(false); }}

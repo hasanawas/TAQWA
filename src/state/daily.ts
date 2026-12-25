@@ -1,6 +1,7 @@
 // What changes from one day to the next: the hadith and the name of Allah.
 import HADITH from '../data/hadith.json';
 import NAMES from '../data/names.json';
+import { source, t } from '../i18n';
 import { toHijri } from '../lib/hijri.ts';
 import type { Fill } from '../lib/reminders.ts';
 import { daysBetween, type Day } from '../lib/time.ts';
@@ -9,7 +10,7 @@ export type HadithItem = { id: string; c: string; n: number; title: string; ctx?
 export const HADITHS = HADITH as HadithItem[];
 
 const COLLECTION: Record<string, string> = { b: 'Sahih al-Bukhari', m: 'Sahih Muslim', t: 'Jami at-Tirmidhi', d: 'Sunan Abi Dawud', i: 'Sunan Ibn Majah' };
-export const hadithSource = (h: HadithItem) => `${COLLECTION[h.c]} ${h.n}`;
+export const hadithSource = (h: HadithItem) => source(`${COLLECTION[h.c]} ${h.n}`);
 
 // Hadith about a season are kept for that season: `month-day` of the Hijri year.
 const SEASON: Record<string, string> = {
@@ -32,8 +33,8 @@ export const nameOn = (day: Day) => 1 + wrap(daysBetween(START, day), NAMES.leng
 export const fillFor = (hijriAdjust: number) => (what: Fill, day: Day) => {
   if (what === 'hadith') {
     const h = hadithOn(day, hijriAdjust);
-    return { title: `Hadith: ${h.title}`, body: `${h.ctx ? `${h.ctx} ` : ''}${h.en} (${hadithSource(h)})` };
+    return { title: t('Hadith: {title}', { title: t(h.title) }), body: `${h.ctx ? `${t(h.ctx)} ` : ''}${t(h.en)} (${hadithSource(h)})` };
   }
   const [ar, tr, en] = NAMES[nameOn(day)];
-  return { title: `${tr} · ${ar}`, body: `${en}. A name of Allah to remember today.` };
+  return { title: `${tr} · ${ar}`, body: t('{meaning}. A name of Allah to remember today.', { meaning: t(en) }) };
 };

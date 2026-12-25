@@ -7,6 +7,7 @@ import { SetWindow } from '../../components/SetWindow';
 import { Btn, Chip, IconBtn, Page, Press, Row, Search, Section, Sheet, Txt } from '../../components/ui';
 import { count, t } from '../../i18n';
 import { END, findDuas, minutesFor, SETS, setFor, type Found, type SetId } from '../../lib/duas.ts';
+import { useSize } from '../../native/size';
 import { useNames, useNow } from '../../state/clock';
 import { ADHKAR, asDua, CATEGORIES, homeOf, nameOfDua, saidIn, SET_NAMES, topicById, TOPICS, useSet } from '../../state/duas';
 import { flip, patch, useApp } from '../../state/store';
@@ -93,6 +94,7 @@ const sizeOf = (n: number, minutes: number) => `${count(n, '1 dua', '{n} duas')}
 /** The set that fits this hour. */
 function Today({ set }: { set: SetId }) {
   const { c } = useTheme();
+  const { width } = useSize();
   const names = useNames();
   const { round, prayer, steps } = useSet(set);
   const said = useApp((s) => saidIn(s, set, round));
@@ -102,7 +104,7 @@ function Today({ set }: { set: SetId }) {
   return (
     <Press onPress={() => router.push(`/adhkar/${set}`)} style={[styles.today, { backgroundColor: c.wall }]}>
       <View style={{ flex: 1, gap: 4 }}>
-        <Txt kind="heading" size={22} color={c.onWall}>{set === 'prayer' && prayer ? t('After {prayer}', { prayer: names[prayer] }) : t(SET_NAMES[set].title)}</Txt>
+        <Txt kind="heading" size={22} fit={width - 198} color={c.onWall}>{set === 'prayer' && prayer ? t('After {prayer}', { prayer: names[prayer] }) : t(SET_NAMES[set].title)}</Txt>
         <Txt kind="small" color={c.onWallSoft}>{done ? t('You have said these') : begun ? t('You are at {n} of {all}', { n: at + 1, all: steps.length }) : sizeOf(steps.length, minutesFor(steps))}</Txt>
         <View style={[styles.go, { backgroundColor: done ? c.wallRaised : c.gold }]}>
           <Txt kind="strong" color={done ? c.onWall : '#06271E'}>{done ? t('Open') : begun ? t('Go on') : t('Begin')}</Txt>
