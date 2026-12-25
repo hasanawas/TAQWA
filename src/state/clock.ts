@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { AppState, Platform } from 'react-native';
 import { toHijri, type Hijri } from '../lib/hijri.ts';
-import { current, timesFor, TIMES, type Calc, type Current, type DayTimes, type Place, type TimeKey } from '../lib/prayer.ts';
+import { current, timesFor, type Calc, type Current, type DayTimes, type Names, type Place } from '../lib/prayer.ts';
 import { addDays, clockAt, dayKey, deviceZone, sameDay, weekStartIn, type Day } from '../lib/time.ts';
 import { hijriAdjust, useApp, type State } from './store';
 
@@ -135,23 +135,24 @@ export function useNow(): Now | null {
   return now;
 }
 
-const PRESETS: Record<string, { label: string; names: Record<TimeKey, string> }> = {
-  standard: { label: 'Fajr, Dhuhr, Asr', names: { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' } },
-  srilanka: { label: 'Subah, Luhar, Asar', names: { fajr: 'Subah', sunrise: 'Sunrise', dhuhr: 'Luhar', asr: 'Asar', maghrib: 'Magrib', isha: 'Isha' } },
-  southasia: { label: 'Fajr, Zuhr, Asr', names: { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Zuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' } },
-  malay: { label: 'Subuh, Zohor, Asar', names: { fajr: 'Subuh', sunrise: 'Syuruk', dhuhr: 'Zohor', asr: 'Asar', maghrib: 'Maghrib', isha: 'Isyak' } },
-  indonesian: { label: 'Subuh, Zuhur, Asar', names: { fajr: 'Subuh', sunrise: 'Terbit', dhuhr: 'Zuhur', asr: 'Asar', maghrib: 'Magrib', isha: 'Isya' } },
-  turkish: { label: 'İmsak, Öğle, İkindi', names: { fajr: 'İmsak', sunrise: 'Güneş', dhuhr: 'Öğle', asr: 'İkindi', maghrib: 'Akşam', isha: 'Yatsı' } },
-  arabic: { label: 'الفجر، الظهر، العصر', names: { fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' } },
+const PRESETS: Record<string, { label: string; names: Names }> = {
+  standard: { label: 'Fajr, Dhuhr, Asr', names: { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', jumuah: "Jumu'ah", asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' } },
+  srilanka: { label: 'Subah, Luhar, Asar', names: { fajr: 'Subah', sunrise: 'Sunrise', dhuhr: 'Luhar', jumuah: 'Jummah', asr: 'Asar', maghrib: 'Magrib', isha: 'Isha' } },
+  southasia: { label: 'Fajr, Zuhr, Asr', names: { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Zuhr', jumuah: 'Jumma', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' } },
+  malay: { label: 'Subuh, Zohor, Asar', names: { fajr: 'Subuh', sunrise: 'Syuruk', dhuhr: 'Zohor', jumuah: 'Jumaat', asr: 'Asar', maghrib: 'Maghrib', isha: 'Isyak' } },
+  indonesian: { label: 'Subuh, Zuhur, Asar', names: { fajr: 'Subuh', sunrise: 'Terbit', dhuhr: 'Zuhur', jumuah: 'Jumat', asr: 'Asar', maghrib: 'Magrib', isha: 'Isya' } },
+  turkish: { label: 'İmsak, Öğle, İkindi', names: { fajr: 'İmsak', sunrise: 'Güneş', dhuhr: 'Öğle', jumuah: 'Cuma', asr: 'İkindi', maghrib: 'Akşam', isha: 'Yatsı' } },
+  arabic: { label: 'الفجر، الظهر، العصر', names: { fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', jumuah: 'الجمعة', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' } },
 };
 export const NAME_PRESETS = PRESETS;
+export const NAMED = ['fajr', 'sunrise', 'dhuhr', 'jumuah', 'asr', 'maghrib', 'isha'] as const;
 
-const nameCache = new WeakMap<object, Record<TimeKey, string>>();
-export function namesOf(names: State['names']): Record<TimeKey, string> {
+const nameCache = new WeakMap<object, Names>();
+export function namesOf(names: State['names']): Names {
   let out = nameCache.get(names);
   if (!out) {
     const preset = (PRESETS[names.preset] ?? PRESETS.standard).names;
-    out = Object.fromEntries(TIMES.map((k) => [k, names.own[k]?.trim() || preset[k]])) as Record<TimeKey, string>;
+    out = Object.fromEntries(NAMED.map((k) => [k, names.own[k]?.trim() || preset[k]])) as Names;
     nameCache.set(names, out);
   }
   return out;

@@ -7,7 +7,7 @@ import { MonthGrid } from '../components/MonthGrid';
 import { Btn, Chip, IconBtn, Note, Page, Press, Row, Section, Sheet, Stepper, Toggle, Txt } from '../components/ui';
 import { count, t } from '../i18n';
 import { noFasting, toHijri } from '../lib/hijri.ts';
-import { PRAYERS, type Prayer } from '../lib/prayer.ts';
+import { prayerName, PRAYERS, type Prayer } from '../lib/prayer.ts';
 import { SUNNAH, sunnahTitle } from '../lib/sunnah.ts';
 import { dayKey, daysBetween, daysInMonth, MONTHS, parseKey, weekday, type Day } from '../lib/time.ts';
 import { FRIDAY, useNames, useToday } from '../state/clock';
@@ -24,9 +24,13 @@ const MARKS: { id: Mark; label: string }[] = [
 ];
 
 export function Log({ root }: { root?: boolean }) {
+  const { day } = useLocalSearchParams<{ day?: string }>();
+  return <Months key={day} asked={day} root={root} />;
+}
+
+function Months({ asked, root }: { asked?: string; root?: boolean }) {
   const { c } = useTheme();
   const { day: today, key: todayKey } = useToday();
-  const asked = useLocalSearchParams<{ day?: string }>().day;
   const log = useApp((s) => s.log);
   const rest = useApp((s) => s.rest);
   const restFrom = useApp((s) => s.restFrom);
@@ -100,7 +104,7 @@ export function DaySheet({ date }: { date: string }) {
             {MARKS.map((x) => <Txt key={x.id} kind="tiny" center style={{ width: 54 }}>{t(x.label)}</Txt>)}
           </View>
           {PRAYERS.map((p) => {
-            const name = p === 'dhuhr' && friday ? t("Jumu'ah") : names[p];
+            const name = prayerName(names, p, day);
             return (
               <View key={p} accessibilityRole="radiogroup" accessibilityLabel={name} style={[styles.line, { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line, opacity: come(p) ? 1 : 0.4 }]}>
                 <Txt style={{ flex: 1, fontFamily: F.medium }}>{name}</Txt>

@@ -39,12 +39,16 @@ function NameWindow({ i, width, lit, onWall }: { i: number; width: number; lit?:
 
 type Show = 'all' | 'new' | 'saved';
 
-/** The 99 names as a wall of windows. */
 export function Names({ root }: { root?: boolean }) {
+  const { n } = useLocalSearchParams<{ n?: string }>();
+  return <Wall key={n} asked={Number(n ?? -1)} root={root} />;
+}
+
+/** The 99 names as a wall of windows. */
+function Wall({ asked, root }: { asked: number; root?: boolean }) {
   const { c } = useTheme();
   const { width } = useSize();
   const { day } = useToday();
-  const asked = Number(useLocalSearchParams<{ n?: string }>().n ?? -1);
   const known = useApp((s) => s.names99.known);
   const saved = useApp((s) => s.names99.saved);
   const [open, setOpen] = useState<number | null>(NAMES[asked] ? asked : null);

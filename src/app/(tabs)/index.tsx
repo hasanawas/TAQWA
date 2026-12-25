@@ -10,11 +10,11 @@ import { Arabic, Btn, Press, Progress, Row, Section, Txt } from '../../component
 import { count, t } from '../../i18n';
 import NAMES from '../../data/names.json';
 import { fromHijri, HIJRI_MONTHS, KEY_DAYS } from '../../lib/hijri.ts';
-import { jamaahAt, PRAYERS, TIMES, type Prayer, type TimeKey } from '../../lib/prayer.ts';
+import { jamaahAt, prayerName, PRAYERS, TIMES, type Prayer, type TimeKey } from '../../lib/prayer.ts';
 import { addDays, clockText, dayKey, daysBetween, MONTHS, weekday, WEEKDAYS } from '../../lib/time.ts';
 import { useSize } from '../../native/size';
 import { rightNow } from '../../state/right-now';
-import { FRIDAY, use24, useNames, useNow, type Now } from '../../state/clock';
+import { use24, useNames, useNow, type Now } from '../../state/clock';
 import { hadithOn, hadithSource, nameOn } from '../../state/daily';
 import { markPrayer } from '../../state/log';
 import { pageAt, surahs, whereToRead } from '../../state/quran';
@@ -127,7 +127,7 @@ function PrayerRow({ k, now, first }: { k: TimeKey; now: Now; first: boolean }) 
   const at = now.today[k];
   const [time, half] = clockText(at, now.place.tz, h24);
   const here = now.current.now === k && now.ms >= at;
-  const name = k === 'dhuhr' && weekday(now.day) === FRIDAY ? t("Jumu'ah") : names[k];
+  const name = prayerName(names, k, now.day);
   const come = now.ms >= at;
   const note = here ? t('Now') : jamaah?.on ? t("Jama'ah {time}", { time: clockText(jamaahAt(jamaah, at, now.day, now.place.tz), now.place.tz, h24).join(' ').trim() }) : '';
   return (

@@ -1,19 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 import { router } from 'expo-router';
 import { archPath } from '../components/Arch';
-import { StatusInk } from '../components/StatusInk';
+import { NoPlace } from '../components/NoPlace';
 import { Btn, Note, Page, Row, Section, Txt } from '../components/ui';
 import { t } from '../i18n';
+import { needleOff } from '../lib/north.ts';
 import { distanceKm, KAABA, qiblaFrom } from '../lib/prayer.ts';
 import { sunAt, sunOverBearing } from '../lib/sky.ts';
 import { clockText } from '../lib/time.ts';
 import { knock } from '../native/haptics';
-import { compassNeedsTap, watchHeading, type Heading } from '../native/heading';
+import { compassNeedsPlace, watchHeading, type Heading, type NoHeading } from '../native/heading';
 import { useSize } from '../native/size';
-import { use24, useNow, type Now } from '../state/clock';
+import { nowMs, use24, useNow, type Now } from '../state/clock';
 import { F, useTheme } from '../theme';
 
 const POINTS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
@@ -25,15 +26,7 @@ const NEAR = 4;
 
 export function Qibla({ root }: { root?: boolean }) {
   const now = useNow();
-  if (!now) {
-    return (
-      <Page root={root} title={t('Qibla')}>
-        <Txt style={{ marginVertical: 16 }}>{t('The direction depends on where you are.')}</Txt>
-        <Btn title={t('Choose my place')} onPress={() => router.push('/place')} />
-      </Page>
-    );
-  }
-  return <Finder now={now} root={root} />;
+  return now ? <Finder now={now} root={root} /> : <NoPlace root={root} title={t('Qibla')} why={t('The direction depends on where you are.')} />;
 }
 
 function Finder({ now, root }: { now: Now; root?: boolean }) {
@@ -43,20 +36,20 @@ function Finder({ now, root }: { now: Now; root?: boolean }) {
   const bearing = useMemo(() => qiblaFrom(lat, lon), [lat, lon]);
   const km = Math.round(distanceKm(lat, lon, KAABA.lat, KAABA.lon));
   const [heading, setHeading] = useState<Heading | null>(null);
-  const [state, setState] = useState<'ask' | 'waiting' | 'on' | 'none'>(compassNeedsTap() ? 'ask' : 'waiting');
+  const [state, setState] = useState<'waiting' | 'on' | NoHeading>('waiting');
+  const [tapped, setTapped] = useState(false);
+  const needle = useMemo(() => needleOff(lat, lon, nowMs()), [lat, lon]);
 
   useEffect(() => {
-    if (state === 'ask' || state === 'none') return;
     let stop: (() => void) | undefined;
     let gone = false;
     void watchHeading(
-      (h) => { setHeading(h); setState('on'); },
-      () => setState('none'),
+      tapped,
+      (h) => { setHeading(h.trueNorth ? h : { ...h, degrees: (h.degrees + needle + 360) % 360 }); setState('on'); },
+      setState,
     ).then((s) => { if (gone) s(); else stop = s; });
     return () => { gone = true; stop?.(); };
-    // Starting again on every new state would drop the first readings.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state === 'ask' || state === 'none']);
+  }, [tapped, needle]);
 
   const off = heading ? turn(heading.degrees, bearing) : null;
   const there = off !== null && Math.abs(off) <= NEAR;
@@ -78,7 +71,6 @@ function Finder({ now, root }: { now: Now; root?: boolean }) {
 
   return (
     <Page root={root} title={t('Qibla')}>
-      <StatusInk />
       <View style={[styles.wall, { backgroundColor: c.wall }]}>
         <View style={{ width: size, height: size + 34, alignItems: 'center' }}>
           {/* The niche of a mosque wall. It lights up when the phone faces the Kaaba. */}
@@ -97,12 +89,18 @@ function Finder({ now, root }: { now: Now; root?: boolean }) {
             {off === null ? t('from north, seen from {place}', { place: now.place.name }) : t('{n}° from north, {km} km to Makkah', { n: Math.round(bearing), km: km.toLocaleString('en') })}
           </Txt>
         </View>
-        {state === 'ask' && <Btn title={t('Turn on the compass')} kind="gold" icon="compass" onPress={() => setState('waiting')} style={{ marginTop: 10 }} />}
+        {state === 'ask' && compassNeedsPlace && <Txt kind="small" center color={c.onWallSoft} style={{ marginTop: 8 }}>{t('An iPhone only shares its compass with apps that may use your location. Taqwa keeps it on your phone.')}</Txt>}
+        {state === 'ask' && <Btn title={t('Turn on the compass')} kind="gold" icon="compass" onPress={() => { setState('waiting'); setTapped(true); }} style={{ marginTop: 10 }} />}
       </View>
 
       {heading && heading.accuracy <= 1 && <Note icon="infinity">{t('The compass is not sure. Move your phone in a figure of eight, away from metal and magnets.')}</Note>}
       {state === 'none' && <Note icon="compass">{t('There is no compass here. On a phone the circle turns with you. Until then, use a compass, a map or the sun.')}</Note>}
-      {state === 'on' && heading && !heading.trueNorth && <Note>{t('Your phone points to magnetic north, which can be some degrees away from true north. Check once with the sun.')}</Note>}
+      {state === 'blocked' && (
+        <>
+          <Note icon="compass">{t('Your phone does not share its compass with Taqwa. Allow the location for Taqwa in the phone settings, or use a map or the sun.')}</Note>
+          <Btn kind="soft" icon="gear-six" title={t('Open phone settings')} onPress={() => void Linking.openSettings()} style={{ marginTop: 10 }} />
+        </>
+      )}
 
       <WithTheSun now={now} bearing={bearing} />
       <Section title={t('Good to know')}>

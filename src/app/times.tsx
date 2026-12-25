@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { APP_NAME } from '../brand';
+import { NoPlace } from '../components/NoPlace';
 import { Btn, IconBtn, Page, Txt } from '../components/ui';
 import { t } from '../i18n';
 import { textWidth } from '../lib/fit.ts';
@@ -15,7 +16,7 @@ import { F, useTheme } from '../theme';
 
 export default function TimesPage() {
   const now = useNow();
-  return now ? <Month now={now} /> : <Page title={t('Prayer times')}><Txt kind="small">{t('Choose your place first.')}</Txt></Page>;
+  return now ? <Month now={now} /> : <NoPlace title={t('Prayer times')} />;
 }
 
 function Month({ now }: { now: Now }) {

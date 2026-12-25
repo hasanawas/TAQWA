@@ -14,6 +14,7 @@ import { tap } from '../native/haptics';
 import { F, useTheme } from '../theme';
 import { Icon, type IconName } from './Icon';
 import { Panel, showSheet, useBack } from './sheet';
+import { StatusInk } from './StatusInk';
 
 type Kind = 'title' | 'heading' | 'strong' | 'text' | 'small' | 'tiny' | 'number';
 const KINDS: Record<Kind, { size: number; line: number; font: string }> = {
@@ -327,6 +328,7 @@ export function Page({ title, right, root, children, footer, scroll, scrollRef, 
   const insets = useSafeAreaInsets();
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <StatusInk />
       {root ? (
         <View style={[styles.rootBar, { paddingTop: insets.top + 14 }]}>
           <Txt kind="title" accessibilityRole="header" style={{ flex: 1 }}>{title}</Txt>

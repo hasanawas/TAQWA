@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { APP_NAME } from '../../brand';
 import { Btn, Note, Page, Row, Section, Sheet, Txt } from '../../components/ui';
-import { t } from '../../i18n';
+import { count, t } from '../../i18n';
 import { dayKey } from '../../lib/time.ts';
 import { openBackup, saveBackup } from '../../native/backup';
 import { eraseEverything, flush, revive, serialize, set, type State } from '../../state/store';
@@ -38,7 +38,7 @@ export default function Data() {
       </Section>
       {said ? <Note icon="warning-circle">{said}</Note> : null}
       <Sheet open={!!found} onClose={() => setFound(null)} title={t('Use this backup?')}>
-        <Txt>{t('It has {days} days of prayers and {marks} Quran bookmarks. What is on this phone now will be replaced.', { days: Object.keys(found?.log ?? {}).length, marks: found?.quran.bookmarks.length ?? 0 })}</Txt>
+        <Txt>{`${t('It has {days} and {marks}.', { days: count(Object.keys(found?.log ?? {}).length, 'one day of prayers', '{n} days of prayers'), marks: count(found?.quran.bookmarks.length ?? 0, 'one Quran bookmark', '{n} Quran bookmarks') })} ${t('What is on this phone now will be replaced.')}`}</Txt>
         <Btn title={t('Use the backup')} style={{ marginTop: 18 }} onPress={() => { if (found) set(found); void flush(); setFound(null); router.replace('/'); }} />
         <Btn title={t('Keep what I have')} kind="plain" onPress={() => setFound(null)} />
       </Sheet>

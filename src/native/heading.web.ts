@@ -1,20 +1,24 @@
 export type Heading = { degrees: number; accuracy: number; trueNorth: boolean };
+export type NoHeading = 'ask' | 'blocked' | 'none';
+
+export const compassNeedsPlace = false;
 
 type Orientation = DeviceOrientationEvent & { webkitCompassHeading?: number; webkitCompassAccuracy?: number };
 type WithPermission = { requestPermission?: () => Promise<'granted' | 'denied'> };
 
-/** Safari on iPhone only shares the compass after the user taps something. */
-export const compassNeedsTap = () =>
-  typeof DeviceOrientationEvent !== 'undefined' && typeof (DeviceOrientationEvent as unknown as WithPermission).requestPermission === 'function';
-
-export async function watchHeading(onHeading: (h: Heading) => void, onFail: () => void): Promise<() => void> {
+export async function watchHeading(tapped: boolean, onHeading: (h: Heading) => void, onFail: (why: NoHeading) => void): Promise<() => void> {
   if (typeof window === 'undefined' || typeof DeviceOrientationEvent === 'undefined') {
-    onFail();
+    onFail('none');
     return () => {};
   }
-  const ask = (DeviceOrientationEvent as unknown as WithPermission).requestPermission;
-  if (ask && (await ask().catch(() => 'denied')) !== 'granted') {
-    onFail();
+  // Some browsers only share the compass after the person has tapped something.
+  const { requestPermission } = DeviceOrientationEvent as unknown as WithPermission;
+  if (requestPermission && !tapped) {
+    onFail('ask');
+    return () => {};
+  }
+  if (requestPermission && (await requestPermission.call(DeviceOrientationEvent).catch(() => 'denied')) !== 'granted') {
+    onFail('none');
     return () => {};
   }
   let heard = false;
@@ -28,7 +32,7 @@ export async function watchHeading(onHeading: (h: Heading) => void, onFail: () =
   };
   const type = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
   window.addEventListener(type, listen);
-  const timer = setTimeout(() => !heard && onFail(), 1500);
+  const timer = setTimeout(() => !heard && onFail('none'), 1500);
   return () => {
     clearTimeout(timer);
     window.removeEventListener(type, listen);

@@ -1,11 +1,14 @@
 import { CalculationMethod, CalculationParameters, Coordinates, HighLatitudeRule, Madhab, PolarCircleResolution, PrayerTimes, Qibla } from 'adhan';
 import { ZONES, zoneOf } from './lanka.ts';
-import { addDays, MIN, momentOf, type Day } from './time.ts';
+import { addDays, MIN, momentOf, weekday, type Day } from './time.ts';
 
 export const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
 export type Prayer = (typeof PRAYERS)[number];
 export const TIMES = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
 export type TimeKey = (typeof TIMES)[number];
+/** What the person calls the prayers. On Fridays, the midday prayer has a name of its own. */
+export type Names = Record<TimeKey | 'jumuah', string>;
+export const prayerName = (names: Names, k: TimeKey, day: Day) => (k === 'dhuhr' && weekday(day) === 5 ? names.jumuah : names[k]);
 
 export type Place = { name: string; country: string; lat: number; lon: number; tz: string; gps?: boolean };
 

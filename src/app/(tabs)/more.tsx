@@ -3,7 +3,6 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { archPath } from '../../components/Arch';
 import { Icon, type IconName } from '../../components/Icon';
-import { StatusInk } from '../../components/StatusInk';
 import { Page, Press, Row, Section, Txt } from '../../components/ui';
 import { t } from '../../i18n';
 import { useSize } from '../../native/size';
@@ -37,7 +36,6 @@ export default function More() {
   const { width } = useSize();
   return (
     <Page root title={t('More')}>
-      <StatusInk />
       <View style={styles.doors}>
         {DOORS.map(([label, icon, to]) => (
           <Press key={to} onPress={() => router.push(to as Href)} style={styles.door} accessibilityLabel={t(label)}>

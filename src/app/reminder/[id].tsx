@@ -40,7 +40,7 @@ export default function Editor() {
     set((s) => ({ reminders: [...s.reminders, { ...draft, title: draft.title.trim(), body: draft.body.trim() }] }));
     goBack();
   };
-  return <Form r={r} change={change} isNew={isNew} save={save} />;
+  return <Form key={r.id} r={r} change={change} isNew={isNew} save={save} />;
 }
 
 function Form({ r, change, isNew, save }: { r: Reminder; change: (x: Partial<Reminder>) => void; isNew: boolean; save: () => void }) {

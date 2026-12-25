@@ -5,10 +5,10 @@ import { SETS } from '../src/lib/duas.ts';
 import { PARTS, POSES, type Picture } from '../src/lib/figures.ts';
 import { ALOUD, FARD, GUIDES, guideById, movesOf, SHELVES, stepsOfGuide, type Move } from '../src/lib/guide.ts';
 
-const read = (f: string) => JSON.parse(fs.readFileSync(new URL(`../src/data/${f}.json`, import.meta.url), 'utf8'));
-const own: { id: string; ar: string; tr: string; en: string; ref: string }[] = read('guide');
-const { categories, chapters }: { categories: [string, string][]; chapters: { id: number; items: { id: number; ref: string }[] }[] } = read('duas');
-const quran: string[][] = read('quran/ar');
+const read = (f: string) => JSON.parse(fs.readFileSync(new URL(`../src/data/${f}`, import.meta.url), 'utf8'));
+const own: { id: string; ar: string; tr: string; en: string; ref: string }[] = read('guide.json');
+const { categories, chapters }: { categories: [string, string][]; chapters: { id: number; items: { id: number; ref: string }[] }[] } = read('duas.json');
+const quran: string[][] = read('quran/ar.txt');
 const refs = new Map([...own.map((w) => [w.id, w.ref] as const), ...chapters.flatMap((c) => c.items.map((d) => [String(d.id), d.ref] as const))]);
 
 const parts = GUIDES.flatMap((g) => g.parts.map((p) => ({ ...p, where: `${g.id}, ${p.title}` })));

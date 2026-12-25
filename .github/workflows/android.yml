@@ -5,7 +5,7 @@ name: Android test build
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'public/**', 'tests/**', '.github/workflows/pages.yml', 'scripts/finish-web.mjs']
+    paths-ignore: ['**.md', 'public/**', 'tests/**', '.github/workflows/pages.yml', '.github/workflows/iphone.yml', scripts/finish-web.mjs, scripts/iphone-test.mjs]
   workflow_dispatch:
 
 permissions:
@@ -20,16 +20,12 @@ env:
   EXPO_NO_TELEMETRY: 1
 
 jobs:
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { kind: phones, architectures: 'arm64-v8a,armeabi-v7a' }
-          - { kind: emulator, architectures: x86_64 }
+  # Two builds side by side: a small one for the emulator, so that the test can begin early, and one for phones.
+  emulator-app:
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    steps:
+    env: { KIND: emulator, ARCHITECTURES: x86_64 }
+    steps: &build
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
@@ -43,17 +39,24 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci
       - run: npx expo prebuild --platform android --no-install
-      - run: ./gradlew :app:assembleRelease --console=plain -PreactNativeArchitectures=${{ matrix.architectures }} "-Dorg.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g"
+      # Legacy packaging keeps the machine code packed, which makes the download much smaller.
+      - run: ./gradlew :app:assembleRelease --console=plain "-PreactNativeArchitectures=$ARCHITECTURES" -Pexpo.useLegacyPackaging=true "-Dorg.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g"
         working-directory: android
       - run: ls -l android/app/build/outputs/apk/release
       - uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.kind }}
+          name: ${{ env.KIND }}
           path: android/app/build/outputs/apk/release/app-release.apk
           retention-days: 5
 
+  phone-app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: { KIND: phones, ARCHITECTURES: 'arm64-v8a,armeabi-v7a' }
+    steps: *build
+
   test:
-    needs: build
+    needs: emulator-app
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -99,7 +102,7 @@ jobs:
           done
 
   publish:
-    needs: [build, test]
+    needs: [phone-app, test]
     runs-on: ubuntu-latest
     permissions:
       contents: write

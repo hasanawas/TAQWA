@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import { AsrChoice, MethodRow, TimesGrid, ZoneRow } from '../../components/calc';
+import { NoPlace } from '../../components/NoPlace';
 import { Btn, Note, Page, Pick, Row, Section, Stepper, Txt } from '../../components/ui';
 import { t } from '../../i18n';
 import { defaultCalc, PRAYERS, TIMES, type Calc } from '../../lib/prayer.ts';
@@ -16,7 +17,7 @@ export default function TimesSettings() {
   const now = useNow();
   const calc = useApp((s) => s.calc);
   const names = useNames();
-  if (!now) return <Page title={t('How times are calculated')}><Btn title={t('Choose my place')} onPress={() => router.push('/place')} /></Page>;
+  if (!now) return <NoPlace title={t('How times are calculated')} />;
   const custom = (change: Partial<Calc['custom']>) => patch('calc', { custom: { ...calc.custom, ...change } });
   const changed = JSON.stringify(calc) !== JSON.stringify(defaultCalc);
   return (

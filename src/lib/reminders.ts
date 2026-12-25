@@ -1,7 +1,7 @@
 // Works out when every reminder is due. Nothing here touches the phone, so the
 // app can show the exact list of what is coming before anything is scheduled.
 import { HIJRI_MONTHS, hijriMonthLength, isRamadan, isWhiteDay, noFasting, toHijri, type Hijri } from './hijri.ts';
-import { jamaahAt, timesFor, type Calc, type DayTimes, type Jamaah, type Place, type Prayer, type TimeKey } from './prayer.ts';
+import { jamaahAt, prayerName, timesFor, type Calc, type DayTimes, type Jamaah, type Names, type Place, type Prayer, type TimeKey } from './prayer.ts';
 import { sunnahById, sunnahLine, sunnahTitle, type SunnahId } from './sunnah.ts';
 import { addDays, clockAt, clockText, dayKey, daysInMonth, MIN, minutesText, momentOf, MONTHS, parseKey, weekday, WEEKDAYS, type Day } from './time.ts';
 
@@ -53,7 +53,7 @@ export type PlanInput = {
   calc: Calc;
   hijriAdjust: number;
   jamaah: Partial<Record<Prayer, Jamaah>>;
-  names: Record<TimeKey, string>;
+  names: Names;
   h24: boolean;
   /** Dates (YYYY-MM-DD) on which every reminder stays quiet, up to and including this one. */
   pausedUntil: string | null;
@@ -102,9 +102,9 @@ const minutes = (n: number) => (n === 1 ? '1 minute' : `${n} minutes`);
 const span = (n: number) => (n >= 60 ? (n % 60 ? `${Math.floor(n / 60)} h ${n % 60} min` : n === 60 ? '1 hour' : `${n / 60} hours`) : minutes(n));
 
 /** The words of a prayer reminder, unless the user wrote their own. */
-export function prayerText(r: Reminder, names: Record<TimeKey, string>, adhan: number, place: Place, h24: boolean, day: Day, sunnahNote = false) {
+export function prayerText(r: Reminder, names: Names, adhan: number, place: Place, h24: boolean, day: Day, sunnahNote = false) {
   const friday = weekday(day) === 5;
-  const name = r.prayer === 'dhuhr' && friday ? "Jumu'ah" : names[r.prayer as TimeKey];
+  const name = prayerName(names, r.prayer as TimeKey, day);
   const time = clockText(adhan, place.tz, h24).join(' ').trim();
   const offset = r.when.type === 'prayer' ? r.when.offset : 0;
   if (r.skipIfPrayed) return { title: `Have you prayed ${name}?`, body: `Its time ends in ${span(-offset)}. Mark it in the app and this reminder stays quiet.` };

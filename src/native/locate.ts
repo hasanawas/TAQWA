@@ -1,13 +1,15 @@
 import * as Location from 'expo-location';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
+import cities from '../data/cities.txt';
 import { nearestCity, type CityFile } from '../lib/cities.ts';
 import { MIN, deviceZone } from '../lib/time.ts';
 import { distanceKm, type Place } from '../lib/prayer.ts';
 import { choosePlace } from '../state/places';
 import { get } from '../state/store';
+import { readFile } from './file';
 
-export const loadCities = async (): Promise<CityFile> => (await import('../data/cities.json')).default as unknown as CityFile;
+export const loadCities = () => readFile<CityFile>(cities);
 
 export type LocateResult = { place: Place } | { problem: 'denied' | 'unavailable' };
 

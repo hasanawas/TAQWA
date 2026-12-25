@@ -69,7 +69,7 @@ kfgqpc.forEach((s, i) => {
 if (letterDiffs.length) throw new Error('Quran letters differ between sources: ' + letterDiffs.join(', '));
 if (markDiffs.length) throw new Error(markDiffs.length + ' ayahs have vowel marks that differ between sources:\n' + markDiffs.join('\n'));
 console.log('Quran text: 114 surahs, 6236 ayahs. Every letter agrees between the two sources, and every vowel mark except in ' + Object.keys(REVIEWED).join(', ') + '.');
-write('quran/ar.json', verses);
+write('quran/ar.txt', verses);
 
 write('quran/surahs.json', kfgqpc.map((s) => ({ n: s.id, ar: s.name, en: s.transliteration, type: s.type, count: s.total_verses })));
 const load = (l) => JSON.parse(fs.readFileSync(path.join(src, `node_modules/quran-json/dist/quran_${l}.json`)));
@@ -84,7 +84,7 @@ for (const l of ['en', 'ur', 'id', 'tr', 'bn', 'fr', 'es', 'ru', 'sv', 'zh', 'tr
       return text;
     });
   });
-  write(`quran/${l}.json`, t);
+  write(`quran/${l}.txt`, t);
 }
 // More languages, from github.com/fawazahmed0/quran-api. Marks that point to footnotes are taken out.
 const MORE = {
@@ -98,7 +98,7 @@ for (const [l, file] of Object.entries(MORE)) {
     t[v.chapter - 1][v.verse - 1] = v.text.replace(/\[\d+\]|\*/g, '').replace(/\s+/g, ' ').trim();
   }
   t.forEach((s, i) => s.forEach((a, j) => { if (!a) throw new Error(`${l} is empty at ${i + 1}:${j + 1}`); }));
-  write(`quran/${l}.json`, t);
+  write(`quran/${l}.txt`, t);
 }
 const hafs = await import(path.join(src, 'node_modules/quran-meta/dist/hafs.js'));
 const juz = Array.from({ length: 30 }, (_, i) => hafs.findSurahAyahByAyahId(hafs.getJuzMeta(i + 1).firstAyahId));
@@ -131,7 +131,7 @@ for (const target of Object.values(aliases)) {
   const [name, country] = target.split('|');
   if (!rows.some((r) => r[0] === name && r[1] === country)) throw new Error('No such city: ' + target);
 }
-write('cities.json', { tz, rows, aliases });
+write('cities.txt', { tz, rows, aliases });
 
 // Country names come with Node (Unicode CLDR). A few are shorter or better known here.
 const COUNTRY = { PS: 'Palestine', HK: 'Hong Kong', MO: 'Macao', MM: 'Myanmar', CG: 'Congo', CD: 'DR Congo', CI: 'Ivory Coast', TR: 'Türkiye' };
@@ -149,7 +149,7 @@ const byHand = (name) => JSON.parse(fs.readFileSync(path.join(root, 'scripts', n
 const library = byHand('dua-library.json');
 const texts = byHand('dua-texts.json');
 const fixes = byHand('arabic-fixes.json');
-const english = JSON.parse(fs.readFileSync(path.join(out, 'quran/en.json')));
+const english = JSON.parse(fs.readFileSync(path.join(out, 'quran/en.txt')));
 
 // Marks can be stored in more than one order, so words are compared in the standard one.
 const better = Object.fromEntries(Object.entries(fixes.words).map(([a, b]) => [a.normalize('NFC'), b]));

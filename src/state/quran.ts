@@ -1,9 +1,31 @@
 import { useEffect, useState } from 'react';
+import ar from '../data/quran/ar.txt';
+import bn from '../data/quran/bn.txt';
+import de from '../data/quran/de.txt';
+import en from '../data/quran/en.txt';
+import es from '../data/quran/es.txt';
+import fa from '../data/quran/fa.txt';
+import fr from '../data/quran/fr.txt';
+import ha from '../data/quran/ha.txt';
+import hi from '../data/quran/hi.txt';
+import id from '../data/quran/id.txt';
+import ml from '../data/quran/ml.txt';
+import ms from '../data/quran/ms.txt';
+import ru from '../data/quran/ru.txt';
+import si from '../data/quran/si.txt';
+import sv from '../data/quran/sv.txt';
+import sw from '../data/quran/sw.txt';
+import ta from '../data/quran/ta.txt';
+import tr from '../data/quran/tr.txt';
+import transliteration from '../data/quran/transliteration.txt';
+import ur from '../data/quran/ur.txt';
+import zh from '../data/quran/zh.txt';
 import AR_JUZ from '../data/quran/juz.json';
 import AR_PAGES from '../data/quran/pages.json';
 import MEANINGS from '../data/quran/surah-meanings.json';
 import SURAHS from '../data/quran/surahs.json';
 import { juzOf, pageOf, partsOf, planState, type Ayah } from '../lib/quran.ts';
+import { readFile } from '../native/file';
 import { todayKey } from './clock';
 import { get, patch, type State } from './store';
 
@@ -16,29 +38,7 @@ export const partsAt = (page: number) => partsOf(AR_PAGES, counts, page);
 export const juzStart = (n: number): Ayah => ({ s: AR_JUZ[n - 1][0], a: AR_JUZ[n - 1][1] });
 
 type Text = string[][];
-const files: Record<string, () => Promise<{ default: unknown }>> = {
-  ar: () => import('../data/quran/ar.json'),
-  transliteration: () => import('../data/quran/transliteration.json'),
-  en: () => import('../data/quran/en.json'),
-  ur: () => import('../data/quran/ur.json'),
-  ta: () => import('../data/quran/ta.json'),
-  si: () => import('../data/quran/si.json'),
-  id: () => import('../data/quran/id.json'),
-  ms: () => import('../data/quran/ms.json'),
-  tr: () => import('../data/quran/tr.json'),
-  bn: () => import('../data/quran/bn.json'),
-  hi: () => import('../data/quran/hi.json'),
-  ml: () => import('../data/quran/ml.json'),
-  fa: () => import('../data/quran/fa.json'),
-  fr: () => import('../data/quran/fr.json'),
-  de: () => import('../data/quran/de.json'),
-  es: () => import('../data/quran/es.json'),
-  ru: () => import('../data/quran/ru.json'),
-  sv: () => import('../data/quran/sv.json'),
-  sw: () => import('../data/quran/sw.json'),
-  ha: () => import('../data/quran/ha.json'),
-  zh: () => import('../data/quran/zh.json'),
-};
+const files: Record<string, number> = { ar, transliteration, en, ur, ta, si, id, ms, tr, bn, hi, ml, fa, fr, de, es, ru, sv, sw, ha, zh };
 export type MeaningLanguage = { id: string; name: string; by: string; rtl?: boolean };
 export const LANGUAGES: MeaningLanguage[] = [
   { id: 'en', name: 'English', by: 'Saheeh International' },
@@ -63,19 +63,24 @@ export const LANGUAGES: MeaningLanguage[] = [
 ];
 
 const ready = new Map<string, Text>();
-export async function loadText(id: string): Promise<Text> {
-  const had = ready.get(id);
-  if (had) return had;
-  const text = (await (files[id] ?? files.en)()).default as Text;
-  ready.set(id, text);
-  return text;
+const reading = new Map<string, Promise<Text>>();
+export function loadText(id: string): Promise<Text> {
+  const begun = reading.get(id);
+  if (begun) return begun;
+  const work = readFile<Text>(files[id] ?? files.en).then((text) => {
+    ready.set(id, text);
+    return text;
+  });
+  reading.set(id, work);
+  work.catch(() => reading.delete(id)); // so that the next one who asks tries again
+  return work;
 }
 /** A text of the Quran, or null while it is being read from the app. Pass null when it is not needed. */
 export function useText(id: string | null): Text | null {
   const [, again] = useState(0);
   const text = id ? (ready.get(id) ?? null) : null;
   useEffect(() => {
-    if (id && !ready.has(id)) void loadText(id).then(() => again((n) => n + 1));
+    if (id && !ready.has(id)) loadText(id).then(() => again((n) => n + 1), () => {});
   }, [id]);
   return text;
 }

@@ -5,7 +5,7 @@ import type { Dhikr } from '../lib/dhikr.ts';
 import type { SetId } from '../lib/duas.ts';
 import type { Ayah, Plan } from '../lib/quran.ts';
 import { hijriAdjustFor } from '../lib/hijri.ts';
-import { defaultCalc, type Calc, type Jamaah, type Place, type Prayer, type TimeKey } from '../lib/prayer.ts';
+import { defaultCalc, type Calc, type Jamaah, type Names, type Place, type Prayer } from '../lib/prayer.ts';
 import { defaultReminders, type Quiet, type Reminder } from '../lib/reminders.ts';
 import { noWealth, type Wealth } from '../lib/zakat.ts';
 
@@ -25,7 +25,7 @@ export type State = {
   follow: boolean;
   calc: Calc;
   jamaah: Partial<Record<Prayer, Jamaah>>;
-  names: { preset: string; own: Partial<Record<TimeKey, string>> };
+  names: { preset: string; own: Partial<Names> };
   hijri: { adjust: number | 'auto'; atMaghrib: boolean };
   /** 'sun' is light by day and dark from Maghrib to sunrise. */
   look: {

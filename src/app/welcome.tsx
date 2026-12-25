@@ -83,7 +83,7 @@ function Hello({ onNext }: { onNext: () => void }) {
           <Txt kind="title" center color={c.onWall} accessibilityRole="header">{t('Assalamu alaikum')}</Txt>
           <Txt center color={c.onWallSoft}>{t('Prayer times, Quran, duas and gentle reminders, to make your day as a Muslim easier.')}</Txt>
         </View>
-        <View style={{ gap: 12, alignSelf: 'center' }}>
+        <View style={{ gap: 12, alignSelf: 'center', maxWidth: '100%' }}>
           {PROMISES.map(([icon, text]) => (
             <View key={text} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
               <Icon name={icon} size={21} color={c.onWallSoft} />

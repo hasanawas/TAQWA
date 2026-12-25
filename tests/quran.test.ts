@@ -3,10 +3,10 @@ import fs from 'node:fs';
 import { test } from 'node:test';
 import { isArabic, juzOf, pageOf, PAGES, partsOf, planState, readRef, skeleton } from '../src/lib/quran.ts';
 
-const read = (f: string) => JSON.parse(fs.readFileSync(new URL(`../src/data/quran/${f}.json`, import.meta.url), 'utf8'));
-const pages: number[][] = read('pages');
-const juz: number[][] = read('juz');
-const ar: string[][] = read('ar');
+const read = (f: string) => JSON.parse(fs.readFileSync(new URL(`../src/data/quran/${f}`, import.meta.url), 'utf8'));
+const pages: number[][] = read('pages.json');
+const juz: number[][] = read('juz.json');
+const ar: string[][] = read('ar.txt');
 const counts = ar.map((s) => s.length);
 
 test('every ayah is on exactly one page', () => {

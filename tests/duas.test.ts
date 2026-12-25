@@ -4,11 +4,11 @@ import { test } from 'node:test';
 import { arabicOf, findDuas, minutesFor, passagesOf, roundOf, setFor, SETS, SET_TOPIC, sounds, stepsOf, wholeSet, type Adhkar, type Dua, type Topic } from '../src/lib/duas.ts';
 import { BASMALAH, skeleton } from '../src/lib/quran.ts';
 
-const read = (f: string) => JSON.parse(fs.readFileSync(new URL(`../src/data/${f}.json`, import.meta.url), 'utf8'));
+const read = (f: string) => JSON.parse(fs.readFileSync(new URL(`../src/data/${f}`, import.meta.url), 'utf8'));
 type Raw = Omit<Dua, 'id' | 'n'> & { id: number; n?: number };
-const quran: string[][] = read('quran/ar');
-const adhkar: Adhkar[] = read('adhkar').map((x: Raw) => ({ ...x, id: `m${x.id}`, n: x.n ?? 1 }));
-const topics: Topic[] = read('duas').chapters.map((c: { items: Raw[] }) => ({ ...c, items: c.items.map((x) => ({ ...x, id: String(x.id), n: x.n ?? 1 })) }));
+const quran: string[][] = read('quran/ar.txt');
+const adhkar: Adhkar[] = read('adhkar.json').map((x: Raw) => ({ ...x, id: `m${x.id}`, n: x.n ?? 1 }));
+const topics: Topic[] = read('duas.json').chapters.map((c: { items: Raw[] }) => ({ ...c, items: c.items.map((x) => ({ ...x, id: String(x.id), n: x.n ?? 1 })) }));
 const everything = [...adhkar, ...topics.flatMap((x) => x.items)];
 const input = { adhkar, topics, mine: [] };
 const ids = (list: Dua[]) => list.map((d) => d.id);

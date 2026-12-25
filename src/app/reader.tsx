@@ -23,11 +23,15 @@ const valid = (s: number, a: number): Ayah => {
   return { s: surah, a: a >= 1 && a <= counts[surah - 1] ? Math.floor(a) : 1 };
 };
 
-/** The Quran, one page of the Madinah mushaf at a time. Pages turn to the right, as in a printed copy. */
 export default function Reader() {
+  const { s, a } = useLocalSearchParams<{ s?: string; a?: string }>();
+  // A link can ask for another surah while the reader is open.
+  return <Pages key={`${s}:${a}`} start={valid(Number(s), Number(a))} />;
+}
+
+/** The Quran, one page of the Madinah mushaf at a time. Pages turn to the right, as in a printed copy. */
+function Pages({ start }: { start: Ayah }) {
   useAwake();
-  const params = useLocalSearchParams<{ s?: string; a?: string }>();
-  const start = valid(Number(params.s), Number(params.a));
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const [width, setWidth] = useState(useSize().width);

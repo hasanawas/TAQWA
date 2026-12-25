@@ -48,18 +48,28 @@ function screen() {
   });
 }
 const fits = (n, what) => (what instanceof RegExp ? what.test(n.text) || what.test(n.label) : n.text === what || n.label === what);
+const touch = (n) => phone(`input tap ${Math.round(n.x)} ${Math.round(n.y)}`);
 /** Waits until the screen shows something. */
 async function find(what, seconds = 20) {
   for (const end = Date.now() + seconds * 1000; ; await wait(700)) {
-    const found = screen().filter((n) => n.area > 0 && fits(n, what)).sort((a, b) => a.area - b.area)[0];
+    const all = screen().filter((n) => n.area > 0);
+    const found = all.filter((n) => fits(n, what)).sort((a, b) => a.area - b.area)[0];
     if (found) return found;
+    // An emulator is slow at first, and then Android offers to close its home screen.
+    const stuck = all.find((n) => /isn.t responding|keeps stopping|has stopped/.test(n.text));
+    if (stuck) {
+      if (/taqwa/i.test(stuck.text)) check(false, stuck.text);
+      else say(stuck.text);
+      const button = all.find((n) => /^(Close app|OK)$/.test(n.text));
+      if (button) touch(button);
+    }
     if (Date.now() > end) return null;
   }
 }
 async function tap(what, seconds) {
   const n = await find(what, seconds);
   if (!check(!!n, `"${what}" is on the screen`)) return false;
-  phone(`input tap ${Math.round(n.x)} ${Math.round(n.y)}`);
+  touch(n);
   await wait(900);
   return true;
 }
@@ -89,6 +99,13 @@ async function run() {
   phone('settings put global auto_time 0');
   phone('cmd alarm set-timezone Asia/Colombo');
   phone('settings put system time_12_24 24');
+  // No messages about other apps in front of Taqwa. Android reads this again when the look of the phone changes.
+  phone('settings put global hide_error_dialogs 1');
+  phone('cmd uimode night yes');
+  await wait(3000);
+  phone('cmd uimode night no');
+  phone('input keyevent KEYCODE_HOME');
+  await wait(15_000);
   adb('install', '-r', apk);
   phone('logcat -c');
 
@@ -142,7 +159,7 @@ async function run() {
   say('--- a real prayer time');
   phone('input keyevent KEYCODE_HOME');
   await wait(2000);
-  phone(`am kill ${ID}`);
+  maybe(`kill -9 $(pidof ${ID})`);
   await wait(1000);
   check(!maybe(`pidof ${ID}`), 'the app is closed');
   const now = phoneNow();
@@ -161,7 +178,7 @@ async function run() {
   picture('notification');
   const note = await find(new RegExp(`^${next.p}`, 'i'), 6);
   if (check(!!note, 'the notification can be read')) {
-    phone(`input tap ${Math.round(note.x)} ${Math.round(note.y)}`);
+    touch(note);
     await wait(4000);
     picture('opened-from-the-notification');
     check(inFront(), 'tapping it opens the app');
@@ -186,6 +203,7 @@ async function run() {
     await open(page, page.startsWith('reader') ? 4500 : 2200);
     picture(page.replace(/\W+/g, '-') || 'first-page');
     check(inFront(), `/${page} is open`);
+    if (page === 'reader?s=1') check(!!(await find(/In the name of Allah/, 8)), 'the Quran and its translation are read from the app');
   }
 
   say('--- dark, and with large text');

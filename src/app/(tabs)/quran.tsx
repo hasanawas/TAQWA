@@ -3,7 +3,6 @@ import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { archPath } from '../../components/Arch';
-import { StatusInk } from '../../components/StatusInk';
 import { Arabic, Btn, Chip, IconBtn, Page, Press, Progress, Row, Search, Sheet, Stepper, Txt } from '../../components/ui';
 import { count, t } from '../../i18n';
 import { fold } from '../../lib/cities.ts';
@@ -45,7 +44,6 @@ export default function QuranTab() {
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 28 }}
         ListHeaderComponent={
           <View>
-            <StatusInk />
             {searching ? (
               <View style={{ marginBottom: 8 }}><Search value={words} onChange={setWords} autoFocus placeholder={t('Surah, 2:255, or a word')} /></View>
             ) : (

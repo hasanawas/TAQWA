@@ -3,11 +3,12 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Door } from '../../components/Arch';
 import { Icon } from '../../components/Icon';
+import { NoPlace } from '../../components/NoPlace';
 import { StatusInk } from '../../components/StatusInk';
 import { TimeButton } from '../../components/time';
 import { Arabic, Bar, Btn, Choice, Press, Row, Section, Stepper, Toggle, Txt } from '../../components/ui';
 import { t } from '../../i18n';
-import { jamaahAt, TIMES, type Jamaah, type Prayer, type TimeKey } from '../../lib/prayer.ts';
+import { jamaahAt, prayerName, TIMES, type Jamaah, type Prayer, type TimeKey } from '../../lib/prayer.ts';
 import { endOf, repeatText, whenText, type Reminder } from '../../lib/reminders.ts';
 import { sunnahOf, sunnahTitle } from '../../lib/sunnah.ts';
 import { clockAt, clockText, inWords, weekday } from '../../lib/time.ts';
@@ -27,7 +28,8 @@ export default function PrayerPage() {
   const { key } = useLocalSearchParams<{ key: string }>();
   const now = useNow();
   const k = (TIMES as readonly string[]).includes(key) ? (key as TimeKey) : 'fajr';
-  return now ? <One k={k} now={now} /> : null;
+  const names = useNames();
+  return now ? <One k={k} now={now} /> : <NoPlace title={names[k]} />;
 }
 
 function One({ k, now }: { k: TimeKey; now: Now }) {
@@ -38,7 +40,7 @@ function One({ k, now }: { k: TimeKey; now: Now }) {
   const isPrayer = k !== 'sunrise';
   const p = k as Prayer;
   const friday = weekday(now.day) === FRIDAY;
-  const name = k === 'dhuhr' && friday ? t("Jumu'ah") : names[k];
+  const name = prayerName(names, k, now.day);
   const mark = useApp((s) => (isPrayer ? s.log[now.key]?.[p] : undefined));
   const at = now.today[k];
   const end = isPrayer ? endOf(p, now.today) : now.today.duhaEnd;
@@ -56,7 +58,7 @@ function One({ k, now }: { k: TimeKey; now: Now }) {
           <View style={{ flex: 1, gap: 2 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
               <Txt kind="title" accessibilityRole="header" color={c.onWall}>{name}</Txt>
-              <Arabic font="arabicBold" size={22} line={1.5} color={c.onWallSoft}>{k === 'dhuhr' && friday ? 'الجمعة' : NAME_PRESETS.arabic.names[k]}</Arabic>
+              <Arabic font="arabicBold" size={22} line={1.5} color={c.onWallSoft}>{prayerName(NAME_PRESETS.arabic.names, k, now.day)}</Arabic>
             </View>
             <Txt kind="number" size={34} color={c.onWall}>{text(at)}</Txt>
             <Txt kind="small" color={c.onWallSoft}>{isPrayer ? `${t('Until {time}', { time: text(end) })}${left ? ` · ${left}` : ''}` : t('The time for {fajr} has ended', { fajr: names.fajr })}</Txt>

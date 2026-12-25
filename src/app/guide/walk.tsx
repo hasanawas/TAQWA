@@ -25,7 +25,7 @@ export default function Walk() {
   const { what } = useLocalSearchParams<{ what?: string }>();
   const [chosen, setChosen] = useState<Chosen | null>(null);
   const g = guideById(what ?? '');
-  if (g?.walk && g.id !== 'prayer') return <Steps title={t(g.title)} steps={stepsOfGuide(g)} />;
+  if (g?.walk && g.id !== 'prayer') return <Steps key={g.id} title={t(g.title)} steps={stepsOfGuide(g)} />;
   if (!chosen) return <Choose onChoose={setChosen} />;
   return <Steps key={chosen.title} title={chosen.title} steps={movesOf(chosen.rakahs, chosen.aloud)} rakahs={chosen.rakahs} onOther={() => setChosen(null)} />;
 }

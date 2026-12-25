@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { t } from '../i18n';
 import { moonPhase, sunAt } from '../lib/sky.ts';
-import type { TimeKey } from '../lib/prayer.ts';
+import { prayerName, type TimeKey } from '../lib/prayer.ts';
 import { clockText, countdown } from '../lib/time.ts';
 import { use24, useNames, useSeconds, type Now } from '../state/clock';
 import { F, useTheme } from '../theme';
@@ -130,7 +130,7 @@ function Next({ now, most }: { now: Now; /** How large the text may be to fit on
   const ms = useSeconds();
   const { key, at } = now.current.next;
   const [time, half] = clockText(at, now.place.tz, h24);
-  const name = names[key as TimeKey];
+  const name = prayerName(names, key as TimeKey, now.day);
   const left = countdown(at - ms);
   return (
     <View accessible accessibilityRole="timer" accessibilityLabel={t('{name} is at {time}', { name, time: `${time} ${half}` })} style={{ alignItems: 'center' }}>

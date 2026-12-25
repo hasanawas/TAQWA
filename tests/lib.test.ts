@@ -5,6 +5,7 @@ import { nearestCity, searchCities, type CityFile } from '../src/lib/cities.ts';
 import { goodDays, goodToFast } from '../src/lib/fasting.ts';
 import { fitWords, textWidth } from '../src/lib/fit.ts';
 import { fromHijri, toHijri } from '../src/lib/hijri.ts';
+import { needleOff } from '../src/lib/north.ts';
 import { current, defaultCalc, distanceKm, KAABA, qiblaFrom, timesFor, TIMES, type Place } from '../src/lib/prayer.ts';
 import { defaultReminders, fitted, plan, repeatText, type PlanInput, type Repeat } from '../src/lib/reminders.ts';
 import { sunAt } from '../src/lib/sky.ts';
@@ -14,7 +15,7 @@ const colombo: Place = { name: 'Colombo', country: 'LK', lat: 6.927, lon: 79.861
 const makkah: Place = { name: 'Mecca', country: 'SA', lat: 21.427, lon: 39.826, tz: 'Asia/Riyadh' };
 const london: Place = { name: 'London', country: 'GB', lat: 51.509, lon: -0.126, tz: 'Europe/London' };
 const tromso: Place = { name: 'Tromsø', country: 'NO', lat: 69.649, lon: 18.956, tz: 'Europe/Oslo' };
-const names = { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' };
+const names = { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', jumuah: "Jumu'ah", asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' };
 
 test('clock times survive a round trip, also across daylight saving', () => {
   for (const [day, tz] of [[{ y: 2026, m: 3, d: 29 }, 'Europe/London'], [{ y: 2026, m: 10, d: 25 }, 'Europe/London'], [{ y: 2026, m: 11, d: 1 }, 'America/New_York']] as const) {
@@ -71,7 +72,7 @@ test('Qibla bearings match published values', () => {
 });
 
 test('city search handles spellings, accents and the user\'s country', () => {
-  const f: CityFile = JSON.parse(fs.readFileSync(new URL('../src/data/cities.json', import.meta.url), 'utf8'));
+  const f: CityFile = JSON.parse(fs.readFileSync(new URL('../src/data/cities.txt', import.meta.url), 'utf8'));
   assert.equal(searchCities(f, 'makkah')[0].name, 'Mecca');
   assert.equal(searchCities(f, 'Tromso')[0].name, 'Tromsø');
   assert.equal(searchCities(f, 'katt', 'LK')[0].name, 'Kattankudy');
@@ -176,4 +177,15 @@ test('text shrinks until its longest word fits', () => {
   const size = fitWords('Tayammum', 25, 96);
   assert.ok(size < 18 && size * textWidth('Tayammum') <= 96);
   assert.equal(fitWords('Al-Muqtadir', 14, 98), 14, 'a name may break after its hyphen');
+});
+
+test('the compass is corrected from magnetic to true north', () => {
+  const from2025 = Date.UTC(2025, 0, 1);
+  // The two places published with the World Magnetic Model 2025, then cities where the needle is far off.
+  assert.equal(needleOff(80, 0, from2025), 1.28);
+  assert.equal(needleOff(0, 120, from2025), -0.16);
+  const now = Date.UTC(2026, 11, 25);
+  assert.equal(Math.round(needleOff(6.927, 79.861, now)), -2);
+  assert.equal(Math.round(needleOff(-33.92, 18.42, now)), -27);
+  assert.equal(Math.round(needleOff(-36.85, 174.76, now)), 20);
 });

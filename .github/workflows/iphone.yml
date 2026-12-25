@@ -1,0 +1,59 @@
+name: iPhone test build
+
+# Builds the app for the iPhone simulator, opens its pages and takes pictures of them.
+# Putting it on a real iPhone needs an Apple developer account, which this project does not have yet.
+on:
+  push:
+    branches: [main]
+    paths: [app.json, app.config.ts, package-lock.json, metro.config.js, 'src/native/**', 'assets/**', scripts/iphone-test.mjs, .github/workflows/iphone.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone
+  cancel-in-progress: true
+
+env:
+  TAQWA_TEST: 1
+  EXPO_NO_TELEMETRY: 1
+
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx expo prebuild --platform ios --no-install
+      - run: pod install
+        working-directory: ios
+      - name: Build
+        run: |
+          xcodebuild -version
+          space=$(ls -d ios/*.xcworkspace)
+          xcodebuild -workspace "$space" -scheme "$(basename "$space" .xcworkspace)" -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet
+          du -sh build/Build/Products/Release-iphonesimulator/*.app
+      - run: node scripts/iphone-test.mjs build/Build/Products/Release-iphonesimulator/*.app pictures
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: iphone-pictures
+          path: pictures
+          retention-days: 14
+      - name: The same pictures as text
+        if: always()
+        run: |
+          for f in pictures/*.png; do
+            sips -s format jpeg -s formatOptions 55 -Z 1100 "$f" --out "${f%.png}.jpg" >/dev/null
+            echo "::group::$f"
+            echo "PICTURE $(basename "$f" .png)"
+            base64 -b 1000 -i "${f%.png}.jpg"
+            echo "::endgroup::"
+          done

@@ -46,7 +46,7 @@ export function Rakahs() {
     const before = jumuah || (away && p !== 'fajr') ? [] : AROUND[p].before;
     const after: [Kind, number][] = jumuah ? [['sunnah', 4]] : away ? AROUND[p].after.filter(([k]) => k === 'witr') : AROUND[p].after;
     return {
-      p, name: jumuah ? t("Jumu'ah") : names[p], groups: [...before, fard, ...after],
+      p, name: names[jumuah ? 'jumuah' : p], groups: [...before, fard, ...after],
       aloud: jumuah ? t('Aloud') : !ALOUD.includes(p) ? t('Quietly') : p === 'fajr' || (away && p === 'isha') ? t('Aloud') : t('First two aloud'),
     };
   });

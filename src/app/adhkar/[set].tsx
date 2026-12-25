@@ -20,7 +20,7 @@ import { F, useTheme } from '../../theme';
 export default function AdhkarPage() {
   const params = useLocalSearchParams<{ set: string; at?: string }>();
   const set = SETS.find((x) => x === params.set) ?? 'morning';
-  return <Steps key={set} set={set} at={params.at} />;
+  return <Steps key={`${set}:${params.at}`} set={set} at={params.at} />;
 }
 
 /** A set of duas, one at a time. */
