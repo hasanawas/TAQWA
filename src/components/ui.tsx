@@ -1,6 +1,5 @@
 // The small pieces every screen is made of.
 import { router } from 'expo-router';
-import { setStatusBarHidden } from 'expo-status-bar';
 import { useEffect, useId, useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
 import {
   Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
@@ -12,6 +11,7 @@ import { rtl, t } from '../i18n';
 import { fitWords, longestWord } from '../lib/fit.ts';
 import { tap } from '../native/haptics';
 import { side } from '../native/side';
+import { useStatusLine } from '../native/status';
 import { fieldFont, scriptFont, scriptOf } from '../native/scripts';
 import { useSize } from '../native/size';
 import { F, useTheme } from '../theme';
@@ -397,15 +397,16 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
 /** Covers the whole screen, with the tab bar and the clock too. */
 export function Cover({ onClose, children }: { onClose: () => void; children: ReactNode }) {
   const id = useId();
+  const { hide } = useStatusLine();
   useBack(onClose);
   useLayoutEffect(() => showSheet(id, children));
   useLayoutEffect(() => {
-    setStatusBarHidden(true, 'fade');
+    hide(true);
     return () => {
       showSheet(id, null);
-      setStatusBarHidden(false, 'fade');
+      hide(false);
     };
-  }, [id]);
+  }, [id, hide]);
   return null;
 }
 
