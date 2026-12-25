@@ -1,4 +1,5 @@
 import { CalculationMethod, CalculationParameters, Coordinates, HighLatitudeRule, Madhab, PolarCircleResolution, PrayerTimes, Qibla } from 'adhan';
+import { ZONES, zoneOf } from './lanka.ts';
 import { addDays, MIN, momentOf, type Day } from './time.ts';
 
 export const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
@@ -20,24 +21,30 @@ const angles = (fajr: number, isha: number, adjust: Partial<CalculationParameter
   return p;
 };
 
+// Most official timetables add minutes for safety, and many round up. Those of the countries marked
+// with * were compared with official tables in December 2026: they agree to the minute, or one off.
 export const METHODS: Method[] = [
   { id: 'mwl', name: 'Muslim World League', where: 'Europe, parts of Africa and the Far East', make: CalculationMethod.MuslimWorldLeague },
-  { id: 'karachi', name: 'University of Islamic Sciences, Karachi', where: 'Sri Lanka, Pakistan, India, Bangladesh, Afghanistan', make: CalculationMethod.Karachi },
+  // Not published as angles: found from its timetable, see lanka.ts.
+  { id: 'acju', name: 'All Ceylon Jamiyyathul Ulama (ACJU)', where: 'Sri Lanka', make: angles(19.8, 18, { sunrise: 0.2, dhuhr: 1.3, asr: 1.25, maghrib: 1.35, isha: 0.75 }) },
+  { id: 'karachi', name: 'University of Islamic Sciences, Karachi', where: 'Pakistan, India, Bangladesh, Afghanistan', make: CalculationMethod.Karachi },
   { id: 'makkah', name: 'Umm al-Qura University, Makkah', where: 'Saudi Arabia', make: CalculationMethod.UmmAlQura },
-  { id: 'egypt', name: 'Egyptian General Authority of Survey', where: 'Egypt, Sudan, Libya, Syria, Lebanon', make: CalculationMethod.Egyptian },
+  { id: 'egypt', name: 'Egyptian General Authority of Survey', where: 'Egypt, Sudan, Libya, Syria, Lebanon', make: angles(19.5, 17.5, { dhuhr: 0.2, maghrib: 0.2 }) }, // *
   { id: 'isna', name: 'Islamic Society of North America (ISNA)', where: 'United States and Canada', make: CalculationMethod.NorthAmerica },
   { id: 'moonsighting', name: 'Moonsighting Committee', where: 'United Kingdom, Ireland and other northern places', make: CalculationMethod.MoonsightingCommittee },
-  { id: 'turkey', name: 'Diyanet, Türkiye', where: 'Türkiye', make: CalculationMethod.Turkey },
-  { id: 'dubai', name: 'Dubai', where: 'United Arab Emirates and Oman', make: CalculationMethod.Dubai },
+  { id: 'turkey', name: 'Diyanet, Türkiye', where: 'Türkiye', make: angles(18, 17, { sunrise: -7.1, dhuhr: 4.8, asr: 3.35, maghrib: 6.6, isha: -0.6 }) }, // *
+  { id: 'dubai', name: 'Dubai', where: 'United Arab Emirates', make: angles(18.2, 18.2, { sunrise: -3.6, dhuhr: 2.9, asr: 1, maghrib: 3.4 }) }, // *
+  // Only Fajr and Maghrib of its timetable could be compared.
+  { id: 'oman', name: 'Ministry of Awqaf, Oman', where: 'Oman', make: angles(18, 18, { fajr: 1.1, maghrib: 6.6, isha: 1 }) },
   { id: 'kuwait', name: 'Kuwait', where: 'Kuwait', make: CalculationMethod.Kuwait },
-  { id: 'qatar', name: 'Qatar', where: 'Qatar', make: CalculationMethod.Qatar },
-  { id: 'singapore', name: 'MUIS, Singapore', where: 'Singapore', make: CalculationMethod.Singapore },
-  { id: 'malaysia', name: 'JAKIM, Malaysia', where: 'Malaysia and Brunei', make: angles(18, 18, { dhuhr: 1 }) },
-  { id: 'indonesia', name: 'Kemenag, Indonesia', where: 'Indonesia', make: angles(20, 18, { fajr: 2, sunrise: -2, dhuhr: 2, asr: 2, maghrib: 2, isha: 2 }) },
+  { id: 'qatar', name: 'Qatar', where: 'Qatar', make: angles(18, 18, { fajr: -0.6, sunrise: 0.2, dhuhr: 1, asr: 0.7, maghrib: 2.9, isha: 2.9 }, 0, 90) }, // *
+  { id: 'singapore', name: 'MUIS, Singapore', where: 'Singapore', make: angles(20, 18, { fajr: 1.2, sunrise: 1.1, dhuhr: 2.15, asr: 0.95, maghrib: 1, isha: 1.05 }) }, // *
+  { id: 'malaysia', name: 'JAKIM, Malaysia', where: 'Malaysia and Brunei', make: angles(18, 18, { fajr: 1.4, sunrise: -0.9, dhuhr: 2.4, asr: 1.3, maghrib: 1.3, isha: 1.2 }) }, // *
+  { id: 'indonesia', name: 'Kemenag, Indonesia', where: 'Indonesia', make: angles(20, 18, { fajr: 2.5, sunrise: -2.5, dhuhr: 3.55, asr: 2.5, maghrib: 3.3, isha: 2.4 }) }, // *
   { id: 'jordan', name: 'Ministry of Awqaf, Jordan', where: 'Jordan', make: angles(18, 18, { maghrib: 5 }) },
-  { id: 'morocco', name: 'Ministry of Habous, Morocco', where: 'Morocco', make: angles(19, 17, { dhuhr: 5, maghrib: 5 }) },
-  { id: 'algeria', name: 'Ministry of Religious Affairs, Algeria', where: 'Algeria', make: angles(18, 17, { maghrib: 3 }) },
-  { id: 'tunisia', name: 'Ministry of Religious Affairs, Tunisia', where: 'Tunisia', make: angles(18, 18) },
+  { id: 'morocco', name: 'Ministry of Habous, Morocco', where: 'Morocco', make: angles(19, 17, { dhuhr: 5.05, asr: 0.3, maghrib: 5.05 }) }, // *
+  { id: 'algeria', name: 'Ministry of Religious Affairs, Algeria', where: 'Algeria', make: angles(18, 17, { sunrise: -1.5, asr: 1.5, maghrib: 2.4, isha: 1 }) }, // *
+  { id: 'tunisia', name: 'Ministry of Religious Affairs, Tunisia', where: 'Tunisia', make: angles(18, 18, { dhuhr: 7, maghrib: 1.4, isha: 1 }) }, // *
   { id: 'france', name: 'Musulmans de France', where: 'Many mosques in France', make: angles(12, 12) },
   { id: 'russia', name: 'Spiritual Administration of Muslims, Russia', where: 'Russia', make: angles(16, 15) },
   { id: 'tehran', name: 'Institute of Geophysics, Tehran', where: 'Iran', make: CalculationMethod.Tehran },
@@ -45,11 +52,11 @@ export const METHODS: Method[] = [
 ];
 
 const BY_COUNTRY: Record<string, string> = {
-  LK: 'karachi', PK: 'karachi', IN: 'karachi', BD: 'karachi', AF: 'karachi', NP: 'karachi', MV: 'karachi', MM: 'karachi',
+  LK: 'acju', PK: 'karachi', IN: 'karachi', BD: 'karachi', AF: 'karachi', NP: 'karachi', MV: 'karachi', MM: 'karachi',
   SA: 'makkah', YE: 'makkah', BH: 'makkah',
   EG: 'egypt', SD: 'egypt', LY: 'egypt', SY: 'egypt', LB: 'egypt', PS: 'egypt', IL: 'egypt',
   US: 'isna', CA: 'isna', GB: 'moonsighting', IE: 'moonsighting',
-  TR: 'turkey', AE: 'dubai', OM: 'dubai', KW: 'kuwait', QA: 'qatar',
+  TR: 'turkey', AE: 'dubai', OM: 'oman', KW: 'kuwait', QA: 'qatar',
   SG: 'singapore', MY: 'malaysia', BN: 'malaysia', ID: 'indonesia',
   JO: 'jordan', MA: 'morocco', DZ: 'algeria', TN: 'tunisia', FR: 'france', RU: 'russia', IR: 'tehran',
 };
@@ -63,6 +70,8 @@ export type Calc = {
   custom: { fajr: number; isha: number; ishaMinutes: number }; // ishaMinutes above 0 replaces the angle
   asr: 'auto' | 'standard' | 'hanafi';
   highLatitude: 'auto' | 'middle' | 'seventh' | 'angle';
+  /** For the timetable of Sri Lanka: 1 to 13, or 0 for the zone of the place. */
+  zone: number;
   adjust: Record<TimeKey, number>; // minutes added by the user
 };
 export const defaultCalc: Calc = {
@@ -70,11 +79,15 @@ export const defaultCalc: Calc = {
   custom: { fajr: 18, isha: 18, ishaMinutes: 0 },
   asr: 'auto',
   highLatitude: 'auto',
+  zone: 0,
   adjust: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
 };
 
 export const methodInUse = (calc: Calc, place: Place) => (calc.method === 'auto' ? methodFor(place.country) : calc.method);
 export const asrInUse = (calc: Calc, place: Place) => (calc.asr === 'auto' ? asrFor(place.country) : calc.asr);
+
+/** The zone whose timetable is used, or 0 where there is none. */
+export const zoneInUse = (calc: Calc, place: Place) => (methodInUse(calc, place) === 'acju' && place.country === 'LK' ? calc.zone || zoneOf(place.lat, place.lon) : 0);
 
 function parameters(calc: Calc, place: Place, ramadan: boolean) {
   const id = methodInUse(calc, place);
@@ -106,7 +119,8 @@ export type DayTimes = Record<TimeKey, number> & {
 
 /** Prayer times for one calendar date at a place, as moments in time. */
 export function timesFor(place: Place, day: Day, calc: Calc, ramadan = false): DayTimes {
-  const at = new Coordinates(place.lat, place.lon);
+  const zone = zoneInUse(calc, place);
+  const at = zone ? new Coordinates(...ZONES[zone - 1].at) : new Coordinates(place.lat, place.lon);
   const p = parameters(calc, place, ramadan);
   const compute = (d: Day) => new PrayerTimes(at, new Date(d.y, d.m - 1, d.d), p);
   const t = compute(day);

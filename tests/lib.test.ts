@@ -37,7 +37,7 @@ test('times come in order on every day of the year, also far north', () => {
 });
 
 test('the sun stands where each prayer time says it should', () => {
-  const t = timesFor(colombo, { y: 2026, m: 12, d: 25 }, defaultCalc);
+  const t = timesFor(colombo, { y: 2026, m: 12, d: 25 }, { ...defaultCalc, method: 'karachi' });
   assert.ok(Math.abs(sunAt(t.fajr, colombo.lat, colombo.lon).altitude + 18) < 0.3);
   assert.ok(Math.abs(sunAt(t.isha, colombo.lat, colombo.lon).altitude + 18) < 0.3);
   assert.ok(Math.abs(sunAt(t.maghrib, colombo.lat, colombo.lon).altitude + 0.83) < 0.3);
@@ -87,7 +87,7 @@ const start = momentOf({ y: 2026, m: 12, d: 25 }, 0, colombo.tz); // a Friday
 test('the five prayers are planned by default and nothing else', () => {
   const list = plan(input(), start, 0);
   assert.deepEqual(list.map((x) => x.id), ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']);
-  assert.equal(list[2].title, 'Asr, 3:32 PM');
+  assert.equal(list[2].title, 'Asr, 3:33 PM');
 });
 
 test('switching a reminder off, pausing and marking a prayer all keep it quiet', () => {

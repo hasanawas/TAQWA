@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
-import { AsrChoice, MethodRow, TimesGrid } from '../../components/calc';
+import { AsrChoice, MethodRow, TimesGrid, ZoneRow } from '../../components/calc';
 import { Btn, Note, Page, Pick, Row, Section, Stepper, Txt } from '../../components/ui';
 import { t } from '../../i18n';
 import { defaultCalc, PRAYERS, TIMES, type Calc } from '../../lib/prayer.ts';
@@ -27,6 +27,7 @@ export default function TimesSettings() {
       </View>
       <Section>
         <MethodRow now={now} first />
+        <ZoneRow now={now} />
         {calc.method === 'custom' && (
           <>
             <Row title={t('Fajr angle')} hint={t('Degrees of the sun below the horizon')} right={<Stepper label={t('Fajr angle')} value={calc.custom.fajr} min={9} max={22} step={0.5} show={(n) => `${n}°`} onChange={(fajr) => custom({ fajr })} />} />
@@ -39,6 +40,7 @@ export default function TimesSettings() {
       <Section title={t('Move a time')}>
         <Txt kind="small">{t('Add or take away minutes until each time matches your mosque.')}</Txt>
         {TIMES.map((k, i) => <Row key={k} first={i === 0} title={names[k]} right={<Stepper label={names[k]} value={calc.adjust[k]} min={-60} max={60} show={minutes} onChange={(n) => patch('calc', { adjust: { ...calc.adjust, [k]: n } })} />} />)}
+        <Txt kind="small" style={{ marginTop: 10 }}>{t('High up in a tower you see the sun for longer. From about the 6th floor, take 1 minute from Fajr and sunrise and add 1 to Maghrib and Isha. From about the 35th floor, 2 minutes.')}</Txt>
       </Section>
       <Section title={t("Jama'ah times")}>
         <Txt kind="small">{t('The times your mosque prays together.')}</Txt>
