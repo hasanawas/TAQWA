@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { AppState, Platform } from 'react-native';
 import { toHijri, type Hijri } from '../lib/hijri.ts';
 import { current, timesFor, TIMES, type Calc, type Current, type DayTimes, type Place, type TimeKey } from '../lib/prayer.ts';
-import { addDays, clockAt, dayKey, deviceZone, sameDay, type Day } from '../lib/time.ts';
+import { addDays, clockAt, dayKey, deviceZone, sameDay, weekStartIn, type Day } from '../lib/time.ts';
 import { hijriAdjust, useApp, type State } from './store';
 
 // One shared timer per rhythm, so every clock on screen changes together.
@@ -94,6 +94,23 @@ export function nowFor(ms: number, place: Place, calc: Calc, adjust: number, atM
 export function todayKey(place: Place | null): string {
   const c = clockAt(nowMs(), place?.tz ?? deviceZone());
   return dayKey(c);
+}
+
+/** Today's date at the chosen place, or on the phone before a place is chosen. */
+export function useToday(): { day: Day; key: string; hijri: Hijri; now: Now | null } {
+  const now = useNow();
+  const ms = useMinutes();
+  const adjust = useApp(hijriAdjust);
+  if (now) return { day: now.day, key: now.key, hijri: now.hijri, now };
+  const { y, m, d } = clockAt(ms, deviceZone());
+  const day = { y, m, d };
+  return { day, key: dayKey(day), hijri: toHijri(day, adjust), now };
+}
+/** The day a week begins on: the user's choice, or what is usual where they live. */
+export function useWeekStart(): number {
+  const country = useApp((s) => s.place?.country ?? '');
+  const own = useApp((s) => s.look.week);
+  return own === 'auto' ? weekStartIn(country) : own;
 }
 
 /** Everything about this moment at the chosen place, or null before a place is chosen. */

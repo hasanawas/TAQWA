@@ -1,5 +1,189 @@
-import { Soon } from '../components/Soon';
+import { router } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
+import { archPath } from '../components/Arch';
+import { MonthGrid } from '../components/MonthGrid';
+import { MoonWindow } from '../components/Moon';
+import { Arabic, Btn, Choice, IconBtn, Page, Press, Row, Section, Toggle, Txt } from '../components/ui';
+import { t } from '../i18n';
+import { fromHijri, HIJRI_MONTHS, HIJRI_MONTHS_AR, hijriMonthLength, KEY_DAYS, keyDaysOn, nextHijriMonth, noFasting, toHijri, type Hijri } from '../lib/hijri.ts';
+import { goodToFast } from '../lib/fasting.ts';
+import { moonPhase } from '../lib/sky.ts';
+import { clockText, dayKey, daysBetween, daysInMonth, momentOf, MONTHS, parseKey, weekday, WEEKDAYS, type Day } from '../lib/time.ts';
+import { use24, useNames, useToday } from '../state/clock';
+import { flipFast } from '../state/log';
+import { hijriAdjust, patch, useApp } from '../state/store';
+import { F, useTheme } from '../theme';
+
+const away = (n: number) => (n === 0 ? t('Today') : n === 1 ? t('Tomorrow') : n === -1 ? t('Yesterday') : n > 0 ? t('In {n} days', { n }) : t('{n} days ago', { n: -n }));
+const longDate = (d: Day) => `${t(WEEKDAYS[weekday(d)])}, ${d.d} ${t(MONTHS[d.m - 1])} ${d.y}`;
 
 export function Calendar({ root }: { root?: boolean }) {
-  return <Soon root={root} title="Hijri calendar" icon="calendar-dots" />;
+  const { c } = useTheme();
+  const { day: today, hijri: h0, key: todayKey } = useToday();
+  const adjust = useApp(hijriAdjust);
+  const by = useApp((s) => s.look.calendar);
+  const [month, setMonth] = useState<{ y: number; m: number } | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
+  const hijri = by === 'hijri';
+  const at = month ?? (hijri ? { y: h0.y, m: h0.m } : { y: today.y, m: today.m });
+  const { y, m } = at;
+  const days = useMemo(
+    () => (hijri ? Array.from({ length: hijriMonthLength(y, m) }, (_, i) => fromHijri({ y, m, d: i + 1 }, adjust)) : Array.from({ length: daysInMonth(y, m) }, (_, i) => ({ y, m, d: i + 1 }))),
+    [hijri, y, m, adjust],
+  );
+  const go = (n: number) => setMonth(hijri ? nextHijriMonth(y, m, n) : { y: Math.floor((y * 12 + m - 1 + n) / 12), m: ((y * 12 + m - 1 + n) % 12) + 1 });
+  const show = (d: Day) => {
+    const h = toHijri(d, adjust);
+    setMonth(hijri ? { y: h.y, m: h.m } : { y: d.y, m: d.m });
+    setPicked(dayKey(d));
+  };
+  const chosen = picked ? parseKey(picked) : today;
+  // The other calendar's months that this month runs through.
+  const [a, b] = [days[0], days[days.length - 1]];
+  const [ha, hb] = [toHijri(a, adjust), toHijri(b, adjust)];
+  const span = hijri
+    ? a.m === b.m ? `${t(MONTHS[a.m - 1])} ${a.y}` : `${t(MONTHS[a.m - 1])}${a.y === b.y ? '' : ` ${a.y}`} – ${t(MONTHS[b.m - 1])} ${b.y}`
+    : ha.m === hb.m ? `${t(HIJRI_MONTHS[ha.m - 1])} ${ha.y}` : `${t(HIJRI_MONTHS[ha.m - 1])} – ${t(HIJRI_MONTHS[hb.m - 1])} ${hb.y}`;
+  const isNow = hijri ? y === h0.y && m === h0.m : y === today.y && m === today.m;
+  return (
+    <Page root={root} title={t('Calendar')} right={<IconBtn icon="sliders-horizontal" label={t('Move the Islamic date')} onPress={() => router.push('/settings/hijri')} style={root ? { marginRight: -10 } : { marginRight: 4 }} />}>
+      <Chosen day={chosen} today={today} />
+      <View style={styles.month}>
+        <IconBtn icon="caret-left" size={20} label={t('Month before')} onPress={() => go(-1)} style={{ marginLeft: -12 }} />
+        <View style={{ flex: 1, alignItems: 'center' }}>
+          <Txt kind="heading">{`${t((hijri ? HIJRI_MONTHS : MONTHS)[m - 1])} ${y}`}</Txt>
+          <Txt kind="small" center>{span}</Txt>
+        </View>
+        <IconBtn icon="caret-right" size={20} label={t('Next month')} onPress={() => go(1)} style={{ marginRight: -12 }} />
+      </View>
+      <MonthGrid days={days}>
+        {(d) => <Cell day={d} h={toHijri(d, adjust)} hijri={hijri} isToday={dayKey(d) === todayKey} on={dayKey(d) === dayKey(chosen)} onPress={() => setPicked(dayKey(d))} />}
+      </MonthGrid>
+      <View style={styles.legend}>
+        <Svg width={16} height={20} aria-hidden><Path d={archPath(14, 18, 1, 1, 2)} fill={c.wall} stroke={c.dark ? c.gold : c.wall} /></Svg>
+        <Txt kind="tiny">{t('Special day')}</Txt>
+        <View style={{ width: 12 }} />
+        <Svg width={10} height={10} aria-hidden><Circle cx={5} cy={5} r={3.2} fill="none" stroke={c.primary} strokeWidth={1.5} /></Svg>
+        <Txt kind="tiny">{t('Good day to fast')}</Txt>
+        <View style={{ width: 12 }} />
+        <Svg width={10} height={10} aria-hidden><Circle cx={5} cy={5} r={4} fill={c.primary} /></Svg>
+        <Txt kind="tiny">{t('You fasted')}</Txt>
+      </View>
+      {(!isNow || (picked && picked !== todayKey)) && <Btn kind="soft" title={t('Back to today')} onPress={() => { setMonth(null); setPicked(null); }} style={{ marginTop: 14 }} />}
+      <DayRows day={chosen} today={today} />
+      <Ahead today={today} onPick={show} />
+      <Section title={t('How it looks')}>
+        <Choice label={t('Months')} value={by} onChange={(calendar) => { patch('look', { calendar }); setMonth(null); }} options={[{ id: 'hijri', label: t('Islamic months') }, { id: 'gregorian', label: t('Gregorian months') }]} />
+        <WeekStart />
+      </Section>
+    </Page>
+  );
 }
+
+function WeekStart() {
+  const week = useApp((s) => s.look.week);
+  return (
+    <View style={{ marginTop: 14, gap: 8 }}>
+      <Txt kind="small">{t('The week begins on')}</Txt>
+      <Choice label={t('The week begins on')} value={String(week)} onChange={(x) => patch('look', { week: x === 'auto' ? 'auto' : +x })} options={[{ id: 'auto', label: t('As usual') }, { id: '6', label: t('Sat') }, { id: '0', label: t('Sun') }, { id: '1', label: t('Mon') }]} />
+    </View>
+  );
+}
+
+/** The day that was tapped, with the moon of that night. */
+function Chosen({ day, today }: { day: Day; today: Day }) {
+  const { c } = useTheme();
+  const place = useApp((s) => s.place);
+  const adjust = useApp(hijriAdjust);
+  const h = toHijri(day, adjust);
+  const keys = keyDaysOn(h);
+  const fast = goodToFast(day, h)?.about;
+  const phase = moonPhase(momentOf(day, 21 * 60, place?.tz ?? 'UTC'));
+  return (
+    <View style={[styles.card, { backgroundColor: c.wall }]} accessibilityLiveRegion="polite">
+      <View style={{ flex: 1, gap: 3 }}>
+        <Txt kind="small" color={c.gold} style={{ fontFamily: F.strong }}>{away(daysBetween(today, day))}</Txt>
+        <Txt kind="heading" size={23} color={c.onWall}>{`${h.d} ${t(HIJRI_MONTHS[h.m - 1])}`}</Txt>
+        <Arabic size={20} line={1.6} color={c.onWallSoft} style={{ textAlign: 'left' }}>{`${HIJRI_MONTHS_AR[h.m - 1]} ${h.y}`}</Arabic>
+        <Txt kind="small" color={c.onWallSoft}>{longDate(day)}</Txt>
+        {keys.map((k) => (
+          <View key={k.name} style={{ marginTop: 6 }}>
+            <Txt kind="strong" color={c.onWall}>{t(k.name)}</Txt>
+            <Txt kind="small" color={c.onWallSoft}>{t(k.about)}</Txt>
+          </View>
+        ))}
+        {!keys.length && fast ? <Txt kind="small" color={c.onWall} style={{ marginTop: 6 }}>{t(fast)}</Txt> : null}
+      </View>
+      <MoonWindow width={92} phase={phase} southern={(place?.lat ?? 0) < 0} />
+    </View>
+  );
+}
+
+function Cell({ day, h, hijri, isToday, on, onPress }: { day: Day; h: Hijri; hijri: boolean; isToday: boolean; on: boolean; onPress: () => void }) {
+  const { c } = useTheme();
+  const fasted = useApp((s) => !!s.fasts[dayKey(day)]);
+  const keys = keyDaysOn(h);
+  const single = keys.some((k) => !k.to);
+  const good = !!goodToFast(day, h);
+  const fill = isToday ? c.primary : single ? c.wall : keys.length ? c.tint : 'transparent';
+  const ink = isToday ? c.onPrimary : single ? c.gold : keys.length ? c.onTint : c.text;
+  const edge = on ? (isToday || single ? c.gold : c.primary) : single && c.dark ? c.gold : 'none';
+  const label = [`${h.d} ${t(HIJRI_MONTHS[h.m - 1])}`, longDate(day), ...keys.map((k) => t(k.name)), good && t('Good day to fast'), fasted && t('You fasted')].filter(Boolean).join(', ');
+  return (
+    <Press onPress={onPress} accessibilityLabel={label} accessibilityState={{ selected: on }} aria-pressed={on} style={styles.day}>
+      <Svg width={44} height={54} style={StyleSheet.absoluteFill} aria-hidden>
+        <Path d={archPath(41, 51, 1.5, 1.5, 4)} fill={fill} stroke={edge} strokeWidth={1.8} />
+      </Svg>
+      <Txt kind="number" size={16} color={ink} style={{ marginTop: 10, lineHeight: 19 }}>{hijri ? h.d : day.d}</Txt>
+      <Txt kind="tiny" size={12} color={isToday || single || keys.length ? ink : c.soft} style={{ lineHeight: 14 }}>{hijri ? day.d : h.d}</Txt>
+      <View style={{ height: 7, marginTop: 1 }}>
+        {(good || fasted) && <Svg width={7} height={7} aria-hidden><Circle cx={3.5} cy={3.5} r={2.5} fill={fasted ? ink : 'none'} stroke={isToday || single || keys.length ? ink : c.primary} strokeWidth={1.3} /></Svg>}
+      </View>
+    </Press>
+  );
+}
+
+/** What can be done with the chosen day. */
+function DayRows({ day, today }: { day: Day; today: Day }) {
+  const names = useNames();
+  const h24 = use24();
+  const { now } = useToday();
+  const key = dayKey(day);
+  const fasted = useApp((s) => !!s.fasts[key]);
+  const adjust = useApp(hijriAdjust);
+  const past = daysBetween(day, today) >= 0;
+  const times = now?.on(day);
+  const text = (ms: number) => clockText(ms, now!.place.tz, h24).join(' ').trim();
+  if (!times && !past) return null;
+  return (
+    <View style={{ marginTop: 14 }}>
+      {times && <Row first icon="clock" title={`${names.fajr} ${text(times.fajr)}`} hint={`${names.maghrib} ${text(times.maghrib)}`} onPress={() => router.push('/times')} />}
+      {past && !noFasting(toHijri(day, adjust)) && <Row first={!times} icon="moon" title={t('I fasted this day')} right={<Toggle label={t('I fasted this day')} on={fasted} onChange={() => flipFast(key)} />} />}
+      {past && <Row icon="list-checks" title={t('Prayers of this day')} onPress={() => router.push(`/log?day=${key}`)} />}
+    </View>
+  );
+}
+
+function Ahead({ today, onPick }: { today: Day; onPick: (d: Day) => void }) {
+  const adjust = useApp(hijriAdjust);
+  const y = toHijri(today, adjust).y;
+  const list = useMemo(
+    () => [0, 1].flatMap((n) => KEY_DAYS.map((k) => ({ k, day: fromHijri({ y: y + n, m: k.m, d: k.d }, adjust) }))).map((x) => ({ ...x, left: daysBetween(today, x.day) })).filter((x) => x.left > 0).sort((a, b) => a.left - b.left).slice(0, KEY_DAYS.length),
+    [today, y, adjust],
+  );
+  return (
+    <Section title={t('Special days ahead')}>
+      {list.map(({ k, day, left }, i) => <Row key={k.name} first={i === 0} arrow={false} title={t(k.name)} hint={longDate(day)} value={left === 1 ? t('Tomorrow') : t('{n} days', { n: left })} onPress={() => onPick(day)} />)}
+      <Txt kind="small" style={{ marginTop: 10 }}>{t('Months begin with the new moon, so a day can still move. Follow the announcement where you live.')}</Txt>
+    </Section>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 24, padding: 18, marginTop: 6 },
+  month: { flexDirection: 'row', alignItems: 'center', marginTop: 14, marginBottom: 8 },
+  day: { width: 44, height: 54, alignItems: 'center', marginVertical: 1 },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 5, marginTop: 8 },
+});

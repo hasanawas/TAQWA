@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { t } from '../i18n';
 import { minutesText, WEEKDAYS } from '../lib/time.ts';
-import { use24 } from '../state/clock';
+import { use24, useWeekStart } from '../state/clock';
 import { F, useTheme } from '../theme';
 import { Btn, Choice, IconBtn, Press, Sheet, Txt } from './ui';
 
@@ -80,6 +80,7 @@ export function TimeButton({ title, minutes, onChange }: { title: string; minute
 /** Seven round buttons. No day chosen means every day. */
 export function DayPicker({ days, onChange }: { days: number[]; onChange: (days: number[]) => void }) {
   const { c } = useTheme();
+  const first = useWeekStart();
   const all = days.length === 0;
   const flip = (d: number) => {
     const now = all ? [0, 1, 2, 3, 4, 5, 6] : days;
@@ -88,7 +89,7 @@ export function DayPicker({ days, onChange }: { days: number[]; onChange: (days:
   };
   return (
     <View style={styles.days}>
-      {[1, 2, 3, 4, 5, 6, 0].map((d) => {
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => (i + first) % 7).map((d) => {
         const on = all || days.includes(d);
         return (
           <Press key={d} accessibilityRole="checkbox" accessibilityLabel={t(WEEKDAYS[d])} accessibilityState={{ checked: on }} aria-checked={on} onPress={() => flip(d)} style={[styles.day, { backgroundColor: on ? c.primary : 'transparent', borderColor: on ? c.primary : c.line }]}>

@@ -4,7 +4,7 @@ import { roundOf, type SetId } from '../lib/duas.ts';
 import { isRamadan, isWhiteDay, noFasting, toHijri } from '../lib/hijri.ts';
 import { addDays, HOUR, inWords, MIN, weekday } from '../lib/time.ts';
 import { FRIDAY, type Now } from './clock';
-import { hijriAdjust, type State } from './store';
+import { hijriAdjust, isRest, type State } from './store';
 
 export type Idea = { id: string; icon: IconName; title: string; text: string; opens: string };
 
@@ -17,6 +17,7 @@ export function rightNow(now: Now, s: State): Idea[] {
   const between = (a: number, b: number) => ms >= a && ms < b;
   const lastThird = ms < today.fajr ? yesterday.lastThird : today.lastThird;
   const adjust = hijriAdjust(s);
+  const resting = isRest(s, now.key);
 
   if (isRamadan(hijri) && between(today.maghrib - HOUR, today.maghrib)) out.push({ id: 'iftar', icon: 'bowl-food', title: t('Iftar in {time}', { time: inWords(today.maghrib - ms) }), text: t('The dua for breaking your fast'), opens: '/dua/69' });
   if (between(lastThird, ms < today.fajr ? today.fajr : tomorrow.fajr)) out.push({ id: 'night', icon: 'moon-stars', title: t('The last third of the night'), text: t('A time when duas are answered (Sahih al-Bukhari 1145)'), opens: '/duas' });
@@ -24,8 +25,8 @@ export function rightNow(now: Now, s: State): Idea[] {
   if (between(today.asr, today.isha) && !said('evening')) out.push({ id: 'evening', icon: 'cloud-moon', title: t('Evening adhkar'), text: t('Close the day with remembrance'), opens: '/adhkar/evening' });
   if (friday && between(today.sunrise, today.maghrib)) out.push({ id: 'kahf', icon: 'book-open-text', title: t('Surah Al-Kahf'), text: t('A Friday reading'), opens: '/reader?s=18&a=1' });
   if (friday && between(today.asr, today.maghrib)) out.unshift({ id: 'hour', icon: 'hands', title: t('Make dua before Maghrib'), text: t('Many scholars place the Friday hour of answered dua here'), opens: '/duas' });
-  if (between(today.duhaStart, today.duhaEnd)) out.push({ id: 'duha', icon: 'sun', title: t('Time for duha'), text: t('Two rak\'ahs or more, for another {time}', { time: inWords(today.duhaEnd - ms) }), opens: '/guide/voluntary' });
-  if (ms >= today.maghrib) {
+  if (!resting && between(today.duhaStart, today.duhaEnd)) out.push({ id: 'duha', icon: 'sun', title: t('Time for duha'), text: t('Two rak\'ahs or more, for another {time}', { time: inWords(today.duhaEnd - ms) }), opens: '/guide/voluntary' });
+  if (!resting && ms >= today.maghrib) {
     const next = addDays(day, 1);
     const h = toHijri(next, adjust);
     if (!isRamadan(h) && !noFasting(h)) {

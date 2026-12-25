@@ -1,14 +1,17 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { DatePick } from '../../components/MonthGrid';
 import { DayPicker, TimeButton } from '../../components/time';
 import { Btn, Chip, Choice, Field, Note, Page, Pick, Row, Section, Sheet, Stepper, Toggle, Txt, goBack } from '../../components/ui';
 import { t } from '../../i18n';
+import { HIJRI_MONTHS } from '../../lib/hijri.ts';
 import { TIMES } from '../../lib/prayer.ts';
 import { defaultReminders, nameOf, prayerText, repeatText, sunnahText, whenText, type Anchor, type Reminder, type Repeat } from '../../lib/reminders.ts';
+import { dayKey, parseKey } from '../../lib/time.ts';
 import { tryReminder } from '../../native/sync';
 import { SOUNDS } from '../../screens/Reminders';
-import { use24, useNames, useNow } from '../../state/clock';
+import { use24, useNames, useToday } from '../../state/clock';
 import { fillFor } from '../../state/daily';
 import { editReminder, hijriAdjust, set, useApp } from '../../state/store';
 import { useTheme } from '../../theme';
@@ -44,7 +47,7 @@ function Form({ r, change, isNew, save }: { r: Reminder; change: (x: Partial<Rem
   const { c } = useTheme();
   const names = useNames();
   const h24 = use24();
-  const now = useNow();
+  const { now, day: today, hijri } = useToday();
   const adjust = useApp(hijriAdjust);
   const [tried, setTried] = useState<boolean | null>(null);
   const [special, setSpecial] = useState(false);
@@ -61,7 +64,10 @@ function Form({ r, change, isNew, save }: { r: Reminder; change: (x: Partial<Rem
   ];
   const side = w.type === 'prayer' ? Math.sign(w.offset) : 0;
   const away = w.type === 'prayer' ? Math.abs(w.offset) : 0;
-  const days = r.repeat.type === 'days' ? r.repeat.days : null;
+  const rep = r.repeat;
+  /** What a kind of day begins with when it is picked. */
+  const begin = (type: Repeat['type']): Repeat =>
+    type === 'days' ? { type, days: [] } : type === 'once' ? { type, date: dayKey(today) } : type === 'hijri' ? { type, m: hijri.m, d: hijri.d } : type === 'monthly' ? { type, d: today.d } : { type };
 
   return (
     <Page
@@ -102,13 +108,23 @@ function Form({ r, change, isNew, save }: { r: Reminder; change: (x: Partial<Rem
       </Section>
 
       <Section title={t('Which days')} action={<Btn kind="plain" title={t('Special days')} onPress={() => setSpecial(true)} style={{ minHeight: 40, paddingVertical: 4, paddingHorizontal: 6 }} />}>
-        {days ? (
+        {rep.type === 'days' ? (
           <View style={{ gap: 10, paddingBottom: 14 }}>
-            <DayPicker days={days} onChange={(x) => change({ repeat: { type: 'days', days: x } })} />
-            <Txt kind="small">{repeatText(r.repeat, r.dayBefore)}</Txt>
+            <DayPicker days={rep.days} onChange={(days) => change({ repeat: { type: 'days', days } })} />
+            <Txt kind="small">{repeatText(rep, r.dayBefore)}</Txt>
           </View>
         ) : (
-          <Row first title={repeatText(r.repeat, r.dayBefore)} onPress={() => setSpecial(true)} />
+          <Row first title={repeatText(rep, r.dayBefore)} onPress={() => setSpecial(true)} />
+        )}
+        {rep.type === 'once' && <View style={{ paddingBottom: 12 }}><DatePick value={parseKey(rep.date)} onChange={(d) => change({ repeat: { type: 'once', date: dayKey(d) } })} /></View>}
+        {rep.type === 'monthly' && <Row title={t('Day of the month')} right={<Stepper label={t('Day of the month')} value={rep.d} min={1} max={31} onChange={(d) => change({ repeat: { type: 'monthly', d } })} />} />}
+        {rep.type === 'hijri' && (
+          <>
+            <View style={[styles.chips, { paddingBottom: 6 }]}>
+              {HIJRI_MONTHS.map((name, i) => <Chip key={name} label={t(name)} on={rep.m === i + 1} onPress={() => change({ repeat: { ...rep, m: i + 1 } })} />)}
+            </View>
+            <Row first title={t('Day of the month')} right={<Stepper label={t('Day of the month')} value={rep.d} min={1} max={30} onChange={(d) => change({ repeat: { ...rep, d } })} />} />
+          </>
         )}
         <Row title={t('Remind me the day before')} right={<Toggle label={t('Remind me the day before')} on={!!r.dayBefore} onChange={(dayBefore) => change({ dayBefore })} />} />
       </Section>
@@ -137,15 +153,18 @@ function Form({ r, change, isNew, save }: { r: Reminder; change: (x: Partial<Rem
         <Pick
           options={[
             { id: 'days', label: t('Days of the week') },
+            { id: 'once', label: t('One day only'), hint: t('Pick it in a calendar') },
+            { id: 'monthly', label: t('Once a month') },
+            { id: 'hijri', label: t('Once a year, on an Islamic date'), hint: t('For example your zakat day') },
             { id: 'ramadan', label: t('In Ramadan') },
             { id: 'lastTen', label: t('Last ten nights of Ramadan') },
             { id: 'whiteDays', label: t('White days'), hint: t('The 13th, 14th and 15th of each Islamic month') },
             { id: 'ashura', label: t('Ashura'), hint: t('The 9th and 10th of Muharram') },
             { id: 'arafah', label: t('Day of Arafah'), hint: t('The 9th of Dhul-Hijjah') },
           ]}
-          value={r.repeat.type as 'days'}
-          onChange={(type: string) => {
-            change({ repeat: (type === 'days' ? { type, days: [] } : { type }) as Repeat });
+          value={rep.type}
+          onChange={(type) => {
+            if (type !== rep.type) change({ repeat: begin(type) });
             setSpecial(false);
           }}
         />

@@ -1,16 +1,15 @@
 import { useMemo, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
+import { EveryDay } from '../components/EveryDay';
 import { Icon } from '../components/Icon';
-import { TimeButton } from '../components/time';
-import { Arabic, Chip, IconBtn, Note, Page, Press, Row, Search, Section, Sheet, Toggle, Txt } from '../components/ui';
+import { Arabic, Chip, IconBtn, Note, Page, Press, Search, Section, Sheet, Txt } from '../components/ui';
 import { t } from '../i18n';
 import { fold } from '../lib/cities.ts';
 import { addDays, dayKey, type Day } from '../lib/time.ts';
 import { copyText, shareText } from '../native/share';
-import { askToNotify } from '../native/sync';
 import { useNow } from '../state/clock';
 import { hadithOn, hadithSource, HADITHS, type HadithItem } from '../state/daily';
-import { editReminder, flip, hijriAdjust, patch, useApp } from '../state/store';
+import { flip, hijriAdjust, patch, useApp } from '../state/store';
 import { F, useTheme } from '../theme';
 import { dayText } from './Reminders';
 
@@ -84,7 +83,7 @@ export function Hadith({ root }: { root?: boolean }) {
           {tabs}
           <Txt kind="heading" accessibilityRole="header" style={{ marginTop: 22, marginBottom: 12 }}>{t(hadithOn(day, adjust).title)}</Txt>
           <HadithView h={hadithOn(day, adjust)} />
-          <EveryDay />
+          <EveryDay id="hadith" />
           <Section title={t('The days before')}>
             {[1, 2, 3, 4, 5, 6].map((n) => {
               const d = addDays(day, -n);
@@ -109,18 +108,6 @@ export function Hadith({ root }: { root?: boolean }) {
       )}
       <Sheet open={!!open} onClose={() => setOpen(null)} title={open ? t(open.title) : ''}>{open && <HadithView h={open} />}</Sheet>
     </>
-  );
-}
-
-/** The switch for getting it as a notification. */
-function EveryDay() {
-  const r = useApp((s) => s.reminders.find((x) => x.id === 'hadith'));
-  if (!r) return null;
-  return (
-    <Section>
-      <Row first icon="bell" title={t('Send it to me every day')} hint={r.on ? undefined : t('One notification a day, at the time you choose')} right={<Toggle label={t('Send it to me every day')} on={r.on} onChange={(on) => { editReminder('hadith', { on }); if (on) void askToNotify(); }} />} />
-      {r.on && r.when.type === 'clock' && <Row first title={t('At')} right={<TimeButton title={t('Hadith of the day')} minutes={r.when.minutes} onChange={(minutes) => editReminder('hadith', { when: { type: 'clock', minutes } })} />} />}
-    </Section>
   );
 }
 

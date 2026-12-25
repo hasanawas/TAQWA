@@ -17,7 +17,7 @@ import { FRIDAY, use24, useNames, useNow, type Now } from '../../state/clock';
 import { hadithOn, hadithSource, nameOn } from '../../state/daily';
 import { markPrayer } from '../../state/log';
 import { pageAt, surahs, whereToRead } from '../../state/quran';
-import { hijriAdjust, set, useApp, type TodayId } from '../../state/store';
+import { hijriAdjust, isRest, set, useApp, type TodayId } from '../../state/store';
 import { F, useTheme } from '../../theme';
 
 export default function Today() {
@@ -104,9 +104,12 @@ function Heading({ now }: { now: Now }) {
 }
 
 function Prayers({ now }: { now: Now }) {
+  const from = useApp((s) => s.restFrom);
+  const quiet = useApp((s) => s.restQuiet);
   return (
     <View style={{ marginTop: 6 }}>
       {TIMES.map((k, i) => <PrayerRow key={k} k={k} now={now} first={i === 0} />)}
+      {from && <Row icon="bed" title={t('Rest days')} hint={quiet ? t('Prayer reminders are quiet') : undefined} onPress={() => router.push('/log')} />}
     </View>
   );
 }
@@ -241,6 +244,7 @@ function Week({ now }: { now: Now }) {
   const { c } = useTheme();
   const log = useApp((s) => s.log);
   const rest = useApp((s) => s.rest);
+  const restFrom = useApp((s) => s.restFrom);
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(now.day, i - 6)), [now.day]);
   return (
     <Section title={t('Your week')}>
@@ -251,7 +255,7 @@ function Week({ now }: { now: Now }) {
           const isToday = key === now.key;
           return (
             <View key={key} style={{ alignItems: 'center', gap: 5 }}>
-              <DayWindow share={n / 5} today={isToday} rest={rest[key]} />
+              <DayWindow share={n / 5} today={isToday} rest={isRest({ rest, restFrom }, key)} />
               <Txt kind="tiny" color={isToday ? c.gold : c.onWallSoft}>{t(WEEKDAYS[weekday(d)]).slice(0, 3)}</Txt>
             </View>
           );

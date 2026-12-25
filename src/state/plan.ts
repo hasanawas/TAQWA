@@ -2,7 +2,7 @@ import { plan, type Planned, type PlanInput } from '../lib/reminders.ts';
 import { momentOf, type Day } from '../lib/time.ts';
 import { namesOf, uses24 } from './clock';
 import { fillFor } from './daily';
-import { hijriAdjust, type State } from './store';
+import { hijriAdjust, isRest, type State } from './store';
 
 /** Everything the reminder planner needs, taken from the user's settings. */
 export function planInput(s: State): PlanInput | null {
@@ -12,7 +12,7 @@ export function planInput(s: State): PlanInput | null {
   for (const [date, marks] of Object.entries(s.log)) for (const p of Object.keys(marks)) prayed.add(`${date}|${p}`);
   return {
     reminders: s.reminders, place: s.place, calc: s.calc, hijriAdjust: adjust, jamaah: s.jamaah, names: namesOf(s.names), h24: uses24(s.look.clock),
-    pausedUntil: s.pausedUntil, prayed, quiet: s.quiet, sunnahNote: s.sunnahNote, fill: fillFor(adjust),
+    pausedUntil: s.pausedUntil, rest: s.restQuiet ? (date) => isRest(s, date) : undefined, prayed, quiet: s.quiet, sunnahNote: s.sunnahNote, fill: fillFor(adjust),
   };
 }
 
@@ -32,4 +32,4 @@ export function ringsOn(s: State, day: Day): Planned[] {
 }
 
 /** The parts of the state that change when reminders ring. */
-export const PLAN_KEYS = ['reminders', 'remindersOn', 'place', 'calc', 'jamaah', 'names', 'hijri', 'look', 'quiet', 'sunnahNote', 'pausedUntil', 'log', 'exact'] as const;
+export const PLAN_KEYS = ['reminders', 'remindersOn', 'place', 'calc', 'jamaah', 'names', 'hijri', 'look', 'quiet', 'sunnahNote', 'pausedUntil', 'rest', 'restFrom', 'restQuiet', 'log', 'exact'] as const;

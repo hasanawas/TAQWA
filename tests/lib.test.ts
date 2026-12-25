@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
 import { nearestCity, searchCities, type CityFile } from '../src/lib/cities.ts';
+import { goodDays, goodToFast } from '../src/lib/fasting.ts';
 import { fromHijri, toHijri } from '../src/lib/hijri.ts';
 import { current, defaultCalc, distanceKm, KAABA, qiblaFrom, timesFor, TIMES, type Place } from '../src/lib/prayer.ts';
-import { defaultReminders, plan, type PlanInput } from '../src/lib/reminders.ts';
+import { defaultReminders, fitted, plan, repeatText, type PlanInput, type Repeat } from '../src/lib/reminders.ts';
 import { sunAt } from '../src/lib/sky.ts';
-import { clockAt, clockText, HOUR, momentOf } from '../src/lib/time.ts';
+import { clockAt, clockText, dayKey, HOUR, momentOf, weekday, weekStartIn } from '../src/lib/time.ts';
 
 const colombo: Place = { name: 'Colombo', country: 'LK', lat: 6.927, lon: 79.861, tz: 'Asia/Colombo' };
 const makkah: Place = { name: 'Mecca', country: 'SA', lat: 21.427, lon: 39.826, tz: 'Asia/Riyadh' };
@@ -110,4 +111,61 @@ test('weekly, fasting and Ramadan reminders land on the right days', () => {
   // 13 Dhul-Hijjah is a white day on which fasting is not allowed.
   const white = plan(only('white'), momentOf({ y: 2027, m: 5, d: 1 }, 0, colombo.tz), 40);
   assert.ok(white.every((x) => toHijri(clockAt(x.at + 24 * HOUR, colombo.tz)).d !== 13 || toHijri(clockAt(x.at + 24 * HOUR, colombo.tz)).m !== 12));
+});
+
+test('rest days quiet the prayers and the fasts, but nothing else', () => {
+  const all = defaultReminders().map((r) => ({ ...r, on: true }));
+  const resting = plan(input({ reminders: all, rest: (d) => d >= '2026-12-26' }), start, 3);
+  const later = resting.filter((x) => dayKey(clockAt(x.at, colombo.tz)) > '2026-12-26').map((x) => x.id);
+  assert.ok(later.includes('hadith') && later.includes('morning') && later.includes('quran'));
+  assert.ok(!later.some((id) => ['fajr', 'asr-before', 'isha-end', 'witr', 'duha', 'monthu', 'white'].includes(id)));
+  assert.ok(resting.some((x) => x.id === 'isha' && dayKey(clockAt(x.at, colombo.tz)) === '2026-12-25'));
+});
+
+test('quiet hours run past midnight and can leave the prayers alone', () => {
+  const reminders = defaultReminders().map((r) => ({ ...r, on: ['fajr', 'fajr-before', 'mulk', 'hadith'].includes(r.id) }));
+  const quiet = { on: true, from: 21 * 60, to: 6 * 60, keepPrayers: true };
+  assert.deepEqual(plan(input({ reminders, quiet }), start, 0).map((x) => x.id), ['fajr', 'hadith']);
+  assert.deepEqual(plan(input({ reminders, quiet: { ...quiet, keepPrayers: false } }), start, 0).map((x) => x.id), ['hadith']);
+});
+
+test('reminders on one day, once a month and once a year', () => {
+  const mine = (repeat: Repeat, dayBefore = false) => input({ reminders: [{ id: 'own-1', group: 'own', title: 'x', body: '', on: true, when: { type: 'clock', minutes: 540 }, repeat, dayBefore, sound: 'none', vibrate: false, opens: '/' }] });
+  const dates = (x: PlanInput, days: number) => plan(x, start, days).map((p) => dayKey(clockAt(p.at, colombo.tz)));
+  assert.deepEqual(dates(mine({ type: 'once', date: '2027-01-03' }), 30), ['2027-01-03']);
+  assert.deepEqual(dates(mine({ type: 'once', date: '2027-01-03' }, true), 30), ['2027-01-02']);
+  assert.deepEqual(dates(mine({ type: 'monthly', d: 31 }), 70), ['2026-12-31', '2027-01-31', '2027-02-28']);
+  const yearly = plan(mine({ type: 'hijri', m: 9, d: 30 }), start, 400).map((p) => toHijri(clockAt(p.at, colombo.tz)));
+  assert.equal(yearly.length, 1);
+  assert.ok(yearly[0].m === 9 && yearly[0].d >= 29);
+  assert.equal(repeatText({ type: 'once', date: '2027-01-03' }), 'Only on 3 January 2027');
+  assert.equal(repeatText({ type: 'hijri', m: 9, d: 1 }), 'Every year on 1 Ramadan');
+});
+
+test('a full phone still keeps the rare reminders', () => {
+  const reminders = [
+    ...defaultReminders().map((r) => ({ ...r, on: true })),
+    { ...defaultReminders()[0], id: 'own-1', group: 'own' as const, prayer: undefined, title: 'Zakat', when: { type: 'clock' as const, minutes: 540 }, repeat: { type: 'once' as const, date: '2027-01-20' } },
+  ];
+  const all = plan(input({ reminders }), start, 30);
+  const kept = fitted(all, reminders, 60);
+  assert.equal(kept.length, 60);
+  assert.ok(kept.some((x) => x.id === 'own-1'));
+  assert.ok(kept.every((x, i) => i === 0 || x.at >= kept[i - 1].at));
+});
+
+test('days that are good to fast', () => {
+  const why = (y: number, m: number, d: number) => goodToFast({ y, m, d }, toHijri({ y, m, d }))?.name;
+  assert.equal(why(2026, 5, 26), 'Day of Arafah');
+  assert.equal(why(2026, 5, 27), undefined); // Eid al-Adha
+  assert.equal(why(2026, 3, 20), undefined); // Eid al-Fitr
+  assert.equal(why(2026, 3, 2), undefined); // a Monday in Ramadan
+  assert.equal(why(2026, 6, 25), 'Ashura');
+  const list = goodDays({ y: 2026, m: 12, d: 25 }, 0, 8);
+  assert.equal(list.length, 8);
+  assert.ok(list.every((x) => [1, 4].includes(weekday(x.day)) || (x.h.d >= 13 && x.h.d <= 15)));
+});
+
+test('weeks begin on the usual day of each country', () => {
+  assert.deepEqual(['LK', 'GB', 'US', 'EG', 'SA', 'PK', 'MV', ''].map(weekStartIn), [1, 1, 0, 6, 0, 0, 5, 1]);
 });

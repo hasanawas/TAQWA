@@ -98,5 +98,10 @@ export function inWords(ms: number): string {
   return m ? `${h} h ${m} min` : `${h} h`;
 }
 
+const SATURDAY = 'AF BH DJ DZ EG IQ IR JO KW LY OM QA SD SY'.split(' ');
+const SUNDAY = 'AG AS BD BR BS BT BW BZ CA CO DM DO ET GT GU HK HN ID IL IN JM JP KE KH KR LA MH MM MO MT MX MZ NI NP PA PE PH PK PR PT PY SA SG SV TH TT TW UM US VE VI WS YE ZA ZW'.split(' ');
+/** The day a week begins on in a country, from Unicode CLDR. 0 is Sunday. */
+export const weekStartIn = (country: string) => (SATURDAY.includes(country) ? 6 : SUNDAY.includes(country) ? 0 : country === 'MV' ? 5 : 1);
+
 export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];

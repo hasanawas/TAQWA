@@ -19,3 +19,15 @@ test('every translation lines up with the Arabic ayah by ayah', () => {
     assert.deepEqual(t.map((s) => s.length), ar.map((s) => s.length), f);
   }
 });
+
+test('each name of Allah is in the ayah given for it', () => {
+  const ar = read('quran/ar.json');
+  const bare = (s) => s.normalize('NFD').replace(/[^\u0621-\u063a\u0641-\u064a]/g, '').replace(/[أإآاىيئءؤو]/g, '');
+  for (const [name, tr, , ref] of read('names.json')) {
+    if (!ref || !/^\d/.test(ref)) continue; // a hadith, or an ayah that says it in other words
+    const [s, a] = ref.split(':').map(Number);
+    // The article, long vowels and endings change with the sentence.
+    const word = bare(name.split(' ')[0].replace(/^ٱلل?/, ''));
+    assert.ok(bare(ar[s - 1][a - 1]).includes(word), `${tr} ${ref}`);
+  }
+});

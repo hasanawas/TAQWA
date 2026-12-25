@@ -7,6 +7,7 @@ import type { Ayah, Plan } from '../lib/quran.ts';
 import { hijriAdjustFor } from '../lib/hijri.ts';
 import { defaultCalc, type Calc, type Jamaah, type Place, type Prayer, type TimeKey } from '../lib/prayer.ts';
 import { defaultReminders, type Quiet, type Reminder } from '../lib/reminders.ts';
+import { noWealth, type Wealth } from '../lib/zakat.ts';
 
 export type Mark = 'done' | 'jamaah' | 'late' | 'missed';
 export type TabId = 'quran' | 'tasbih' | 'duas' | 'qibla' | 'log' | 'reminders' | 'calendar' | 'names' | 'hadith';
@@ -27,7 +28,16 @@ export type State = {
   names: { preset: string; own: Partial<Record<TimeKey, string>> };
   hijri: { adjust: number | 'auto'; atMaghrib: boolean };
   /** 'sun' is light by day and dark from Maghrib to sunrise. */
-  look: { theme: 'system' | 'light' | 'dark' | 'sun'; text: number; clock: 'auto' | '12' | '24'; motion: boolean };
+  look: {
+    theme: 'system' | 'light' | 'dark' | 'sun';
+    text: number;
+    clock: 'auto' | '12' | '24';
+    motion: boolean;
+    /** The day a week begins on. 0 is Sunday. */
+    week: 'auto' | number;
+    /** Whose months the calendar shows. */
+    calendar: 'hijri' | 'gregorian';
+  };
   haptics: 'all' | 'rounds' | 'off';
   tabs: TabId[];
   today: { id: TodayId; on: boolean }[];
@@ -86,13 +96,18 @@ export type State = {
   /** Voluntary prayers the user ticked, per date. */
   sunnah: Record<string, string[]>;
   hadith: { saved: number[]; arabic: boolean };
-  names99: { saved: number[] };
-  /** Dates the user chose to rest from the prayer log. No reason is asked. */
+  names99: { saved: number[]; known: number[] };
+  /** Dates on which the user did not pray for a good reason, such as a period. */
   rest: Record<string, true>;
+  /** Rest days that are still going on, since this date. */
+  restFrom: string | null;
+  /** Prayer reminders stay quiet on rest days. */
+  restQuiet: boolean;
   makeUp: Record<Prayer | 'fast', number>;
   fasts: Record<string, true>;
-  zakat: Record<string, number>;
-  zakatCurrency: string;
+  zakat: Wealth;
+  /** The sign of the user's money, or null for the one of their country. */
+  zakatCurrency: string | null;
 };
 
 export const initialState = (): State => ({
@@ -106,7 +121,7 @@ export const initialState = (): State => ({
   jamaah: {},
   names: { preset: 'standard', own: {} },
   hijri: { adjust: 'auto', atMaghrib: false },
-  look: { theme: 'system', text: 1, clock: 'auto', motion: true },
+  look: { theme: 'system', text: 1, clock: 'auto', motion: true, week: 'auto', calendar: 'hijri' },
   haptics: 'all',
   tabs: ['quran', 'tasbih', 'duas'],
   today: [
@@ -134,12 +149,14 @@ export const initialState = (): State => ({
   log: {},
   sunnah: {},
   hadith: { saved: [], arabic: true },
-  names99: { saved: [] },
+  names99: { saved: [], known: [] },
   rest: {},
+  restFrom: null,
+  restQuiet: true,
   makeUp: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0, fast: 0 },
   fasts: {},
-  zakat: {},
-  zakatCurrency: '',
+  zakat: noWealth,
+  zakatCurrency: null,
 });
 
 const KEY = 'taqwa.v1';
@@ -217,6 +234,8 @@ export async function eraseEverything() {
 }
 
 export const hijriAdjust = (s: State) => (s.hijri.adjust === 'auto' ? hijriAdjustFor(s.place?.country ?? '') : s.hijri.adjust);
+
+export const isRest = (s: Pick<State, 'rest' | 'restFrom'>, date: string) => !!s.rest[date] || (s.restFrom !== null && date >= s.restFrom);
 
 /** Changes one reminder. */
 export function editReminder(id: string, change: Partial<Reminder>) {

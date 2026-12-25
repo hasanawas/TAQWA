@@ -8,6 +8,7 @@ import { clockText, countdown } from '../lib/time.ts';
 import { use24, useNames, useSeconds, type Now } from '../state/clock';
 import { F, useTheme } from '../theme';
 import { archPath } from './Arch';
+import { moonShape } from './Moon';
 import { Txt } from './ui';
 
 type RGB = [number, number, number];
@@ -34,16 +35,6 @@ function skyAt(altitude: number) {
 }
 
 const STARS = [[0.3, 0.33, 1.3], [0.42, 0.2, 1], [0.58, 0.26, 1.5], [0.68, 0.38, 1], [0.24, 0.46, 1], [0.5, 0.42, 0.9], [0.77, 0.47, 1.3], [0.37, 0.5, 0.8], [0.62, 0.52, 0.8]];
-
-/** The lit part of the moon as a shape. Phase runs from 0 (new) through 0.5 (full) to 1. */
-function moonShape(x: number, y: number, r: number, phase: number, southern: boolean) {
-  const lit = Math.cos(phase * 2 * Math.PI); // 1 new, -1 full
-  const waxing = phase < 0.5 !== southern;
-  const rx = Math.abs(lit) * r;
-  const sweepEdge = waxing ? 1 : 0;
-  const bulge = lit > 0 === waxing ? 0 : 1;
-  return `M${x} ${y - r}A${r} ${r} 0 0 ${sweepEdge} ${x} ${y + r}A${rx.toFixed(2)} ${r} 0 0 ${bulge} ${x} ${y - r}Z`;
-}
 
 /**
  * The sky above the user, seen through an arched window. The gold sun stands at its

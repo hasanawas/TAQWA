@@ -6,7 +6,7 @@ import { router } from 'expo-router';
 import * as TaskManager from 'expo-task-manager';
 import { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
-import type { Planned, Sound } from '../lib/reminders.ts';
+import { fitted, type Planned, type Sound } from '../lib/reminders.ts';
 import { comingUp, PLAN_KEYS } from '../state/plan';
 import { get, load, onChange, type State } from '../state/store';
 
@@ -74,10 +74,11 @@ async function syncOnce() {
   if (!granted) return;
   const wanted = new Map<string, Planned>();
   const key = (p: Planned) => `${p.at}|${p.id}|${hash(`${p.title}|${p.body}|${p.sound}|${p.vibrate}|${s.exact}`)}`;
-  const coming = comingUp(s, Date.now(), DAYS, LIMIT + 1);
-  for (const p of coming.slice(0, LIMIT)) wanted.set(key(p), p);
+  const coming = comingUp(s, Date.now(), DAYS);
+  const list = fitted(coming, s.reminders, LIMIT);
+  for (const p of list) wanted.set(key(p), p);
   if (coming.length > LIMIT) {
-    const last = coming[LIMIT - 1];
+    const last = coming[list.findIndex((p, i) => p !== coming[i]) - 1] ?? coming[LIMIT - 1]; // after this one, reminders are missing
     const note: Planned = { at: last.at + 60_000, id: 'more', title: 'Open Taqwa to keep your reminders', body: 'Your phone only holds a set number of reminders. Opening the app once adds the next ones.', sound: 'none', vibrate: false, opens: '/' };
     wanted.set(key(note), note);
   }

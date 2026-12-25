@@ -1,9 +1,9 @@
 // Works out when every reminder is due. Nothing here touches the phone, so the
 // app can show the exact list of what is coming before anything is scheduled.
-import { isRamadan, isWhiteDay, noFasting, toHijri, type Hijri } from './hijri.ts';
+import { HIJRI_MONTHS, hijriMonthLength, isRamadan, isWhiteDay, noFasting, toHijri, type Hijri } from './hijri.ts';
 import { jamaahAt, timesFor, type Calc, type DayTimes, type Jamaah, type Place, type Prayer, type TimeKey } from './prayer.ts';
 import { sunnahById, sunnahLine, sunnahTitle, type SunnahId } from './sunnah.ts';
-import { addDays, clockAt, clockText, dayKey, MIN, minutesText, momentOf, weekday, WEEKDAYS, type Day } from './time.ts';
+import { addDays, clockAt, clockText, dayKey, daysInMonth, MIN, minutesText, momentOf, MONTHS, parseKey, weekday, WEEKDAYS, type Day } from './time.ts';
 
 export type Anchor = TimeKey | 'duhaStart' | 'midnight' | 'lastThird' | 'jamaah';
 export type When = { type: 'clock'; minutes: number } | { type: 'prayer'; anchor: Anchor; offset: number };
@@ -14,6 +14,8 @@ export type Repeat =
   | { type: 'whiteDays' }
   | { type: 'ashura' }
   | { type: 'arafah' }
+  | { type: 'hijri'; m: number; d: number } // every year
+  | { type: 'monthly'; d: number }
   | { type: 'once'; date: string };
 
 export type Sound = 'default' | 'soft' | 'none';
@@ -55,6 +57,8 @@ export type PlanInput = {
   h24: boolean;
   /** Dates (YYYY-MM-DD) on which every reminder stays quiet, up to and including this one. */
   pausedUntil: string | null;
+  /** Dates on which nothing about praying or fasting rings. */
+  rest?: (date: string) => boolean;
   /** `2026-12-25|asr` for each prayer already prayed. */
   prayed: Set<string>;
   /** Hours in which nothing rings, unless it is the time of a prayer and `keepPrayers` is on. */
@@ -84,6 +88,11 @@ export function repeats(r: Repeat, day: Day, h: Hijri): boolean {
       return h.m === 1 && (h.d === 9 || h.d === 10);
     case 'arafah':
       return h.m === 12 && h.d === 9;
+    // In a shorter month, the last day stands in for the 30th or 31st.
+    case 'hijri':
+      return h.m === r.m && h.d === Math.min(r.d, hijriMonthLength(h.y, h.m));
+    case 'monthly':
+      return day.d === Math.min(r.d, daysInMonth(day.y, day.m));
     case 'once':
       return r.date === dayKey(day);
   }
@@ -121,6 +130,16 @@ const ENDS: Record<Prayer, keyof DayTimes> = { fajr: 'sunrise', dhuhr: 'asr', as
 export const endOf = (p: Prayer, t: DayTimes) => t[ENDS[p]];
 export const endAnchor = (p: Prayer) => ENDS[p] as Anchor;
 
+/** Reminders that come back so seldom that a full phone must not leave them out. */
+const isRare = (r: Repeat) => r.type !== 'days' && r.type !== 'ramadan';
+/** The first `limit` of a plan. The last places are kept for rare reminders that come later. */
+export function fitted(all: Planned[], reminders: Reminder[], limit: number): Planned[] {
+  if (all.length <= limit) return all;
+  const rare = new Set(reminders.filter((r) => isRare(r.repeat)).map((r) => r.id));
+  const later = all.slice(limit).filter((p) => rare.has(p.id)).slice(0, Math.floor(limit / 6));
+  return [...all.slice(0, limit - later.length), ...later];
+}
+
 /** Everything due after `from`, soonest first. */
 export function plan(input: PlanInput, from: number, days: number, limit = Infinity): Planned[] {
   const { place, calc, hijriAdjust, names, h24 } = input;
@@ -139,6 +158,8 @@ export function plan(input: PlanInput, from: number, days: number, limit = Infin
       if (!repeats(r.repeat, target, hTarget)) continue;
       if (r.group === 'fasting' && noFasting(hTarget)) continue;
       if (r.skipIfPrayed && input.prayed.has(`${dayKey(day)}|${r.prayer}`)) continue;
+      // The last ten nights are also for those who do not fast.
+      if ((r.prayer || r.sunnah || (r.group === 'fasting' && r.repeat.type !== 'lastTen')) && input.rest?.(dayKey(day))) continue;
       let at: number;
       if (r.when.type === 'clock') at = momentOf(day, r.when.minutes, place.tz);
       else if (r.when.anchor === 'jamaah') {
@@ -260,6 +281,11 @@ export function repeatText(r: Repeat, dayBefore = false): string {
     case 'whiteDays': return `${eve || 'On '}the 13th, 14th and 15th`;
     case 'ashura': return `${eve || 'On '}the 9th and 10th of Muharram`;
     case 'arafah': return `${eve || 'On '}the day of Arafah`;
-    case 'once': return 'Once';
+    case 'hijri': return `${eve || 'Every year on '}${r.d} ${HIJRI_MONTHS[r.m - 1]}`;
+    case 'monthly': return `${eve ? `${eve}day` : 'On day'} ${r.d} of every month`;
+    case 'once': {
+      const { y, m, d } = parseKey(r.date);
+      return `${eve || 'Only on '}${d} ${MONTHS[m - 1]} ${y}`;
+    }
   }
 }
