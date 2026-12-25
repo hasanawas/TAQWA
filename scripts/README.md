@@ -20,11 +20,20 @@ npm i @shkomaghdid/react-native-prayer-times@1.0.1 imanikurd@1.1.1 --ignore-scri
 The Arabic Quran text comes from QUL (Uthmani, Unicode) and is compared letter by
 letter with the King Fahd Complex text from QuranEnc. Do not edit it by hand.
 
+The Arabic of the duas comes from the datasets. `arabic.mjs` completes its marks and
+makes the transliteration from it, and the build stops if a letter changes or a vowel
+is missing. On 2026-12-25 every word was compared with a second copy of the book and,
+for 3,100 of the 3,900 words, with the vowelled text of the hadith it comes from. The
+hadith numbers for al-Bukhari, Muslim, Abu Dawud, at-Tirmidhi and Ibn Majah were
+checked against those collections. The other references still need a reader with the
+books at hand.
+
 Files here that are edited by hand. Have a qualified person review changes to them:
 
-- `everyday-duas.json`: the short everyday list, with English meanings and hadith references
-- `dua-library.json`: names and order of the chapters in the full library
-- `dua-wording.json`: corrections to the library's Arabic marks and English
+- `dua-library.json`: names and order of the chapters of the dua library
+- `dua-texts.json`: meanings, instructions and hadith numbers of the library, in our own simple English
+- `adhkar.json`: the same for the morning and evening adhkar, plus `short` for the short version
+- `arabic-fixes.json`: corrections to the Arabic marks of the duas
 - `hadith.json`: the hadith of the day. English in our own words; the Arabic is cut from the collections by the script
 - `extra-places.json`: towns missing from the city list, and other spellings
 - `../src/data/names.json`: the 99 names, checked letter by letter against two lists

@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { arabicLetters, gaps, latin, tidyArabic } from './arabic.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = path.join(root, '.data-src');
@@ -138,91 +139,82 @@ const regions = new Intl.DisplayNames(['en'], { type: 'region' });
 write('countries.json', Object.fromEntries([...new Set(rows.map((r) => r[1]))].sort().map((c) => [c, COUNTRY[c] ?? regions.of(c)])));
 console.log(rows.length, 'cities,', tz.length, 'time zones');
 
-// ---------------------------------------------------------------- Adhkar
-// Arabic for the everyday duas is taken from the dataset, never retyped.
-const hisn = JSON.parse(fs.readFileSync(path.join(src, 'hisn-ar.json')));
-const pick = JSON.parse(fs.readFileSync(path.join(root, 'scripts/everyday-duas.json')));
-const clean = (s) => s.replace(/\(\(|\)\)|[﴿﴾]/g, '').replace(/^\s*\(|\)\.?\s*$/g, '').replace(/\s+/g, ' ').replace(/\s*\.+\s*$/, '').trim();
-// Finds a phrase while ignoring vowel marks, so excerpts do not depend on mark order.
-const bare = (s) => {
-  const at = [];
-  let text = '';
-  [...s].forEach((c, i) => {
-    if (/[\u064b-\u065f\u0670]/.test(c)) return;
-    at.push(i);
-    text += c;
-  });
-  return { text, at };
-};
-const excerpt = (ar, start, end, label) => {
-  const chars = [...ar];
-  const { text, at } = bare(ar);
-  const a = start ? text.indexOf(bare(start).text) : 0;
-  const endText = end ? bare(end).text : '';
-  const b = end ? text.indexOf(endText, a) : text.length;
-  if (a < 0 || b < 0) throw new Error('Excerpt not found: ' + label);
-  const stop = end ? (at[b + endText.length] ?? chars.length) : chars.length;
-  return chars.slice(at[a], stop).join('');
-};
-write('duas-everyday.json', pick.map((g) => ({
-  title: g.title,
-  items: g.items.map((it) => {
-    let ar = clean(hisn.find((c) => c.id === it.from[0]).array.find((x) => x.id === it.from[1]).text);
-    if (it.start || it.end) ar = excerpt(ar, it.start, it.end, it.when);
-    return { when: it.when, ar: clean(ar).replace(/[،؛]\s*$/, ''), en: it.en, ref: it.ref, count: it.count ?? 1 };
-  }),
-})));
-const fromQuran = (order) => {
-  if (!passages[order]) return {};
-  const [s, a, b] = passages[order];
-  return { quran: `${s}:${a}`, ar: verses[s - 1].slice(a - 1, b).join(' ۝ '), en: english[s - 1].slice(a - 1, b).join('. ') };
-};
-const adhkar = JSON.parse(fs.readFileSync(path.join(src, 'adhkar-en.json')));
-// Quran passages recited as adhkar use the app's own checked Quran text.
-const passages = { 2: [2, 255, 255], 3: [2, 285, 286], 4: [112, 1, 4], 5: [113, 1, 5], 6: [114, 1, 6] };
-const english = JSON.parse(fs.readFileSync(path.join(out, 'quran/en.json')));
-const tidy = (s) => (s ?? '').replace(/\s+/g, ' ').replace(/^\((.*)\)$/, '$1').trim();
-write('adhkar.json', adhkar.filter((x) => x.order !== 1).map((x) => ({
-  id: x.order, when: x.type === 1 ? 'morning' : x.type === 2 ? 'evening' : 'both', count: x.count,
-  ar: tidy(x.content.replace(/[﴿﴾]/g, '')), en: tidy(x.translation), ...fromQuran(x.order), tr: passages[x.order] ? '' : tidy(x.transliteration), ref: tidy(x.source), note: tidy(x.fadl),
-})));
-
-// ---------------------------------------------------------------- Dua library
-// Hisn al-Muslim, grouped and titled by dua-library.json. Morning and evening
-// adhkar are left out here because adhkar.json already holds them.
+// ---------------------------------------------------------------- Duas
+// Hisn al-Muslim. The Arabic comes from the datasets with the corrections in
+// arabic-fixes.json. The transliteration is made from that Arabic. The meanings,
+// instructions and hadith numbers in dua-texts.json and adhkar.json are our own.
 const { DatabaseSync } = await import('node:sqlite');
 const db = new DatabaseSync(path.join(src, 'node_modules/@shkomaghdid/react-native-prayer-times/assets/custom/muslim_db_v3.0.0.db'), { readOnly: true });
-const library = JSON.parse(fs.readFileSync(path.join(root, 'scripts/dua-library.json')));
-const wording = JSON.parse(fs.readFileSync(path.join(root, 'scripts/dua-wording.json')));
-const rowsOf = db.prepare(`select i._id id, i.chapter_id chapter, i.item ar, i.transliteration tr, i.count n, t.top_note before, t.item_translation en, t.bottom_note after, t.reference ref
-  from azkar_item i join azkar_item_translation t on t.item_id = i._id where t.language = 'en' order by i._id`).all();
-const words = (s) => String(s ?? '').replace(/\s+/g, ' ').replace(/ ([,.:;])/g, '$1').trim();
-const fixed = (s) => Object.entries(wording.replace).reduce((t, [from, to]) => t.replaceAll(from, to), words(s));
-const arabicFixed = (s) => Object.entries(wording.arabic).reduce((t, [from, to]) => t.replaceAll(from, to), words(s));
+const byHand = (name) => JSON.parse(fs.readFileSync(path.join(root, 'scripts', name)));
+const library = byHand('dua-library.json');
+const texts = byHand('dua-texts.json');
+const fixes = byHand('arabic-fixes.json');
+const english = JSON.parse(fs.readFileSync(path.join(out, 'quran/en.json')));
+
+// Marks can be stored in more than one order, so words are compared in the standard one.
+const better = Object.fromEntries(Object.entries(fixes.words).map(([a, b]) => [a.normalize('NFC'), b]));
+const WORD = /[\u0621-\u063a\u0640-\u0655\u0670\u0671]+/g;
+/** Clean Arabic with the same letters as `given`. Stops if a vowel is missing. */
+const checked = (id, given, own) => {
+  const text = (own ?? given).replace(/[﴿﴾*]/g, '').replace(/\s+/g, ' ').replace(/ ([،؛.\])])/g, '$1').replace(/[.!]\s*$/, '').trim();
+  const ar = tidyArabic(text.replace(WORD, (w) => better[w.normalize('NFC')] ?? w)).replace(/(^|[^\u0621-\u0652])(و?)(َ?)مِنْ (?=ال)/g, '$1$2$3مِنَ ');
+  if (gaps(ar).length) throw new Error(`Vowels are missing in ${id}: ${gaps(ar).join(' ')}`);
+  if (arabicLetters(ar) !== arabicLetters(given) && !fixes.items[id]) throw new Error('The letters changed in ' + id);
+  return ar;
+};
+const fromQuran = (list) => ({
+  q: list,
+  ar: list.map(([s, a, b]) => verses[s - 1].slice(a - 1, b).join(' ۝ ')).join('\n'),
+  tr: list.map(([s, a, b]) => verses[s - 1].slice(a - 1, b).map((v) => latin(v) + '.').join(' ').replace(/,\./g, '.')).join('\n'),
+  en: list.map(([s, a, b]) => english[s - 1].slice(a - 1, b).join(' ')).join('\n'),
+});
+const quranRef = (list) => list.map(([s, a, b]) => `Quran ${s}:${a}${b > a ? '-' + b : ''}`).join(', ');
+const full = (item) => Object.fromEntries(Object.entries(item).filter(([k, v]) => v !== '' && v !== undefined && !(k === 'n' && v === 1)));
+
+// Morning and evening. Quran passages use the app's own checked Quran text.
+const passages = { 2: [2, 255, 255], 3: [2, 285, 286], 4: [112, 1, 4], 5: [113, 1, 5], 6: [114, 1, 6] };
+const days = JSON.parse(fs.readFileSync(path.join(src, 'adhkar-en.json'))).filter((x) => x.order !== 1);
+const own = byHand('adhkar.json');
+if (own.length !== days.length) throw new Error('adhkar.json does not cover every item');
+write('adhkar.json', days.map((x) => {
+  const mine = own.find((o) => o.id === x.order);
+  const quran = passages[x.order] && [passages[x.order]];
+  const ar = quran ? '' : checked('morning and evening ' + x.order, x.content, mine.ar);
+  // The transliteration there is written by hand for its pauses. It must have the same sounds.
+  const sounds = (s) => s.toLowerCase().replace(/[^a-z' ]/g, '').split(/ +/).filter(Boolean).map((w) => w.replace(/[aiu]n?$/, '').replace(/[ht]$/, '').replace(/[aiu]/g, '')).join(' ');
+  if (!quran && sounds(mine.tr) !== sounds(latin(ar))) throw new Error(`Transliteration of ${x.order}: ${mine.tr} | ${latin(ar)}`);
+  return full({
+    id: x.order, when: x.type === 1 ? 'morning' : x.type === 2 ? 'evening' : 'both', short: mine.short, n: x.count,
+    ...(quran ? fromQuran(quran) : { ar, tr: mine.tr.replace(/\.$/, ''), en: mine.en }),
+    after: mine.note, ref: quran ? quranRef(quran) + ', ' + mine.ref : mine.ref,
+  });
+}));
+
+// The library, grouped and titled by dua-library.json. Morning and evening
+// adhkar are left out here because adhkar.json already holds them.
+const rowsOf = db.prepare('select _id id, chapter_id chapter, item ar, count n from azkar_item order by _id').all();
 const chapters = Object.entries(library.chapters).map(([id, [cat, title]]) => ({
   id: +id,
   cat,
   title,
   items: rowsOf.filter((r) => r.chapter === +id).map((r) => {
-    const own = wording.items[r.id] ?? {};
-    const refs = library.quran[r.id];
-    const item = {
-      id: r.id,
-      ar: refs ? refs.map(([s, a, b]) => verses[s - 1].slice(a - 1, b).join(' ۝ ')).join('\n') : arabicFixed(r.ar),
-      tr: refs ? '' : words(r.tr),
-      en: own.en ?? (refs ? refs.map(([s, a, b]) => english[s - 1].slice(a - 1, b).join(' ')).join('\n') : fixed(r.en)),
-      n: Number(r.n) || 1,
-      before: own.before ?? fixed(r.before),
-      after: own.after ?? fixed(r.after),
-      ref: refs ? refs.map(([s, a, b]) => `Quran ${s}:${a}${b > a ? '-' + b : ''}`).join(', ') : fixed(r.ref),
-    };
-    if (/[\u0400-\u04ff]/.test(item.en + item.before + item.after + item.ref)) throw new Error('Wrong language in library item ' + r.id);
-    return Object.fromEntries(Object.entries(item).filter(([k, v]) => v !== '' && !(k === 'n' && v === 1)));
+    const { before, en, after, n, ref } = texts[r.id] ?? {};
+    if (!ref) throw new Error('No text for library item ' + r.id);
+    const quran = library.quran[r.id];
+    const text = String(r.ar ?? '').trim();
+    if (text && !quran && !en) throw new Error('No meaning for library item ' + r.id);
+    const ar = text && !quran ? checked(String(r.id), text, fixes.items[r.id]?.ar) : '';
+    return full({
+      id: r.id, n: n ?? (Number(r.n) || 1),
+      ...(quran ? fromQuran(quran) : { ar, tr: latin(ar).replace('(wa yusammi hajatah)', '(say what it is)'), en }),
+      before, after, ref: quran ? quranRef(quran) + ', ' + ref : ref,
+    });
   }),
 }));
 const missing = [...new Set(rowsOf.map((r) => r.chapter))].filter((c) => !library.chapters[c] && c !== 27 && c !== 28);
 if (missing.length) throw new Error('Chapters without a title: ' + missing);
 write('duas.json', { categories: library.categories, chapters });
+console.log(days.length + chapters.flatMap((c) => c.items).length, 'duas');
 
 // ---------------------------------------------------------------- Names of Allah
 // names.json is written by hand. Its letters must match two other lists.
