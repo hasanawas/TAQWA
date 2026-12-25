@@ -226,6 +226,7 @@ export function latin(text, { pauses = true } = {}) {
       const tail = allah[4] ? (pause ? 'humm' : 'humma') : 'h' + (pause ? '' : v);
       const lead = [...allah[1]].map((c) => ({ و: 'wa', ف: 'fa', ب: 'bi', ت: 'ta', ا: '' })[c]).join('');
       if (!allah[2] && !allah[1]) s = 'lilla' + tail;
+      else if (!allah[2]) s = lead + ' lilla' + tail; // وَلِلَّهِ
       else if (lead) s = lead + 'lla' + tail;
       else if (open || !/[aiu]$/.test(out) || /(^| )(ya|Allahu)$/i.test(out)) s = 'Alla' + tail;
       else if (allah[4]) s = 'Allahumma'.slice(0, pause ? 8 : 9);

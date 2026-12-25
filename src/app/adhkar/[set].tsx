@@ -1,14 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { scheduleOnRN } from 'react-native-worklets';
 import { CountArch, DuaActions, DuaForm, DuaLook, DuaText } from '../../components/dua';
 import { Icon } from '../../components/Icon';
 import { SetWindow } from '../../components/SetWindow';
 import { StatusInk } from '../../components/StatusInk';
+import { Move, Turning, useArrowKeys } from '../../components/turning';
 import { Btn, Choice, goBack, IconBtn, Press, Progress, Row, Sheet, Stepper, Toggle, Txt } from '../../components/ui';
 import { count, t } from '../../i18n';
 import { END, minutesFor, SETS, stepsOf, wholeSet, type Dua, type SetId } from '../../lib/duas.ts';
@@ -76,17 +74,7 @@ function Steps({ set, at }: { set: SetId; at?: string }) {
     setHere({ id: '', i: 0 });
   }, [latest, round.key]);
 
-  useEffect(() => {
-    if (Platform.OS !== 'web') return;
-    const key = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || document.querySelector('[role=dialog]')) return;
-      if (e.key === 'ArrowRight') go(i + 1);
-      if (e.key === 'ArrowLeft') go(i - 1);
-      if (e.code === 'Space' && (e.target === document.body || (e.target as HTMLElement).tabIndex < 0)) { e.preventDefault(); say(); }
-    };
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
-  }, [go, say, i]);
+  useArrowKeys(useCallback((by: number) => go(i + by), [go, i]), say);
 
   const title = set === 'prayer' && round.prayer ? t('After {prayer}', { prayer: names[round.prayer] }) : t(SET_NAMES[set].title);
   const restart = () => {
@@ -156,53 +144,6 @@ function Steps({ set, at }: { set: SetId; at?: string }) {
   );
 }
 
-function Move({ icon, label, off, onPress }: { icon: 'arrow-left' | 'arrow-right'; label: string; off?: boolean; onPress: () => void }) {
-  const { c } = useTheme();
-  return (
-    <Press accessibilityLabel={label} disabled={off} onPress={onPress} style={[styles.move, { backgroundColor: c.tint }]}>
-      <Icon name={icon} size={22} color={c.onTint} />
-    </Press>
-  );
-}
-
-/** The page of one dua. It can also be swiped, and slides in from the side it comes from. */
-function Turning({ id, at, onTurn, children }: { id: string; at: number; onTurn: (by: number) => void; children: React.ReactNode }) {
-  const still = useReducedMotion();
-  const motion = useApp((s) => s.look.motion) && !still;
-  const x = useSharedValue(0);
-  const last = useRef(at);
-  useEffect(() => {
-    const by = Math.sign(at - last.current);
-    last.current = at;
-    if (!motion || !by) return void x.set(0);
-    x.set(by * 34);
-    x.set(withTiming(0, { duration: 200 }));
-  }, [id, at, motion, x]);
-  const pan = usePanGesture({
-    activeOffsetX: [-20, 20],
-    failOffsetY: [-14, 14],
-    onUpdate: (e) => {
-      'worklet';
-      x.set(e.translationX * 0.35);
-    },
-    onDeactivate: (e) => {
-      'worklet';
-      if (Math.abs(e.translationX) > 64 || Math.abs(e.velocityX) > 550) scheduleOnRN(onTurn, e.translationX < 0 ? 1 : -1);
-      x.set(withTiming(0, { duration: 160 }));
-    },
-  });
-  const move = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }], opacity: 1 - Math.min(0.75, Math.abs(x.get()) / 60) }));
-  return (
-    <GestureDetector gesture={pan} touchAction="pan-y">
-      <View collapsable={false} style={{ flex: 1, overflow: 'hidden' }}>
-        <Animated.View style={[{ flex: 1 }, move]}>
-          <ScrollView key={id} showsVerticalScrollIndicator={false} contentContainerStyle={styles.page}>{children}</ScrollView>
-        </Animated.View>
-      </View>
-    </GestureDetector>
-  );
-}
-
 function TheList({ set, all, full, counts, here, onPick, onAdd }: { set: SetId; all: Dua[]; full: boolean; counts: Record<string, number>; here?: string; onPick: (id: string) => void; onAdd: () => void }) {
   const { c } = useTheme();
   const { hidden, times, full: fulls } = useApp((s) => s.duas);
@@ -255,9 +196,7 @@ function ThisDua({ set, d, all, onDone }: { set: SetId; d: Dua; all: Dua[]; onDo
 
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingBottom: 8, gap: 2 },
-  page: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 22, paddingVertical: 24 },
   foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 28, paddingTop: 12 },
-  move: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
   end: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28, paddingTop: 24 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   lineBody: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 58, paddingVertical: 8 },

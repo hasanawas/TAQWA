@@ -217,6 +217,13 @@ if (missing.length) throw new Error('Chapters without a title: ' + missing);
 write('duas.json', { categories: library.categories, chapters });
 console.log(days.length + chapters.flatMap((c) => c.items).length, 'duas');
 
+// ---------------------------------------------------------------- Words of the prayer that are not in the library, for the guide
+write('guide.json', byHand('guide-words.json').map(({ id, q, ar: given, en, ref }) => {
+  if (q) return { id, ...fromQuran(q), ref: quranRef(q) };
+  const ar = checked('guide ' + id, given);
+  return { id, ar, tr: latin(ar), en, ref };
+}));
+
 // ---------------------------------------------------------------- Names of Allah
 // names.json is written by hand. Its letters must match two other lists.
 const plain = (s) => s.normalize('NFD').replace(/[\u0640\u064b-\u065f\u0670\s]/g, '').replace(/[ٱأإآ]/g, 'ا').replace(/ئ/g, 'ي').replace(/ء/g, '');

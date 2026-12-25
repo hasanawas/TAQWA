@@ -34,6 +34,8 @@ Files here that are edited by hand. Have a qualified person review changes to th
 - `dua-texts.json`: meanings, instructions and hadith numbers of the library, in our own simple English
 - `adhkar.json`: the same for the morning and evening adhkar, plus `short` for the short version
 - `arabic-fixes.json`: corrections to the Arabic marks of the duas
+- `guide-words.json`: words of the prayer that are not in the dua library
 - `hadith.json`: the hadith of the day. English in our own words; the Arabic is cut from the collections by the script
 - `extra-places.json`: towns missing from the city list, and other spellings
 - `../src/data/names.json`: the 99 names, checked letter by letter against two lists
+- `../src/lib/guide.ts`: the guide to wudu, the prayer, fasting and more. Each hadith number was looked up in the collections on 2026-12-25

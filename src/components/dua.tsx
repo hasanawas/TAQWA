@@ -16,7 +16,7 @@ import { Icon } from './Icon';
 import { Arabic, Btn, Chip, Field, IconBtn, Press, Row, Stepper, Toggle, Txt } from './ui';
 
 /** Short duas are centred. Longer ones are easier to follow from the side. */
-const isShort = (d: Dua) => (d.ar ?? '').replace(/[^\u0621-\u064a\u0671]/g, '').length < 90;
+export const isShort = (d: Dua) => (d.ar ?? '').replace(/[^\u0621-\u064a\u0671]/g, '').length < 90;
 
 /** The words of a dua: what to do first, the Arabic, its sound, its meaning and what is known about it. */
 export function DuaText({ d, center = isShort(d) }: { d: Dua; center?: boolean }) {

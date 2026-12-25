@@ -37,6 +37,8 @@ export type State = {
     week: 'auto' | number;
     /** Whose months the calendar shows. */
     calendar: 'hijri' | 'gregorian';
+    /** Who the pictures of the prayer show. */
+    person: 'man' | 'woman';
   };
   haptics: 'all' | 'rounds' | 'off';
   tabs: TabId[];
@@ -121,7 +123,7 @@ export const initialState = (): State => ({
   jamaah: {},
   names: { preset: 'standard', own: {} },
   hijri: { adjust: 'auto', atMaghrib: false },
-  look: { theme: 'system', text: 1, clock: 'auto', motion: true, week: 'auto', calendar: 'hijri' },
+  look: { theme: 'system', text: 1, clock: 'auto', motion: true, week: 'auto', calendar: 'hijri', person: 'man' },
   haptics: 'all',
   tabs: ['quran', 'tasbih', 'duas'],
   today: [
