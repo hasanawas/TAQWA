@@ -39,6 +39,9 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci
       - run: npx expo prebuild --platform android --no-install
+      # The servers with the build tools can be out of reach for a moment.
+      - run: for i in 1 2 3 4; do ./gradlew help --console=plain -q && exit 0; sleep 30; done; exit 1
+        working-directory: android
       # Legacy packaging keeps the machine code packed, which makes the download much smaller.
       - run: ./gradlew :app:assembleRelease --console=plain "-PreactNativeArchitectures=$ARCHITECTURES" -Pexpo.useLegacyPackaging=true "-Dorg.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g"
         working-directory: android
