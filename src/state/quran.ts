@@ -26,7 +26,7 @@ import AR_PAGES from '../data/quran/pages.json';
 import MEANINGS from '../data/quran/surah-meanings.json';
 import SURAHS from '../data/quran/surahs.json';
 import { t } from '../i18n';
-import { juzOf, pageOf, partsOf, planState, type Ayah } from '../lib/quran.ts';
+import { juzOf, markAfter, pageOf, partsOf, planState, type Ayah } from '../lib/quran.ts';
 import { readFile } from '../native/file';
 import { todayKey } from './clock';
 import { get, patch, type State } from './store';
@@ -117,8 +117,16 @@ export function markPage(page: number) {
   const had = s.quran.pages[key] ?? [];
   if (!had.includes(page)) patch('quran', { pages: { ...s.quran.pages, [key]: [...had, page] } });
 }
-/** Where "Continue" goes: the next page of the plan, or the last place. */
+export const setMark = (x: Ayah | null) => patch('quran', { mark: x && { s: x.s, a: x.a } });
+/** Someone finished a page. The bookmark goes along if it lay there. */
+export function moveMark(finished: number) {
+  const q = get().quran;
+  const next = q.markMoves ? markAfter(q.mark, finished, AR_PAGES) : null;
+  if (next) setMark(next);
+}
+/** Where "Continue" goes: the bookmark, the next page of the plan, or the last place. */
 export function whereToRead(q: State['quran']): Ayah {
+  if (q.mark) return q.mark;
   if (q.plan) {
     const { next } = planState(q.plan, q.pages);
     if (next) {

@@ -67,7 +67,7 @@ const Outlines = memo(function Outlines({ drawn, sheet, wide, target }: { drawn:
   const rect = ([l, top, r, b]: Box, k: string, fill: string, opacity?: number) => <Rect key={k} x={l} y={top} width={r - l} height={b - top} rx={40} fill={fill} fillOpacity={opacity} />;
   return (
     <Svg width={wide} height={(wide * sheet.h) / sheet.w} viewBox={`${sheet.x} ${sheet.y} ${sheet.w} ${sheet.h}`} aria-hidden>
-      {parts.map((p, i) => (target && p.s === target.s && p.a === target.a ? rect(p.box, `t${i}`, c.dark ? c.wallRaised : c.tint) : isSaved(q, p) ? rect(p.box, `s${i}`, c.gold, 0.22) : null))}
+      {parts.map((p, i) => (q.mark?.s === p.s && q.mark.a === p.a ? rect(p.box, `m${i}`, c.gold, 0.42) : target && p.s === target.s && p.a === target.a ? rect(p.box, `t${i}`, c.dark ? c.wallRaised : c.tint) : isSaved(q, p) ? rect(p.box, `s${i}`, c.gold, 0.22) : null))}
       {drawn.heads.map(({ s, box }) => <Band key={s} box={box} left={drawn.written[0]} right={drawn.written[2]} />)}
       {drawn.rosettes.map((m, i) => <Path key={i} transform={`matrix(${m.join(' ')})`} d={rosette} fill={c.dark ? c.gold : c.primary} fillRule="evenodd" />)}
       {drawn.paths.map(({ layer, d }) => <Path key={layer} d={d} fill={color(layer)} />)}

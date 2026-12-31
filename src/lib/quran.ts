@@ -63,6 +63,13 @@ export const skeleton = (s: string) =>
 export const bare = (s: string) => s.replace(/[\u0610-\u061a\u0640\u064b-\u065f\u0670\u06d6-\u06ed]/g, '').replace(/\u0671/g, '\u0627');
 export const isArabic = (s: string) => /[\u0600-\u06ff]/.test(s);
 
+/** Where the bookmark goes when its page is finished: the next page, and from the last page back to the beginning. Null when it stays. */
+export function markAfter(mark: Ayah | null, finished: number, starts: Start[]): Ayah | null {
+  if (!mark || pageOf(starts, mark) !== finished) return null;
+  const [s, a] = starts[finished % PAGES];
+  return { s, a };
+}
+
 export type Plan = { pages: number; from: number; start: string };
 /** Pages read since the plan began, and the page to read next. Null when all are read. */
 export function planState(plan: Plan, read: Record<string, number[]>): { done: Set<number>; next: number | null } {

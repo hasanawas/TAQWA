@@ -10,13 +10,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Icon } from '../components/Icon';
 import { AyahActions, QuranText, SurahHead } from '../components/quran';
+import { MarkSheet, Ribbon, RibbonBtn } from '../components/mark';
 import { PrintedPage } from '../components/mushaf';
 import { StatusInk } from '../components/StatusInk';
 import { Arabic, Btn, Field, goBack, IconBtn, Press, Progress, Sheet, Txt } from '../components/ui';
 import { rtl, t } from '../i18n';
 import { ayahEnd, PAGES, readRef, type Ayah } from '../lib/quran.ts';
 import { todayKey } from '../state/clock';
-import { counts, isSaved, juzAt, keepPlace, LANGUAGES, markPage, pageAt, partsAt, refText, surahName, surahs, useText } from '../state/quran';
+import { counts, isSaved, juzAt, keepPlace, LANGUAGES, markPage, moveMark, pageAt, partsAt, refText, surahName, surahs, useText } from '../state/quran';
 import { useApp } from '../state/store';
 import { F, useTheme } from '../theme';
 
@@ -41,10 +42,12 @@ function Pages({ start }: { start: Ayah }) {
   const [page, setPage] = useState(() => pageAt(start));
   const [target, setTarget] = useState<Ayah | null>(start.a > 1 ? start : null);
   const [touched, setTouched] = useState<Ayah | null>(null);
-  const [panel, setPanel] = useState<'text' | 'go' | null>(null);
+  const [panel, setPanel] = useState<'text' | 'go' | 'mark' | null>(null);
   const opened = useRef(0);
   const swiped = useRef(0);
   const first = partsAt(page)[0];
+  // Where a new bookmark goes: what the person opened, if it is on this page, or else the top of the page.
+  const aim = [target, start].find((x) => x && pageAt(x) === page) ?? { s: first.s, a: first.from };
 
   // The place is kept once someone stays on a page, not while they leaf through.
   useEffect(() => {
@@ -56,7 +59,7 @@ function Pages({ start }: { start: Ayah }) {
 
   const turn = useCallback((by: number, read = false) => {
     // Reaching the button at the end means the page was read. A quick swipe does not.
-    if (by > 0 && (read || Date.now() - opened.current > 20_000)) markPage(page);
+    if (by > 0 && (read || Date.now() - opened.current > 20_000)) { markPage(page); moveMark(page); }
     setTarget(null);
     setPage((p) => Math.min(PAGES, Math.max(1, p + by)));
   }, [page]);
@@ -85,6 +88,7 @@ function Pages({ start }: { start: Ayah }) {
           <Txt kind="tiny">{t('Page {p} · Juz {j}', { p: page, j: juzAt({ s: first.s, a: first.from }) })}</Txt>
         </Press>
         <IconBtn icon="magnifying-glass" label={t('Go to a page or an ayah')} onPress={() => setPanel('go')} />
+        <RibbonBtn page={page} onPress={() => setPanel('mark')} />
         <IconBtn icon="text-aa" label={t('Text and language')} onPress={() => setPanel('text')} />
       </View>
       <View style={{ flex: 1, overflow: 'hidden' }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
@@ -96,6 +100,9 @@ function Pages({ start }: { start: Ayah }) {
       </View>
       <Sheet open={!!touched} onClose={() => setTouched(null)} title={touched ? refText(touched) : ''}>{touched && <AyahActions x={touched} onDone={() => setTouched(null)} />}</Sheet>
       <Sheet open={panel === 'text'} onClose={() => setPanel(null)} title={t('Text and language')}><QuranText /></Sheet>
+      <Sheet open={panel === 'mark'} onClose={() => setPanel(null)} title={t('Bookmark')}>
+        <MarkSheet page={page} first={aim} onDone={() => setPanel(null)} onGo={(x) => { setTarget(x); setPage(pageAt(x)); setPanel(null); }} />
+      </Sheet>
       <Sheet open={panel === 'go'} onClose={() => setPanel(null)} title={t('Go to')}>
         <GoTo onGo={(x, p) => { setTarget(x); setPage(p); setPanel(null); }} />
       </Sheet>
@@ -180,6 +187,7 @@ const PageView = memo(function PageView({ page, here, target, onTouch, onNext }:
   if (!ar || (q.meaning && !meaning) || (q.transliteration && !latin)) return <ActivityIndicator color={c.primary} style={{ marginTop: 80 }} />;
   const font = q.font === 'amiri' ? ('quran' as const) : ('quranAlt' as const);
   const flowing = q.arabic && !q.meaning && !q.transliteration;
+  const marked = (s: number, a: number) => q.mark?.s === s && q.mark.a === a;
   const isTarget = (s: number, a: number) => here && !!target && target.s === s && target.a === a;
   return (
     <ScrollView ref={scroll} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}>
@@ -191,7 +199,7 @@ const PageView = memo(function PageView({ page, here, target, onTouch, onNext }:
             {flowing ? (
               <Arabic font={font} size={q.arabicSize} style={{ textAlign: 'justify', marginTop: from === 1 ? 0 : 14 }}>
                 {list.map((a) => (
-                  <Text key={a} onPress={() => onTouch({ s, a })} style={isTarget(s, a) ? { backgroundColor: c.tint } : isSaved(q, { s, a }) ? { color: c.primary } : undefined}>
+                  <Text key={a} onPress={() => onTouch({ s, a })} style={marked(s, a) ? { backgroundColor: `${c.gold}66` } : isTarget(s, a) ? { backgroundColor: c.tint } : isSaved(q, { s, a }) ? { color: c.primary } : undefined}>
                     {`${ar[s - 1][a - 1]}\u00A0${ayahEnd(a)} `}
                   </Text>
                 ))}
@@ -205,6 +213,7 @@ const PageView = memo(function PageView({ page, here, target, onTouch, onNext }:
                   <Press onPress={() => onTouch({ s, a })} accessibilityLabel={t('Ayah {ref}. {text}', { ref: `${s}:${a}`, text: meaning?.[s - 1][a - 1] ?? '' })} style={[styles.ayah, { borderTopColor: c.line, borderTopWidth: i ? StyleSheet.hairlineWidth : 0 }, isTarget(s, a) && { backgroundColor: c.tint }]}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                       <Txt kind="tiny" color={c.primary} style={{ fontFamily: F.strong }}>{`${s}:${a}`}</Txt>
+                      {marked(s, a) && <Ribbon on height={20} color={c.gold} line={c.primary} />}
                       {isSaved(q, { s, a }) && <Icon name="bookmark-simple" size={14} color={c.primary} filled />}
                     </View>
                     {q.arabic && <Arabic font={font} size={q.arabicSize}>{`${ar[s - 1][a - 1]}\u00A0${ayahEnd(a)}`}</Arabic>}
@@ -234,7 +243,7 @@ function PageEnd({ page, onNext }: { page: number; onNext: () => void }) {
           <Txt kind="small" center>{done >= plan.pages ? t("Today's reading is done") : t('{done} of {all} pages today', { done, all: plan.pages })}</Txt>
         </View>
       ) : null}
-      {page < PAGES ? <Btn title={t('Next page')} kind="soft" icon={rtl() ? 'arrow-right' : 'arrow-left'} onPress={onNext} /> : <Btn title={t('You reached the last page')} kind="soft" icon="check" onPress={() => { markPage(page); goBack(); }} />}
+      {page < PAGES ? <Btn title={t('Next page')} kind="soft" icon={rtl() ? 'arrow-right' : 'arrow-left'} onPress={onNext} /> : <Btn title={t('You reached the last page')} kind="soft" icon="check" onPress={() => { markPage(page); moveMark(page); goBack(); }} />}
     </View>
   );
 }

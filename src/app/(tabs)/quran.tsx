@@ -3,6 +3,7 @@ import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { archPath } from '../../components/Arch';
+import { Ribbon } from '../../components/mark';
 import { PageStyleRow } from '../../components/mushaf';
 import { Arabic, Btn, Chip, IconBtn, Page, Press, Progress, Row, Search, Sheet, Stepper, Txt } from '../../components/ui';
 import { count, rtl, t } from '../../i18n';
@@ -103,13 +104,14 @@ function Continue() {
   const q = useApp((s) => s.quran);
   const at = whereToRead(q);
   const surah = surahs[at.s - 1];
-  const fresh = !q.recent.length && !q.plan;
+  const fresh = !q.recent.length && !q.plan && !q.mark;
   const others = q.recent.filter((r) => r.page !== pageAt(at)).slice(0, 2);
   return (
     <>
       <Press onPress={() => open(at)} style={[styles.wall, { backgroundColor: c.wall }]}>
+        {q.mark && <View style={{ alignSelf: 'flex-start', marginTop: -17 }}><Ribbon on height={52} color={c.gold} line={c.gold} /></View>}
         <View style={{ flex: 1, gap: 2 }}>
-          <Txt kind="small" color={c.onWallSoft}>{fresh ? t('Begin') : t('Continue')}</Txt>
+          <Txt kind="small" color={c.onWallSoft}>{q.mark ? t('Continue from your bookmark') : fresh ? t('Begin') : t('Continue')}</Txt>
           <Txt kind="heading" size={21} color={c.onWall}>{t(surah.en)}</Txt>
           <Txt kind="small" color={c.onWallSoft}>{t('Ayah {a}, page {p}', { a: at.a, p: pageAt(at) })}</Txt>
         </View>
