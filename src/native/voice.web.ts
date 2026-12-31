@@ -4,6 +4,10 @@ import type { Playing, Voice } from './voice';
 export function openVoice(tell: (playing: Playing) => void): Voice {
   const sound = new Audio();
   sound.preload = 'auto';
+  // GitHub sends the recordings without saying that they are sound. Safari plays them only when the page says it.
+  const source = document.createElement('source');
+  source.type = 'audio/mp4';
+  sound.append(source);
   let from = 0;
   let speed = 1;
   let closed = false;
@@ -19,7 +23,8 @@ export function openVoice(tell: (playing: Playing) => void): Voice {
   };
   sound.onplay = sound.onpause = sound.onplaying = sound.onwaiting = () => { if (!sound.ended) say(); };
   sound.onended = () => say({ ended: true, playing: false });
-  sound.onerror = () => {
+  // A recording that can't be reached is told to its source, one that breaks off later to the player.
+  sound.onerror = source.onerror = () => {
     broken = true;
     say({ failed: true, playing: false });
   };
@@ -31,9 +36,11 @@ export function openVoice(tell: (playing: Playing) => void): Voice {
     start: (uri, at, rate, title, artist) => {
       from = at;
       speed = rate;
-      if (sound.src !== uri || broken) sound.src = uri;
-      else sound.currentTime = at;
-      broken = false;
+      if (source.src !== uri || broken) {
+        source.src = uri;
+        broken = false;
+        sound.load();
+      } else sound.currentTime = at;
       sound.playbackRate = rate;
       play();
       if (lock) {
@@ -50,7 +57,8 @@ export function openVoice(tell: (playing: Playing) => void): Voice {
       closed = true;
       clearInterval(clock);
       sound.pause();
-      sound.removeAttribute('src');
+      source.remove();
+      sound.load();
       if (lock) lock.metadata = null;
     },
   };
