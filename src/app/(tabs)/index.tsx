@@ -201,7 +201,7 @@ function HadithToday({ now }: { now: Now }) {
   const { c } = useTheme();
   const h = hadithOn(now.day, useApp(hijriAdjust));
   return (
-    <Section title={t('Hadith of the day')}>
+    <Section title={t('Hadith of the day')} action={<Btn title={t('More hadith')} kind="plain" onPress={() => router.push('/hadith')} style={{ minHeight: 44, paddingHorizontal: 8, marginEnd: -8 }} />}>
       <Press onPress={() => router.push('/hadith')} style={{ gap: 8, paddingVertical: 4 }}>
         {h.ctx ? <Txt kind="small">{t(h.ctx)}</Txt> : null}
         <Txt size={18} numberOfLines={7}>{hadithWords(h)}</Txt>

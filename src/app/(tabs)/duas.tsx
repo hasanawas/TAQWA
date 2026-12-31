@@ -72,7 +72,7 @@ export default function Duas() {
           <Row key={x.id} first={i === 0} icon={x.icon} title={t(x.title)} value={String(x.topics.length)} onPress={() => router.push(`/topics/${x.id}`)} />
         ))}
       </Section>
-      <Txt kind="small" style={{ marginTop: 18 }}>{t('{n} duas from the Quran and the hadith, as collected in Hisn al-Muslim. Each one shows where it is from.', { n: COUNTED })}</Txt>
+      <Txt kind="small" style={{ marginTop: 18 }}>{t('{n} duas from the Quran and the hadith, most of them as collected in Hisn al-Muslim. Each one shows where it is from.', { n: COUNTED })}</Txt>
 
       <Sheet open={panel === 'often'} onClose={() => setPanel(null)} title={t('Often needed')}>
         <Txt kind="small">{t('Choose what you want at the top of the page.')}</Txt>

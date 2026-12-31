@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { arabicLetters, gaps, latin, tidyArabic } from './arabic.mjs';
+import { COLLECTIONS, cut as cutHadith, read, tidy, weakness } from './hadith-text.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = path.join(root, '.data-src');
@@ -228,19 +229,35 @@ const spans = (w) => w.reduce((list, [s, a]) => {
   const last = list.at(-1);
   return last?.[0] === s && last[2] === a - 1 ? [...list.slice(0, -1), [s, last[1], a]] : [...list, [s, a, a]];
 }, []);
+const books = new Map();
+/** A dua cut out of its hadith, one line for each pair of first and last words. */
+const fromHadith = ({ id, at, lines }) => {
+  const [c, n] = [id[0], +id.slice(1)];
+  if (!books.has(c)) books.set(c, read(`ara-${COLLECTIONS[c]}`));
+  const weak = weakness(c, n);
+  if (weak.length) throw new Error(`${id} is called weak by ${weak.join(', ')}`);
+  return lines.map(([from, to]) => {
+    const words = cutHadith(books.get(c).get(at ?? n).text, from, to);
+    if (!words) throw new Error(`"${from} … ${to}" is not in ${id}`);
+    // These books write the marks of lam-alif behind the alif, and a final ya without its dots.
+    return tidy(words).replace(/لا([\u064b-\u0652]+)/g, 'ل$1ا').replace(/ى(?=[\u064b-\u0652])/g, 'ي').replace(/\. /g, '، ');
+  }).join('\n');
+};
+const BOOKS = { b: 'Sahih al-Bukhari', m: 'Sahih Muslim', t: 'Jami at-Tirmidhi', d: 'Abu Dawud', i: 'Ibn Majah' };
 for (const { behind, items, ...chapter } of more.chapters) {
   const at = behind ? chapters.findIndex((c) => c.id === behind) + 1 : chapters.length;
   chapters.splice(at, 0, {
     ...chapter,
-    items: items.map(({ id, w, ar: given, en, before, after, ref }) => {
-      const ar = w ? w.map(cut).join('\n') : checked('own dua ' + id, given);
+    items: items.map(({ id, w, h, ar: own, en, before, after, n, ref }) => {
+      const given = h ? fromHadith(h) : own;
+      const ar = w ? w.map(cut).join('\n') : given.split('\n').map((x) => checked('own dua ' + id, x)).join('\n');
       if (en.split('\n').length !== ar.split('\n').length) throw new Error('The lines of dua ' + id + ' do not match');
-      return full({ id, uthmani: w && true, ar, tr: ar.split('\n').map((x) => latin(x).replace('wat-taba', 'wattaba').replace('dtt', 'dt')).join('\n'), en, before, after, ref: w ? quranRef(spans(w)) : ref });
+      return full({ id, uthmani: w && true, ar, tr: ar.split('\n').map((x) => latin(x).replace('wat-taba', 'wattaba').replace('dtt', 'dt').replace('wa wa ladah', 'wa waladah')).join('\n'), en, before, after, n, ref: w ? quranRef(spans(w)) : [h && `${BOOKS[h.id[0]]} ${h.id.slice(1)}`, ref].filter(Boolean).join(', ') });
     }),
   });
 }
 const categories = [...library.categories];
-categories.splice(1, 0, more.category);
+categories.splice(1, 0, ...more.categories);
 write('duas.json', { categories, chapters });
 console.log(days.length + chapters.flatMap((c) => c.items).length, 'duas');
 

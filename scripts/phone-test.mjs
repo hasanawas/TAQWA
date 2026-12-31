@@ -204,6 +204,11 @@ async function run() {
   check(planned.all >= 100, `${planned.all} reminders are planned on the phone`);
   check(planned.exact === planned.all, `${planned.exact} of them on the exact minute`);
 
+  // The hadith that greets people would stand in front of the pages. It is tried at the end.
+  await open('settings/today');
+  await scrollTo('Never');
+  await tap('Never');
+
   say('--- a reminder that is tried');
   await open('reminder/fajr');
   picture('reminder');
@@ -359,6 +364,21 @@ async function run() {
     again = alarms();
   }
   check(again.all >= 100 && again.exact === again.all, `${again.all} reminders are still planned, without opening the app`);
+
+  say('--- a hadith when the app opens');
+  await open('settings/today', 6000);
+  check(!(await find('Continue', 2)), 'a link opens its page without a hadith in front of it');
+  await scrollTo('Every time');
+  await tap('Every time');
+  await wait(1500);
+  phone(`am force-stop ${ID}`);
+  start();
+  check(!!(await find('Continue', 30)), 'a hadith greets the person who opens the app');
+  picture('greeting');
+  phone('input keyevent KEYCODE_BACK');
+  await wait(1500);
+  check(inFront() && !(await find('Continue', 2)), 'the back button of the phone closes the hadith, not the app');
+  picture('after-the-greeting');
 
   const log = phone('logcat -d -v brief AndroidRuntime:E ReactNativeJS:W *:S');
   const bad = log.split('\n').filter((l) => /FATAL|ReactNativeJS/.test(l) && !/new NativeEventEmitter/.test(l));

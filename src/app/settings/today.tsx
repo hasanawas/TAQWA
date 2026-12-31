@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 import { TABS } from '../../components/tabs';
+import { OpeningChoice } from '../../components/Opening';
 import { Btn, IconBtn, Page, Row, Section, Toggle, Txt } from '../../components/ui';
 import { count, t } from '../../i18n';
 import { initialState, set, useApp, type TabId, type TodayId } from '../../state/store';
@@ -59,6 +60,10 @@ export default function TodaySettings() {
             />
           );
         })}
+      </Section>
+      <Section title={t('A hadith when the app opens')}>
+        <Txt kind="small" style={{ marginBottom: 10 }}>{t('A different one each time. None comes twice before you have seen them all.')}</Txt>
+        <OpeningChoice />
       </Section>
       <Section title={t('Buttons at the bottom')}>
         <Txt kind="small">{count(tabs.length, 'Between Today and More there is room for three. You use {n}.', 'Between Today and More there is room for three. You use {n}.')}</Txt>

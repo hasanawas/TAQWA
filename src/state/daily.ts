@@ -2,16 +2,21 @@
 import HADITH from '../data/hadith.json';
 import NAMES from '../data/names.json';
 import { rtl, source, t } from '../i18n';
+import { drawn } from '../lib/shuffle.ts';
 import { toHijri } from '../lib/hijri.ts';
 import { bare } from '../lib/quran.ts';
 import type { Fill } from '../lib/reminders.ts';
 import { daysBetween, type Day } from '../lib/time.ts';
+import { get } from './store';
 
 export type HadithItem = { id: string; c: string; n: number; title: string; ctx?: string; ar: string; en: string };
 export const HADITHS = HADITH as HadithItem[];
 
 const COLLECTION: Record<string, string> = { b: 'Sahih al-Bukhari', m: 'Sahih Muslim', t: 'Jami at-Tirmidhi', d: 'Sunan Abi Dawud', i: 'Sunan Ibn Majah' };
 export const hadithSource = (h: HadithItem) => source(`${COLLECTION[h.c]} ${h.n}`);
+
+/** Everything about a hadith, to copy or to share. */
+export const hadithAsText = (h: HadithItem) => [`${h.ctx ? `${t(h.ctx)} ` : ''}${rtl() ? h.ar : h.en}`, !rtl() && h.ar, hadithSource(h)].filter(Boolean).join('\n\n');
 
 /** The hadith in the language of the app, for a preview. */
 export const hadithWords = (h: HadithItem) => (rtl() ? bare(h.ar) : h.en);
@@ -29,6 +34,19 @@ export function hadithOn(day: Day, hijriAdjust = 0): HadithItem {
   const h = toHijri(day, hijriAdjust);
   const id = SEASON[`${h.m}-${h.d}`];
   return (id && HADITHS.find((x) => x.id === id)) || everyday[wrap(daysBetween(START, day), everyday.length)];
+}
+
+/** The next hadith of a shuffled round. Each phone has its own order. */
+export function dealHadith(): HadithItem {
+  const { seed, turn } = get().hadith;
+  return HADITHS[drawn(turn, HADITHS.length, seed)];
+}
+
+/** Whether a hadith should greet the person who opens the app now. */
+export function wantsHadith(now = new Date()): boolean {
+  const { welcomed, hadith } = get();
+  if (!welcomed || hadith.opening === 'off') return false;
+  return hadith.opening === 'always' || new Date(hadith.shown).toDateString() !== now.toDateString();
 }
 
 /** Position in the list of names. The first entry, Allah, is left out of the round. */
