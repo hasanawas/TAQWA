@@ -115,7 +115,9 @@ jobs:
             echo "::endgroup::"
           done
 
+  # A branch can be tried by hand, but only what is on main is given out.
   publish:
+    if: github.ref == 'refs/heads/main'
     needs: [phone-app, test]
     runs-on: ubuntu-latest
     permissions:

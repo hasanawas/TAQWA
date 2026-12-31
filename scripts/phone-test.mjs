@@ -37,6 +37,19 @@ function picture(name) {
   fs.writeFileSync(file, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 27, timeout: 60_000 }));
 }
 
+/** Whether a color covers a good part of a line down the screen, for a page the robot cannot read. */
+function seen([red, green, blue], across) {
+  const raw = execFileSync('adb', ['exec-out', 'screencap'], { maxBuffer: 1 << 27, timeout: 60_000 });
+  const [w, h] = [raw.readUInt32LE(0), raw.readUInt32LE(4)];
+  const begin = raw.length - w * h * 4;
+  let same = 0;
+  for (let y = 0; y < h; y++) {
+    const i = begin + (y * w + Math.round(w * across)) * 4;
+    if (Math.abs(raw[i] - red) + Math.abs(raw[i + 1] - green) + Math.abs(raw[i + 2] - blue) < 24) same++;
+  }
+  return same > h * 0.03;
+}
+
 /** Everything the screen says, with its place. */
 function screen() {
   const xml = phone('rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml 2>/dev/null || true');
@@ -331,6 +344,8 @@ async function run() {
     touch(wise);
     check(!!(await find(/By the wise/, 10)), 'a tap on an ayah shows its meaning');
     picture('printed-ayah');
+    phone('input keyevent KEYCODE_BACK');
+    await wait(1200);
   }
 
   say('--- listening');
@@ -386,11 +401,14 @@ async function run() {
   await wait(1500);
   phone(`am force-stop ${ID}`);
   start();
-  check(!!(await find('Continue', 30)), 'a hadith greets the person who opens the app');
+  // Under the hadith the time to the next prayer counts down, so the robot looks for the gold button instead of reading.
+  const button = () => seen([0xd6, 0xb5, 0x6d], 0.2);
+  for (let i = 0; i < 15 && !button(); i++) await wait(2000);
+  check(button(), 'a hadith greets the person who opens the app');
   picture('greeting');
   phone('input keyevent KEYCODE_BACK');
   await wait(1500);
-  check(inFront() && !(await find('Continue', 2)), 'the back button of the phone closes the hadith, not the app');
+  check(inFront() && !button(), 'the back button of the phone closes the hadith, not the app');
   picture('after-the-greeting');
 
   const log = phone('logcat -d -v brief AndroidRuntime:E ReactNativeJS:W *:S');
