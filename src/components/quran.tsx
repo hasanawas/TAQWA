@@ -6,12 +6,12 @@ import { rtl, t } from '../i18n';
 import type { Ayah } from '../lib/quran.ts';
 import { side } from '../native/side';
 import { copyText, shareText } from '../native/share';
-import { isSaved, keepPlace, LANGUAGES, refText, surahs, toggleSaved, useText } from '../state/quran';
+import { isSaved, keepPlace, LANGUAGES, refText, setMark, surahs, toggleSaved, useText } from '../state/quran';
 import { patch, useApp } from '../state/store';
 import { F, useTheme } from '../theme';
 import { archPath } from './Arch';
 import { PageStyle } from './mushaf';
-import { Arabic, Choice, Pick, Row, Section, Stepper, Toggle, Txt } from './ui';
+import { Arabic, Btn, Choice, Pick, Row, Section, Stepper, Toggle, Txt } from './ui';
 
 /** The head of a surah: its name on an emerald band, then the basmalah. */
 export function SurahHead({ s, basmalah, size, font }: { s: number; basmalah: string; size: number; font: 'quran' | 'quranAlt' }) {
@@ -42,13 +42,26 @@ export function AyahActions({ x, onDone }: { x: Ayah; onDone: () => void }) {
   const meaning = useText(lang.id);
   const [did, setDid] = useState<'copied' | 'kept' | null>(null);
   const saved = isSaved(q, x);
+  const marked = q.mark?.s === x.s && q.mark.a === x.a;
   const text = [ar?.[x.s - 1][x.a - 1], meaning?.[x.s - 1][x.a - 1], `${t('Quran')} ${refText(x)}`].filter(Boolean).join('\n\n');
   return (
     <>
       {meaning ? <Txt style={lang.rtl ? { writingDirection: 'rtl', textAlign: side('right') } : undefined}>{meaning[x.s - 1][x.a - 1]}</Txt> : null}
       <Txt kind="tiny" style={{ marginTop: 6, marginBottom: 8 }}>{`${lang.name}, ${lang.by}`}</Txt>
-      <Row first arrow={false} icon={did === 'kept' ? 'check' : 'flag'} title={did === 'kept' ? t('Your place is kept') : t('I stopped here')} hint={t('Continue from this ayah next time')} onPress={() => { keepPlace(x); setDid('kept'); setTimeout(onDone, 700); }} />
-      <Row arrow={false} icon="bookmark-simple" title={saved ? t('Take out of saved') : t('Save this ayah')} onPress={() => { toggleSaved(x); onDone(); }} />
+      <Btn
+        title={did === 'kept' ? t('The bookmark is here') : marked ? t('Take the bookmark away') : t('Put my bookmark here')}
+        kind={marked && did !== 'kept' ? 'plain' : 'soft'}
+        icon={did === 'kept' ? 'check' : undefined}
+        onPress={() => {
+          if (marked) { setMark(null); onDone(); return; }
+          keepPlace(x);
+          setMark(x);
+          setDid('kept');
+          setTimeout(onDone, 700);
+        }}
+        style={{ marginBottom: 6 }}
+      />
+      <Row first arrow={false} icon="bookmark-simple" title={saved ? t('Take out of saved') : t('Save this ayah')} onPress={() => { toggleSaved(x); onDone(); }} />
       <Row arrow={false} icon={did === 'copied' ? 'check' : 'copy'} title={did === 'copied' ? t('Copied') : t('Copy')} onPress={() => void copyText(text).then(() => { setDid('copied'); setTimeout(onDone, 700); })} />
       <Row arrow={false} icon="share-network" title={t('Share')} onPress={() => void shareText(text)} />
       <Txt kind="tiny" color={c.soft} style={{ marginTop: 6 }}>{t('A translation gives the meaning as its writer understood it. Only the Arabic is the Quran.')}</Txt>

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
-import { isArabic, juzOf, pageOf, PAGES, partsOf, planState, readRef, skeleton } from '../src/lib/quran.ts';
+import { isArabic, juzOf, markAfter, pageOf, PAGES, partsOf, planState, readRef, skeleton } from '../src/lib/quran.ts';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(new URL(`../src/data/quran/${f}`, import.meta.url), 'utf8'));
 const pages: number[][] = read('pages.json');
@@ -46,6 +46,14 @@ test('Arabic search does not depend on the spelling', () => {
   assert.ok(skeleton(ar[0][1]).includes(skeleton('رب العالمين')));
   assert.ok(skeleton(ar[1][254]).includes(skeleton('الله لا إله إلا هو الحي القيوم')));
   assert.ok(isArabic('كهف') && !isArabic('kahf'));
+});
+
+test('the bookmark goes along only from the page where it lies', () => {
+  assert.deepEqual(markAfter({ s: 1, a: 1 }, 1, pages), { s: 2, a: 1 });
+  assert.deepEqual(markAfter({ s: 2, a: 4 }, 2, pages), { s: 2, a: 6 });
+  assert.equal(markAfter({ s: 2, a: 4 }, 3, pages), null);
+  assert.equal(markAfter(null, 3, pages), null);
+  assert.deepEqual(markAfter({ s: 114, a: 1 }, 604, pages), { s: 1, a: 1 });
 });
 
 test('the reading plan goes on after the last page and skips pages that are read', () => {

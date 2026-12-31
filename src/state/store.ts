@@ -64,6 +64,10 @@ export type State = {
     /** Where the user is reading, latest first. More than one, so a Friday Al-Kahf does not lose the place in Al-Baqarah. */
     recent: (Ayah & { page: number; at: number })[];
     bookmarks: (Ayah & { at: number })[];
+    /** The ribbon: the one place where the person goes on, until they move it. */
+    mark: Ayah | null;
+    /** The ribbon goes to the next page when its page is finished. */
+    markMoves: boolean;
     /** Pages read on each date, for the reading plan. */
     pages: Record<string, number[]>;
     plan: Plan | null;
@@ -152,7 +156,7 @@ export const initialState = (): State => ({
   ],
   quran: {
     language: 'en', printed: false, tajweed: true, arabic: true, meaning: true, transliteration: false, font: 'amiri', arabicSize: 28, meaningSize: 16,
-    recent: [], bookmarks: [], pages: {}, plan: null,
+    recent: [], bookmarks: [], mark: null, markMoves: true, pages: {}, plan: null,
   },
   tasbih: { current: 'subhanallah', own: [], targets: {}, hidden: [], count: 0, rounds: 0, totals: {}, step: -1 },
   duas: { favourites: [], often: [10, 70, 71, 6, 96, 36, 26, 1], full: [], hidden: [], times: {}, mine: [], arabicSize: 26, showMeaning: true, showTransliteration: true, goOn: true, progress: {} },

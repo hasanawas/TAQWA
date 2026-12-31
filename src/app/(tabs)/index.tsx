@@ -216,7 +216,7 @@ function Reading({ now }: { now: Now }) {
   const q = useApp((s) => s.quran);
   const at = whereToRead(q);
   const surah = surahs[at.s - 1];
-  const fresh = !q.recent.length && !q.plan;
+  const fresh = !q.recent.length && !q.plan && !q.mark;
   const done = q.pages[now.key]?.length ?? 0;
   return (
     <Section title={t('Quran')}>
