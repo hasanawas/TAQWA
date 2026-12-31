@@ -10,6 +10,7 @@ import * as SystemUI from 'expo-system-ui';
 import { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { Opening } from '../components/Opening';
 import { Oops } from '../components/Oops';
 import { SheetHost, useSheets } from '../components/sheet';
 import { loadArabic } from '../native/arabic';
@@ -76,6 +77,7 @@ function Frame() {
       <View style={{ flex: 1 }} aria-hidden={covered} importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: motion ? 'default' : 'none' }} />
       </View>
+      <Opening />
       <SheetHost />
     </View>
   );

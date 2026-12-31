@@ -1,6 +1,6 @@
 {
-  "about": "Chapters that are not in Hisn al-Muslim. Words from the Quran are cut from the app's own checked text: surah, ayah, first word, last word (marks count as words). The meanings are our own.",
-  "category": ["quran", "From the Quran"],
+  "about": "Chapters that are not in Hisn al-Muslim. Words from the Quran are cut from the app's own checked text: surah, ayah, first word, last word (marks count as words). Words from the hadith are cut from the collections: number, place in the collection if it differs, first and last words of each line. The meanings are our own.",
+  "categories": [["quran", "From the Quran"], ["ask", "Asking Allah"]],
   "chapters": [
     { "id": 201, "cat": "food", "behind": 69, "title": "On the Night of Decree", "items": [
       { "id": 401, "ar": "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي", "en": "O Allah, You pardon and You love to pardon, so pardon me.", "before": "Aisha asked what to say on Laylat al-Qadr. The Prophet ﷺ taught her these words. The night is one of the last ten of Ramadan, most likely an odd one.", "ref": "Ibn Majah 3850, Jami at-Tirmidhi 3513" }
@@ -10,7 +10,8 @@
       { "id": 403, "w": [[18, 10, 7, 16]], "en": "Our Lord, give us mercy from You, and make it easy for us to do what is right.", "after": "The dua of the young people who took shelter in the cave." },
       { "id": 404, "w": [[28, 24, 8, 15]], "en": "My Lord, I am in need of any good that You send down to me.", "after": "Musa said this when he came to Madyan with nothing." },
       { "id": 405, "w": [[17, 80, 2, 14]], "en": "My Lord, let me go in with truth and come out with truth, and give me strength from You to help me." },
-      { "id": 406, "w": [[23, 29, 2, 8]], "en": "My Lord, let me arrive at a blessed place. No one brings people to a place better than You.", "after": "Nuh was told to say this. It fits when you come to a new home." }
+      { "id": 406, "w": [[23, 29, 2, 8]], "en": "My Lord, let me arrive at a blessed place. No one brings people to a place better than You.", "after": "Nuh was told to say this. It fits when you come to a new home." },
+      { "id": 445, "w": [[7, 155, 38, 46], [7, 156, 2, 12]], "en": "You are our Protector, so forgive us and have mercy on us. No one forgives better than You.\nWrite good for us in this world and in the next. We have turned back to You.", "after": "The dua of Musa for his people." }
     ] },
     { "id": 203, "cat": "quran", "title": "To be forgiven", "items": [
       { "id": 407, "w": [[7, 23, 2, 12]], "en": "Our Lord, we have wronged ourselves. If You do not forgive us and have mercy on us, we will surely be among the losers.", "after": "The dua of Adam and his wife." },
@@ -19,12 +20,15 @@
       { "id": 410, "w": [[3, 16, 3, 11]], "en": "Our Lord, we believe, so forgive us our sins and protect us from the punishment of the Fire." },
       { "id": 411, "w": [[3, 147, 7, 19]], "en": "Our Lord, forgive us our sins and the times we went too far. Make us stand firm, and help us against those who reject the faith." },
       { "id": 412, "w": [[28, 16, 2, 7]], "en": "My Lord, I have wronged myself, so forgive me.", "after": "Musa said this, and Allah forgave him." },
-      { "id": 413, "w": [[59, 10, 6, 23]], "en": "Our Lord, forgive us and our brothers who came to faith before us, and leave no bitterness in our hearts towards those who believe. Our Lord, You are full of kindness and mercy." }
+      { "id": 413, "w": [[59, 10, 6, 23]], "en": "Our Lord, forgive us and our brothers who came to faith before us, and leave no bitterness in our hearts towards those who believe. Our Lord, You are full of kindness and mercy." },
+      { "id": 446, "w": [[7, 151, 2, 12]], "en": "My Lord, forgive me and my brother, and let us into Your mercy. No one shows mercy like You.", "after": "The dua of Musa for himself and his brother Harun." },
+      { "id": 447, "w": [[11, 47, 2, 20]], "en": "My Lord, I seek refuge in You from asking You for something I know nothing about. If You do not forgive me and have mercy on me, I will be one of the losers.", "after": "The dua of Nuh." }
     ] },
     { "id": 204, "cat": "quran", "title": "For your parents", "items": [
       { "id": 414, "w": [[17, 24, 8, 12]], "en": "My Lord, have mercy on them, as they raised me when I was small." },
       { "id": 415, "w": [[14, 41, 1, 8]], "en": "Our Lord, forgive me, my parents and the believers on the day when all is counted.", "after": "The dua of Ibrahim." },
-      { "id": 416, "w": [[46, 15, 25, 49]], "en": "My Lord, help me to be thankful for the good You have given me and my parents, and to do good that pleases You. Make my children good. I turn to You, and I am one of those who give themselves to You." }
+      { "id": 416, "w": [[46, 15, 25, 49]], "en": "My Lord, help me to be thankful for the good You have given me and my parents, and to do good that pleases You. Make my children good. I turn to You, and I am one of those who give themselves to You." },
+      { "id": 448, "w": [[71, 28, 1, 10]], "en": "My Lord, forgive me, my parents, whoever enters my house as a believer, and all believing men and women.", "after": "The dua of Nuh." }
     ] },
     { "id": 205, "cat": "quran", "title": "For your wife, husband and children", "items": [
       { "id": 417, "w": [[25, 74, 3, 13]], "en": "Our Lord, make our wives, husbands and children a joy to our eyes, and make us an example for those who are mindful of You." },
@@ -39,7 +43,10 @@
       { "id": 424, "w": [[7, 126, 12, 17]], "en": "Our Lord, pour patience over us, and let us die as Muslims." },
       { "id": 425, "w": [[66, 8, 36, 47]], "en": "Our Lord, make our light complete for us and forgive us. You are able to do all things." },
       { "id": 426, "w": [[3, 53, 1, 9]], "en": "Our Lord, we believe in what You have sent down and we follow the Messenger, so write us down among those who bear witness." },
-      { "id": 427, "w": [[60, 4, 47, 53], [60, 5, 1, 14]], "en": "Our Lord, on You we rely, to You we turn, and with You everything ends.\nOur Lord, do not let those who reject the faith bring hardship on us, and forgive us, our Lord. You are the Mighty, the Wise.", "after": "The dua of Ibrahim and those with him." }
+      { "id": 427, "w": [[60, 4, 47, 53], [60, 5, 1, 14]], "en": "Our Lord, on You we rely, to You we turn, and with You everything ends.\nOur Lord, do not let those who reject the faith bring hardship on us, and forgive us, our Lord. You are the Mighty, the Wise.", "after": "The dua of Ibrahim and those with him." },
+      { "id": 449, "w": [[12, 101, 12, 24]], "en": "Maker of the heavens and the earth, You are my Protector in this world and in the next. Let me die as a Muslim and join me with the righteous.", "after": "The dua of Yusuf, after Allah brought his family back together." },
+      { "id": 450, "w": [[5, 83, 18, 22]], "en": "Our Lord, we believe, so write us down with those who bear witness to the truth.", "after": "Said by Christians who wept when they heard the Quran and knew that it was true." },
+      { "id": 451, "w": [[3, 9, 1, 14]], "en": "Our Lord, You will bring all people together on a day that is sure to come. Allah never breaks His promise." }
     ] },
     { "id": 207, "cat": "quran", "title": "For study, work and speaking", "items": [
       { "id": 428, "w": [[20, 114, 17, 19]], "en": "My Lord, give me more knowledge." },
@@ -55,16 +62,68 @@
       { "id": 436, "w": [[2, 286, 15, 55]], "en": "Our Lord, do not blame us if we forget or make a mistake. Our Lord, do not put a burden on us like the one You put on those before us. Our Lord, do not give us more to carry than we have strength for. Pardon us, forgive us and have mercy on us. You are our Protector, so help us against those who reject the faith.", "after": "Whoever recites the last two ayahs of Al-Baqarah in a night, they are enough for them (Sahih al-Bukhari 5009)." },
       { "id": 437, "w": [[28, 21, 7, 11]], "en": "My Lord, save me from people who do wrong.", "after": "Musa said this when he had to flee." },
       { "id": 438, "w": [[10, 85, 5, 10], [10, 86, 1, 5]], "en": "Our Lord, do not let people who do wrong bring hardship on us.\nSave us, in Your mercy, from those who reject the faith." },
-      { "id": 439, "w": [[23, 97, 2, 7], [23, 98, 1, 5]], "en": "My Lord, I seek refuge in You from the whispers of the devils,\nand I seek refuge in You, my Lord, so that they do not come near me." }
+      { "id": 439, "w": [[23, 97, 2, 7], [23, 98, 1, 5]], "en": "My Lord, I seek refuge in You from the whispers of the devils,\nand I seek refuge in You, my Lord, so that they do not come near me." },
+      { "id": 452, "w": [[12, 86, 2, 7]], "en": "I tell my sorrow and my grief only to Allah.", "after": "The words of Yaqub when he missed his son Yusuf." },
+      { "id": 453, "w": [[40, 44, 6, 14]], "en": "I leave my affair to Allah. Allah sees His servants.", "after": "Said by a believer among Pharaoh's people. Allah protected him." },
+      { "id": 454, "w": [[12, 64, 13, 19]], "en": "Allah is the best to protect, and no one shows mercy like Him.", "after": "The words of Yaqub when he let his youngest son travel." },
+      { "id": 455, "w": [[29, 30, 2, 6]], "en": "My Lord, help me against people who spread harm.", "after": "The dua of Lut." },
+      { "id": 456, "w": [[26, 169, 1, 5]], "en": "My Lord, save me and my family from what they do.", "after": "The dua of Lut." }
     ] },
     { "id": 209, "cat": "quran", "title": "After something good you did", "items": [
       { "id": 440, "w": [[2, 127, 8, 15]], "en": "Our Lord, accept this from us. You are the One who hears all and knows all.", "after": "Ibrahim and Ismail said this while they built the Kaaba." },
-      { "id": 441, "w": [[2, 128, 1, 18]], "en": "Our Lord, make us both give ourselves to You, and make of our children a people who give themselves to You. Show us how to worship, and turn to us. You are the One who accepts repentance, the Merciful." }
+      { "id": 441, "w": [[2, 128, 1, 18]], "en": "Our Lord, make us both give ourselves to You, and make of our children a people who give themselves to You. Show us how to worship, and turn to us. You are the One who accepts repentance, the Merciful." },
+      { "id": 457, "w": [[18, 39, 6, 12]], "en": "This is what Allah willed. There is no strength except with Allah.", "after": "Words to say when you see the good things you own." }
     ] },
     { "id": 210, "cat": "quran", "title": "To enter Paradise", "items": [
       { "id": 442, "w": [[66, 11, 10, 16]], "en": "My Lord, build me a house near You in Paradise.", "after": "The wife of Pharaoh said this." },
       { "id": 443, "w": [[25, 65, 3, 12], [25, 66, 1, 4]], "en": "Our Lord, turn the punishment of Hell away from us. Its punishment never lets go.\nIt is an evil place to live and to stay." },
       { "id": 444, "w": [[3, 191, 13, 21], [3, 192, 1, 12], [3, 193, 1, 21], [3, 194, 1, 15]], "en": "Our Lord, You did not create this for nothing. Glory be to You, so protect us from the punishment of the Fire.\nOur Lord, whoever You send into the Fire, You have put to shame. No one can help those who do wrong.\nOur Lord, we heard someone calling us to faith: “Believe in your Lord.” So we believed. Our Lord, forgive us our sins, wipe out our bad deeds, and let us die with the good.\nOur Lord, give us what You promised us through Your messengers, and do not put us to shame on the Day of Resurrection. You never break a promise.", "after": "The Prophet ﷺ recited the end of this surah when he got up in the night (Sahih al-Bukhari 4569)." }
+    ] },
+    { "id": 211, "cat": "quran", "title": "Praising Allah before you ask", "items": [
+      { "id": 458, "w": [[3, 26, 2, 27], [3, 27, 1, 23]], "en": "O Allah, Owner of all power, You give power to whom You will and take it from whom You will. You honour whom You will and humble whom You will. All good is in Your hand. You are able to do all things.\nYou let the night pass into the day and the day into the night. You bring the living out of the dead and the dead out of the living. You provide for whom You will without counting." },
+      { "id": 459, "w": [[39, 46, 2, 17]], "en": "O Allah, Maker of the heavens and the earth, Knower of the hidden and the seen, You will judge between Your servants in what they disagreed about." },
+      { "id": 460, "w": [[14, 38, 1, 19]], "en": "Our Lord, You know what we hide and what we show. Nothing is hidden from Allah, on earth or in heaven.", "after": "The dua of Ibrahim." }
+    ] },
+    { "id": 212, "cat": "ask", "title": "To stay firm in faith", "items": [
+      { "id": 461, "h": {"id": "t3522", "lines": [["يا مقلب القلوب ثبت", "دينك"]]}, "en": "You who turn the hearts, keep my heart firm in Your religion.", "before": "The Prophet ﷺ used to say:", "after": "Umm Salamah said that this was the dua he said most." },
+      { "id": 462, "h": {"id": "m2654", "at": 6751, "lines": [["اللهم مصرف القلوب", "طاعتك"]]}, "en": "O Allah, You who turn the hearts, turn our hearts to obeying You." },
+      { "id": 463, "h": {"id": "m2717", "at": 6899, "lines": [["اللهم لك أسلمت", "خاصمت"], ["اللهم إني أعوذ بعزتك", "تضلني"], ["أنت الحى", "يموتون"]]}, "en": "O Allah, to You I give myself, in You I believe, on You I rely, to You I turn, and with Your help I argue.\nO Allah, I seek refuge in Your might, there is no god but You, from being led astray by You.\nYou are the Living who does not die, while jinn and people die." }
+    ] },
+    { "id": 213, "cat": "ask", "title": "For guidance and good character", "items": [
+      { "id": 464, "h": {"id": "m2721", "at": 6904, "lines": [["اللهم إني أسألك الهدى", "والغنى"]]}, "en": "O Allah, I ask You for guidance, taqwa, a pure life and freedom from need." },
+      { "id": 465, "h": {"id": "m2725", "at": 6911, "lines": [["اللهم اهدني", "وسددني"]]}, "en": "O Allah, guide me and keep me right.", "after": "The Prophet ﷺ told Ali to think of finding the right road, and of an arrow that flies straight." },
+      { "id": 466, "h": {"id": "m2722", "at": 6906, "lines": [["اللهم آت نفسي", "وزكها"], ["أنت خير من", "ومولاها"]]}, "en": "O Allah, give my soul its taqwa and make it pure.\nNo one makes it purer than You. You are its Guardian and its Lord." },
+      { "id": 467, "h": {"id": "t3591", "lines": [["اللهم إني أعوذ بك", "والأهواء"]]}, "en": "O Allah, I seek refuge in You from bad character, bad deeds and bad desires." },
+      { "id": 468, "h": {"id": "t3551", "lines": [["رب أعني", "تمكر على"], ["واهدني", "بغى على"], ["رب اجعلني لك", "منيبا"], ["رب تقبل", "صدري"]]}, "en": "My Lord, help me and do not help others against me. Support me and do not support others against me. Plan for me and do not plan against me.\nGuide me and make guidance easy for me. Support me against those who wrong me.\nMy Lord, make me one who thanks You, remembers You, fears You, obeys You, humbles himself before You and always turns back to You.\nMy Lord, accept my repentance, wash away my sins, answer my dua, make my proof firm, keep my tongue right, guide my heart and take the bitterness out of my chest." }
+    ] },
+    { "id": 214, "cat": "ask", "title": "For everything good", "items": [
+      { "id": 469, "h": {"id": "m2720", "at": 6903, "lines": [["اللهم أصلح", "أمري"], ["وأصلح لي دنياى", "معاشي"], ["وأصلح لي آخرتي", "معادي"], ["واجعل الحياة", "كل خير"], ["واجعل الموت", "كل شر"]]}, "en": "O Allah, put my religion right, for it protects everything I do.\nPut my life in this world right, for I live in it.\nPut my next life right, for I return to it.\nLet life bring me more of everything good,\nand let death be my rest from everything bad." },
+      { "id": 470, "h": {"id": "m2697", "at": 6850, "lines": [["اللهم اغفر لي وارحمني واهدني وعافني", "وارزقني"]]}, "en": "O Allah, forgive me, have mercy on me, guide me, keep me well and provide for me.", "after": "The Prophet ﷺ taught this to people who had just become Muslim." },
+      { "id": 471, "h": {"id": "i3846", "lines": [["اللهم إني أسألك من الخير", "وما لم أعلم"], ["وأعوذ بك من الشر كله", "وما لم أعلم"], ["اللهم إني أسألك من خير ما سألك", "عبدك ونبيك"], ["وأعوذ بك من شر ما عاذ", "عبدك ونبيك"], ["اللهم إني أسألك الجنة", "قول أو عمل"], ["وأعوذ بك من النار", "قول أو عمل"], ["وأسألك أن تجعل", "لي خيرا"]]}, "en": "O Allah, I ask You for all good, soon and later, what I know of it and what I do not know.\nI seek refuge in You from all bad, soon and later, what I know of it and what I do not know.\nO Allah, I ask You for the good that Your servant and Prophet asked You for.\nI seek refuge in You from the bad that Your servant and Prophet sought refuge from.\nO Allah, I ask You for Paradise and for every word and deed that brings me closer to it.\nI seek refuge in You from the Fire and from every word and deed that brings me closer to it.\nI ask You to make everything You decide for me good.", "after": "The Prophet ﷺ taught Aisha this dua." }
+    ] },
+    { "id": 215, "cat": "ask", "title": "To be kept safe", "items": [
+      { "id": 473, "h": {"id": "m2739", "at": 6944, "lines": [["اللهم إني أعوذ بك من زوال", "سخطك"]]}, "en": "O Allah, I seek refuge in You from losing Your blessings, from my wellbeing changing, from Your punishment coming suddenly, and from everything that displeases You." },
+      { "id": 474, "h": {"id": "d1544", "lines": [["اللهم إني أعوذ بك من الفقر", "أو أظلم"]]}, "en": "O Allah, I seek refuge in You from poverty, from having little and from being humiliated. I seek refuge in You from wronging anyone and from being wronged." },
+      { "id": 476, "h": {"id": "d1552", "lines": [["اللهم إني أعوذ بك من الهدم", "الهرم"], ["وأعوذ بك أن يتخبطني", "لديغا"]]}, "en": "O Allah, I seek refuge in You from being crushed, from falling, from drowning, from burning and from the weakness of old age.\nI seek refuge in You from the devil confusing me at death, from dying while running away from Your path, and from dying of a poisonous bite." },
+      { "id": 477, "h": {"id": "m2716", "at": 6895, "lines": [["اللهم إني أعوذ بك من شر ما عملت", "أعمل"]]}, "en": "O Allah, I seek refuge in You from the bad in what I have done and the bad in what I have not done." },
+      { "id": 478, "h": {"id": "d1551", "lines": [["اللهم إني أعوذ بك من شر سمعي", "منيي"]]}, "en": "O Allah, I seek refuge in You from the bad of my hearing, my sight, my tongue, my heart and my desires.", "ref": "Jami at-Tirmidhi 3492" },
+      { "id": 479, "h": {"id": "m2722", "at": 6906, "lines": [["اللهم إني أعوذ بك من علم", "يستجاب لها"]]}, "en": "O Allah, I seek refuge in You from knowledge that does not help, a heart that is not humble, a soul that is never satisfied, and a dua that is not answered." }
+    ] },
+    { "id": 216, "cat": "ask", "title": "For all your sins", "items": [
+      { "id": 480, "h": {"id": "m2719", "at": 6901, "lines": [["اللهم اغفر لي خطيئتي", "به مني"], ["اللهم اغفر لي جدي", "عندي"], ["اللهم اغفر لي ما قدمت", "وما أنت أعلم به مني"], ["أنت المقدم", "قدير"]]}, "en": "O Allah, forgive me my sins, what I did without knowing, where I went too far, and what You know better than I do.\nO Allah, forgive me what I did seriously and in jest, by mistake and on purpose. I have done all of these.\nO Allah, forgive me what I did before and what I will do later, what I hid and what I showed, and what You know better than I do.\nYou bring forward and You put back, and You are able to do all things." }
+    ] },
+    { "id": 217, "cat": "ask", "title": "For someone you love", "items": [
+      { "id": 481, "h": {"id": "b3747", "lines": [["اللهم إني أحبهما", "فأحبهما"]]}, "en": "O Allah, I love them both, so love them.", "before": "The Prophet ﷺ held Usamah and al-Hasan, two small boys, and said:" },
+      { "id": 482, "h": {"id": "b143", "lines": [["اللهم فقهه", "الدين"]]}, "en": "O Allah, give him a deep understanding of the religion.", "before": "Ibn Abbas, still a boy, had put out water for wudu. The Prophet ﷺ said for him:", "after": "Ibn Abbas grew up to be one of the greatest scholars of the Quran." },
+      { "id": 483, "h": {"id": "b6334", "lines": [["اللهم أكثر ماله", "أعطيته"]]}, "en": "O Allah, give him much wealth and many children, and bless what You give him.", "before": "Umm Sulaym asked the Prophet ﷺ to make dua for her son Anas. He said:" }
+    ] },
+    { "id": 218, "cat": "ill", "behind": 50, "title": "Asking for healing", "items": [
+      { "id": 484, "h": {"id": "b5743", "lines": [["اللهم رب الناس", "سقما"]]}, "en": "O Allah, Lord of all people, take away the harm. Heal, for You are the Healer. There is no healing but Yours, a healing that leaves no illness behind.", "before": "The Prophet ﷺ passed his right hand over someone ill in his family and said:" },
+      { "id": 485, "h": {"id": "m2186", "at": 5700, "lines": [["باسم الله أرقيك من كل شىء", "يؤذيك"], ["من شر كل نفس", "حاسد"], ["الله يشفيك", "أرقيك"]]}, "en": "In the name of Allah I pray for your healing, from everything that harms you,\nfrom the bad of every soul and every envious eye.\nMay Allah heal you. In the name of Allah I pray for your healing.", "before": "Jibril said this over the Prophet ﷺ when he was ill." },
+      { "id": 486, "h": {"id": "b5745", "lines": [["بسم الله تربة", "ربنا"]]}, "en": "In the name of Allah. The earth of our land, with the saliva of one of us, heals our ill one, with the permission of our Lord.", "before": "The Prophet ﷺ used to say for someone ill:" }
+    ] },
+    { "id": 219, "cat": "heart", "behind": 44, "title": "When life feels too heavy", "items": [
+      { "id": 487, "h": {"id": "b5671", "lines": [["اللهم أحيني", "خيرا لي وتوفني إذا كانت الوفاة خيرا لي"]]}, "en": "O Allah, keep me alive as long as life is good for me, and take me when death is better for me.", "before": "The Prophet ﷺ said that no one should wish for death because of a hardship. If someone cannot help it, they should say:", "after": "If it feels this heavy, please also tell someone you trust today. You do not have to carry it alone." }
     ] }
   ]
 }

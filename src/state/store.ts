@@ -115,7 +115,8 @@ export type State = {
   rounds: Record<Rounds, number[]>;
   /** How far an Umrah or a Hajj has been followed step by step, and when. */
   walked: Partial<Record<'umrah' | 'hajj', { step: number; at: number }>>;
-  hadith: { saved: number[]; arabic: boolean };
+  /** `opening`: when a hadith greets the person. `turn` of a round shuffled by `seed`, and when the last one was `shown`. */
+  hadith: { saved: number[]; arabic: boolean; opening: 'always' | 'day' | 'off'; seed: number; turn: number; shown: number };
   names99: { saved: number[]; known: number[] };
   /** Dates on which the user did not pray for a good reason, such as a period. */
   rest: Record<string, true>;
@@ -170,7 +171,7 @@ export const initialState = (): State => ({
   sunnah: {},
   rounds: { tawaf: [], sai: [] },
   walked: {},
-  hadith: { saved: [], arabic: true },
+  hadith: { saved: [], arabic: true, opening: 'always', seed: 0, turn: 0, shown: 0 },
   names99: { saved: [], known: [] },
   rest: {},
   restFrom: null,
@@ -218,6 +219,8 @@ export async function load() {
     // Unreadable data is left where it is. The app starts with the defaults and
     // only replaces it when the user changes something.
   }
+  // Each phone shuffles the hadith in its own order.
+  if (!state.hadith.seed) state = { ...state, hadith: { ...state.hadith, seed: 1 + Math.floor(Math.random() * 1e9) } };
   listeners.forEach((l) => l());
 }
 

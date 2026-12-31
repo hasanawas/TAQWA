@@ -2,19 +2,18 @@ import { useMemo, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { EveryDay } from '../components/EveryDay';
 import { Icon } from '../components/Icon';
-import { Arabic, Chip, IconBtn, Note, Page, Press, Search, Section, Sheet, Txt } from '../components/ui';
+import { OpeningChoice } from '../components/Opening';
+import { Arabic, Btn, Chip, IconBtn, Note, Page, Press, Search, Section, Sheet, Txt } from '../components/ui';
 import { rtl, t } from '../i18n';
 import { fold } from '../lib/cities.ts';
 import { isArabic, skeleton } from '../lib/quran.ts';
 import { addDays, dayKey, type Day } from '../lib/time.ts';
 import { copyText, shareText } from '../native/share';
 import { useNow } from '../state/clock';
-import { hadithOn, hadithSource, hadithWords, HADITHS, type HadithItem } from '../state/daily';
-import { flip, hijriAdjust, patch, useApp } from '../state/store';
+import { dealHadith, hadithAsText, hadithOn, HADITHS, hadithSource, hadithWords, type HadithItem } from '../state/daily';
+import { flip, get, hijriAdjust, patch, useApp } from '../state/store';
 import { F, useTheme } from '../theme';
 import { dayText } from './Reminders';
-
-const asText = (h: HadithItem) => [`${h.ctx ? `${t(h.ctx)} ` : ''}${rtl() ? h.ar : h.en}`, !rtl() && h.ar, hadithSource(h)].filter(Boolean).join('\n\n');
 
 /** One hadith in full, with what can be done with it. */
 export function HadithView({ h }: { h: HadithItem }) {
@@ -37,8 +36,8 @@ export function HadithView({ h }: { h: HadithItem }) {
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <Txt kind="small" color={c.primary} style={{ flex: 1, fontFamily: F.strong }}>{hadithSource(h)}</Txt>
         <IconBtn icon="bookmark-simple" filled={on} color={on ? c.primary : c.soft} label={on ? t('Take out of saved') : t('Save this hadith')} onPress={() => patch('hadith', { saved: flip(saved, i) })} />
-        <IconBtn icon={copied ? 'check' : 'copy'} color={copied ? c.primary : c.soft} label={t('Copy')} onPress={() => void copyText(asText(h)).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); })} />
-        <IconBtn icon="share-network" color={c.soft} label={t('Share')} onPress={() => void shareText(asText(h))} style={{ marginEnd: -10 }} />
+        <IconBtn icon={copied ? 'check' : 'copy'} color={copied ? c.primary : c.soft} label={t('Copy')} onPress={() => void copyText(hadithAsText(h)).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); })} />
+        <IconBtn icon="share-network" color={c.soft} label={t('Share')} onPress={() => void shareText(hadithAsText(h))} style={{ marginEnd: -10 }} />
       </View>
     </View>
   );
@@ -64,6 +63,10 @@ export function Hadith({ root }: { root?: boolean }) {
     const plain = isArabic(q) ? skeleton : fold;
     return all.filter((h) => plain(`${t(h.title)} ${h.title} ${isArabic(q) ? h.ar : h.en} ${hadithSource(h)}`).includes(plain(q)));
   }, [tab, saved, words]);
+  const another = () => {
+    setOpen(dealHadith());
+    patch('hadith', { turn: get().hadith.turn + 1 });
+  };
   const line = (h: HadithItem, top?: string) => (
     <Press onPress={() => setOpen(h)} style={[styles.item, { borderTopColor: c.line }]}>
       <View style={{ flex: 1, gap: 2 }}>
@@ -89,7 +92,12 @@ export function Hadith({ root }: { root?: boolean }) {
           {tabs}
           <Txt kind="heading" accessibilityRole="header" style={{ marginTop: 22, marginBottom: 12 }}>{t(hadithOn(day, adjust).title)}</Txt>
           <HadithView h={hadithOn(day, adjust)} />
+          <Btn kind="soft" icon="repeat" title={t('Another hadith')} onPress={another} style={{ marginTop: 16 }} />
           <EveryDay id="hadith" />
+          <Section title={t('A hadith when the app opens')}>
+            <Txt kind="small" style={{ marginBottom: 10 }}>{t('A different one each time. None comes twice before you have seen them all.')}</Txt>
+            <OpeningChoice />
+          </Section>
           <Section title={t('The days before')}>
             {[1, 2, 3, 4, 5, 6].map((n) => {
               const d = addDays(day, -n);
@@ -112,7 +120,7 @@ export function Hadith({ root }: { root?: boolean }) {
           />
         } />
       )}
-      <Sheet open={!!open} onClose={() => setOpen(null)} title={open ? t(open.title) : ''}>{open && <HadithView h={open} />}</Sheet>
+      <Sheet open={!!open} onClose={() => setOpen(null)} title={open ? t(open.title) : ''}>{open && <HadithView h={open} />}{open && tab === 'today' ? <Btn kind="soft" icon="repeat" title={t('Another hadith')} onPress={another} style={{ marginTop: 16 }} /> : null}</Sheet>
     </>
   );
 }
