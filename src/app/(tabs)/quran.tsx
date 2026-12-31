@@ -5,12 +5,14 @@ import Svg, { Path } from 'react-native-svg';
 import { archPath } from '../../components/Arch';
 import { Ribbon } from '../../components/mark';
 import { PageStyleRow } from '../../components/mushaf';
+import { ListenRow } from '../../components/recital';
 import { Arabic, Btn, Chip, IconBtn, Page, Press, Progress, Row, Search, Sheet, Stepper, Txt } from '../../components/ui';
 import { count, rtl, t } from '../../i18n';
 import { fold } from '../../lib/cities.ts';
 import { isArabic, PAGES, planState, readRef, skeleton, type Ayah } from '../../lib/quran.ts';
 import { todayKey } from '../../state/clock';
 import { counts, juzStart, LANGUAGES, loadText, pageAt, refText, type Surah, surahName, surahs, toggleSaved, whereToRead } from '../../state/quran';
+import { recite } from '../../state/recite';
 import { patch, useApp } from '../../state/store';
 import { useTheme } from '../../theme';
 
@@ -53,6 +55,7 @@ export default function QuranTab() {
                 <Continue />
                 <PlanRow />
                 <PageStyleRow />
+                <ListenRow onBegin={() => { const at = whereToRead(q); recite(at); open(at); }} />
                 <View style={styles.tabs}>
                   <Chip label={t('Surahs')} on={tab === 'surah'} onPress={() => setTab('surah')} />
                   <Chip label={t('Juz')} on={tab === 'juz'} onPress={() => setTab('juz')} />

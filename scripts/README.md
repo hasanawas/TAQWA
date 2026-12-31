@@ -57,3 +57,30 @@ quran-svg-elements by Quran.ws, licensed CC BY 4.0. Source: https://github.com/q
 Modified: yes (sorted by color, rounded, packed). Letter division by DigitalKhatt (MIT). Tajweed rules: Tajweed Rule Corpus,
 Quranpedia, https://github.com/quranpedia/tajweed-engine, CC BY 4.0, and tajweed-schemes by Quran.ws, CC BY 4.0. The app uses
 colors of its own for the same rules, see `INKS` in `src/lib/mushaf.ts`.
+
+`words.page` in the same folder says where each letter stands. `src/lib/recite.ts` explains it.
+
+## The recitations
+
+Five voices, all Hafs: Ali Al-Huthaify, Maher Al-Muaiqly, Muhammad Ayyoub, Khalid Al-Muhanna and Ibrahim Al-Akhdar. They are
+published by the King Fahd Complex, which offers its recordings for free use in apps
+(https://qurancomplex.gov.sa/en/?p=3979). The Complex took the files by ayah off its website, so they come from
+https://github.com/quran-ws/kfgqpc-resources, an archive of its publications.
+
+The sound is not in this repo. `.github/workflows/recitations.yml` joins the ayahs of each page (`voices/pages.py`) and puts them into a
+release for each voice. `src/data/voices/` says when each letter is heard. Pages and times belong together: `pages.py` stops when a
+page is not as long as its times say.
+
+How the times were made, in a folder outside this repo:
+
+1. `voices/decode.py` turns the ayahs of a voice into plain sound. `common.py` knows the few files of the archive that carry a wrong name.
+2. `voices/prep.py` writes the features of the sound and a net of what may be said in each ayah: the sounds of each word when joined and
+   when stopping on it, silences, and going back some words after a breath.
+   For Ayyoub and Al-Muhanna `voices/even.py` follows, because some of their ayahs sound as if from another room.
+3. `voices/align.c` (`gcc -O3 -march=native -ffast-math -fopenmp align.c -lm`) learns how each sound is said by this voice and finds the best way through the net:
+   `align <voice>.feat <voice>.graph <voice>.path 12 24 5`.
+4. `voices/letters.py`, once, and `voices/times.py` give each sound to a letter as the printed page draws it, and pack the times.
+
+The sounds of the words come from `quran_hafs.dict` of https://huggingface.co/Quran-Lab/mfa-quran-hafs (Apache 2.0), derived from
+quran-transcript, https://github.com/obadx/quran-transcript. Only the dictionary is used, not the model. The result was compared with the word
+times of 11 other reciters, and of the five with each other. No person has checked all of it by ear.

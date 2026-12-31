@@ -1,5 +1,5 @@
 // The small pieces every screen is made of.
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import { useEffect, useId, useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
 import {
   Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
@@ -387,6 +387,14 @@ export function Page({ title, right, root, children, footer, scroll, scrollRef, 
 /** A panel that slides up from the bottom. It is drawn by <SheetHost>, above every screen. */
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   const id = useId();
+  const path = usePathname();
+  const last = useRef(path);
+  // A reminder or a link can open another page meanwhile. It must not lie under the panel.
+  useEffect(() => {
+    if (last.current === path) return;
+    last.current = path;
+    if (open) onClose();
+  }, [path, open, onClose]);
   useLayoutEffect(() => {
     showSheet(id, open ? <Panel key={id} onClose={onClose} title={title}>{children}</Panel> : null);
   });

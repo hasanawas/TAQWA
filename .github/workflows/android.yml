@@ -5,7 +5,7 @@ name: Android test build
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'public/**', 'tests/**', '.github/workflows/pages.yml', '.github/workflows/iphone.yml', scripts/finish-web.mjs, scripts/iphone-test.mjs]
+    paths-ignore: ['**.md', 'public/**', 'tests/**', '.github/workflows/pages.yml', '.github/workflows/iphone.yml', '.github/workflows/recitations.yml', 'scripts/voices/**', scripts/finish-web.mjs, scripts/iphone-test.mjs]
   workflow_dispatch:
 
 permissions:

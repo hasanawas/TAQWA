@@ -6,9 +6,12 @@
 // `h` the headings, `m` where the rosettes stand, `v` the part of the sheet that is written on. Each other line is a color and
 // the outline that takes it. Nothing is drawn anew: every outline of the King Fahd Complex is kept. It is only moved to one grid, rounded to
 // a tenth of a unit (0.4 pixels on a phone with a sharp screen), and sorted by the color it takes.
+//
+// words.page holds where the letters stand, so that they can light up while a voice recites. src/lib/recite.ts explains and reads it.
 import fs from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { packed as sign } from '../src/lib/recite.ts';
 
 const [, , source, scheme, out, ...only] = process.argv;
 const GRID = 10;
@@ -207,6 +210,8 @@ let words = 0, ends = 0, colored = 0, bytes = 0, clashes = 0;
 const ornaments = new Map();
 const unused = new Map();
 const alone = [];
+const places = [];
+let letters = 0;
 const begins = [];
 const seen = new Set();
 for (const name of names) {
@@ -217,6 +222,7 @@ for (const name of names) {
   // k: the ink. 0 to 7: the entries of the key. h: names of surahs. s: the basmalah above a surah. n: the numbers of the ayahs.
   const layers = {};
   const boxes = new Map();
+  const spots = new Map();
   const marks = [];
   const heads = [];
   const rules = new Map();
@@ -232,7 +238,7 @@ for (const name of names) {
       if (kind === 'surah-name') node.head = +get('data-sid');
       if (kind === 'ayah-mark') node.mark = get('data-ayah-key');
       if (kind === 'word') { node.word = get('data-word-key').split(':').map(Number); words++; }
-      if (kind === 'letter') node.at = +get('data-at');
+      if (kind === 'letter') { node.at = +get('data-at'); node.letter = +get('data-index'); }
       if (!inner.endsWith('/')) stack.push(node);
       continue;
     }
@@ -268,6 +274,11 @@ for (const name of names) {
         for (const r of fits) r.used = true;
       }
       const id = `${line}:${key}`;
+      const word = `${key}:${w}`;
+      if (!spots.has(word)) spots.set(word, { at: [s, a, w, line], box: null, left: [] });
+      const spot = spots.get(word);
+      const size = extent(shape.flatMap(corners));
+      if (kind === 'body') { spot.box = joined(spot.box, size); spot.left[here.letter] = Math.min(spot.left[here.letter] ?? Infinity, size[0]); }
       boxes.set(id, [s, a, line, ...joined(boxes.get(id)?.slice(3), extent(shape.flatMap(corners)))]);
     }
     if (shape.length) (layers[layer] ??= pen()).add(shape);
@@ -285,6 +296,25 @@ for (const name of names) {
       boxes.set(`${near?.[2] ?? 0}:${key}:mark`, [s, a, near?.[2] ?? 0, ...box]);
     }
   }
+  // In steps of 5 tenths of a unit, about half a pixel on a phone.
+  const tight = (n) => Math.round((n * GRID) / 5);
+  let ayahNow = '';
+  places[page - 1] = [...spots.values()].map(({ at: [s, a, w, line], box, left }) => {
+    let edge = tight(box[2]);
+    const first = sign(line) + sign(edge);
+    const fresh = ayahNow && ayahNow !== `${s}:${a}` ? '"' : '';
+    if ((w === 1) !== (ayahNow !== `${s}:${a}`)) throw new Error(`words out of order ${page} ${s}:${a}:${w}`);
+    ayahNow = `${s}:${a}`;
+    const steps = Array.from({ length: left.length }, (_, i) => {
+      const to = i === left.length - 1 ? box[0] : left[i];
+      const next = to === undefined ? edge : Math.min(edge, tight(to));
+      const step = edge - next;
+      edge = next;
+      letters++;
+      return sign(step);
+    });
+    return `${fresh}${first}${steps.join('')} `;
+  }).join('');
   const whole = [...boxes.values()].map((b) => b.slice(3)).concat(heads.map((h) => h.slice(1))).reduce((x, y) => joined(x, y), undefined);
   const grid = (list, from) => list.map((b) => b.map((n, i) => (i >= from ? Math.round(n * GRID) : n)));
   const starts1 = [...boxes.values()].map((b) => b[0] * 1000 + b[1]).sort((x, y) => x - y)[0];
@@ -296,13 +326,14 @@ for (const name of names) {
   fs.writeFileSync(path.join(out, name.replace('.svg', '.page')), packed);
   bytes += packed.length;
 }
-console.log({ words, ends, ayahs: seen.size, colored, clashes, unused: unused.size, alone: alone.join(', '), ornaments: ornaments.size, MB: +(bytes / 1e6).toFixed(1) });
+console.log({ letters, words, ends, ayahs: seen.size, colored, clashes, unused: unused.size, alone: alone.join(', '), ornaments: ornaments.size, MB: +(bytes / 1e6).toFixed(1) });
 if (!only.length) {
   if (words !== 77432 || ends !== 6236 || seen.size !== 6236 || unused.size || ornaments.size !== 1) throw new Error('something is missing');
   const rosette = pen();
   const wide = 0.1; // drawn ten times finer than the page, because it is made smaller again
   rosette.add(ordered(loops([...ornaments.keys()][0], [wide, 0, 0, wide, 0, 0])));
   const starts = begins.map((x) => JSON.stringify(x)).join(',');
+  fs.writeFileSync(path.join(out, 'words.page'), gzipSync(places.join('\n'), { level: 9 }));
   fs.writeFileSync(path.join(out, 'rosette.json'), JSON.stringify(rosette.text));
   fs.writeFileSync(path.join(out, '../quran/pages.json'), `[${starts}]\n`);
   fs.writeFileSync(path.join(out, 'files.js'), `// Made by scripts/mushaf.mjs\nmodule.exports = [\n${names.map((n) => `  require('./${n.replace('.svg', '.page')}'),`).join('\n')}\n];\n`);

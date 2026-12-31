@@ -7,6 +7,7 @@ import type { Ayah } from '../lib/quran.ts';
 import { side } from '../native/side';
 import { copyText, shareText } from '../native/share';
 import { isSaved, keepPlace, LANGUAGES, refText, setMark, surahs, toggleSaved, useText } from '../state/quran';
+import { recite } from '../state/recite';
 import { patch, useApp } from '../state/store';
 import { F, useTheme } from '../theme';
 import { archPath } from './Arch';
@@ -61,7 +62,8 @@ export function AyahActions({ x, onDone }: { x: Ayah; onDone: () => void }) {
         }}
         style={{ marginBottom: 6 }}
       />
-      <Row first arrow={false} icon="bookmark-simple" title={saved ? t('Take out of saved') : t('Save this ayah')} onPress={() => { toggleSaved(x); onDone(); }} />
+      <Row first arrow={false} icon="play" title={t('Listen from here')} onPress={() => { recite(x); onDone(); }} />
+      <Row arrow={false} icon="bookmark-simple" title={saved ? t('Take out of saved') : t('Save this ayah')} onPress={() => { toggleSaved(x); onDone(); }} />
       <Row arrow={false} icon={did === 'copied' ? 'check' : 'copy'} title={did === 'copied' ? t('Copied') : t('Copy')} onPress={() => void copyText(text).then(() => { setDid('copied'); setTimeout(onDone, 700); })} />
       <Row arrow={false} icon="share-network" title={t('Share')} onPress={() => void shareText(text)} />
       <Txt kind="tiny" color={c.soft} style={{ marginTop: 6 }}>{t('A translation gives the meaning as its writer understood it. Only the Arabic is the Quran.')}</Txt>

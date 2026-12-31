@@ -3,3 +3,7 @@ declare module '*.txt' {
   const file: number;
   export default file;
 }
+declare module '*.page' {
+  const file: number;
+  export default file;
+}

@@ -1,0 +1,7 @@
+{
+  "huthify": { "name": "Ali Al-Huthaify", "file": "huthify-ayat/huthify-ayat.rar", "sha256": "ad50fd0d8c362f6967141b5240cdbac4089efaf6d3a46ef159c3c8aaa05371f5" },
+  "muaiqly": { "name": "Maher Al-Muaiqly", "file": "ayat-12-1-2020/ayat-12-1-2020.zip", "sha256": "3edcc70407f9d19c972c002c69a43cc245a62a0fcc497d3c719406a69965e18e" },
+  "ayyoub": { "name": "Muhammad Ayyoub", "file": "ayyoub-ayat/ayyoub-ayat.zip", "sha256": "7d82d979b1dcb2ae543812ae03fef71e745cdbe60c084fc9b1ee3e25e84ffce2" },
+  "muhanna": { "name": "Khalid Al-Muhanna", "file": "muhanna-ayat/muhanna-ayat.zip", "sha256": "0e275dd1974984035f7ebc8e5c629a1d54ae9154820290b63a405dff9b833752" },
+  "akhdar": { "name": "Ibrahim Al-Akhdar", "file": "akhdar-ayat/akhdar-ayat.zip", "sha256": "62ff5be271903d8eaf632f9db7751962e2aa54f0978b65bf8a9d215feaaf3066" }
+}
