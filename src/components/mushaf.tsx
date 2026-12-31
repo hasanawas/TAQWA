@@ -1,12 +1,15 @@
 // The Quran as it looks in print: the drawn pages of the Madinah mushaf, with tajweed colors.
-import { memo, useMemo, useRef, useState, type ReactNode } from 'react';
+import { memo, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
+import Animated, { cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { G, Path, Rect } from 'react-native-svg';
 import rosette from '../data/mushaf/rosette.json';
 import { t } from '../i18n';
 import { INKS, sheetOf, touchParts, type Box, type Drawn } from '../lib/mushaf.ts';
 import type { Ayah } from '../lib/quran.ts';
+import type { Spot } from '../lib/recite.ts';
 import { useDrawn } from '../state/mushaf';
+import { useBeat, useSpots, useStretch } from '../state/recite';
 import { isSaved, surahName, useText } from '../state/quran';
 import { patch, useApp } from '../state/store';
 import { F, useTheme } from '../theme';
@@ -16,10 +19,12 @@ import { Btn, Choice, Press, Row, Sheet, Toggle, Txt } from './ui';
 const OUT = 8;
 const IN = 5;
 
-export const PrintedPage = memo(function PrintedPage({ page, width, here, target, onTouch, children }: { page: number; width: number; here: boolean; target: Ayah | null; onTouch: (x: Ayah) => void; children: ReactNode }) {
+export const PrintedPage = memo(function PrintedPage({ page, width, here, target, heard, onTouch, children }: { page: number; width: number; here: boolean; target: Ayah | null; /** The ayah that is being recited: which one of the page. */ heard: (Ayah & { i: number }) | null; onTouch: (x: Ayah) => void; children: ReactNode }) {
   const { c } = useTheme();
   const { drawn, failed, again } = useDrawn(page);
   const tajweed = useApp((s) => s.quran.tajweed);
+  const light = useApp((s) => s.quran.listen.light);
+  const spots = useSpots(heard && here ? page : null);
   const [key, setKey] = useState(false);
   const [room, setRoom] = useState(0);
   const scroll = useRef<ScrollViewInstance>(null);
@@ -43,7 +48,14 @@ export const PrintedPage = memo(function PrintedPage({ page, width, here, target
   return (
     <ScrollView ref={scroll} onLayout={(e) => setRoom(e.nativeEvent.layout.height)} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 36 }}>
       <View key={room && first ? `${first.s}:${first.a}` : ''} onLayout={show} style={[styles.outer, { borderColor: c.gold, backgroundColor: c.raised }]}>
-        <Outlines drawn={drawn} sheet={sheet} wide={wide} target={here ? target : null} />
+        {heard && spots?.[heard.i] && (
+          <>
+            {light && <Lit words={spots[heard.i]} drawn={drawn} sheet={sheet} scale={scale} />}
+            <Along words={spots[heard.i]} drawn={drawn} sheet={sheet} scale={scale} room={room} scroll={scroll} />
+          </>
+        )}
+        {/* In a view of its own, because a browser would draw the gold over a bare drawing. */}
+        <View><Outlines drawn={drawn} sheet={sheet} wide={wide} target={heard ? null : here ? target : null} /></View>
         <Touch drawn={drawn} sheet={sheet} scale={scale} onTouch={onTouch} />
       </View>
       <View style={styles.foot}>
@@ -57,6 +69,57 @@ export const PrintedPage = memo(function PrintedPage({ page, width, here, target
 });
 
 type SheetBox = ReturnType<typeof sheetOf>;
+type Lights = { words: Spot[]; drawn: Drawn; sheet: SheetBox; scale: number };
+
+/** The top and the bottom of each line that has words on it. */
+const linesOf = (drawn: Drawn) => new Map(touchParts(drawn.parts).map(({ line, box }) => [line, [box[1], box[3]] as const]));
+
+/** The word that is recited, on gold, and a stronger gold that runs along as far as the voice has come. It lies under the ink. */
+const Lit = memo(function Lit({ words, drawn, sheet, scale }: Lights) {
+  const { c } = useTheme();
+  const beat = useBeat();
+  const speed = useApp((s) => s.quran.listen.speed);
+  const calm = useReducedMotion();
+  const lines = useMemo(() => linesOf(drawn), [drawn]);
+  const spot = beat ? words[beat.w - 1] : undefined;
+  const line = spot && lines.get(spot.line);
+  const all = spot ? spot.reach[spot.reach.length - 1] * scale : 0;
+  const to = spot && beat ? spot.reach[beat.letter] * scale : 0;
+  const from = spot && beat?.letter ? spot.reach[beat.letter - 1] * scale : 0;
+  const over = useSharedValue(0);
+  useEffect(() => {
+    if (!beat) return;
+    const time = Math.min(beat.left, 8) / speed;
+    // The gold reaches the end of a letter when its sound ends. A pause after the word leaves it where it is.
+    over.set(calm || beat.still ? to : from);
+    if (!calm && !beat.still) over.set(withTiming(to, { duration: time * 1000, easing: Easing.linear }));
+    return () => cancelAnimation(over);
+  }, [beat, from, to, speed, calm, over]);
+  const run = useAnimatedStyle(() => ({ transform: [{ translateX: all - over.get() }] }));
+  if (!spot || !line) return null;
+  const pad = 14 * scale;
+  return (
+    <View style={[StyleSheet.absoluteFill, { margin: IN, direction: 'ltr' }]} pointerEvents="none" aria-hidden>
+      <View style={{ position: 'absolute', left: (spot.right - sheet.x) * scale - all - pad, top: (line[0] - sheet.y) * scale, width: all + 2 * pad, height: (line[1] - line[0]) * scale, borderRadius: 6, overflow: 'hidden', backgroundColor: `${c.gold}38` }}>
+        <Animated.View style={[{ position: 'absolute', left: 0, top: 0, bottom: 0, width: all + 2 * pad, backgroundColor: `${c.gold}${c.dark ? '50' : '70'}`, borderBottomWidth: 3, borderBottomColor: c.gold }, run]} />
+      </View>
+    </View>
+  );
+});
+
+/** Moves the page along, so that the line that is recited can be seen on a small screen. */
+function Along({ words, drawn, sheet, scale, room, scroll }: Lights & { room: number; scroll: RefObject<ScrollViewInstance | null> }) {
+  const w = useStretch(3);
+  const calm = useReducedMotion();
+  const motion = useApp((s) => s.look.motion) && !calm;
+  const lines = useMemo(() => linesOf(drawn), [drawn]);
+  const line = lines.get(words[Math.min(w, words.length) - 1]?.line);
+  const y = line ? (line[0] - sheet.y) * scale : null;
+  useEffect(() => {
+    if (y !== null && room) scroll.current?.scrollTo({ y: Math.max(0, y - room * 0.35), animated: motion });
+  }, [y, room, scroll, motion]);
+  return null;
+}
 
 const Outlines = memo(function Outlines({ drawn, sheet, wide, target }: { drawn: Drawn; sheet: SheetBox; wide: number; target: Ayah | null }) {
   const { c } = useTheme();

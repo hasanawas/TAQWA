@@ -333,6 +333,19 @@ async function run() {
     picture('printed-ayah');
   }
 
+  say('--- listening');
+  // The recordings come from the internet, and are not there yet when a voice is new. The robot cannot read the page while
+  // letters light up on it, so it looks at the bar in another tab.
+  await open('reader?s=36', 3500);
+  await tap(/^Listen to this page$/);
+  await wait(12000);
+  picture('listening');
+  await open('quran', 3500);
+  check(!!(await find(/ is recited\. Show it/, 10)), 'the recitation goes on in another tab');
+  picture('listening-tab');
+  if (await find(/It could not be loaded/, 2)) say('the recording is not online yet, or this phone has no internet');
+  await tap(/^Stop listening$/);
+
   say('--- in Arabic');
   await open('settings/language', 3500);
   await tap(/^العربية$/);

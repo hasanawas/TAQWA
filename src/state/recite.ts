@@ -1,0 +1,183 @@
+import { gunzipSync, strFromU8 } from 'fflate';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import SPOTS from '../data/mushaf/words.page';
+import akhdar from '../data/voices/akhdar.page';
+import ayyoub from '../data/voices/ayyoub.page';
+import huthify from '../data/voices/huthify.page';
+import muaiqly from '../data/voices/muaiqly.page';
+import muhanna from '../data/voices/muhanna.page';
+import { REPO_URL } from '../brand';
+import { PAGES, type Ayah } from '../lib/quran.ts';
+import { afterAyah, ayahsIn, beatAt, beginOf, heardAt, readSpots, readTimes, type Beat, type Heard, type Spot } from '../lib/recite.ts';
+import { readBytes } from '../native/file';
+import { recordingAt } from '../native/recordings';
+import { openVoice, type Playing, type Voice } from '../native/voice';
+import { t } from '../i18n';
+import { pageAt, partsAt, refText } from './quran';
+import { get, patch, type State } from './store';
+
+/** The voices, all published by the King Fahd Complex. `file` tells when each letter is said, `tag` is the release that holds a recording for each page. */
+export const VOICES = [
+  { id: 'huthify', name: 'Ali Al-Huthaify', file: huthify },
+  { id: 'muaiqly', name: 'Maher Al-Muaiqly', file: muaiqly },
+  { id: 'ayyoub', name: 'Muhammad Ayyoub', file: ayyoub },
+  { id: 'muhanna', name: 'Khalid Al-Muhanna', file: muhanna },
+  { id: 'akhdar', name: 'Ibrahim Al-Akhdar', file: akhdar },
+] as const;
+export type VoiceId = (typeof VOICES)[number]['id'];
+export const voiceOf = (id: string) => VOICES.find((v) => v.id === id) ?? VOICES[0];
+
+const HOME = process.env.EXPO_PUBLIC_RECITATION ?? `${REPO_URL}/releases/download`;
+const pageFile = (page: number) => `${String(page).padStart(3, '0')}.m4a`;
+const recording = (id: VoiceId, page: number) => recordingAt(`${HOME}/quran-${id}/${pageFile(page)}`, `${id}-${pageFile(page)}`);
+
+/** Something that parts of the app can watch. */
+function watched<T>(first: T) {
+  let now = first;
+  const watching = new Set<() => void>();
+  const watch = (f: () => void) => { watching.add(f); return () => void watching.delete(f); };
+  return { get: () => now, set: (next: T) => { if (next !== now) { now = next; watching.forEach((f) => f()); } }, watch };
+}
+
+export type Recital = { voice: VoiceId; page: number; i: number; at: Ayah; playing: boolean; waiting: boolean; failed: boolean };
+const now = watched<Recital | null>(null);
+export const useRecital = () => useSyncExternalStore(now.watch, now.get, () => null);
+/** The word and letter that are heard at this moment. Changes several times a second, so only what lights up should ask for it. */
+const beat = watched<Beat | null>(null);
+export const useBeat = () => useSyncExternalStore(beat.watch, beat.get, () => null);
+/** The same, but only every few words, for moving the page along. */
+export const useStretch = (words: number) => useSyncExternalStore(beat.watch, () => Math.floor(((beat.get()?.w ?? 1) - 1) / words) * words + 1, () => 1);
+
+const lines = async (file: number) => strFromU8(gunzipSync(await readBytes(file))).split('\n');
+/** Reads a packed file once, and again if that failed. */
+function once(file: number) {
+  let work: Promise<string[]> | null = null;
+  const it = { ready: null as string[] | null, read: () => (work ??= lines(file).then((x) => (it.ready = x), (e) => { work = null; throw e; })) };
+  return it;
+}
+const times = Object.fromEntries(VOICES.map((v) => [v.id, once(v.file)])) as Record<VoiceId, ReturnType<typeof once>>;
+/** Called when a page of the Quran opens, so that a tap can begin at once. A browser allows sound only then. */
+export const getReady = (id = voiceOf(get().quran.listen.voice).id) => void times[id].read().catch(() => {});
+
+const spots = once(SPOTS);
+/** Where the words of a drawn page stand, one list for each ayah. Null until they are read. */
+export function useSpots(page: number | null): Spot[][] | null {
+  const [found, setFound] = useState<{ page: number; spots: Spot[][] } | null>(null);
+  useEffect(() => {
+    if (page === null) return;
+    let gone = false;
+    spots.read().then((all) => { if (!gone) setFound({ page, spots: readSpots(all[page - 1]) }); }, () => {});
+    return () => { gone = true; };
+  }, [page]);
+  return found && found.page === page ? found.spots : null;
+}
+
+let player: Voice | null = null;
+let ayahs: Heard[] = []; // of the page that is recited
+let heard = 1;
+let turn = 0; // counts what was asked for, so that a slow download does not start after another choice
+
+// A player says only now and then where it is. In between, the time is counted here, so that each letter lights up when it is said.
+let known = { at: 0, when: 0, going: false };
+let timer: ReturnType<typeof setTimeout> | undefined;
+function follow() {
+  clearTimeout(timer);
+  const r = now.get();
+  if (!r || !ayahs[r.i]) return beat.set(null);
+  const speed = get().quran.listen.speed;
+  const passed = known.going ? Math.min(0.6, (Date.now() - known.when) / 1000) * speed : 0;
+  const next = beatAt(ayahs[r.i], known.at + passed);
+  const had = beat.get();
+  if (next?.w !== had?.w || next?.letter !== had?.letter || next?.still !== had?.still) beat.set(next);
+  if (known.going && next && next.left < 0.6) timer = setTimeout(follow, Math.max(15, (next.left / speed) * 1000));
+}
+
+function onPlaying(h: Playing) {
+  const r = now.get();
+  if (!r || !ayahs.length) return;
+  if (h.failed) { known = { ...known, going: false }; now.set({ ...r, playing: false, waiting: false, failed: true }); return; }
+  const { repeat, goOn } = get().quran.listen;
+  const i = h.ended ? ayahs.length - 1 : heardAt(ayahs, h.at);
+  if (h.ended || (h.playing && i === r.i + 1)) {
+    const next = afterAyah({ ayahs, i: r.i, heard, times: repeat, last: r.page === PAGES, goOn });
+    if (next.go === 'back') {
+      heard += 1;
+      if (h.ended) return void begin(r.page, r.i, heard);
+      return player?.seek(next.to);
+    }
+    if (next.go === 'page') return void begin(r.page + 1, 0);
+    if (next.go === 'stop') return stopReciting();
+    heard = 1;
+  }
+  known = { at: h.at, when: Date.now(), going: h.playing && !h.waiting };
+  if (i !== r.i || h.playing !== r.playing || h.waiting !== r.waiting || r.failed) {
+    now.set({ ...r, i, at: ayahsIn(partsAt(r.page))[i], playing: h.playing, waiting: h.waiting, failed: false });
+  }
+  follow();
+}
+
+async function begin(page: number, i: number, again = 1) {
+  const mine = ++turn;
+  const { id, name } = voiceOf(get().quran.listen.voice);
+  heard = again;
+  const at = ayahsIn(partsAt(page))[i];
+  known = { ...known, going: false };
+  clearTimeout(timer);
+  now.set({ voice: id, page, i, at, playing: true, waiting: true, failed: false });
+  beat.set(null);
+  try {
+    const all = times[id].ready ?? (await times[id].read());
+    const found = recording(id, page);
+    const uri = typeof found === 'string' ? found : await found;
+    if (mine !== turn) return;
+    ayahs = readTimes(all[page - 1]);
+    player ??= openVoice(onPlaying);
+    // The basmalah before a surah is heard when a surah begins, not when one ayah is said again.
+    player.start(uri, beginOf(ayahs, i), get().quran.listen.speed, refText(at), t(name));
+    // The next page comes along now, so that there is no gap between the two.
+    if (page < PAGES && get().quran.listen.goOn) void Promise.resolve(recording(id, page + 1)).catch(() => {});
+  } catch {
+    const r = now.get();
+    if (mine === turn && r) now.set({ ...r, playing: false, waiting: false, failed: true });
+  }
+}
+
+export function recite(x: Ayah) {
+  const page = pageAt(x);
+  void begin(page, Math.max(0, ayahsIn(partsAt(page)).findIndex((y) => y.s === x.s && y.a === x.a)));
+}
+export function pauseOrPlay() {
+  const r = now.get();
+  if (!r) return;
+  if (r.failed || !player) void begin(r.page, r.i);
+  else if (r.playing) player.pause();
+  else player.play();
+}
+/** The ayah before or after, also across pages. */
+export function stepAyah(by: 1 | -1) {
+  const r = now.get();
+  if (!r) return;
+  const i = r.i + by;
+  if (i >= 0 && i < ayahsIn(partsAt(r.page)).length) void begin(r.page, i);
+  else if (r.page + by >= 1 && r.page + by <= PAGES) void begin(r.page + by, by > 0 ? 0 : ayahsIn(partsAt(r.page + by)).length - 1);
+}
+/** Changes how it is recited. Another voice goes on from the same ayah. */
+export function setListen(some: Partial<State['quran']['listen']>) {
+  const old = get().quran.listen;
+  patch('quran', { listen: { ...old, ...some } });
+  const r = now.get();
+  if (some.speed) player?.speed(some.speed);
+  if (some.voice && some.voice !== old.voice) {
+    if (r) void begin(r.page, r.i);
+    else getReady();
+  }
+}
+export function stopReciting() {
+  turn += 1;
+  clearTimeout(timer);
+  player?.close();
+  player = null;
+  ayahs = [];
+  now.set(null);
+  beat.set(null);
+}

@@ -1,0 +1,63 @@
+# Puts the recitations into releases, one for each voice with a file for each of the 604 pages of the mushaf. The app
+# plays the pages from there. Runs when this file or the list of voices changes on main, or by hand. Files that are there already stay.
+name: Recitations
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/recitations.yml, scripts/voices/voices.json, scripts/voices/pages.py, scripts/voices/common.py]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: recitations
+
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 1 # GitHub takes about 1,000 requests an hour from a repository, and each file is one
+      matrix:
+        voice: [muaiqly, huthify, ayyoub, muhanna, akhdar]
+    env:
+      VOICE: ${{ matrix.voice }}
+      TAG: quran-${{ matrix.voice }}
+      # The King Fahd Complex took the files off its website, so they come from this archive of them.
+      ARCHIVE: https://cdn.quran.ws/KFGQPC/resources/quran-audios
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: What is still missing
+        id: look
+        run: |
+          mkdir -p pages
+          gh release view "$TAG" --json assets --jq '.assets[] | select(.state == "uploaded") | .name' > there.txt 2>/dev/null || true
+          echo "missing=$((604 - $(grep -c '^[0-9]*\.m4a$' there.txt || true)))" | tee -a "$GITHUB_OUTPUT"
+      - name: Join the ayahs of each page
+        if: steps.look.outputs.missing != '0'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg unrar
+          file=$(jq -r '.[env.VOICE].file' scripts/voices/voices.json)
+          curl -fL --retry 5 -C - -o "${file##*/}" "$ARCHIVE/$file"
+          echo "$(jq -r '.[env.VOICE].sha256' scripts/voices/voices.json)  ${file##*/}" | sha256sum -c -
+          python3 scripts/voices/pages.py "$VOICE" "${file##*/}" pages
+      - name: Put them into the release
+        if: steps.look.outputs.missing != '0'
+        run: |
+          name=$(jq -r '.[env.VOICE].name' scripts/voices/voices.json)
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --latest=false --target "$GITHUB_SHA" --title "Quran: $name" --notes "The Quran recited by $name (Hafs), one file for each page of the Madinah mushaf. The Taqwa app plays these files. The recitation is published by the King Fahd Glorious Quran Printing Complex, which offers it for free use in apps: https://qurancomplex.gov.sa/en/?p=3979. The ayahs were joined page by page and stored in a smaller format."
+          ls pages | grep -vxFf there.txt | xargs -n 20 > parts.txt
+          while read -r part; do
+            tries=0
+            until (cd pages && gh release upload "$TAG" $part --clobber); do
+              tries=$((tries + 1))
+              [ $tries -lt 9 ] || exit 1
+              echo "Too many requests, or a problem on the way. Again in 10 minutes." && sleep 600
+            done
+          done < parts.txt
+          gh release view "$TAG" --json assets --jq '.assets | length'
