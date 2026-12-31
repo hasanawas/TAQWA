@@ -1,0 +1,16 @@
+name: Safari check
+
+# Only on this branch: does Safari play the recitation of the live version?
+on:
+  push:
+    branches: [safari-check]
+permissions:
+  contents: read
+jobs:
+  safari:
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo safaridriver --enable
+      - run: node scripts/safari-check.mjs
