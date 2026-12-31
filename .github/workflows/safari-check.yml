@@ -9,8 +9,14 @@ permissions:
 jobs:
   safari:
     runs-on: macos-26
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci && npm run build-web
+        env: { EXPO_NO_TELEMETRY: 1 }
       - run: sudo safaridriver --enable
-      - run: node scripts/safari-check.mjs
+      - run: |
+          node scripts/safari-serve.cjs & sleep 2
+          node scripts/safari-check.mjs

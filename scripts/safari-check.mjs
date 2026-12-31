@@ -21,9 +21,9 @@ const click = async (label) => {
   throw new Error(`no ${label}: ${await run('return document.body.innerText.slice(0,500)')}`);
 };
 try {
-  await call('POST', `${s}/url`, { url: 'https://hasanawas.github.io/TAQWA/quran' });
+  await call('POST', `${s}/url`, { url: 'http://localhost:8100/TAQWA/quran' });
   await run(`localStorage.setItem('taqwa.v1', JSON.stringify({v:1,welcomed:true,language:'en',hadith:{opening:'off'},quran:{printed:true},place:{name:'Colombo',country:'LK',lat:6.927,lon:79.861,tz:'Asia/Colombo'}}))`);
-  await call('POST', `${s}/url`, { url: 'https://hasanawas.github.io/TAQWA/quran' });
+  await call('POST', `${s}/url`, { url: 'http://localhost:8100/TAQWA/quran' });
   await wait(3000);
   await run('const A=window.Audio;window.Audio=function(){const a=new A();window.__a=a;return a}');
   await click('Listen and follow');
@@ -31,11 +31,15 @@ try {
   await click('Begin where I read');
   for (let i = 0; i < 5; i++) {
     await wait(3000);
-    console.log('APP', JSON.stringify(await run('const a=window.__a;return a?[a.src,a.currentTime,a.duration,a.paused,a.readyState,a.error&&[a.error.code,a.error.message]]:null')));
+    console.log('APP', JSON.stringify(await run('const a=window.__a;return a?[a.currentSrc,a.currentTime,a.duration,a.paused,a.readyState,a.error&&[a.error.code,a.error.message]]:null')));
   }
-  await run(`const s=document.createElement('audio');s.preload='auto';const c=document.createElement('source');c.type='audio/mp4';c.src='https://github.com/hasanawas/TAQWA/releases/download/quran-muaiqly/002.m4a';c.onerror=()=>{window.__e='source error'};s.append(c);document.body.append(s);s.load();window.__b=s`);
-  await wait(5000);
-  console.log('TYPED', JSON.stringify(await run('return [__b.duration,__b.readyState,window.__e]')));
+  const state = async (x) => console.log('APP', x, JSON.stringify(await run('const a=window.__a;return [a.currentSrc.slice(-26),a.currentTime,a.paused,a.playbackRate,a.error&&a.error.code]')));
+  await click('Next ayah'); await wait(1500); await state('next');
+  await run('__a.currentTime=__a.duration-2'); await wait(8000); await state('next page');
+  await click('Pause'); await wait(700); await state('paused');
+  await click('How it is recited'); await wait(1200);
+  await run(`[...document.querySelectorAll('[role=radio]')].find(e=>/Ibrahim/.test(e.textContent+e.getAttribute('aria-label'))).click()`); await wait(3500); await state('voice not there yet');
+  console.log('APP', await run('return document.body.innerText.match(/[^\\n]*(internet|could not|try again)[^\\n]*/i)?.[0]??document.body.innerText.slice(0,300)'));
 } finally {
   await call('DELETE', s).catch(() => {});
   driver.kill();
