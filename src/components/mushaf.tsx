@@ -1,0 +1,192 @@
+// The Quran as it looks in print: the drawn pages of the Madinah mushaf, with tajweed colors.
+import { memo, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
+import Svg, { G, Path, Rect } from 'react-native-svg';
+import rosette from '../data/mushaf/rosette.json';
+import { t } from '../i18n';
+import { INKS, sheetOf, touchParts, type Box, type Drawn } from '../lib/mushaf.ts';
+import type { Ayah } from '../lib/quran.ts';
+import { useDrawn } from '../state/mushaf';
+import { isSaved, surahName, useText } from '../state/quran';
+import { patch, useApp } from '../state/store';
+import { F, useTheme } from '../theme';
+import { Btn, Choice, Press, Row, Sheet, Toggle, Txt } from './ui';
+
+/** Room between the edge of the screen and the frame, and between the frame and the page. */
+const OUT = 8;
+const IN = 5;
+
+export const PrintedPage = memo(function PrintedPage({ page, width, here, target, onTouch, children }: { page: number; width: number; here: boolean; target: Ayah | null; onTouch: (x: Ayah) => void; children: ReactNode }) {
+  const { c } = useTheme();
+  const { drawn, failed, again } = useDrawn(page);
+  const tajweed = useApp((s) => s.quran.tajweed);
+  const [key, setKey] = useState(false);
+  const [room, setRoom] = useState(0);
+  const scroll = useRef<ScrollViewInstance>(null);
+  const wide = width - 2 * (OUT + IN + 1);
+  if (failed) {
+    return (
+      <View style={{ padding: 28, gap: 14, marginTop: 40 }}>
+        <Txt center>{t('This page is not on your device yet. Connect to the internet once to open it.')}</Txt>
+        <Btn title={t('Try again')} onPress={again} />
+        <Btn title={t('Read it as simple text')} kind="plain" onPress={() => patch('quran', { printed: false })} />
+      </View>
+    );
+  }
+  if (!drawn) return <ActivityIndicator color={c.primary} style={{ marginTop: 80 }} />;
+  const sheet = sheetOf(page, drawn.written);
+  const scale = wide / sheet.w;
+  const first = here && target ? drawn.parts.find((p) => p.s === target.s && p.a === target.a) : undefined;
+  const y = first ? (first.box[1] - sheet.y) * scale : 0;
+  // A small screen does not show the whole page, so it begins where the wanted ayah is.
+  const show = () => { if (first && room && y > room * 0.6) requestAnimationFrame(() => scroll.current?.scrollTo({ y: y - 60, animated: false })); };
+  return (
+    <ScrollView ref={scroll} onLayout={(e) => setRoom(e.nativeEvent.layout.height)} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 36 }}>
+      <View key={room && first ? `${first.s}:${first.a}` : ''} onLayout={show} style={[styles.outer, { borderColor: c.gold, backgroundColor: c.raised }]}>
+        <Outlines drawn={drawn} sheet={sheet} wide={wide} target={here ? target : null} />
+        <Touch drawn={drawn} sheet={sheet} scale={scale} onTouch={onTouch} />
+      </View>
+      <View style={styles.foot}>
+        <Txt kind="small" center style={{ fontFamily: F.strong }}>{page}</Txt>
+        {tajweed && <Press onPress={() => setKey(true)} style={styles.key}><Dots /><Txt kind="small" color={c.primary} style={{ fontFamily: F.medium, flexShrink: 1 }}>{t('What the colors mean')}</Txt></Press>}
+      </View>
+      <View style={{ paddingHorizontal: 20 }}>{children}</View>
+      <Sheet open={key} onClose={() => setKey(false)} title={t('Tajweed colors')}><ColorKey /></Sheet>
+    </ScrollView>
+  );
+});
+
+type SheetBox = ReturnType<typeof sheetOf>;
+
+const Outlines = memo(function Outlines({ drawn, sheet, wide, target }: { drawn: Drawn; sheet: SheetBox; wide: number; target: Ayah | null }) {
+  const { c } = useTheme();
+  const q = useApp((s) => s.quran);
+  const inks = q.tajweed ? INKS[c.dark ? 'dark' : 'light'] : null;
+  const color = (layer: string) => (layer === 'h' ? c.onWall : layer >= '0' && layer <= '7' ? (inks?.[+layer] ?? c.text) : c.text);
+  const parts = useMemo(() => touchParts(drawn.parts), [drawn]);
+  const rect = ([l, top, r, b]: Box, k: string, fill: string, opacity?: number) => <Rect key={k} x={l} y={top} width={r - l} height={b - top} rx={40} fill={fill} fillOpacity={opacity} />;
+  return (
+    <Svg width={wide} height={(wide * sheet.h) / sheet.w} viewBox={`${sheet.x} ${sheet.y} ${sheet.w} ${sheet.h}`} aria-hidden>
+      {parts.map((p, i) => (target && p.s === target.s && p.a === target.a ? rect(p.box, `t${i}`, c.dark ? c.wallRaised : c.tint) : isSaved(q, p) ? rect(p.box, `s${i}`, c.gold, 0.22) : null))}
+      {drawn.heads.map(({ s, box }) => <Band key={s} box={box} left={drawn.written[0]} right={drawn.written[2]} />)}
+      {drawn.rosettes.map((m, i) => <Path key={i} transform={`matrix(${m.join(' ')})`} d={rosette} fill={c.dark ? c.gold : c.primary} fillRule="evenodd" />)}
+      {drawn.paths.map(({ layer, d }) => <Path key={layer} d={d} fill={color(layer)} />)}
+    </Svg>
+  );
+});
+
+/** The emerald band behind the name of a surah, with an arch at each end. */
+function Band({ box, left, right }: { box: Box; left: number; right: number }) {
+  const { c } = useTheme();
+  const mid = (box[1] + box[3]) / 2;
+  const h = 330;
+  const end = (x: number, way: 1 | -1) => <Path d={`M${x} ${mid - 105}Q${x + way * 150} ${mid - 60} ${x + way * 210} ${mid}Q${x + way * 150} ${mid + 60} ${x} ${mid + 105}`} fill="none" stroke={c.gold} strokeWidth={11} />;
+  return (
+    <G>
+      <Rect x={left} y={mid - h / 2} width={right - left} height={h} rx={70} fill={c.wall} />
+      <Rect x={left + 28} y={mid - h / 2 + 28} width={right - left - 56} height={h - 56} rx={46} fill="none" stroke={c.gold} strokeWidth={8} />
+      {end(left + 28, 1)}
+      {end(right - 28, -1)}
+    </G>
+  );
+}
+
+const Touch = memo(function Touch({ drawn, sheet, scale, onTouch }: { drawn: Drawn; sheet: SheetBox; scale: number; onTouch: (x: Ayah) => void }) {
+  const ar = useText('ar');
+  const parts = useMemo(() => touchParts(drawn.parts), [drawn]);
+  return (
+    // Phones swap left and right when the app runs from right to left. The sheet is the same in both.
+    <View style={[StyleSheet.absoluteFill, { margin: IN, direction: 'ltr' }]} pointerEvents="box-none">
+      {parts.map(({ s, a, box }, i) => {
+        // One ayah can lie on several lines. A screen reader meets it once.
+        const again = parts.findIndex((p) => p.s === s && p.a === a) !== i;
+        const place = { position: 'absolute' as const, left: (box[0] - sheet.x) * scale, top: (box[1] - sheet.y) * scale, width: (box[2] - box[0]) * scale, height: (box[3] - box[1]) * scale };
+        return (
+          <Pressable
+            key={i}
+            onPress={() => onTouch({ s, a })}
+            style={place}
+            {...(again
+              ? { accessible: false, focusable: false, tabIndex: -1 as const, 'aria-hidden': true, importantForAccessibility: 'no' as const }
+              : { accessibilityRole: 'button' as const, accessibilityLabel: t('Ayah {ref}. {text}', { ref: `${s}:${a}`, text: ar?.[s - 1][a - 1] ?? surahName(s) }) })}
+          />
+        );
+      })}
+    </View>
+  );
+});
+
+function Dots() {
+  const { c } = useTheme();
+  const inks = INKS[c.dark ? 'dark' : 'light'];
+  return <View style={{ flexDirection: 'row', gap: 3 }} aria-hidden>{[1, 3, 5, 7].map((i) => <View key={i} style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: inks[i] }} />)}</View>;
+}
+
+/** What each color asks of the reader, in the order of the layers. */
+const RULES = () => [
+  [t('Necessary madd'), t('Stretch the sound for 6 counts.')],
+  [t('Obligatory madd'), t('Stretch the sound for 4 or 5 counts.')],
+  [t('Permissible madd'), t('Stretch for 2, 4 or 6 counts when you stop at the end of the ayah.')],
+  [t('Natural madd, written small'), t('Stretch for 2 counts. The letter is small or not written in full, but it is read.')],
+  [t('Idgham and silent letters'), t('Do not sound this letter. It is silent, or it goes over into the next one.')],
+  [t('Ghunnah and ikhfa'), t('Let the sound ring through the nose for 2 counts.')],
+  [t('Heavy ra'), t('Say this ra with a full, deep sound.')],
+  [t('Qalqalah'), t('Let the letter bounce lightly when it has no vowel.')],
+];
+
+function ColorKey() {
+  const { c } = useTheme();
+  const inks = INKS[c.dark ? 'dark' : 'light'];
+  return (
+    <View style={{ gap: 14 }}>
+      {RULES().map(([name, what], i) => (
+        <View key={name} style={{ flexDirection: 'row', gap: 12 }} accessible accessibilityLabel={`${name}. ${what}`}>
+          <View style={{ width: 22, height: 22, borderRadius: 11, marginTop: 2, backgroundColor: inks[i] }} />
+          <View style={{ flex: 1 }}>
+            <Txt kind="strong" color={inks[i]}>{name}</Txt>
+            <Txt kind="small">{what}</Txt>
+          </View>
+        </View>
+      ))}
+      <Txt kind="tiny">{t('A count is about as long as opening or closing a finger. The colors help you remember. Tajweed itself is best learned by listening to a teacher.')}</Txt>
+    </View>
+  );
+}
+
+/** The choice between simple text and the printed page. */
+export function PageStyle() {
+  const printed = useApp((s) => s.quran.printed);
+  const tajweed = useApp((s) => s.quran.tajweed);
+  const [key, setKey] = useState(false);
+  return (
+    <View style={{ marginBottom: 8 }}>
+      <Choice label={t('Page style')} options={[{ id: 'text', label: t('Simple text') }, { id: 'print', label: t('Printed mushaf') }]} value={printed ? 'print' : 'text'} onChange={(id) => patch('quran', { printed: id === 'print' })} />
+      <Txt kind="small" style={{ marginTop: 8, marginBottom: 4 }}>{printed ? t('The pages of the Madinah mushaf, line by line as in print.') : t('Text you can make larger, with its meaning if you like.')}</Txt>
+      {printed && (
+        <>
+          <Row title={t('Tajweed colors')} hint={t('Colors that show how to recite')} right={<Toggle label={t('Tajweed colors')} on={tajweed} onChange={(on) => patch('quran', { tajweed: on })} />} />
+          {tajweed && <Row title={t('What the colors mean')} onPress={() => setKey(!key)} arrow={!key} />}
+          {tajweed && key && <View style={{ paddingBottom: 14 }}><ColorKey /></View>}
+        </>
+      )}
+    </View>
+  );
+}
+
+/** The same choice in the Quran tab, so that people find it before they open a page. */
+export function PageStyleRow() {
+  const printed = useApp((s) => s.quran.printed);
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Row icon="book-open" title={t('Page style')} hint={printed ? t('Printed mushaf') : t('Simple text, or like a printed mushaf with tajweed colors')} onPress={() => setOpen(true)} />
+      <Sheet open={open} onClose={() => setOpen(false)} title={t('Page style')}><PageStyle /></Sheet>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  outer: { marginHorizontal: OUT, marginTop: 8, padding: IN, borderWidth: 1, borderRadius: 14 },
+  foot: { alignItems: 'center', gap: 2, marginTop: 8 },
+  key: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 12 },
+});

@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Icon } from '../components/Icon';
 import { AyahActions, QuranText, SurahHead } from '../components/quran';
+import { PrintedPage } from '../components/mushaf';
 import { StatusInk } from '../components/StatusInk';
 import { Arabic, Btn, Field, goBack, IconBtn, Press, Progress, Sheet, Txt } from '../components/ui';
 import { rtl, t } from '../i18n';
@@ -36,6 +37,7 @@ function Pages({ start }: { start: Ayah }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const [width, setWidth] = useState(useSize().width);
+  const printed = useApp((s) => s.quran.printed);
   const [page, setPage] = useState(() => pageAt(start));
   const [target, setTarget] = useState<Ayah | null>(start.a > 1 ? start : null);
   const [touched, setTouched] = useState<Ayah | null>(null);
@@ -87,7 +89,9 @@ function Pages({ start }: { start: Ayah }) {
       </View>
       <View style={{ flex: 1, overflow: 'hidden' }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         <Pager page={page} width={width} onTurn={swipe}>
-          {(p) => <PageView page={p} here={p === page} target={target} onTouch={touch} onNext={next} />}
+          {(p) => (printed
+            ? <PrintedPage page={p} width={width} here={p === page} target={target} onTouch={touch}><PageEnd page={p} onNext={next} /></PrintedPage>
+            : <PageView page={p} here={p === page} target={target} onTouch={touch} onNext={next} />)}
         </Pager>
       </View>
       <Sheet open={!!touched} onClose={() => setTouched(null)} title={touched ? refText(touched) : ''}>{touched && <AyahActions x={touched} onDone={() => setTouched(null)} />}</Sheet>
@@ -173,7 +177,6 @@ const PageView = memo(function PageView({ page, here, target, onTouch, onNext }:
   const meaning = useText(q.meaning ? lang.id : null, true);
   const latin = useText(q.transliteration ? 'transliteration' : null, true);
   const scroll = useRef<ScrollViewInstance>(null);
-  const done = useApp((s) => s.quran.pages[todayKey(s.place)]?.length ?? 0);
   if (!ar || (q.meaning && !meaning) || (q.transliteration && !latin)) return <ActivityIndicator color={c.primary} style={{ marginTop: 80 }} />;
   const font = q.font === 'amiri' ? ('quran' as const) : ('quranAlt' as const);
   const flowing = q.arabic && !q.meaning && !q.transliteration;
@@ -214,18 +217,27 @@ const PageView = memo(function PageView({ page, here, target, onTouch, onNext }:
           </View>
         );
       })}
-      <View style={{ marginTop: 26, gap: 12 }}>
-        {q.plan ? (
-          <View style={{ gap: 6 }}>
-            <Progress value={done / q.plan.pages} />
-            <Txt kind="small" center>{done >= q.plan.pages ? t("Today's reading is done") : t('{done} of {all} pages today', { done, all: q.plan.pages })}</Txt>
-          </View>
-        ) : null}
-        {page < PAGES ? <Btn title={t('Next page')} kind="soft" icon={rtl() ? 'arrow-right' : 'arrow-left'} onPress={onNext} /> : <Btn title={t('You reached the last page')} kind="soft" icon="check" onPress={() => { markPage(page); goBack(); }} />}
-      </View>
+      <PageEnd page={page} onNext={onNext} />
     </ScrollView>
   );
 });
+
+/** Under each page: how much is read today, and the way on. */
+function PageEnd({ page, onNext }: { page: number; onNext: () => void }) {
+  const plan = useApp((s) => s.quran.plan);
+  const done = useApp((s) => s.quran.pages[todayKey(s.place)]?.length ?? 0);
+  return (
+    <View style={{ marginTop: 26, gap: 12 }}>
+      {plan ? (
+        <View style={{ gap: 6 }}>
+          <Progress value={done / plan.pages} />
+          <Txt kind="small" center>{done >= plan.pages ? t("Today's reading is done") : t('{done} of {all} pages today', { done, all: plan.pages })}</Txt>
+        </View>
+      ) : null}
+      {page < PAGES ? <Btn title={t('Next page')} kind="soft" icon={rtl() ? 'arrow-right' : 'arrow-left'} onPress={onNext} /> : <Btn title={t('You reached the last page')} kind="soft" icon="check" onPress={() => { markPage(page); goBack(); }} />}
+    </View>
+  );
+}
 
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingBottom: 6, gap: 4, borderBottomWidth: StyleSheet.hairlineWidth },

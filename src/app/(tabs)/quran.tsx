@@ -3,6 +3,7 @@ import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { archPath } from '../../components/Arch';
+import { PageStyleRow } from '../../components/mushaf';
 import { Arabic, Btn, Chip, IconBtn, Page, Press, Progress, Row, Search, Sheet, Stepper, Txt } from '../../components/ui';
 import { count, rtl, t } from '../../i18n';
 import { fold } from '../../lib/cities.ts';
@@ -50,6 +51,7 @@ export default function QuranTab() {
               <>
                 <Continue />
                 <PlanRow />
+                <PageStyleRow />
                 <View style={styles.tabs}>
                   <Chip label={t('Surahs')} on={tab === 'surah'} onPress={() => setTab('surah')} />
                   <Chip label={t('Juz')} on={tab === 'juz'} onPress={() => setTab('juz')} />

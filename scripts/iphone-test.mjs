@@ -112,10 +112,18 @@ picture('arabic-today');
 before = dots();
 for (const page of ['quran', 'reader?s=36', 'duas', 'hadith', 'guide/prayer', 'reminders', 'zakat']) await visit(page, `arabic-${page.replace(/\W+/g, '-')}`);
 
+// The other style of the Quran, drawn like a printed mushaf.
+close();
+begin({ language: 'ar', names: { preset: 'arabic' }, quran: { language: 'tafsir', printed: true } });
+open();
+await wait(6000);
+before = dots();
+for (const page of ['reader?s=1', 'reader?s=2&a=20', 'reader?s=36']) await visit(page, `printed-${page.replace(/\W+/g, '-')}`);
+
 run('ui', phone.udid, 'appearance', 'dark');
 run('ui', phone.udid, 'content_size', 'accessibility-large');
 await wait(2000);
-for (const page of ['reminders', 'quran', 'settings/today']) await visit(page, `dark-large-${page.replace(/\W+/g, '-')}`);
+for (const page of ['reminders', 'quran', 'reader?s=112', 'settings/today']) await visit(page, `dark-large-${page.replace(/\W+/g, '-')}`);
 
 const log = run('spawn', phone.udid, 'log', 'show', '--style', 'compact', '--last', '15m', '--predicate', 'subsystem == "com.facebook.react.log" OR (processImagePath CONTAINS "Taqwa" AND messageType == fault)');
 // An app without a signature has no key store, where push messages would keep their address. Taqwa sends none.

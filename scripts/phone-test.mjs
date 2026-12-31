@@ -305,6 +305,29 @@ async function run() {
   await wait(5000);
   await open('', 5000);
 
+  say('--- the Quran like a printed mushaf');
+  // Two ayahs on one line: the first one has to be on the right, where it is drawn.
+  const inPlace = async () => {
+    const one = await find(/ 36:1\. /, 15);
+    const two = await find(/ 36:2\. /, 5);
+    check(!!one && !!two && one.x > two.x && Math.abs(one.y - two.y) < 40, `the ayahs can be touched where they are drawn: ${one?.x} and ${two?.x}`);
+    return two;
+  };
+  await open('quran', 3500);
+  await tap(/Page style/);
+  await tap(/^Printed mushaf$/);
+  picture('page-style');
+  for (const page of ['reader?s=1', 'reader?s=2&a=20', 'reader?s=112', 'reader?s=36']) {
+    await open(page, 4500);
+    picture(`printed-${page.replace(/\W+/g, '-')}`);
+  }
+  const wise = await inPlace();
+  if (wise) {
+    touch(wise);
+    check(!!(await find(/By the wise/, 10)), 'a tap on an ayah shows its meaning');
+    picture('printed-ayah');
+  }
+
   say('--- in Arabic');
   await open('settings/language', 3500);
   await tap(/^العربية$/);
@@ -314,6 +337,13 @@ async function run() {
     picture(`arabic-${page.replace(/\W+/g, '-') || 'first-page'}`);
     check(inFront(), `/${page} is open in Arabic`);
   }
+  await open('reader?s=36', 3500);
+  await inPlace();
+  await open('quran', 3500);
+  await tap(/شكل الصفحة/);
+  await tap(/^نص بسيط$/);
+  await open('reader?s=36', 3500);
+  picture('arabic-simple-text');
   await open('settings/language', 3500);
   await tap(/^English$/);
   check(!!(await find(/^Language$/, 20)), 'and English again');

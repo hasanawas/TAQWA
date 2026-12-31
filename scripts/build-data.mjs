@@ -105,9 +105,7 @@ const hafs = await import(path.join(src, 'node_modules/quran-meta/dist/hafs.js')
 const juz = Array.from({ length: 30 }, (_, i) => hafs.findSurahAyahByAyahId(hafs.getJuzMeta(i + 1).firstAyahId));
 if (juz[29].join(':') !== '78:1' || juz[1].join(':') !== '2:142') throw new Error('Unexpected juz table');
 write('quran/juz.json', juz);
-const pages = Array.from({ length: 604 }, (_, i) => hafs.findSurahAyahByAyahId(hafs.getPageMeta(i + 1).firstAyahId));
-if (pages[1].join(':') !== '2:1' || pages[603].join(':') !== '112:1' || pages[49].join(':') !== '3:1') throw new Error('Unexpected page table');
-write('quran/pages.json', pages);
+// quran/pages.json, where each page begins, comes from the drawn pages: scripts/mushaf.mjs.
 
 // ---------------------------------------------------------------- Cities
 const cities = require('all-the-cities');

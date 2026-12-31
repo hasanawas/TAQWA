@@ -10,6 +10,7 @@ import { isSaved, keepPlace, LANGUAGES, refText, surahs, toggleSaved, useText } 
 import { patch, useApp } from '../state/store';
 import { F, useTheme } from '../theme';
 import { archPath } from './Arch';
+import { PageStyle } from './mushaf';
 import { Arabic, Choice, Pick, Row, Section, Stepper, Toggle, Txt } from './ui';
 
 /** The head of a surah: its name on an emerald band, then the basmalah. */
@@ -68,12 +69,15 @@ export function QuranText() {
   const line = (k: 'arabic' | 'meaning' | 'transliteration', title: string, hint?: string, first?: boolean) => (
     <Row first={first} title={title} hint={hint} right={<Toggle label={title} on={q[k]} disabled={only(k)} onChange={(on) => patch('quran', { [k]: on })} />} />
   );
+  const language = <Row title={t('Language of the meaning')} hint={`${lang.name}, ${lang.by}`} onPress={() => setLanguages(true)} />;
+  if (q.printed) return <><PageStyle />{language}<Txt kind="tiny" color={c.soft} style={{ marginTop: 8 }}>{t('Tap an ayah to see its meaning, save it or share it.')}</Txt></>;
   return (
     <>
-      {line('arabic', t('Arabic'), undefined, true)}
+      <PageStyle />
+      {line('arabic', t('Arabic'))}
       {line('meaning', t('Meaning'))}
       {!rtl() && line('transliteration', t('Arabic in Latin letters'), t('A help for beginners. It cannot show every sound'))}
-      <Row title={t('Language of the meaning')} hint={`${lang.name}, ${lang.by}`} onPress={() => setLanguages(true)} />
+      {language}
       <Section title={t('Arabic letters')}>
         <Choice label={t('Arabic letters')} options={[{ id: 'amiri', label: 'Amiri' }, { id: 'scheherazade', label: 'Scheherazade' }]} value={q.font} onChange={(font) => patch('quran', { font })} />
         <Arabic font={q.font === 'amiri' ? 'quran' : 'quranAlt'} center size={q.arabicSize} style={{ marginVertical: 8 }}>ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ</Arabic>

@@ -39,3 +39,20 @@ Files here that are edited by hand. Have a qualified person review changes to th
 - `extra-places.json`: towns missing from the city list, and other spellings
 - `../src/data/names.json`: the 99 names, checked letter by letter against two lists
 - `../src/lib/guide.ts`: the guide to wudu, the prayer, fasting and more. Each hadith number was looked up in the collections on 2026-12-25
+
+## The printed mushaf
+
+`src/data/mushaf/` holds the 604 drawn pages of the Madinah mushaf (King Fahd Complex, 1441 AH) and
+`src/data/quran/pages.json` the ayah each page begins with. Both are made by `scripts/mushaf.mjs`, which stops if a word
+or an ayah is missing. It needs, unpacked outside this repo:
+
+- `quran-svg-elements-hafs-kfgqpc-1441-letters.tar.gz` from https://github.com/quran-ws/quran-svg-elements/releases/tag/v5.0.0
+- `draws/dar-al-maarifa.qtd` from the npm package `@quran.ws/tajweed-schemes` 0.3.1
+
+`node scripts/mushaf.mjs <folder with pages/> <dar-al-maarifa.qtd> src/data/mushaf`
+
+Credits: the page drawings are the work of the King Fahd Complex for the Printing of the Holy Quran. Data from
+quran-svg-elements by Quran.ws, licensed CC BY 4.0. Source: https://github.com/quran-ws/quran-svg-elements. Version v5.0.0.
+Modified: yes (sorted by color, rounded, packed). Letter division by DigitalKhatt (MIT). Tajweed rules: Tajweed Rule Corpus,
+Quranpedia, https://github.com/quranpedia/tajweed-engine, CC BY 4.0, and tajweed-schemes by Quran.ws, CC BY 4.0. The app uses
+colors of its own for the same rules, see `INKS` in `src/lib/mushaf.ts`.

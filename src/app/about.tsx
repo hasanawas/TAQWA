@@ -11,6 +11,7 @@ import { useTheme } from '../theme';
 
 const SOURCES: [string, string][] = [
   ['Quran', 'Uthmani text from the Quranic Universal Library, compared letter by letter with the text of the King Fahd Complex.'],
+  ['Printed mushaf', 'The pages of the Madinah mushaf, drawn by the King Fahd Complex for the Printing of the Holy Quran, 1441 AH. Outlines from quran-svg-elements 5.0.0 by Quran.ws. Tajweed colors after the key of Dar al-Maarifah: tajweed-schemes by Quran.ws and the Tajweed Rule Corpus of Quranpedia. The data of Quran.ws and Quranpedia is under CC BY 4.0. The outlines were sorted by color, and the colors were changed for easier reading.'],
   ['Translations of the meaning', `${LANGUAGES.map((l) => `${l.name}: ${l.by}`).join('. ')}. From Tanzil, QuranEnc and the Quran API.`],
   ['Hadith', 'Sahih al-Bukhari and Sahih Muslim, with a few from Tirmidhi, Abu Dawud and Ibn Majah. The English is our own, in simple words.'],
   ['Duas and adhkar', 'Hisn al-Muslim, and duas from the Quran. Each has its source.'],

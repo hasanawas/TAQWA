@@ -51,6 +51,10 @@ export type State = {
   today: { id: TodayId; on: boolean }[];
   quran: {
     language: string;
+    /** The drawn pages of the printed mushaf, instead of text that can be made larger. */
+    printed: boolean;
+    /** The tajweed colors on those pages. */
+    tajweed: boolean;
     arabic: boolean;
     meaning: boolean;
     transliteration: boolean;
@@ -147,7 +151,7 @@ export const initialState = (): State => ({
     { id: 'next', on: true },
   ],
   quran: {
-    language: 'en', arabic: true, meaning: true, transliteration: false, font: 'amiri', arabicSize: 28, meaningSize: 16,
+    language: 'en', printed: false, tajweed: true, arabic: true, meaning: true, transliteration: false, font: 'amiri', arabicSize: 28, meaningSize: 16,
     recent: [], bookmarks: [], pages: {}, plan: null,
   },
   tasbih: { current: 'subhanallah', own: [], targets: {}, hidden: [], count: 0, rounds: 0, totals: {}, step: -1 },
