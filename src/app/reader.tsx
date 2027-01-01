@@ -20,8 +20,7 @@ import { Arabic, Btn, goBack, IconBtn, Press, Progress, Sheet, Txt } from '../co
 import { rtl, t } from '../i18n';
 import { ayahEnd, PAGES, type Ayah } from '../lib/quran.ts';
 import { inText, wordsOf } from '../lib/recite.ts';
-import { todayKey } from '../state/clock';
-import { counts, isSaved, juzAt, keepPlace, LANGUAGES, markPage, moveMark, pageAt, partsAt, refText, surahName, useText } from '../state/quran';
+import { counts, isSaved, juzAt, keepPlace, LANGUAGES, markPage, moveMark, pageAt, partsAt, refText, surahName, useDaily, useText } from '../state/quran';
 import { getReady, recite, useBeat, useRecital, useStretch } from '../state/recite';
 import { useApp } from '../state/store';
 import { F, QuranPaper, useTheme } from '../theme';
@@ -349,13 +348,12 @@ const PageView = memo(function PageView({ page, here, target, heard, onTouch, on
 
 /** How much of the daily reading is done. */
 function Today({ style }: { style?: StyleProp<ViewStyle> }) {
-  const plan = useApp((s) => s.quran.plan);
-  const done = useApp((s) => s.quran.pages[todayKey(s.place)]?.length ?? 0);
-  if (!plan) return null;
+  const plan = useDaily();
+  if (!plan?.begun) return null;
   return (
     <View style={[{ gap: 6 }, style]}>
-      <Progress value={done / plan.pages} />
-      <Txt kind="small" center>{done >= plan.pages ? t("Today's reading is done") : t('{done} of {all} pages today', { done, all: plan.pages })}</Txt>
+      <Progress value={plan.share ? plan.read / plan.share : 1} />
+      <Txt kind="small" center>{plan.read >= plan.share ? t("Today's reading is done") : t('{done} of {all} pages today', { done: plan.read, all: plan.share })}</Txt>
     </View>
   );
 }

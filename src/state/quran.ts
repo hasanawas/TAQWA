@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import ar from '../data/quran/ar.txt';
 import bn from '../data/quran/bn.txt';
 import de from '../data/quran/de.txt';
@@ -26,10 +26,11 @@ import AR_PAGES from '../data/quran/pages.json';
 import MEANINGS from '../data/quran/surah-meanings.json';
 import SURAHS from '../data/quran/surahs.json';
 import { t } from '../i18n';
-import { juzOf, markAfter, pageOf, partsOf, planState, type Ayah } from '../lib/quran.ts';
+import { movedTo, planFor, planOn, type Goal, type Plan, type PlanDay } from '../lib/khatm.ts';
+import { juzOf, markAfter, pageOf, partsOf, type Ayah } from '../lib/quran.ts';
 import { readFile } from '../native/file';
-import { todayKey } from './clock';
-import { get, patch, type State } from './store';
+import { todayKey, type useToday } from './clock';
+import { get, hijriAdjust, patch, useApp, type State } from './store';
 
 export type Surah = { n: number; ar: string; en: string; type: 'meccan' | 'medinan'; count: number; meaning: string };
 export const surahs: Surah[] = SURAHS.map((s, i) => ({ ...s, type: s.type as Surah['type'], meaning: MEANINGS[i] }));
@@ -131,16 +132,42 @@ export function moveMark(finished: number) {
   const next = q.markMoves ? markAfter(q.mark, finished, AR_PAGES) : null;
   if (next) setMark(next);
 }
-/** Where "Continue" goes: the bookmark, the next page of the plan, or the last place. */
+/** Where "Continue" goes: the bookmark, the next page of the daily reading, or the last place. */
 export function whereToRead(q: State['quran']): Ayah {
   if (q.mark) return q.mark;
-  if (q.plan) {
-    const { next } = planState(q.plan, q.pages);
-    if (next) {
-      const last = q.recent.find((r) => r.page === next);
-      return last ?? { s: AR_PAGES[next - 1][0], a: AR_PAGES[next - 1][1] };
-    }
-  }
+  const plan = q.plan && planOn(q.plan, q.pages, todayKey(get().place));
+  if (plan?.begun && plan.next) return q.recent.find((r) => r.page === plan.next) ?? pageStart(plan.next);
   return q.recent[0] ?? { s: 1, a: 1 };
+}
+export const pageStart = (page: number): Ayah => ({ s: AR_PAGES[page - 1][0], a: AR_PAGES[page - 1][1] });
+
+/** The first page of every juz. */
+export const juzPages = AR_JUZ.map(([s, a]) => pageAt({ s, a }));
+/** The daily reading as it stands today, or null without one. */
+export function useDaily(): PlanDay | null {
+  const plan = useApp((s) => s.quran.plan);
+  const pages = useApp((s) => s.quran.pages);
+  const key = useApp((s) => todayKey(s.place));
+  return useMemo(() => plan && planOn(plan, pages, key), [plan, pages, key]);
+}
+/** The plan that a goal would give. What was read until now counts, unless it is to begin anew. */
+export function planned(goal: Goal, { day: today, hijri }: Pick<ReturnType<typeof useToday>, 'day' | 'hijri'>, { pages, from, anew }: { pages: number; from: number; anew?: boolean }) {
+  const s = get();
+  return planFor(goal, { today, hijri, adjust: hijriAdjust(s), pages, from, old: anew ? null : s.quran.plan, read: anew ? {} : s.quran.pages });
+}
+/** Says where somebody is now, for example in a printed Quran. What comes before it counts as read, and "Continue" goes there. Null means they have finished. */
+export function goOnFrom(x: Ayah | null) {
+  const { plan, pages, mark } = get().quran;
+  if (!plan) return;
+  patch('quran', { pages: movedTo(plan, pages, todayKey(get().place), x && pageAt(x)) });
+  if (!x) return;
+  keepPlace(x);
+  if (mark) setMark(x);
+}
+/** Begins a plan that counts nothing read before. */
+export function beginPlan(plan: Plan) {
+  const key = todayKey(get().place);
+  // What was read earlier today belongs to the time before.
+  patch('quran', { plan, pages: Object.fromEntries(Object.entries(get().quran.pages).filter(([d]) => d !== key)) });
 }
 export const refText = (x: Ayah) => `${surahName(x.s)} ${x.s}:${x.a}`;

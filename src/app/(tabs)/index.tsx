@@ -23,7 +23,7 @@ import { use24, useNames, useNow, type Now } from '../../state/clock';
 import { hadithOn, hadithSource, hadithWords, nameOn } from '../../state/daily';
 import { markPrayer } from '../../state/log';
 import { dueAyahs, nextToLearn } from '../../state/memorise';
-import { pageAt, refText, surahName, surahs, whereToRead } from '../../state/quran';
+import { pageAt, refText, surahName, surahs, useDaily, whereToRead } from '../../state/quran';
 import { hijriAdjust, isRest, set, useApp, type TodayId } from '../../state/store';
 import { dueWords, knownWords, wordToday } from '../../state/words';
 import { F, useTheme } from '../../theme';
@@ -70,7 +70,7 @@ function TodayPage({ now }: { now: Now }) {
     prayers: () => <Prayers key="prayers" now={now} />,
     now: () => <RightNow key="now" now={now} />,
     hadith: () => <HadithToday key="hadith" now={now} />,
-    quran: () => <Reading key="quran" now={now} />,
+    quran: () => <Reading key="quran" />,
     tasbih: () => <Counting key="tasbih" now={now} />,
     week: () => <Week key="week" now={now} />,
     name: () => <NameOfDay key="name" now={now} />,
@@ -224,13 +224,13 @@ function HadithToday({ now }: { now: Now }) {
   );
 }
 
-function Reading({ now }: { now: Now }) {
+function Reading() {
   const { c } = useTheme();
   const q = useApp((s) => s.quran);
   const at = whereToRead(q);
   const surah = surahs[at.s - 1];
   const fresh = !q.recent.length && !q.plan && !q.mark;
-  const done = q.pages[now.key]?.length ?? 0;
+  const plan = useDaily();
   return (
     <Section box title={t('Quran')}>
       <Press feel="row" onPress={() => router.push(`/reader?s=${at.s}&a=${at.a}`)} style={styles.line}>
@@ -241,11 +241,11 @@ function Reading({ now }: { now: Now }) {
         </View>
         <Arabic font="arabicBold" size={26} line={1.5} color={c.primary}>{surah.ar}</Arabic>
       </Press>
-      {q.plan ? (
-        <View style={{ gap: 8, paddingHorizontal: 16, paddingTop: 2, paddingBottom: 16 }}>
-          <Progress value={done / q.plan.pages} />
-          <Txt kind="small">{done >= q.plan.pages ? t("Today's reading is done") : t('{done} of {all} pages today', { done, all: q.plan.pages })}</Txt>
-        </View>
+      {plan?.begun ? (
+        <Press feel="row" onPress={() => router.push('/khatm')} style={{ gap: 8, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16 }}>
+          <Progress value={plan.share ? plan.read / plan.share : 1} />
+          <Txt kind="small">{plan.read >= plan.share ? t("Today's reading is done") : t('{done} of {all} pages today', { done: plan.read, all: plan.share })}</Txt>
+        </Press>
       ) : null}
     </Section>
   );

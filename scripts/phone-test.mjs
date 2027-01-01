@@ -393,6 +393,21 @@ async function run() {
     await wait(1200);
   }
 
+  say('--- the daily reading');
+  await open('khatm', 3500);
+  picture('daily-reading-goals');
+  await tap(/^Within 30 days/);
+  await tap(/^Begin$/);
+  check(!!(await find(/^0 of 21 pages today$/, 8)), 'a goal gives the pages for today');
+  await tap(/^Read now$/);
+  await wait(4500);
+  await scrollTo('Next page');
+  await tap(/^Next page$/);
+  await wait(1500);
+  phone('input keyevent KEYCODE_BACK');
+  check(!!(await find(/^1 of 21 pages today$/, 8)), 'a page that was read counts');
+  picture('daily-reading');
+
   say('--- what can be chosen about the look of the Quran pages');
   await open('player', 3500);
   picture('player-with-a-picture');
@@ -455,7 +470,7 @@ async function run() {
   await open('settings/language', 3500);
   await tap(/^العربية$/);
   check(!!(await find(/^اللغة$/, 20)), 'the app speaks Arabic');
-  for (const page of ['', 'quran', 'reader?s=36', 'duas', 'hadith', 'guide/prayer', 'reminders', 'memorise/learn?s=2&a=255', 'memorise/surah?s=1', 'words']) {
+  for (const page of ['', 'quran', 'khatm', 'reader?s=36', 'duas', 'hadith', 'guide/prayer', 'reminders', 'memorise/learn?s=2&a=255', 'memorise/surah?s=1', 'words']) {
     await open(page, 3500);
     picture(`arabic-${page.replace(/\W+/g, '-') || 'first-page'}`);
     check(inFront(), `/${page} is open in Arabic`);

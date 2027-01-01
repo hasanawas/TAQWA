@@ -11,16 +11,16 @@ import { Icon, type IconName } from '../../components/Icon';
 import { SurahPicks } from '../../components/goto';
 import { SurahName } from '../../components/SurahName';
 import { SurahWindow } from '../../components/SurahWindow';
-import { Arabic, Aside, Box, Btn, Chip, Choice, Divider, IconBtn, Page, partOf, Press, Progress, Row, Search, Section, Sheet, Stepper, Tile, Tiles, Txt } from '../../components/ui';
+import { Arabic, Aside, Box, Chip, Choice, Divider, IconBtn, Page, partOf, Press, Progress, Search, Section, Sheet, Tile, Tiles, Txt } from '../../components/ui';
 import { count, rtl, t } from '../../i18n';
 import { fold } from '../../lib/cities.ts';
-import { isArabic, PAGES, planState, readRef, skeleton, type Ayah } from '../../lib/quran.ts';
+import { isArabic, readRef, skeleton, type Ayah } from '../../lib/quran.ts';
 import { oftenNow } from '../../lib/quran-design.ts';
-import { weekday } from '../../lib/time.ts';
+import { parseKey, shortDay, weekday } from '../../lib/time.ts';
 import { column, useSize } from '../../native/size';
 import { FRIDAY, todayKey, useNow } from '../../state/clock';
 import { dueAyahs } from '../../state/memorise';
-import { counts, juzStart, LANGUAGES, loadText, meantBy, pageAt, refText, type Surah, surahName, surahs, toggleSaved, whereToRead } from '../../state/quran';
+import { counts, juzStart, LANGUAGES, loadText, meantBy, pageAt, refText, type Surah, surahName, surahs, toggleSaved, useDaily, whereToRead } from '../../state/quran';
 import { getReady, recite, useRecital, voiceOf } from '../../state/recite';
 import { patch, useApp } from '../../state/store';
 import { useTheme } from '../../theme';
@@ -205,19 +205,10 @@ function Round({ icon, share }: { icon: IconName; share?: number }) {
 }
 
 function DailyReading() {
-  const q = useApp((s) => s.quran);
-  const key = useApp((s) => todayKey(s.place));
-  const [edit, setEdit] = useState(false);
-  const done = q.pages[key]?.length ?? 0;
-  return (
-    <>
-      <Tile
-        lead={<Round icon="target" share={q.plan ? done / q.plan.pages : undefined} />} title={t('Daily reading')} onPress={() => setEdit(true)}
-        hint={!q.plan ? t('A few every day') : done >= q.plan.pages ? t('Done for today') : t('{done} of {all} pages', { done, all: q.plan.pages })}
-      />
-      <Sheet open={edit} onClose={() => setEdit(false)} title={t('Daily reading')}><PlanForm onDone={() => setEdit(false)} /></Sheet>
-    </>
-  );
+  const plan = useDaily();
+  const start = useApp((s) => s.quran.plan?.start);
+  const hint = !plan ? t('Finish it in Ramadan, in a year…') : !plan.begun ? t('From {date}', { date: shortDay(parseKey(start!)) }) : plan.read >= plan.share ? t('Done for today') : t('{done} of {all} pages', { done: plan.read, all: plan.share });
+  return <Tile lead={<Round icon="target" share={plan?.begun ? (plan.share ? plan.read / plan.share : 1) : undefined} />} title={t('Daily reading')} hint={hint} onPress={() => router.push('/khatm')} />;
 }
 function ByHeart() {
   const m = useApp((s) => s.memorise);
@@ -264,35 +255,6 @@ function Often({ listening }: { listening: boolean }) {
     </Section>
   );
 }
-
-function PlanForm({ onDone }: { onDone: () => void }) {
-  const q = useApp((s) => s.quran);
-  const key = useApp((s) => todayKey(s.place));
-  const here = q.recent[0]?.page ?? 1;
-  const [pages, setPages] = useState(q.plan?.pages ?? 2);
-  const [from, setFrom] = useState(q.plan?.from ?? here);
-  const left = q.plan ? PAGES - planState(q.plan, q.pages).done.size : PAGES;
-  const days = Math.ceil(left / pages);
-  return (
-    <>
-      <Row first title={t('Pages a day')} right={<Stepper label={t('Pages a day')} value={pages} min={1} max={60} onChange={setPages} />} />
-      {!q.plan && <Row title={t('Begin at page')} hint={surahName(surahOn(from))} right={<Stepper label={t('Begin at page')} value={from} min={1} max={PAGES} onChange={setFrom} />} />}
-      <Txt kind="small" style={{ marginTop: 6 }}>{days <= 1 ? t('The whole Quran in one day.') : t('At this pace you read the whole Quran in {n} days. 20 pages are one juz, so 20 a day finish it in Ramadan.', { n: days })}</Txt>
-      <Btn title={q.plan ? t('Save') : t('Begin')} onPress={() => { patch('quran', { plan: q.plan ? { ...q.plan, pages } : { pages, from, start: key } }); onDone(); }} style={{ marginTop: 18 }} />
-      {q.plan && (
-        <>
-          <Btn title={t('Begin again from page 1')} kind="plain" onPress={() => { patch('quran', { plan: { pages, from: 1, start: key }, pages: Object.fromEntries(Object.entries(q.pages).filter(([d]) => d !== key)) }); onDone(); }} />
-          <Btn title={t('Stop the daily reading')} kind="danger" onPress={() => { patch('quran', { plan: null }); onDone(); }} />
-        </>
-      )}
-    </>
-  );
-}
-const surahOn = (page: number) => {
-  let s = 1;
-  while (s < 114 && pageAt({ s: s + 1, a: 1 }) <= page) s++;
-  return s;
-};
 
 /** Surahs by name or number, one ayah by its reference, and ayahs that hold the words. */
 function useFound(query: string, language: string): Item[] {

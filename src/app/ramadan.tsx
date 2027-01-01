@@ -6,7 +6,7 @@ import { Reminding } from '../components/fasting';
 import { Wall } from '../components/Lattice';
 import { NoPlace } from '../components/NoPlace';
 import { Scene } from '../components/Scene';
-import { IconBtn, Page, Row, Section, Txt } from '../components/ui';
+import { Box, IconBtn, Page, Row, Section, Txt } from '../components/ui';
 import { t } from '../i18n';
 import { longestWord, textWidth } from '../lib/fit.ts';
 import { fromHijri, hijriMonthLength } from '../lib/hijri.ts';
@@ -33,6 +33,7 @@ function Month({ now }: { now: Now }) {
   const names = useNames();
   const h24 = use24();
   const adjust = useApp(hijriAdjust);
+  const plan = useApp((s) => s.quran.plan);
   const [done, setDone] = useState(false);
   const { hijri, day: today } = now;
   const y = hijri.m > 9 ? hijri.y + 1 : hijri.y;
@@ -70,6 +71,7 @@ function Month({ now }: { now: Now }) {
         </View>
         <Scene scene="ramadan" width={76} edge />
       </Wall>
+      <Box style={{ marginTop: 14 }}><Row first icon="book-open-text" title={t('Read the whole Quran')} hint={plan?.goal === 'ramadan' ? t('Your plan is ready') : t('About 4 pages after each prayer')} onPress={() => router.push('/khatm?goal=ramadan' as '/khatm')} /></Box>
       <Reminding ramadan />
       <Section box title={`${t('Timetable')}, ${placeName(now.place)}`}>
         {wide && (
