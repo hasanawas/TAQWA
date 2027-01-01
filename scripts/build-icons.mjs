@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = path.join(root, '.data-src/node_modules/@phosphor-icons/core/assets');
 const regular = `arrow-counter-clockwise arrow-down arrow-left arrow-right arrow-up bed bell bell-ringing bell-slash balloon book-open book-open-text bookmark-simple bowl-food
-broom calendar-blank calendar-dots caret-down caret-left caret-right caret-up check chart-bar clock cloud-moon cloud-rain coins compass copy device-mobile
+brain broom calendar-blank calendar-dots caret-down caret-left caret-right caret-up chat-text check chart-bar clock cloud-moon cloud-rain coins compass copy device-mobile
 dots-three-circle download-simple drop eraser export eye eye-slash fast-forward first-aid airplane-tilt flag fork-knife gear-six globe hand-coins hand-heart
 hand-waving hash headphones heart hourglass-medium house-line infinity info lightbulb link-simple list-checks lock-simple magnifying-glass map-pin minus moon
 moon-stars mosque navigation-arrow note-pencil palette pause pencil-simple play plus question repeat rewind rows seal-check share-network shield-check

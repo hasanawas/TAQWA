@@ -8,7 +8,7 @@ import muaiqly from '../data/voices/muaiqly.page';
 import muhanna from '../data/voices/muhanna.page';
 import { REPO_URL } from '../brand';
 import { PAGES, type Ayah } from '../lib/quran.ts';
-import { afterAyah, ayahsIn, beatAt, beginOf, heardAt, pieceAt, piecesOf, readSpots, readTimes, type Beat, type Heard, type Piece, type Spot } from '../lib/recite.ts';
+import { afterAyah, ayahsIn, beatAt, beginOf, bitOf, heardAt, pieceAt, piecesOf, readSpots, readTimes, type Beat, type Heard, type Piece, type Spot } from '../lib/recite.ts';
 import { readBytes } from '../native/file';
 import { recordingAt } from '../native/recordings';
 import { openVoice, type Playing, type Voice } from '../native/voice';
@@ -113,6 +113,11 @@ export function usePassed(pieces: Piece[] | null, at: Ayah): number {
 let player: Voice | null = null;
 let ayahs: Heard[] = []; // of the page that is recited
 let heard = 1;
+/** When only some words are wanted, to learn them: from where to where, and how often. */
+let bit: { from: number; to: number; times: number } | null = null;
+let bitEnd: ReturnType<typeof setTimeout> | undefined;
+/** What was asked for then. It is not where the person is listening, so that place stays as it was. */
+let asked: { words: [first: number, last: number]; times: number } | undefined;
 let turn = 0; // counts what was asked for, so that a slow download does not start after another choice
 
 // A player says only now and then where it is. In between, the time is counted here, so that each letter lights up when it is said.
@@ -134,6 +139,7 @@ function onPlaying(h: Playing) {
   const r = now.get();
   if (!r || !ayahs.length) return;
   if (h.failed) { known = { ...known, going: false }; now.set({ ...r, playing: false, waiting: false, failed: true }); return; }
+  if (bit) return onBit(h, r, bit);
   const { repeat, end } = get().quran.listen;
   const i = h.ended ? ayahs.length - 1 : heardAt(ayahs, h.at);
   if (h.ended || (h.playing && i === r.i + 1)) {
@@ -165,11 +171,34 @@ function onPlaying(h: Playing) {
   follow();
 }
 
+/** The same for a few words of one ayah. They stop where they end, or are heard again. */
+function onBit(h: Playing, r: Recital, b: NonNullable<typeof bit>) {
+  clearTimeout(bitEnd);
+  const left = (b.to - h.at) / get().quran.listen.speed;
+  const over = () => {
+    if (bit !== b) return;
+    if (heard >= b.times) return stopReciting();
+    heard += 1;
+    known = { at: b.from, when: Date.now(), going: false };
+    player?.seek(b.from);
+    if (h.ended) player?.play();
+  };
+  if (h.ended || left <= 0.02) return over();
+  // The player tells its place ten times a second. The next word must not be heard in between.
+  if (h.playing && !h.waiting && left < 0.3) bitEnd = setTimeout(over, left * 1000);
+  known = { at: h.at, when: Date.now(), going: h.playing && !h.waiting };
+  if (h.playing !== r.playing || h.waiting !== r.waiting || r.failed) now.set({ ...r, playing: h.playing, waiting: h.waiting, failed: false });
+  follow();
+}
+
 /** Remembers the place, so that listening goes on there another day. */
 const keepHeard = (heard: Ayah) => patch('quran', { heard });
 
-async function begin(page: number, i: number, again = 1, from?: number) {
+async function begin(page: number, i: number, again = 1, from?: number, only?: typeof asked) {
   const mine = ++turn;
+  bit = null;
+  asked = only;
+  clearTimeout(bitEnd);
   const { id, name } = voiceOf(get().quran.listen.voice);
   heard = again;
   const at = ayahsIn(partsAt(page))[i];
@@ -177,19 +206,21 @@ async function begin(page: number, i: number, again = 1, from?: number) {
   clearTimeout(timer);
   now.set({ voice: id, page, i, at, playing: true, waiting: true, failed: false });
   beat.set(null);
-  keepHeard(at);
+  if (!only) keepHeard(at);
   try {
     const all = times[id].ready ?? (await times[id].read());
     const found = recording(id, page);
     const uri = typeof found === 'string' ? found : await found;
     if (mine !== turn) return;
     ayahs = readTimes(all[page - 1]);
+    if (only) bit = { ...bitOf(ayahs[i], at, only.words), times: only.times };
+    const first = bit?.from ?? from ?? beginOf(ayahs, i);
     player ??= openVoice(onPlaying, stepSurah);
-    second.set(Math.floor(from ?? beginOf(ayahs, i)));
+    second.set(Math.floor(first));
     // The basmalah before a surah is heard when a surah begins, not when one ayah is said again.
-    player.start(uri, from ?? beginOf(ayahs, i), get().quran.listen.speed, refText(at), t(name));
+    player.start(uri, first, get().quran.listen.speed, refText(at), t(name));
     // The next page comes along now, so that there is no gap between the two.
-    if (page < PAGES && get().quran.listen.end !== 'page') void Promise.resolve(recording(id, page + 1)).catch(() => {});
+    if (!only && page < PAGES && get().quran.listen.end !== 'page') void Promise.resolve(recording(id, page + 1)).catch(() => {});
   } catch {
     const r = now.get();
     if (mine === turn && r) now.set({ ...r, playing: false, waiting: false, failed: true });
@@ -200,13 +231,18 @@ export function recite(x: Ayah) {
   const page = pageAt(x);
   void begin(page, Math.max(0, ayahsIn(partsAt(page)).findIndex((y) => y.s === x.s && y.a === x.a)));
 }
+/** Only these words of an ayah, a number of times, and then silence. For learning by heart. */
+export function reciteBit(x: Ayah, words: [first: number, last: number], times = 1) {
+  const page = pageAt(x);
+  void begin(page, Math.max(0, ayahsIn(partsAt(page)).findIndex((y) => y.s === x.s && y.a === x.a)), 1, undefined, { words, times });
+}
 export function pauseOrPlay() {
   const r = now.get();
   if (!r) return;
-  if (r.failed || !player) void begin(r.page, r.i);
+  if (r.failed || !player) void begin(r.page, r.i, 1, undefined, asked);
   else if (r.playing) {
     player.pause();
-    keepHeard(r.at);
+    if (!asked) keepHeard(r.at);
   }
   else player.play();
 }
@@ -238,16 +274,19 @@ export function setListen(some: Partial<State['quran']['listen']>) {
   const r = now.get();
   if (some.speed) player?.speed(some.speed);
   if (some.voice && some.voice !== old.voice) {
-    if (r) void begin(r.page, r.i);
+    if (r) void begin(r.page, r.i, 1, undefined, asked);
     else getReady();
   }
 }
 /** `kept` when the place for the next time is already known. */
 export function stopReciting(kept = false) {
   const r = now.get();
-  if (r && !kept) keepHeard(r.at);
+  if (r && !kept && !asked) keepHeard(r.at);
   sleep.set(null);
   turn += 1;
+  bit = null;
+  asked = undefined;
+  clearTimeout(bitEnd);
   clearTimeout(timer);
   player?.close();
   player = null;
