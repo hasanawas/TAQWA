@@ -13,5 +13,6 @@ export const TABS: Record<TabId | 'today' | 'more', { route: string; label: stri
   calendar: { route: 'tab-calendar', label: 'Calendar', icon: 'calendar-dots' },
   names: { route: 'tab-names', label: 'Names', icon: 'star-and-crescent' },
   hadith: { route: 'tab-hadith', label: 'Hadith', icon: 'book-open' },
+  kids: { route: 'tab-kids', label: 'Kids', icon: 'balloon' },
   more: { route: 'more', label: 'More', icon: 'dots-three-circle' },
 };

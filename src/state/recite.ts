@@ -29,7 +29,8 @@ export const voiceOf = (id: string) => VOICES.find((v) => v.id === id) ?? VOICES
 
 const HOME = process.env.EXPO_PUBLIC_RECITATION ?? `${REPO_URL}/releases/download`;
 const pageFile = (page: number) => `${String(page).padStart(3, '0')}.m4a`;
-const recording = (id: VoiceId, page: number) => recordingAt(`${HOME}/quran-${id}/${pageFile(page)}`, `${id}-${pageFile(page)}`);
+/** Where the recording of a page is. */
+export const recording = (id: VoiceId, page: number) => recordingAt(`${HOME}/quran-${id}/${pageFile(page)}`, `${id}-${pageFile(page)}`);
 
 /** Something that parts of the app can watch. */
 function watched<T>(first: T) {
@@ -56,6 +57,8 @@ function once(file: number) {
   return it;
 }
 const times = Object.fromEntries(VOICES.map((v) => [v.id, once(v.file)])) as Record<VoiceId, ReturnType<typeof once>>;
+/** When each word of a page is said. */
+export const heardOn = async (id: VoiceId, page: number): Promise<Heard[]> => readTimes((times[id].ready ?? (await times[id].read()))[page - 1]);
 /** Called when a page of the Quran opens, so that a tap can begin at once. A browser allows sound only then. */
 export const getReady = (id = voiceOf(get().quran.listen.voice).id) => void times[id].read().catch(() => {});
 

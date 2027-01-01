@@ -14,7 +14,7 @@ const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '../src');
 const read = (file) => fs.readFileSync(path.join(src, file), 'utf8');
 
 /** Properties of tables whose text is shown to people. */
-const SHOWN = new Set(['label', 'hint', 'title', 'about', 'text', 'name', 'short', 'note', 'intro', 'where', 'rakahs', 'brief', 'body', 'en', 'hadith', 'now', 'more']);
+const SHOWN = new Set(['label', 'hint', 'title', 'about', 'text', 'name', 'short', 'note', 'intro', 'where', 'rakahs', 'brief', 'body', 'en', 'hadith', 'now', 'more', 'lesson']);
 /** Files with other texts: data, names of translators, and the guide, which is read below. */
 const LEFT_OUT = /^(data|i18n)\/|^lib\/(guide|fit|figures)\.ts$|^state\/quran\.ts$|^components\/(logo|icon)-paths\.ts$|^(theme|brand)\./;
 /** Names of calculation methods, and the sets of prayer names. */
