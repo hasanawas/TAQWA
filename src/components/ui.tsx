@@ -90,9 +90,18 @@ export function Arabic({ size = 26, color, font = 'arabic', center, line, style,
       {...rest}
       {...ARABIC}
       allowFontScaling={false}
-      style={[{ fontFamily: F[font], fontSize: px, lineHeight: Math.round(px * height), color: color ?? c.text, writingDirection: 'rtl', textAlign: center ? 'center' : side('right') }, style]}
+      style={[{ fontFamily: F[font], fontSize: px, lineHeight: Math.round(px * height), color: color ?? c.text, writingDirection: 'rtl', textAlign: center ? 'center' : side('right') }, style, Platform.OS === 'ios' && roomForSigns(px, style)]}
     />
   );
+}
+/**
+ * The signs of the Quran stand high above and deep below the letters. An iPhone cuts off what reaches out of the frame of a text,
+ * so the frame is made larger, and the margins take the same away again.
+ */
+function roomForSigns(px: number, style: StyleProp<TextStyle>): TextStyle {
+  const room = Math.round(px / 2);
+  const { margin = 0, marginVertical = margin, marginTop = marginVertical, marginBottom = marginVertical } = StyleSheet.flatten(style) ?? {};
+  return { paddingVertical: room, marginTop: Number(marginTop) - room, marginBottom: Number(marginBottom) - room };
 }
 
 // A browser can blend from one look to the next. Somebody who asked for less movement gets none, see public/index.html.

@@ -1,6 +1,6 @@
 // Pieces for learning by heart.
 import { memo, useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { t } from '../i18n';
@@ -42,7 +42,7 @@ function OneWord({ text, size, font, color, gone, lit, onShow }: { text: string;
     p.set(motion ? withTiming(gone ? 0 : 1, { duration: gone ? 700 : 200 }) : gone ? 0 : 1);
   }, [gone, motion, p]);
   const fade = useAnimatedStyle(() => ({ opacity: p.get() }));
-  const word = <Arabic font={font} size={size} color={color} style={lit ? { backgroundColor: `${c.gold}80` } : undefined}>{text}</Arabic>;
+  const word = <Arabic font={font} size={size} color={color}>{lit ? <Text style={{ backgroundColor: `${c.gold}80` }}>{text}</Text> : text}</Arabic>;
   return (
     <Pressable disabled={!gone} onPress={onShow} accessibilityRole={gone ? 'button' : 'text'} accessibilityLabel={gone ? t('Hidden word. Show it') : undefined}>
       <Animated.View style={fade} aria-hidden={gone} importantForAccessibility={gone ? 'no-hide-descendants' : 'auto'}>{word}</Animated.View>
