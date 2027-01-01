@@ -9,12 +9,14 @@ export type Design = {
   sky: 'window' | 'dial' | 'plain';
   /** What is filled in when a prayer is marked. */
   mark: 'door' | 'circle' | 'star';
+  /** What turns on the page of the Qibla. */
+  qibla: 'dial' | 'rose' | 'arrow';
   /** The pattern on green walls. */
   pattern: 'stars' | 'hexagons' | 'arches' | 'none';
   /** How More shows the parts of the app. */
   more: 'pictures' | 'icons' | 'list';
 };
-export const firstDesign: Design = { tasbih: 'beads', bead: 'emerald', sky: 'window', mark: 'door', pattern: 'stars', more: 'pictures' };
+export const firstDesign: Design = { tasbih: 'beads', bead: 'emerald', sky: 'window', mark: 'door', qibla: 'dial', pattern: 'stars', more: 'pictures' };
 
 type Options<K extends keyof Design> = { id: Design[K]; label: string }[];
 export const DESIGNS: { [K in keyof Design]: Options<K> } = {
@@ -43,6 +45,11 @@ export const DESIGNS: { [K in keyof Design]: Options<K> } = {
     { id: 'door', label: 'Doorway' },
     { id: 'circle', label: 'Circle' },
     { id: 'star', label: 'Star' },
+  ],
+  qibla: [
+    { id: 'dial', label: 'Dial' },
+    { id: 'rose', label: 'Compass rose' },
+    { id: 'arrow', label: 'Arrow' },
   ],
   pattern: [
     { id: 'stars', label: 'Stars' },

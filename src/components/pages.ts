@@ -27,7 +27,7 @@ export const PARTS: { title: string; pages: PageLink[] }[] = [
     ],
   },
   {
-    title: 'When you need it',
+    title: 'For special moments',
     pages: [
       { to: '/feeling', label: 'How do you feel?', icon: 'heart' },
       { to: '/zakat', label: 'Zakat', icon: 'hand-coins' },

@@ -5,6 +5,7 @@ import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { rtl } from '../i18n';
+import { column } from '../native/size';
 import { useApp } from '../state/store';
 import { useTheme } from '../theme';
 import { Icon } from './Icon';
@@ -14,7 +15,7 @@ import { Press } from './ui';
 export function Move({ icon, label, off, main, onPress }: { icon: 'arrow-left' | 'arrow-right'; label: string; off?: boolean; main?: boolean; onPress: () => void }) {
   const { c } = useTheme();
   return (
-    <Press accessibilityLabel={label} disabled={off} onPress={onPress} style={[styles.move, { backgroundColor: main ? c.primary : c.tint }]}>
+    <Press feel="push" accessibilityLabel={label} disabled={off} onPress={onPress} style={[styles.move, { backgroundColor: main ? c.primary : c.tint }]}>
       <Icon name={icon} size={22} color={main ? c.onPrimary : c.onTint} />
     </Press>
   );
@@ -52,7 +53,7 @@ export function Turning({ id, at, onTurn, children }: { id: string; at: number; 
     <GestureDetector gesture={pan} touchAction="pan-y">
       <View collapsable={false} style={{ flex: 1, overflow: 'hidden' }}>
         <Animated.View style={[{ flex: 1 }, move]}>
-          <ScrollView key={id} showsVerticalScrollIndicator={false} contentContainerStyle={styles.page}>{children}</ScrollView>
+          <ScrollView key={id} showsVerticalScrollIndicator={false} contentContainerStyle={[column, styles.page]}>{children}</ScrollView>
         </Animated.View>
       </View>
     </GestureDetector>

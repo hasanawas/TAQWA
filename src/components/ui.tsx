@@ -260,7 +260,8 @@ export function Pick<T extends string>({ options, value, onChange }: { options: 
           <Press key={o.id} feel="row" accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on} onPress={() => onChange(o.id)} style={[styles.pick, line.style]}>
             {i > 0 && <Divider start={line.edge} end={line.edge === 16 ? 0 : line.edge} />}
             <View style={{ flex: 1, gap: 2 }}>
-              <Txt kind={on ? 'strong' : 'text'}>{o.label}</Txt>
+              {/* A name in Arabic letters also begins where the others do. */}
+              <Txt kind={on ? 'strong' : 'text'} style={rtl() ? undefined : { textAlign: 'left' }}>{o.label}</Txt>
               {o.hint ? <Txt kind="small">{o.hint}</Txt> : null}
             </View>
             <View style={[styles.dot, { borderColor: on ? c.primary : c.faint, backgroundColor: on ? c.primary : 'transparent' }]}>{on && <Icon name="check" size={14} color={c.onPrimary} />}</View>
@@ -351,14 +352,17 @@ export function Row({ title, hint, icon, lead, value, onPress, right, first, dan
 }
 
 /** The last line of a card, which adds one more to it. */
-export function AddRow({ title, first, onPress }: { title: string; first?: boolean; onPress: () => void }) {
+export function AddRow({ title, hint, first, onPress }: { title: string; hint?: string; first?: boolean; onPress: () => void }) {
   const { c } = useTheme();
   const line = useLine();
   return (
     <Press feel="row" onPress={onPress} style={[styles.row, line.style]}>
       {!first && <Divider start={line.edge} end={line.edge === 16 ? 0 : line.edge} />}
       <Icon name="plus" size={20} color={c.primary} />
-      <Txt kind="strong" color={c.primary} style={{ flex: 1 }}>{title}</Txt>
+      <View style={{ flex: 1 }}>
+        <Txt kind="strong" color={c.primary}>{title}</Txt>
+        {hint ? <Txt kind="small">{hint}</Txt> : null}
+      </View>
     </Press>
   );
 }
@@ -391,6 +395,18 @@ export function Section({ title, hint, foot, action, box, children, style }: Sec
       {hint ? <Txt kind="small" style={{ marginBottom: 10 }}>{hint}</Txt> : null}
       {box ? <Box>{children}</Box> : children}
       {foot ? <Txt kind="small" style={{ marginTop: 10 }}>{foot}</Txt> : null}
+    </View>
+  );
+}
+
+/** A part of a card or a panel with a small title of its own. */
+export function Part({ title, first, children }: { title: string; first?: boolean; children: ReactNode }) {
+  const line = useLine();
+  return (
+    <View style={[{ gap: 12 }, line.edge === 16 ? inset : { paddingTop: first ? 4 : 20 }]}>
+      {!first && line.edge === 16 && <Divider />}
+      <Txt kind="strong" accessibilityRole="header">{title}</Txt>
+      {children}
     </View>
   );
 }

@@ -6,8 +6,8 @@ import { archPath } from '../components/Arch';
 import { Figure } from '../components/Figure';
 import { Icon } from '../components/Icon';
 import { KidScene } from '../components/KidScene';
-import { Lattice } from '../components/Lattice';
-import { Arabic, Btn, Chip, Field, IconBtn, Page, Press, Section, Sheet, Txt } from '../components/ui';
+import { Wall } from '../components/Lattice';
+import { Arabic, Btn, Card, Chip, Field, IconBtn, Page, Press, Progress, Section, Sheet, Txt } from '../components/ui';
 import { t } from '../i18n';
 import { DEEDS, KID_DUAS, KID_SURAHS, LETTERS, STORIES } from '../lib/kids.ts';
 import { knock, tick } from '../native/haptics';
@@ -31,12 +31,14 @@ function Written({ text, width, size }: { text: string; width: number; size: num
 
 /** Everything for children, and for parents who learn with them. */
 export function Kids({ root }: { root?: boolean }) {
+  const { c } = useTheme();
   const { width } = useSize();
   const { children, who } = useApp((s) => s.kids);
   const done = useDone();
   const [parents, setParents] = useState(false);
-  const room = Math.floor((width - 40 - 16) / 2);
-  const art = Math.min(150, room - 12);
+  const n = width > 560 ? 3 : 2;
+  const room = Math.floor((width - 40 - (n - 1) * 14) / n);
+  const art = Math.min(132, room - 32);
   const known = (kind: string) => done.filter((x) => x.startsWith(`${kind}/`)).length;
   const doors: { title: string; to: string; art: React.ReactNode; kind?: string; all?: number }[] = [
     { title: 'Stories', to: '/kids/stories', art: <KidScene scene="flood" width={art} />, kind: 'story', all: STORIES.length },
@@ -57,14 +59,19 @@ export function Kids({ root }: { root?: boolean }) {
       <Section title={t('Learn and discover')}>
         <View style={styles.doors}>
           {doors.map((d) => (
-            <Press key={d.to} onPress={() => router.push(d.to as Href)} accessibilityLabel={d.kind ? `${t(d.title)}, ${t('{n} of {all}', { n: known(d.kind), all: d.all! })}` : t(d.title)} style={[styles.door, { width: room }]}>
+            <Card key={d.to} onPress={() => router.push(d.to as Href)} label={d.kind ? `${t(d.title)}, ${t('{n} of {all}', { n: known(d.kind), all: d.all! })}` : t(d.title)} style={[styles.door, { width: room }]}>
               {d.art}
-              <Txt kind="strong" center fit={room} style={{ marginTop: 8 }}>{t(d.title)}</Txt>
-              {d.kind ? <Txt kind="tiny" center>{t('{n} of {all}', { n: known(d.kind), all: d.all! })}</Txt> : null}
-            </Press>
+              <Txt kind="strong" center fit={room - 24} style={{ marginTop: 4 }}>{t(d.title)}</Txt>
+              {d.kind ? (
+                <View style={styles.far}>
+                  <View style={{ flex: 1 }}><Progress value={known(d.kind) / d.all!} color={c.gold} /></View>
+                  <Txt kind="tiny">{t('{n} of {all}', { n: known(d.kind), all: d.all! })}</Txt>
+                </View>
+              ) : null}
+            </Card>
           ))}
         </View>
-        <Btn kind="soft" icon="star-and-crescent" title={t('What do you know? Play the quiz')} onPress={() => router.push('/kids/quiz' as Href)} style={{ marginTop: 22 }} />
+        <Btn kind="soft" icon="star-and-crescent" title={t('What do you know? Play the quiz')} onPress={() => router.push('/kids/quiz' as Href)} style={{ marginTop: 16 }} />
       </Section>
       <Sheet open={parents} onClose={() => setParents(false)} title={t('For parents')}><Parents /></Sheet>
     </Page>
@@ -76,11 +83,10 @@ function Deeds() {
   const { c } = useTheme();
   const { width } = useSize();
   const { date, deeds } = useDeeds();
-  const room = (width - 40 - 24) / 4;
+  const room = (width - 40 - 24) / (width > 600 ? 8 : 4);
   const all = deeds.length === DEEDS.length;
   return (
-    <View style={[styles.deeds, { backgroundColor: c.wall }]}>
-      <Lattice />
+    <Wall height={260} style={styles.deeds}>
       <Txt kind="heading" color={c.onWall} accessibilityRole="header">{t('My good deeds today')}</Txt>
       <Txt kind="small" color={c.onWallSoft} accessibilityLiveRegion="polite">{all ? t('All the windows are lit. May Allah accept it from you!') : t('Tap a window to light it.')}</Txt>
       <View style={styles.windows}>
@@ -99,7 +105,7 @@ function Deeds() {
           );
         })}
       </View>
-    </View>
+    </Wall>
   );
 }
 
@@ -137,10 +143,11 @@ function Parents() {
 
 const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4, marginBottom: 12 },
-  deeds: { borderRadius: 24, paddingVertical: 18, paddingHorizontal: 12, gap: 4, marginTop: 4, alignItems: 'center', overflow: 'hidden' },
+  deeds: { paddingHorizontal: 12, gap: 4, marginTop: 6, alignItems: 'center' },
   windows: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 10, rowGap: 14, alignSelf: 'stretch' },
   deed: { alignItems: 'center', gap: 5 },
   window: { width: 54, height: 62, alignItems: 'center', justifyContent: 'center' },
-  doors: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 24, marginTop: 8 },
-  door: { alignItems: 'center' },
+  doors: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
+  door: { alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingTop: 16, paddingBottom: 14 },
+  far: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'stretch', marginTop: 'auto' },
 });

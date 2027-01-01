@@ -56,7 +56,7 @@ export default function Duas() {
         {SETS.filter((x) => x !== fits).map((x) => <Small key={x} set={x} />)}
       </View>
 
-      <Section title={t('How do you feel?')} action={<Aside title={t('More feelings')} onPress={() => router.push('/feeling')} />}><Feelings few={6} /></Section>
+      <Section title={t('How do you feel?')} action={<Aside title={t('More feelings')} onPress={() => router.push('/feeling')} />}><Feelings few /></Section>
 
       <Section title={t('Often needed')} action={<Aside title={t('Choose')} label={t('Choose what is often needed')} onPress={() => setPanel('often')} />}>
         <Tiles least={150}>

@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Wall } from '../../components/Lattice';
 import { Btn, Note, Page, Row, Section, Stepper, Toggle, Txt } from '../../components/ui';
 import { t } from '../../i18n';
 import { HIJRI_MONTHS } from '../../lib/hijri.ts';
@@ -18,12 +18,12 @@ export default function HijriSettings() {
   return (
     <Page title={t('Hijri date')}>
       {now && (
-        <View style={{ backgroundColor: c.wall, borderRadius: 18, padding: 18, marginTop: 8, gap: 2 }}>
+        <Wall height={110} style={{ marginTop: 6, gap: 2 }}>
           <Txt kind="title" color={c.onWall}>{`${now.hijri.d} ${t(HIJRI_MONTHS[now.hijri.m - 1])} ${now.hijri.y}`}</Txt>
           <Txt kind="small" color={c.onWallSoft}>{`${now.day.d} ${t(MONTHS[now.day.m - 1])} ${now.day.y}`}</Txt>
-        </View>
+        </Wall>
       )}
-      <Section>
+      <Section box style={{ marginTop: 16 }}>
         <Row
           first
           title={t('Move the date')}

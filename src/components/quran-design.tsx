@@ -8,12 +8,12 @@ import { surahs } from '../state/quran';
 import { get, patch, useApp } from '../state/store';
 import { useTheme } from '../theme';
 import { archPath } from './Arch';
-import { Icon } from './Icon';
+import { Designs } from './Designs';
 import { Lattice } from './Lattice';
 import { MiniPlayer } from './player-look';
 import { SurahName } from './SurahName';
 import { SurahWindow } from './SurahWindow';
-import { Press, Section, Txt } from './ui';
+import { Part, Txt } from './ui';
 
 const choose = (some: Partial<QuranDesign>) => patch('quran', { design: { ...get().quran.design, ...some } });
 
@@ -90,27 +90,6 @@ function Framed({ children }: { children: ReactNode }) {
   );
 }
 
-/** Designs to choose from, each with its picture. `wide` puts one under the other. */
-export function Designs<T extends string>({ label, options, value, onChange, wide }: { label: string; options: { id: T; label: string; picture: ReactNode }[]; value: T; onChange: (id: T) => void; wide?: boolean }) {
-  const { c } = useTheme();
-  return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={wide ? { gap: 12 } : styles.three}>
-      {options.map((o) => {
-        const on = o.id === value;
-        return (
-          <Press key={o.id} accessibilityRole="radio" accessibilityLabel={o.label} accessibilityState={{ checked: on }} aria-checked={on} onPress={() => onChange(o.id)} style={[styles.design, !wide && { flex: 1, minWidth: 92 }, { borderColor: on ? c.primary : c.line, backgroundColor: c.bg }]}>
-            <View style={wide ? { alignSelf: 'stretch' } : styles.picture} aria-hidden importantForAccessibility="no-hide-descendants">{o.picture}</View>
-            <View style={styles.label}>
-              {on && <Icon name="check" size={15} color={c.primary} />}
-              <Txt kind="small" center color={on ? c.primary : c.text} style={{ flexShrink: 1 }}>{o.label}</Txt>
-            </View>
-          </Press>
-        );
-      })}
-    </View>
-  );
-}
-
 export function PlayerDesigns() {
   const { player } = useApp((s) => s.quran.design);
   const looks: { id: QuranDesign['player']; label: string }[] = [{ id: 'window', label: t('Picture') }, { id: 'words', label: t('Words') }, { id: 'star', label: t('Star shape') }];
@@ -119,20 +98,20 @@ export function PlayerDesigns() {
 export function NumberDesigns() {
   const { number } = useApp((s) => s.quran.design);
   const marks: { id: QuranDesign['number']; label: string }[] = [{ id: 'arch', label: t('Arch') }, { id: 'star', label: t('Star shape') }, { id: 'plain', label: t('Plain') }];
-  return <Designs label={t('Number of a surah')} options={marks.map((o) => ({ ...o, picture: <Numbered n={36} mark={o.id} /> }))} value={number} onChange={(x) => choose({ number: x })} />;
+  return <Designs label={t('Number of a surah')} options={marks.map((o) => ({ ...o, picture: <Numbered n={36} mark={o.id} /> }))} ground="page" value={number} onChange={(x) => choose({ number: x })} />;
 }
 export function HeadingDesigns() {
   const { heading } = useApp((s) => s.quran.design);
   const heads: { id: QuranDesign['heading']; label: string }[] = [{ id: 'band', label: t('Band') }, { id: 'frame', label: t('Frame') }, { id: 'window', label: t('Window with a picture') }];
-  return <Designs wide label={t('Heading of a surah')} options={heads.map((o) => ({ ...o, picture: <Heading s={18} design={o.id} /> }))} value={heading} onChange={(x) => choose({ heading: x })} />;
+  return <Designs wide label={t('Heading of a surah')} options={heads.map((o) => ({ ...o, picture: <Heading s={71} design={o.id} /> }))} value={heading} onChange={(x) => choose({ heading: x })} />;
 }
 /** All of them, for the page where the designs of the app are chosen. */
 export function QuranDesigns() {
   return (
     <>
-      <Section title={t('Quran player')}><PlayerDesigns /></Section>
-      <Section title={t('Number of a surah')}><NumberDesigns /></Section>
-      <Section title={t('Heading of a surah')}><HeadingDesigns /></Section>
+      <Part first title={t('Quran player')}><PlayerDesigns /></Part>
+      <Part title={t('Number of a surah')}><NumberDesigns /></Part>
+      <Part title={t('Heading of a surah')}><HeadingDesigns /></Part>
     </>
   );
 }
@@ -142,8 +121,4 @@ const styles = StyleSheet.create({
   band: { borderRadius: 20, paddingVertical: 14, paddingHorizontal: 52, minHeight: 96, justifyContent: 'center', overflow: 'hidden' },
   arches: { position: 'absolute', top: '50%', marginTop: -7 },
   frame: { paddingVertical: 15, paddingHorizontal: 46, minHeight: 100, justifyContent: 'center' },
-  three: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  design: { borderWidth: 2, borderRadius: 18, padding: 10, gap: 8, alignItems: 'center' },
-  picture: { minHeight: 56, alignItems: 'center', justifyContent: 'center' },
-  label: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 24 },
 });

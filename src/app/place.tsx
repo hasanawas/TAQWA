@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Wall } from '../components/Lattice';
 import { PlaceFinder } from '../components/PlaceFinder';
 import { Btn, goBack, IconBtn, Note, Page, Row, Section, Toggle, Txt } from '../components/ui';
 import { t } from '../i18n';
@@ -22,20 +22,20 @@ export default function PlacePage() {
   return (
     <Page title={t('Your place')}>
       {place && (
-        <View style={{ paddingTop: 10, paddingBottom: 20, gap: 2 }}>
-          <Txt kind="title">{placeName(place)}</Txt>
-          <Txt kind="small">{[countryName(place), place.gps ? t('found by GPS') : '', place.tz.replace(/_/g, ' ')].filter(Boolean).join(' · ')}</Txt>
-        </View>
+        <Wall height={110} style={{ gap: 2, marginTop: 6, marginBottom: 16 }}>
+          <Txt kind="title" color={c.onWall}>{placeName(place)}</Txt>
+          <Txt kind="small" color={c.onWallSoft}>{[countryName(place), place.gps ? t('found by GPS') : '', place.tz.replace(/_/g, ' ')].filter(Boolean).join(' · ')}</Txt>
+        </Wall>
       )}
       <PlaceFinder onPick={pick} />
       {others.length > 0 && (
-        <Section title={t('Used before')}>
+        <Section box title={t('Used before')}>
           {others.map((p, i) => (
             <Row key={`${p.name}${p.lat}`} first={i === 0} title={placeName(p)} hint={countryName(p)} onPress={() => pick(p)} right={<IconBtn icon="x" size={18} color={c.soft} label={t('Remove {name}', { name: placeName(p) })} onPress={() => forgetPlace(p)} />} />
           ))}
         </Section>
       )}
-      <Section>
+      <Section box>
         <Row
           first
           title={t('Follow me when I travel')}
