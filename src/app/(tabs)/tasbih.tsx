@@ -140,7 +140,7 @@ function InTheDark({ count, target, name, onExit }: { count: number; target: num
 
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 20 },
-  pick: { flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 44, borderRadius: 22, paddingHorizontal: 17, maxWidth: '64%' },
+  pick: { flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 44, borderRadius: 22, paddingHorizontal: 17, flexShrink: 1 },
   round: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   pill: { flexDirection: 'row', gap: 8, minHeight: 46, borderRadius: 23, paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center' },
   area: { flex: 1, alignItems: 'center', justifyContent: 'space-evenly', paddingTop: 14 },

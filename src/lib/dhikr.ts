@@ -40,5 +40,5 @@ export function backward({ count, rounds }: Count, target: number): Count {
   return rounds > 0 && target ? { count: target - 1, rounds: rounds - 1 } : { count, rounds };
 }
 /** How many of the beads are lit. */
-export const litBeads = (count: number, target: number, beads: number) => (target ? Math.min(beads, target <= beads ? count : Math.floor((count / target) * beads + 1e-9)) : count === 0 ? 0 : ((count - 1) % beads) + 1);
+export const litBeads = (count: number, target: number, beads: number) => (target ? Math.min(beads, Math.floor((count / target) * beads + 1e-9)) : count === 0 ? 0 : ((count - 1) % beads) + 1);
 export const beadsFor = (target: number) => (target >= 3 && target <= 40 ? target : 33);

@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import type { ThemeColor } from '../lib/colors.ts';
-import { firstDesign, type Design } from '../lib/design.ts';
+import { firstDesign, soundDesign, type Design } from '../lib/design.ts';
 import type { Dhikr } from '../lib/dhikr.ts';
 import type { SetId } from '../lib/duas.ts';
 import type { Flight } from '../lib/flight.ts';
@@ -258,6 +258,7 @@ export function revive(raw: unknown): State {
   // Before there was a player, listening could only stop at the end of a page or not.
   const { goOn, ...listen } = next.quran.listen as State['quran']['listen'] & { goOn?: boolean };
   next.quran = { ...next.quran, listen: goOn === false ? { ...listen, end: 'page' } : listen };
+  next.design = soundDesign(next.design);
   // New built-in reminders appear in the list. Ones the user deleted stay deleted.
   const known = new Set(next.reminders.map((r) => r.id));
   const seen = new Set((raw.seenReminders as string[] | undefined) ?? defaultReminders().map((r) => r.id));

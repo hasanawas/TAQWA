@@ -44,7 +44,7 @@ export const DESIGNS: { [K in keyof Design]: Options<K> } = {
   mark: [
     { id: 'door', label: 'Doorway' },
     { id: 'circle', label: 'Circle' },
-    { id: 'star', label: 'Star' },
+    { id: 'star', label: 'Star shape' },
   ],
   qibla: [
     { id: 'dial', label: 'Dial' },
@@ -63,6 +63,12 @@ export const DESIGNS: { [K in keyof Design]: Options<K> } = {
     { id: 'list', label: 'List' },
   ],
 };
+
+/** Saved designs from an older or a newer version of the app. What this one does not know becomes the first choice. */
+export function soundDesign(saved: Partial<Record<keyof Design, unknown>>): Design {
+  const known = (part: keyof Design) => (DESIGNS[part] as { id: string }[]).some((o) => o.id === saved[part]);
+  return Object.fromEntries((Object.keys(firstDesign) as (keyof Design)[]).map((part) => [part, known(part) ? saved[part] : firstDesign[part]])) as Design;
+}
 
 /** The light, the body and the shade of a bead. Emerald follows the theme. */
 export const STONES: Record<Design['bead'], [light: string, body: string, shade: string]> = {
