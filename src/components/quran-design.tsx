@@ -3,10 +3,11 @@ import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { rtl, t } from '../i18n';
+import { PAPERS, paperOf, type Paper } from '../lib/colors.ts';
 import { framePath, khatam, type QuranDesign } from '../lib/quran-design.ts';
 import { meantBy, surahs } from '../state/quran';
 import { get, patch, useApp } from '../state/store';
-import { useTheme } from '../theme';
+import { F, useTheme } from '../theme';
 import { archPath } from './Arch';
 import { Designs } from './Designs';
 import { Lattice } from './Lattice';
@@ -39,28 +40,29 @@ export function Numbered({ n, mark }: { n: number; mark?: QuranDesign['number'] 
 export function Heading({ s, design }: { s: number; design: QuranDesign['heading'] }) {
   const { c } = useTheme();
   const x = surahs[s - 1];
-  // The space before each dot does not break, so that no line begins with a dot.
-  const about = [...(rtl() ? [] : [x.en, meantBy(x)]), t('{n} ayahs', { n: x.count }), x.type === 'meccan' ? t('Makkah') : t('Madinah')].filter(Boolean).join('\u00a0· ');
-  const words = (name: string, line: string, size = 50) => (
+  // The space before a dot does not break, so that no line begins with one.
+  const line = (...parts: string[]) => parts.filter(Boolean).join('\u00a0· ');
+  const words = (name: string, strong: string, soft: string, size = 50) => (
     <View style={{ alignItems: 'center', gap: 3 }}>
       <SurahName s={s} size={size} most={200} color={name} />
-      <Txt kind="tiny" center color={line}>{about}</Txt>
+      {!rtl() && <Txt kind="tiny" center color={strong} style={{ fontFamily: F.medium }}>{line(x.en, meantBy(x))}</Txt>}
+      <Txt kind="tiny" center color={soft} style={rtl() ? undefined : { marginTop: -2 }}>{line(t('{n} ayahs', { n: x.count }), x.type === 'meccan' ? t('Makkah') : t('Madinah'))}</Txt>
     </View>
   );
-  if (design === 'frame') return <Framed>{words(c.dark ? c.gold : c.primary, c.soft)}</Framed>;
+  if (design === 'frame') return <Framed>{words(c.dark ? c.gold : c.primary, c.text, c.soft)}</Framed>;
   if (design === 'window') {
     return (
       <View style={{ alignItems: 'center', gap: 10 }}>
         <SurahWindow s={s} width={118} />
-        {words(c.dark ? c.gold : c.primary, c.soft, 54)}
+        {words(c.dark ? c.gold : c.primary, c.text, c.soft, 54)}
       </View>
     );
   }
   return (
     <View style={[styles.band, { backgroundColor: c.wall }]}>
-      <Lattice height={110} strength={0.16} />
+      <Lattice height={150} strength={0.16} />
       <Arches side="left" />
-      {words(c.gold, c.onWallSoft)}
+      {words(c.gold, c.onWall, c.onWallSoft)}
       <Arches side="right" />
     </View>
   );
@@ -91,6 +93,28 @@ function Framed({ children }: { children: ReactNode }) {
   );
 }
 
+/** A small page of the Quran on one of the papers. */
+function MiniPage({ paper }: { paper: Paper }) {
+  const theme = useTheme();
+  const c = paper === 'app' ? theme.c : paperOf(theme.color, paper);
+  // The lines of a page: words, and a mark at the end of an ayah.
+  const line = (i: number, ...words: (number | 'end')[]) => (
+    <View key={i} style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: 3, height: 7 }}>
+      {words.map((w, k) => <View key={k} style={w === 'end' ? { width: 6, height: 6, borderRadius: 3, borderWidth: 1.2, borderColor: c.dark ? c.gold : c.primary } : { width: w, height: 3, borderRadius: 2, backgroundColor: c.text }} />)}
+    </View>
+  );
+  return (
+    <View style={[styles.page, { backgroundColor: c.bg, borderColor: c.line }]}>
+      <View style={{ height: 11, borderRadius: 4, backgroundColor: c.wall, alignItems: 'center', justifyContent: 'center', marginBottom: 3 }}><View style={{ width: 22, height: 2.5, borderRadius: 2, backgroundColor: c.gold }} /></View>
+      {[line(0, 14, 9, 20), line(1, 22, 'end', 17), line(2, 11, 19, 12), line(3, 16, 8, 'end', 12), line(4, 24, 15)]}
+    </View>
+  );
+}
+
+export function PaperDesigns() {
+  const { paper } = useApp((s) => s.quran.design);
+  return <Designs label={t('Color of the page')} options={PAPERS.map((o) => ({ id: o.id, label: t(o.label), picture: <MiniPage paper={o.id} /> }))} value={paper} onChange={(x) => choose({ paper: x })} />;
+}
 export function PlayerDesigns() {
   const { player } = useApp((s) => s.quran.design);
   const looks: { id: QuranDesign['player']; label: string }[] = [{ id: 'window', label: t('Picture') }, { id: 'words', label: t('Words') }, { id: 'star', label: t('Star shape') }];
@@ -110,7 +134,8 @@ export function HeadingDesigns() {
 export function QuranDesigns() {
   return (
     <>
-      <Part first title={t('Quran player')}><PlayerDesigns /></Part>
+      <Part first title={t('Color of the page')}><PaperDesigns /></Part>
+      <Part title={t('Quran player')}><PlayerDesigns /></Part>
       <Part title={t('Number of a surah')}><NumberDesigns /></Part>
       <Part title={t('Heading of a surah')}><HeadingDesigns /></Part>
     </>
@@ -118,6 +143,7 @@ export function QuranDesigns() {
 }
 
 const styles = StyleSheet.create({
+  page: { width: 76, height: 84, borderRadius: 12, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 9, gap: 4 },
   number: { width: 42, height: 44, alignItems: 'center', justifyContent: 'center' },
   band: { borderRadius: 20, paddingVertical: 14, paddingHorizontal: 52, minHeight: 96, justifyContent: 'center', overflow: 'hidden' },
   arches: { position: 'absolute', top: '50%', marginTop: -7 },
