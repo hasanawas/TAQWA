@@ -19,7 +19,7 @@ export function DayLine({ marks, now, quiet }: { marks: Mark24[]; now?: number; 
     <View accessible accessibilityLabel={t('Your phone rings at {times}', { times: marks.map((m) => minutesText(m.minutes, h24).join(' ').trim()).join(', ') || t('no time today') })}>
       <View style={styles.line}>
         <View style={[styles.base, { backgroundColor: c.dark ? '#FFFFFF24' : '#FFFFFF30' }]} />
-        {quietParts.map(([a, b]) => <View key={a} style={[styles.quiet, { start: at(a), width: at(b - a), backgroundColor: c.dark ? '#00000038' : '#02231A66' }]} />)}
+        {quietParts.map(([a, b]) => <View key={a} style={[styles.quiet, { start: at(a), width: at(b - a), backgroundColor: c.dark ? '#00000038' : c.tone('#02231A66') }]} />)}
         {now !== undefined && <View style={[styles.now, { start: at(now), backgroundColor: c.onWallSoft }]} />}
         {marks.map((m, i) => (
           <View key={i} style={[styles.dot, { start: at(m.minutes), backgroundColor: m.main ? c.gold : c.onWall }, !m.main && styles.small]} />

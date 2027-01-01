@@ -3,6 +3,8 @@ import { useRef, useState } from 'react';
 import { StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { DeedView, PassageText } from '../../components/feeling';
 import { DuaLook, DuaView } from '../../components/dua';
+import { Lattice } from '../../components/Lattice';
+import { Scene } from '../../components/Scene';
 import { Btn, IconBtn, Note, Page, Section, Sheet, Txt } from '../../components/ui';
 import { t } from '../../i18n';
 import { feelingById, momentOf, turnOn } from '../../lib/feelings.ts';
@@ -33,7 +35,9 @@ export default function FeelingPage() {
   return (
     <Page title={t(f.title)} scrollRef={scroll} right={<IconBtn icon="text-aa" label={t('Text size and lines')} onPress={() => setLook(true)} style={{ marginEnd: 4 }} />}>
       <View style={[styles.intro, { backgroundColor: c.wall }]}>
-        <Txt kind="heading" color={c.onWall}>{t(f.intro)}</Txt>
+        <Lattice height={170} />
+        <Scene scene="feeling" width={72} edge />
+        <Txt kind="heading" style={{ flex: 1 }} color={c.onWall}>{t(f.intro)}</Txt>
       </View>
       <Section title={t('An ayah')}><PassageText q={ayah} /></Section>
       <Section title={t('A dua')} style={{ marginTop: 24 }}><DuaView key={dua} d={duaById(dua, [])!} first /></Section>
@@ -45,4 +49,4 @@ export default function FeelingPage() {
   );
 }
 
-const styles = StyleSheet.create({ intro: { borderRadius: 24, padding: 20, marginTop: 4 } });
+const styles = StyleSheet.create({ intro: { flexDirection: 'row', alignItems: 'center', gap: 16, overflow: 'hidden', borderRadius: 24, padding: 20, marginTop: 4 } });

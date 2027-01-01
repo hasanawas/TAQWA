@@ -4,6 +4,7 @@ import { FlatList, StyleSheet, View } from 'react-native';
 import { DuaForm } from '../../components/dua';
 import { Feelings } from '../../components/feeling';
 import { Icon } from '../../components/Icon';
+import { Lattice } from '../../components/Lattice';
 import { SetWindow } from '../../components/SetWindow';
 import { Btn, Chip, IconBtn, Page, Press, Row, Search, Section, Sheet, Txt } from '../../components/ui';
 import { count, t } from '../../i18n';
@@ -107,11 +108,12 @@ function Today({ set }: { set: SetId }) {
   const begun = !done && (at > 0 || (said?.counts[steps[0]?.id] ?? 0) > 0);
   return (
     <Press onPress={() => router.push(`/adhkar/${set}`)} style={[styles.today, { backgroundColor: c.wall }]}>
+      <Lattice height={170} />
       <View style={{ flex: 1, gap: 4 }}>
         <Txt kind="heading" size={22} fit={width - 198} color={c.onWall}>{set === 'prayer' && prayer ? t('After {prayer}', { prayer: names[prayer] }) : t(SET_NAMES[set].title)}</Txt>
         <Txt kind="small" color={c.onWallSoft}>{done ? t('You have said these') : begun ? t('You are at {n} of {all}', { n: at + 1, all: steps.length }) : sizeOf(steps.length, minutesFor(steps))}</Txt>
         <View style={[styles.go, { backgroundColor: done ? c.wallRaised : c.gold }]}>
-          <Txt kind="strong" color={done ? c.onWall : '#06271E'}>{done ? t('Open') : begun ? t('Go on') : t('Begin')}</Txt>
+          <Txt kind="strong" color={done ? c.onWall : c.onGold}>{done ? t('Open') : begun ? t('Go on') : t('Begin')}</Txt>
         </View>
       </View>
       <SetWindow set={set} width={104} />
@@ -154,7 +156,7 @@ function Result({ x: { topic, d }, first }: { x: Found; first: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  today: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 24, padding: 20, marginTop: 16 },
+  today: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 24, padding: 20, marginTop: 16, overflow: 'hidden' },
   go: { alignSelf: 'flex-start', minHeight: 44, borderRadius: 22, paddingHorizontal: 22, justifyContent: 'center', marginTop: 12 },
   sets: { flexDirection: 'row', marginTop: 16 },
   small: { flex: 1, alignItems: 'center', paddingVertical: 4 },

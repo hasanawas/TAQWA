@@ -1,4 +1,4 @@
-import { router, Tabs } from 'expo-router';
+import { Tabs } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -9,7 +9,6 @@ import { TABS } from '../../components/tabs';
 import { Press, Txt } from '../../components/ui';
 import { t } from '../../i18n';
 import { useSize } from '../../native/size';
-import { useRecital } from '../../state/recite';
 import { useApp } from '../../state/store';
 import { F, useTheme } from '../../theme';
 
@@ -28,10 +27,9 @@ function Bottom({ state, navigateToTab, insets }: BottomTabBarProps) {
   const tabs = useApp((s) => s.tabs);
   const here = state.routes[state.index]?.name;
   const room = (useSize().width - 12) / (tabs.length + 2) - 4;
-  const recital = useRecital();
   return (
     <>
-      <RecitalBar onOpen={() => { if (recital) router.push(`/reader?s=${recital.at.s}&a=${recital.at.a}`); }} />
+      <RecitalBar />
       <View accessibilityRole="tablist" style={[styles.bar, { backgroundColor: c.raised, borderTopColor: c.line, paddingBottom: Math.max(insets.bottom, 8) }]}>
         {(['today', ...tabs, 'more'] as const).map((id) => {
           const tab = TABS[id];

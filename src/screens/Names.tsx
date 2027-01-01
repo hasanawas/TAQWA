@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
+import { Lattice } from '../components/Lattice';
 import { archPath } from '../components/Arch';
 import { EveryDay } from '../components/EveryDay';
 import { Arabic, Btn, Chip, Cover, IconBtn, Page, Press, Progress, Search, Sheet, Txt } from '../components/ui';
@@ -25,7 +26,7 @@ function NameWindow({ i, width, lit, onWall }: { i: number; width: number; lit?:
   const height = Math.round(width * 1.16);
   const { ar } = NAMES[i];
   const long = ar.includes(' ');
-  const fill = lit ? '#0B6B50' : onWall ? (c.dark ? '#FFFFFF0F' : '#FFFFFF1A') : c.tint;
+  const fill = lit ? c.tone('#0B6B50') : onWall ? (c.dark ? '#FFFFFF0F' : '#FFFFFF1A') : c.tint;
   return (
     <View style={{ width, height, alignItems: 'center', justifyContent: 'center' }}>
       <View style={StyleSheet.absoluteFill}>
@@ -72,6 +73,7 @@ function Wall({ asked, root }: { asked: number; root?: boolean }) {
   const head = (
     <View style={{ paddingBottom: 14 }}>
       <Press onPress={() => setOpen(today)} accessibilityLabel={`${t('Name of the day')}, ${t(NAMES[today].tr)}, ${t(NAMES[today].en)}`} style={[styles.day, { backgroundColor: c.wall }]}>
+        <Lattice height={190} />
         <NameWindow i={today} width={116} lit={known.includes(today)} onWall />
         <View style={{ flex: 1, gap: 3 }}>
           <Txt kind="small" color={c.gold}>{t('Name of the day')}</Txt>
@@ -254,7 +256,7 @@ function Learn({ onClose }: { onClose: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  day: { flexDirection: 'row', alignItems: 'center', gap: 18, borderRadius: 24, paddingVertical: 18, paddingHorizontal: 20, marginTop: 6 },
+  day: { flexDirection: 'row', alignItems: 'center', gap: 18, borderRadius: 24, paddingVertical: 18, paddingHorizontal: 20, marginTop: 6, overflow: 'hidden' },
   learn: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 18, marginBottom: 18 },
   tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
   cell: { flex: 1, alignItems: 'center', paddingHorizontal: 4, paddingVertical: 10 },

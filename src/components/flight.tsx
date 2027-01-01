@@ -74,7 +74,7 @@ export function FlightSky({ width, off, on, at, moment, lights, from, to, onMome
           <Svg width={width} height={height} aria-hidden>
             {pieces.map((sky, i) => {
               const [a, b] = [point(i / POINTS), point((i + 1) / POINTS)];
-              return <Line key={i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={SKIES[sky]} strokeWidth={5} strokeLinecap="round" />;
+              return <Line key={i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={c.tone(SKIES[sky])} strokeWidth={5} strokeLinecap="round" />;
             })}
             {[0, 1].map((s) => <Circle key={s} cx={point(s)[0]} cy={point(s)[1]} r={6} fill={c.wall} stroke={c.onWall} strokeWidth={2} />)}
             {lights.map((ms) => {
@@ -106,11 +106,11 @@ export function SeatDial({ size, degrees }: { size: number; degrees: number }) {
   const [lx, ly] = on(62);
   return (
     <Svg width={size} height={size} viewBox="0 0 200 200" aria-hidden>
-      <Circle cx={100} cy={100} r={96} fill="#0B6B50" fillOpacity={0.35} stroke="#A7C4AE" strokeOpacity={0.45} strokeWidth={1.5} />
+      <Circle cx={100} cy={100} r={96} fill={c.tone('#0B6B50')} fillOpacity={0.35} stroke={c.tone('#A7C4AE')} strokeOpacity={0.45} strokeWidth={1.5} />
       {[0, 3, 6, 9].map((h) => {
         const away = Math.abs(((h * 30 - degrees + 540) % 360) - 180);
         const [x, y] = [100 + 82 * Math.sin((h * Math.PI) / 6), 100 - 82 * Math.cos((h * Math.PI) / 6)];
-        return away < 20 ? null : <SvgText key={h} x={x} y={y + 5} textAnchor="middle" fontFamily={F.number} fontSize={15} fill="#A7C4AE">{h || 12}</SvgText>;
+        return away < 20 ? null : <SvgText key={h} x={x} y={y + 5} textAnchor="middle" fontFamily={F.number} fontSize={15} fill={c.tone('#A7C4AE')}>{h || 12}</SvgText>;
       })}
       <Path d={PLANE} fill={c.onWall} fillOpacity={0.9} />
       <Line x1={100} y1={100} x2={lx} y2={ly} stroke="#D6B56D" strokeWidth={5} strokeLinecap="round" />

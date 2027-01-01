@@ -302,13 +302,28 @@ async function run() {
   check(tight.all >= 100 && tight.exact === tight.all, `allowed again: ${tight.exact} of ${tight.all} on the exact minute`);
 
   say('--- every page');
-  const pages = ['', 'quran', 'reader?s=1', 'reader?s=36', 'tasbih', 'duas', 'adhkar/morning', 'more', 'qibla', 'calendar', 'log', 'fasting', 'ramadan', 'hadith', 'names', 'zakat', 'guide', 'guide/prayer', 'guide/walk?what=prayer', 'guide/umrah', 'guide/rounds?of=tawaf', 'times', 'reminders', 'coming', 'settings/look', 'settings/language', 'settings/times', 'settings/data', 'about', 'privacy'];
+  const pages = ['', 'quran', 'reader?s=1', 'reader?s=36', 'tasbih', 'duas', 'adhkar/morning', 'more', 'qibla', 'calendar', 'log', 'fasting', 'ramadan', 'hadith', 'names', 'zakat', 'memorise', 'memorise/choose', 'memorise/surah?s=1', 'memorise/learn?s=112&a=1', 'words', 'guide', 'guide/prayer', 'guide/walk?what=prayer', 'guide/umrah', 'guide/rounds?of=tawaf', 'times', 'reminders', 'coming', 'settings/look', 'settings/language', 'settings/times', 'settings/data', 'about', 'privacy'];
   for (const page of pages) {
     await open(page, page.startsWith('reader') ? 4500 : 2200);
     picture(page.replace(/\W+/g, '-') || 'first-page');
     check(inFront(), `/${page} is open`);
     if (page === 'reader?s=1') check(!!(await find(/In the name of Allah/, 8)), 'the Quran and its translation are read from the app');
   }
+
+  say('--- learning by heart');
+  await open('memorise/learn?s=112&a=1', 3500);
+  await tap(/^Now hide some words$/);
+  await tap(/^Go on$/);
+  await tap(/^Go on$/);
+  await wait(1500);
+  picture('hidden-words');
+  check(!!(await find(/^Hidden word/, 8)), 'the words are hidden, and can be asked for');
+  await tap(/^I said it without looking$/);
+  check(!!(await find(/asked for it tomorrow/, 8)), 'an ayah is learned and comes back');
+  await open('words', 3000);
+  await tap(/^I know this word now$/);
+  await open('reader?s=2&a=255', 4500);
+  picture('known-words');
 
   say('--- dark, and with large text');
   phone('cmd uimode night yes');
@@ -332,7 +347,7 @@ async function run() {
     return two;
   };
   await open('quran', 3500);
-  await tap(/Page style/);
+  await tap(/^Reading options$/);
   await tap(/^Printed mushaf$/);
   picture('page-style');
   for (const page of ['reader?s=1', 'reader?s=2&a=20', 'reader?s=112', 'reader?s=36']) {
@@ -356,8 +371,13 @@ async function run() {
   await wait(12000);
   picture('listening');
   await open('quran', 3500);
-  check(!!(await find(/ is recited\. Show it/, 10)), 'the recitation goes on in another tab');
+  check(!!(await find(/ is recited\. Open the player/, 10)), 'the recitation goes on in another tab');
   picture('listening-tab');
+  await tap(/ is recited\. Open the player/);
+  await wait(2500);
+  picture('player'); // its clock moves, so the robot cannot read it
+  phone('input keyevent KEYCODE_BACK');
+  await wait(1500);
   if (await find(/It could not be loaded/, 2)) say('the recording is not online yet, or this phone has no internet');
   await tap(/^Stop listening$/);
 
@@ -365,7 +385,7 @@ async function run() {
   await open('settings/language', 3500);
   await tap(/^العربية$/);
   check(!!(await find(/^اللغة$/, 20)), 'the app speaks Arabic');
-  for (const page of ['', 'quran', 'reader?s=36', 'duas', 'hadith', 'guide/prayer', 'reminders']) {
+  for (const page of ['', 'quran', 'reader?s=36', 'duas', 'hadith', 'guide/prayer', 'reminders', 'memorise/learn?s=2&a=255', 'memorise/surah?s=1', 'words']) {
     await open(page, 3500);
     picture(`arabic-${page.replace(/\W+/g, '-') || 'first-page'}`);
     check(inFront(), `/${page} is open in Arabic`);
@@ -373,7 +393,7 @@ async function run() {
   await open('reader?s=36', 3500);
   await inPlace();
   await open('quran', 3500);
-  await tap(/شكل الصفحة/);
+  await tap(/^خيارات القراءة$/);
   await tap(/^نص بسيط$/);
   await open('reader?s=36', 3500);
   picture('arabic-simple-text');

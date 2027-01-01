@@ -1,7 +1,7 @@
 import type { Playing, Voice } from './voice';
 
 /** One player for the whole app. An iPhone lets a page go on by itself only with the player that was tapped. */
-export function openVoice(tell: (playing: Playing) => void): Voice {
+export function openVoice(tell: (playing: Playing) => void, step?: (by: 1 | -1) => void): Voice {
   const sound = new Audio();
   sound.preload = 'auto';
   // GitHub sends the recordings without saying that they are sound. Safari plays them only when the page says it.
@@ -47,6 +47,9 @@ export function openVoice(tell: (playing: Playing) => void): Voice {
         lock.metadata = new MediaMetadata({ title, artist, album: 'Taqwa' });
         lock.setActionHandler('play', play);
         lock.setActionHandler('pause', () => sound.pause());
+        // The keys of a keyboard or of headphones.
+        lock.setActionHandler('previoustrack', () => step?.(-1));
+        lock.setActionHandler('nexttrack', () => step?.(1));
       }
     },
     play,

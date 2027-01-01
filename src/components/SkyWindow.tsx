@@ -17,21 +17,21 @@ const mix = (a: RGB, b: RGB, k: number) => `rgb(${a.map((v, i) => Math.round(v +
 
 // The sky at different heights of the sun, all mixed from the app's own colors:
 // top, middle and the band along the horizon.
-const SKY: [altitude: number, top: RGB, middle: RGB, horizon: RGB][] = [
-  [-18, rgb('#02241B'), rgb('#043629'), rgb('#064E3B')],
-  [-10, rgb('#043629'), rgb('#085642'), rgb('#4E8E73')],
-  [-3, rgb('#0A5C45'), rgb('#6BA387'), rgb('#DDBF7E')],
-  [3, rgb('#5E9B7E'), rgb('#B4CFB8'), rgb('#F0DDB0')],
-  [15, rgb('#93BB9F'), rgb('#D2E2D3'), rgb('#F8F1DD')],
-  [40, rgb('#A7C4AE'), rgb('#DCE8DC'), rgb('#FAF8F0')],
+const SKY: [altitude: number, top: string, middle: string, horizon: string][] = [
+  [-18, '#02241B', '#043629', '#064E3B'],
+  [-10, '#043629', '#085642', '#4E8E73'],
+  [-3, '#0A5C45', '#6BA387', '#DDBF7E'],
+  [3, '#5E9B7E', '#B4CFB8', '#F0DDB0'],
+  [15, '#93BB9F', '#D2E2D3', '#F8F1DD'],
+  [40, '#A7C4AE', '#DCE8DC', '#FAF8F0'],
 ];
-function skyAt(altitude: number) {
+function skyAt(altitude: number, tone: (hex: string) => string) {
   let i = 0;
   while (i < SKY.length - 2 && altitude > SKY[i + 1][0]) i++;
   const [a0, ...from] = SKY[i];
   const [a1, ...to] = SKY[i + 1];
   const k = Math.min(1, Math.max(0, (altitude - a0) / (a1 - a0)));
-  return from.map((v, j) => mix(v, to[j], k));
+  return from.map((v, j) => mix(rgb(tone(v)), rgb(tone(to[j])), k));
 }
 
 const STARS = [[0.3, 0.33, 1.3], [0.42, 0.2, 1], [0.58, 0.26, 1.5], [0.68, 0.38, 1], [0.24, 0.46, 1], [0.5, 0.42, 0.9], [0.77, 0.47, 1.3], [0.37, 0.5, 0.8], [0.62, 0.52, 0.8]];
@@ -48,7 +48,7 @@ export const SkyWindow = memo(function SkyWindow({ now, width }: { now: Now; wid
   const horizon = Math.round(h * 0.6);
   const { place, today, ms } = now;
   const altitude = sunAt(ms, place.lat, place.lon).altitude;
-  const [top, middle, low] = skyAt(altitude);
+  const [top, middle, low] = skyAt(altitude, c.tone);
 
   const path = useMemo(() => {
     const peak = sunAt((today.sunrise + today.maghrib) / 2, place.lat, place.lon).altitude;
@@ -86,17 +86,17 @@ export const SkyWindow = memo(function SkyWindow({ now, width }: { now: Now; wid
             <Stop offset="1" stopColor={low} />
           </LinearGradient>
           <LinearGradient id={`${id}g`} x1="0" y1={horizon - 14} x2="0" y2={h} gradientUnits="userSpaceOnUse">
-            <Stop offset="0" stopColor={c.dark ? '#0D4C39' : '#0B6B50'} />
-            <Stop offset="1" stopColor={c.dark ? '#0A3528' : '#085A44'} />
+            <Stop offset="0" stopColor={c.dark ? c.tone('#0D4C39') : c.tone('#0B6B50')} />
+            <Stop offset="1" stopColor={c.dark ? c.tone('#0A3528') : c.tone('#085A44')} />
           </LinearGradient>
         </Defs>
         <G clipPath={`url(#${id}a)`}>
           <Rect width={w} height={h} fill={`url(#${id}s)`} />
           {night && STARS.map(([x, y, r], i) => <Circle key={i} cx={w * x} cy={h * y} r={r} fill="#FAF8F0" opacity={dark * 0.75} />)}
-          {!night && <Path d={path.line} fill="none" stroke={altitude > 3 ? '#064E3B' : '#FAF8F0'} strokeOpacity={0.35} strokeWidth={1.4} strokeDasharray="1 5" strokeLinecap="round" />}
+          {!night && <Path d={path.line} fill="none" stroke={altitude > 3 ? c.tone('#064E3B') : '#FAF8F0'} strokeOpacity={0.35} strokeWidth={1.4} strokeDasharray="1 5" strokeLinecap="round" />}
           {day && (['dhuhr', 'asr'] as const).map((k) => {
             const p = path.at(today[k]);
-            return <Circle key={k} cx={p.x} cy={p.y} r={3.4} fill={ms >= today[k] ? '#0B6B50' : '#FAF8F0'} stroke="#0B6B50" strokeWidth={1.4} />;
+            return <Circle key={k} cx={p.x} cy={p.y} r={3.4} fill={ms >= today[k] ? c.tone('#0B6B50') : '#FAF8F0'} stroke={c.tone('#0B6B50')} strokeWidth={1.4} />;
           })}
           {!night && altitude > -4 && (
             <>
@@ -110,7 +110,7 @@ export const SkyWindow = memo(function SkyWindow({ now, width }: { now: Now; wid
               <Path d={moonShape(moon.x, moon.y, 13, phase, place.lat < 0)} fill="#F2E6C4" />
             </G>
           )}
-          <Path d={`M0 ${horizon + 2}C${w * 0.2} ${horizon - 16} ${w * 0.36} ${horizon - 12} ${w * 0.55} ${horizon - 1}S${w * 0.86} ${horizon - 13} ${w} ${horizon - 4}V${h}H0Z`} fill={c.dark ? '#1B5A46' : '#2B7F64'} opacity={0.75} />
+          <Path d={`M0 ${horizon + 2}C${w * 0.2} ${horizon - 16} ${w * 0.36} ${horizon - 12} ${w * 0.55} ${horizon - 1}S${w * 0.86} ${horizon - 13} ${w} ${horizon - 4}V${h}H0Z`} fill={c.dark ? c.tone('#1B5A46') : c.tone('#2B7F64')} opacity={0.75} />
           <Path d={`M0 ${horizon + 14}C${w * 0.22} ${horizon + 2} ${w * 0.45} ${horizon - 3} ${w * 0.66} ${horizon + 5}S${w * 0.9} ${horizon + 12} ${w} ${horizon + 8}V${h}H0Z`} fill={`url(#${id}g)`} />
         </G>
         <Path d={outline} fill="none" stroke="#FAF8F0" strokeOpacity={0.5} strokeWidth={1.6} />
@@ -134,9 +134,9 @@ function Next({ now, most }: { now: Now; /** How large the text may be to fit on
   const left = countdown(at - ms);
   return (
     <View accessible accessibilityRole="timer" accessibilityLabel={t('{name} is at {time}', { name, time: `${time} ${half}` })} style={{ alignItems: 'center' }}>
-      <Txt size={16} most={most} color="#DCE8DC" style={{ fontFamily: F.medium }}>{t('{name} in', { name })}</Txt>
+      <Txt size={16} most={most} color={c.tone('#DCE8DC')} style={{ fontFamily: F.medium }}>{t('{name} in', { name })}</Txt>
       <Txt kind="number" size={42} most={most} color={c.onWall} style={{ lineHeight: fs(48, most), letterSpacing: -0.5 }}>{left}</Txt>
-      <Txt size={16} most={most} color="#DCE8DC" style={{ fontFamily: F.medium }}>{t('at {time}', { time: `${time} ${half}`.trim() })}</Txt>
+      <Txt size={16} most={most} color={c.tone('#DCE8DC')} style={{ fontFamily: F.medium }}>{t('at {time}', { time: `${time} ${half}`.trim() })}</Txt>
     </View>
   );
 }

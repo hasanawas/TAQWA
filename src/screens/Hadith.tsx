@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
+import { Lattice } from '../components/Lattice';
+import { Scene } from '../components/Scene';
 import { EveryDay } from '../components/EveryDay';
 import { Icon } from '../components/Icon';
 import { OpeningChoice } from '../components/Opening';
@@ -90,7 +92,14 @@ export function Hadith({ root }: { root?: boolean }) {
       {tab === 'today' ? (
         <Page root={root} title={t('Hadith')} right={arabicSwitch}>
           {tabs}
-          <Txt kind="heading" accessibilityRole="header" style={{ marginTop: 22, marginBottom: 12 }}>{t(hadithOn(day, adjust).title)}</Txt>
+          <View style={[styles.card, { backgroundColor: c.wall }]}>
+            <Lattice height={170} />
+            <View style={{ flex: 1, gap: 4 }}>
+              <Txt kind="small" color={c.gold}>{t('Hadith of the day')}</Txt>
+              <Txt kind="heading" size={23} accessibilityRole="header" color={c.onWall}>{t(hadithOn(day, adjust).title)}</Txt>
+            </View>
+            <Scene scene="hadith" width={88} edge />
+          </View>
           <HadithView h={hadithOn(day, adjust)} />
           <Btn kind="soft" icon="repeat" title={t('Another hadith')} onPress={another} style={{ marginTop: 16 }} />
           <EveryDay id="hadith" />
@@ -127,5 +136,6 @@ export function Hadith({ root }: { root?: boolean }) {
 
 const styles = StyleSheet.create({
   tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
+  card: { flexDirection: 'row', alignItems: 'center', gap: 16, borderRadius: 24, padding: 20, marginTop: 16, marginBottom: 18, overflow: 'hidden' },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderTopWidth: StyleSheet.hairlineWidth },
 });

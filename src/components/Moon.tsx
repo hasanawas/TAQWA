@@ -1,6 +1,7 @@
 import { memo, useId } from 'react';
 import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { archPath } from './Arch';
+import { useTheme } from '../theme';
 
 /** The lit part of the moon as a shape. Phase runs from 0 (new) through 0.5 (full) to 1. */
 export function moonShape(x: number, y: number, r: number, phase: number, southern: boolean) {
@@ -16,6 +17,7 @@ const STARS = [[28, 46, 1.4], [44, 22, 1.1], [73, 44, 1.3], [22, 72, 1], [80, 74
 
 /** The moon of one night in a window, as it stands in the sky on that date. */
 export const MoonWindow = memo(function MoonWindow({ phase, southern, width }: { phase: number; southern?: boolean; width: number }) {
+  const { c } = useTheme();
   const id = useId().replace(/:/g, '');
   const outline = archPath(97, 125.5, 1.5, 1.5, 6);
   return (
@@ -23,9 +25,9 @@ export const MoonWindow = memo(function MoonWindow({ phase, southern, width }: {
       <Defs>
         <ClipPath id={`${id}a`}><Path d={outline} /></ClipPath>
         <LinearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="128" gradientUnits="userSpaceOnUse">
-          <Stop offset="0" stopColor="#02241B" />
-          <Stop offset="0.7" stopColor="#043629" />
-          <Stop offset="1" stopColor="#0B5A45" />
+          <Stop offset="0" stopColor={c.tone('#02241B')} />
+          <Stop offset="0.7" stopColor={c.tone('#043629')} />
+          <Stop offset="1" stopColor={c.tone('#0B5A45')} />
         </LinearGradient>
       </Defs>
       <G clipPath={`url(#${id}a)`}>

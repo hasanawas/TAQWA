@@ -119,19 +119,62 @@ export function beatAt({ said }: Heard, seconds: number): Beat | null {
 /** The drawn pages write one word where the text has two, in 15:7. Gives the words of the text for a drawn one. */
 export const inText = ({ s, a }: Ayah, w: number): number[] => (s === 15 && a === 7 ? (w === 1 ? [1, 2] : [w + 1]) : [w]);
 
+/** When some words of an ayah are said for the first time, from the first to the last of them, in seconds. */
+export function bitOf({ from, to, said }: Heard, at: Ayah, [first, last]: [number, number]): { from: number; to: number } {
+  const has = (w: number, n: number) => inText(at, w).includes(n);
+  const start = said.findIndex(({ w }) => has(w, first));
+  const end = said.findIndex(({ w }, i) => i >= start && has(w, last));
+  if (start < 0 || end < 0) return { from: from * UNIT, to: to * UNIT };
+  const over = said[end].ends[said[end].ends.length - 1] ?? said[end].from;
+  // A little of the silence on both sides, so that no sound is cut off.
+  const before = start ? said[start - 1].ends[said[start - 1].ends.length - 1] ?? from : from;
+  const after = said[end + 1]?.from ?? to;
+  return { from: Math.max(before, said[start].from - 10) * UNIT, to: Math.min(after, over + 15) * UNIT };
+}
+
 /** The words of a text with their numbers. The signs for stopping and the rosette stand alone and are no words: they get 0. */
 export function wordsOf(text: string): { word: string; n: number }[] {
   let n = 0;
   return text.split(' ').map((word) => ({ word, n: /[\u0621-\u064a\u0671]/.test(word) ? (n += 1) : 0 }));
 }
 
-export type Next = { go: 'on' } | { go: 'back'; to: number } | { go: 'page' } | { go: 'stop' };
+/** What follows when a page or a surah is over: the next one, the same surah again, or silence. */
+export type Ending = 'on' | 'again' | 'surah' | 'page';
+export type Next = { go: 'on' } | { go: 'back'; to: number } | { go: 'page' } | { go: 'again' } | { go: 'stop' };
 /**
- * What happens at the end of an ayah: hear it again, go on to the next, turn the page or stop.
- * `heard` is how often it was heard in a row, this time included.
+ * What happens at the end of an ayah: hear it again, go on to the next, turn the page, begin the surah again or stop.
+ * `heard` is how often it was heard in a row, this time included. `closes` is for the last ayah of a surah.
  */
-export function afterAyah({ ayahs, i, heard, times, last, goOn }: { ayahs: Heard[]; i: number; heard: number; times: number; last: boolean; goOn: boolean }): Next {
+export function afterAyah({ ayahs, i, heard, times, last, closes, end }: { ayahs: Heard[]; i: number; heard: number; times: number; last: boolean; closes: boolean; end: Ending }): Next {
   if (heard < times) return { go: 'back', to: againOf(ayahs, i) };
+  if (closes && end === 'again') return { go: 'again' };
+  if (closes && end === 'surah') return { go: 'stop' };
   if (i < ayahs.length - 1) return { go: 'on' };
-  return last || !goOn ? { go: 'stop' } : { go: 'page' };
+  return last || end === 'page' ? { go: 'stop' } : { go: 'page' };
+}
+
+/** One ayah in the recording of a whole surah. In seconds: where its page has it, when it comes in the surah, and how long it is. */
+export type Piece = { page: number; i: number; a: number; from: number; start: number; long: number };
+/** A surah from its first ayah to its last, over all its pages. `of` gives the ayahs of a page, `lines` is the file of the voice. */
+export function piecesOf(s: number, first: number, count: number, of: (page: number) => Ayah[], lines: string[]): Piece[] {
+  const out: Piece[] = [];
+  let start = 0;
+  for (let page = first; out.length < count && page <= lines.length; page++) {
+    const times = readTimes(lines[page - 1]);
+    of(page).forEach((x, i) => {
+      if (x.s !== s) return;
+      const long = (times[i].to - times[i].from) * UNIT;
+      out.push({ page, i, a: x.a, from: times[i].from * UNIT, start, long });
+      start += long;
+    });
+  }
+  return out;
+}
+/** The piece that is heard at this second of the surah. */
+export const pieceAt = (pieces: Piece[], second: number): Piece => pieces.findLast((p) => p.start <= second) ?? pieces[0];
+/** "4:05" or "1:02:09" */
+export function clock(seconds: number): string {
+  const n = Math.max(0, Math.floor(seconds));
+  const two = (x: number) => String(x).padStart(2, '0');
+  return n < 3600 ? `${Math.floor(n / 60)}:${two(n % 60)}` : `${Math.floor(n / 3600)}:${two(Math.floor(n / 60) % 60)}:${two(n % 60)}`;
 }

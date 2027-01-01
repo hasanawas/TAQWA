@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Lattice } from '../../components/Lattice';
 import { Door } from '../../components/Arch';
 import { Icon } from '../../components/Icon';
 import { NoPlace } from '../../components/NoPlace';
@@ -53,6 +54,7 @@ function One({ k, now }: { k: TimeKey; now: Now }) {
       <StatusInk onWall />
       <View style={[styles.above, { backgroundColor: c.wall }]} />
       <View style={{ backgroundColor: c.wall, paddingBottom: 24 }}>
+        <Lattice height={220} />
         <Bar color={c.onWall} />
         <View style={styles.top}>
           {isPrayer ? <Door size={92} mark={mark} open={here} onWall /> : <Icon name="sun-horizon" size={64} color={c.gold} />}

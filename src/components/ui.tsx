@@ -116,7 +116,7 @@ type BtnKind = 'main' | 'soft' | 'plain' | 'danger' | 'gold' | 'wall';
 export function Btn({ title, label, onPress, kind = 'main', icon, disabled, style }: { title: string; /** For screen readers, when the title alone could mean several things. */ label?: string; onPress: () => void; kind?: BtnKind; icon?: IconName; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
   const { c } = useTheme();
   const [bg, fg] = {
-    main: [c.primary, c.onPrimary], soft: [c.tint, c.onTint], plain: ['transparent', c.primary], danger: ['transparent', c.danger], gold: [c.gold, '#06271E'], wall: ['transparent', c.onWall],
+    main: [c.primary, c.onPrimary], soft: [c.tint, c.onTint], plain: ['transparent', c.primary], danger: ['transparent', c.danger], gold: [c.gold, c.onGold], wall: ['transparent', c.onWall],
   }[kind];
   return (
     <Press onPress={onPress} disabled={disabled} accessibilityLabel={label} accessibilityState={{ disabled }} style={[styles.btn, { backgroundColor: bg }, style]}>
@@ -144,9 +144,9 @@ export function Toggle({ on, onChange, label, disabled }: { on: boolean; onChang
       disabled={disabled}
       onPress={() => onChange(!on)}
       hitSlop={8}
-      style={[styles.track, { backgroundColor: on ? c.primary : c.dark ? '#33524733' : '#C9CFC3', borderColor: on ? c.primary : c.dark ? '#4B695C' : '#B4BCB0' }]}
+      style={[styles.track, { backgroundColor: on ? c.primary : c.dark ? c.tone('#33524733') : c.tone('#C9CFC3'), borderColor: on ? c.primary : c.dark ? c.tone('#4B695C') : c.tone('#B4BCB0') }]}
     >
-      <Animated.View style={[styles.knob, { backgroundColor: on ? c.onPrimary : c.dark ? '#A9BDB0' : '#FFFFFF' }, knob]} />
+      <Animated.View style={[styles.knob, { backgroundColor: on ? c.onPrimary : c.dark ? c.tone('#A9BDB0') : '#FFFFFF' }, knob]} />
     </Press>
   );
 }

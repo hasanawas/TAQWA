@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { colorsOf, THEME_COLORS, toneOf, type Colors } from '../src/lib/colors.ts';
+
+const light = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a: string, b: string) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+type Key = { [K in keyof Colors]: Colors[K] extends string ? K : never }[keyof Colors];
+const READ: [Key, Key][] = [
+  ['text', 'bg'], ['text', 'raised'], ['text', 'sunken'], ['soft', 'bg'], ['soft', 'raised'], ['soft', 'sunken'], ['primary', 'bg'], ['onPrimary', 'primary'], ['onTint', 'tint'],
+  ['text', 'tint'], ['onWall', 'wall'], ['onWallSoft', 'wall'], ['onWall', 'wallRaised'], ['gold', 'wall'], ['danger', 'bg'], ['onGold', 'gold'],
+];
+
+test('every theme can be read, in light, dark and black', () => {
+  const bad: string[] = [];
+  for (const { id } of THEME_COLORS) for (const [dark, black] of [[false, false], [true, false], [true, true]]) {
+    const c = colorsOf(id, dark, black);
+    for (const [ink, paper] of READ) if (contrast(c[ink], c[paper]) < 4.5) bad.push(`${id} ${dark ? (black ? 'black' : 'dark') : 'light'}: ${ink} on ${paper} ${contrast(c[ink], c[paper]).toFixed(2)}`);
+  }
+  assert.deepEqual(bad, []);
+});
+test('the brand keeps its colors, and gold and ivory stay in every theme', () => {
+  assert.equal(colorsOf('emerald', false).wall, '#064E3B');
+  assert.equal(toneOf('emerald')('#0B6B50'), '#0B6B50');
+  for (const { id } of THEME_COLORS) assert.deepEqual(['#D6B56D', '#FAF8F0'].map(toneOf(id)), ['#D6B56D', '#FAF8F0']);
+  assert.match(toneOf('night')('#A7C4AE33'), /^#[0-9A-F]{6}33$/);
+  assert.equal(colorsOf('rose', true), colorsOf('rose', true));
+});

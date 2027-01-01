@@ -42,9 +42,11 @@ export const PrintedPage = memo(function PrintedPage({ page, width, here, target
   const sheet = sheetOf(page, drawn.written);
   const scale = wide / sheet.w;
   const first = here && target ? drawn.parts.find((p) => p.s === target.s && p.a === target.a) : undefined;
-  const y = first ? (first.box[1] - sheet.y) * scale : 0;
+  // A surah begins with its heading.
+  const top = first && ((first.a === 1 && drawn.heads.find((h) => h.s === first.s)?.box[1]) || first.box[1]);
+  const y = top ? (top - sheet.y) * scale : 0;
   // A small screen does not show the whole page, so it begins where the wanted ayah is.
-  const show = () => { if (first && room && y > room * 0.6) requestAnimationFrame(() => scroll.current?.scrollTo({ y: y - 60, animated: false })); };
+  const show = () => { if (first && room) requestAnimationFrame(() => scroll.current?.scrollTo({ y: y > room * 0.6 ? y - 60 : 0, animated: false })); };
   return (
     <ScrollView ref={scroll} onLayout={(e) => setRoom(e.nativeEvent.layout.height)} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 36 }}>
       <View key={room && first ? `${first.s}:${first.a}` : ''} onLayout={show} style={[styles.outer, { borderColor: c.gold, backgroundColor: c.raised }]}>
@@ -55,7 +57,7 @@ export const PrintedPage = memo(function PrintedPage({ page, width, here, target
           </>
         )}
         {/* In a view of its own, because a browser would draw the gold over a bare drawing. */}
-        <View><Outlines drawn={drawn} sheet={sheet} wide={wide} target={heard ? null : here ? target : null} /></View>
+        <View><Outlines drawn={drawn} sheet={sheet} wide={wide} target={!heard && here && target && target.a > 1 ? target : null} /></View>
         <Touch drawn={drawn} sheet={sheet} scale={scale} onTouch={onTouch} />
       </View>
       <View style={styles.foot}>
@@ -233,18 +235,6 @@ export function PageStyle() {
         </>
       )}
     </View>
-  );
-}
-
-/** The same choice in the Quran tab, so that people find it before they open a page. */
-export function PageStyleRow() {
-  const printed = useApp((s) => s.quran.printed);
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <Row icon="book-open" title={t('Page style')} hint={printed ? t('Printed mushaf') : t('Simple text, or like a printed mushaf with tajweed colors')} onPress={() => setOpen(true)} />
-      <Sheet open={open} onClose={() => setOpen(false)} title={t('Page style')}><PageStyle /></Sheet>
-    </>
   );
 }
 
