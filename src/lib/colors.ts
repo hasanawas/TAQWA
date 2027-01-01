@@ -63,6 +63,16 @@ export const THEME_COLORS: { id: ThemeColor; label: string; hue: number; chroma:
   { id: 'ink', label: 'Ink', hue: 95, chroma: 0.04, paper: 0.2 },
 ];
 
+/** The colors of a day, for those who want a new one with each prayer. */
+export const DAY_COLORS = [
+  { from: 'fajr', color: 'night' }, { from: 'sunrise', color: 'ocean' }, { from: 'dhuhr', color: 'emerald' },
+  { from: 'asr', color: 'sand' }, { from: 'maghrib', color: 'rose' }, { from: 'isha', color: 'plum' },
+] as const;
+/** The color of this moment. The night lasts until Fajr. */
+export function colorAt(ms: number, day: Record<(typeof DAY_COLORS)[number]['from'], number>): ThemeColor {
+  return DAY_COLORS.findLast((x) => ms >= day[x.from])?.color ?? 'plum';
+}
+
 type Lch = [light: number, chroma: number, hue: number];
 const curve = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const back = (v: number) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);

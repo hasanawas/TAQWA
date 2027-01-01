@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
-import { colorsOf, type Colors } from './lib/colors.ts';
+import { colorAt, colorsOf, type Colors, type ThemeColor } from './lib/colors.ts';
 import { useTextScale } from './native/size';
 import { useNow } from './state/clock';
 import { useApp } from './state/store';
@@ -25,6 +25,8 @@ const MOST = 1.7;
 
 type Theme = {
   c: Colors;
+  /** The theme they belong to. */
+  color: ThemeColor;
   /** How much larger than usual the text is: the phone's own setting times the one in the app. */
   scale: number;
   /** A text size, scaled. `most` holds the scale back where the room is fixed. */
@@ -32,7 +34,7 @@ type Theme = {
   /** The phone's own setting, for Arabic, which has its own sizes in the app. */
   phone: number;
 };
-const Context = createContext<Theme>({ c: colorsOf('emerald', false), scale: 1, fs: (n) => n, phone: 1 });
+const Context = createContext<Theme>({ c: colorsOf('emerald', false), color: 'emerald', scale: 1, fs: (n) => n, phone: 1 });
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
@@ -41,15 +43,17 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const now = useNow();
   const night = now ? now.ms < now.today.sunrise || now.ms >= now.today.maghrib : system === 'dark';
   const isDark = look.theme === 'dark' || (look.theme === 'system' && system === 'dark') || (look.theme === 'sun' && night);
+  const color = look.byPrayer && now ? colorAt(now.ms, now.today) : look.color;
   const value = useMemo<Theme>(() => {
     const scale = Math.min(MOST, look.text * phone);
     return {
-      c: colorsOf(look.color, isDark, look.black),
+      c: colorsOf(color, isDark, look.black),
+      color,
       scale,
       fs: (n, most = MOST) => Math.round(n * Math.min(scale, most) * 10) / 10,
       phone: Math.min(1.4, Math.max(1, phone)),
     };
-  }, [isDark, look.color, look.black, look.text, phone]);
+  }, [isDark, color, look.black, look.text, phone]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 export const useTheme = () => useContext(Context);

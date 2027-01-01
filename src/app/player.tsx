@@ -65,16 +65,16 @@ export default function Player() {
           <Txt kind="strong" color={c.onWall} style={{ flexShrink: 1 }}>{t(voice.name)}</Txt>
           <Icon name="caret-down" size={15} color={c.onWallSoft} />
         </Press>
-        <Scrub value={passed} all={whole} onGo={(x) => { if (pieces) goTo(pieces, x); }} />
+        <View style={styles.across}><Scrub value={passed} all={whole} onGo={(x) => { if (pieces) goTo(pieces, x); }} /></View>
         {/* Players look the same everywhere: back on the left, forward on the right. */}
-        <View style={[styles.buttons, { direction: 'ltr' }]}>
+        <View style={[styles.across, styles.buttons, { direction: 'ltr' }]}>
           <IconBtn icon="skip-back" filled size={28} color={c.onWall} label={t('Surah before')} onPress={() => go(-1)} style={styles.step} />
           <IconBtn icon="rewind" filled size={25} color={c.onWall} label={t('Ayah before')} onPress={() => (now ? stepAyah(-1) : recite(at))} style={styles.step} />
           <PlayBtn size={74} onPlay={() => recite(at)} />
           <IconBtn icon="fast-forward" filled size={25} color={c.onWall} label={t('Next ayah')} onPress={() => (now ? stepAyah(1) : recite(at))} style={styles.step} />
           <IconBtn icon="skip-forward" filled size={28} color={c.onWall} label={t('Next surah')} onPress={() => go(1)} style={styles.step} />
         </View>
-        <View style={styles.tools}>
+        <View style={[styles.across, styles.tools]}>
           <Tool text={times(q.listen.speed)} label={t('Speed')} on={q.listen.speed !== 1} onPress={() => setPanel('speed')} />
           <Tool icon="repeat" label={t('Repeat')} on={again} onPress={() => setPanel('repeat')} />
           <Tool icon="timer" label={until ? t('{n} min left', { n: until }) : t('Sleep timer')} on={!!until} onPress={() => setPanel('sleep')} />
@@ -107,8 +107,10 @@ function Tool({ icon, text, label, on, onPress }: { icon?: IconName; text?: stri
 const styles = StyleSheet.create({
   body: { flexGrow: 1, paddingHorizontal: 24, alignItems: 'center', justifyContent: 'space-evenly', gap: 14 },
   voice: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, borderRadius: 22, borderWidth: 1, paddingHorizontal: 18 },
-  buttons: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', alignSelf: 'stretch', maxWidth: 420 },
+  // On a wide screen the line of time and the buttons stay together in the middle.
+  across: { width: '100%', maxWidth: 440 },
+  buttons: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   step: { width: 52, height: 52 },
-  tools: { flexDirection: 'row', alignSelf: 'stretch', justifyContent: 'space-between' },
+  tools: { flexDirection: 'row', justifyContent: 'space-between' },
   tool: { flex: 1, minHeight: 60, alignItems: 'center', gap: 4, paddingVertical: 4 },
 });

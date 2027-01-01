@@ -38,6 +38,8 @@ export type State = {
   look: {
     theme: 'system' | 'light' | 'dark' | 'sun';
     color: ThemeColor;
+    /** A new color with each prayer, in the place of the one above. */
+    byPrayer: boolean;
     /** Black instead of a dark color, which saves power on many screens. */
     black: boolean;
     text: number;
@@ -178,7 +180,7 @@ export const initialState = (): State => ({
   jamaah: {},
   names: { preset: 'standard', own: {} },
   hijri: { adjust: 'auto', atMaghrib: false },
-  look: { theme: 'system', color: 'emerald', black: false, text: 1, clock: 'auto', motion: true, week: 'auto', calendar: 'hijri', person: 'man', widget: 'emerald', widgetLeft: true },
+  look: { theme: 'system', color: 'emerald', byPrayer: false, black: false, text: 1, clock: 'auto', motion: true, week: 'auto', calendar: 'hijri', person: 'man', widget: 'emerald', widgetLeft: true },
   haptics: 'all',
   tabs: ['quran', 'tasbih', 'duas'],
   today: [
