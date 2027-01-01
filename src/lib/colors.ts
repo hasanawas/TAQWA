@@ -152,3 +152,25 @@ export function colorsOf(id: ThemeColor, isDark: boolean, black = false): Colors
   made.set(key, c);
   return c;
 }
+
+/** What the pages of the Quran stand on, whatever color the rest of the app has. */
+export type Paper = 'app' | 'white' | 'cream' | 'sage' | 'night' | 'black';
+export const PAPERS: { id: Paper; label: string }[] = [
+  { id: 'app', label: 'Like the app' }, { id: 'white', label: 'White' }, { id: 'cream', label: 'Cream' },
+  { id: 'sage', label: 'Soft green' }, { id: 'night', label: 'Night' }, { id: 'black', label: 'Black' },
+];
+const LIGHT_PAPERS: Partial<Record<Paper, Partial<Colors>>> = {
+  white: { bg: '#FFFFFF', raised: '#FFFFFF', sunken: '#F3F4F1', line: '#E3E5E0', text: '#1B2320', soft: '#55615B', tint: '#E6EFE6' },
+  cream: { bg: '#F4E9CF', raised: '#FBF3E0', sunken: '#EADDBE', line: '#DFD0AC', text: '#2E2417', soft: '#635339', tint: '#E6DDB9' },
+  sage: { bg: '#DFEADC', raised: '#EEF5EB', sunken: '#D1DFCE', line: '#C2D2BF', text: '#1B2A22', soft: '#465A4E', tint: '#CBDDC9' },
+};
+const papers = new Map<string, Colors>();
+/** The colors of such a page. What is not paper or ink keeps the color of the theme. */
+export function paperOf(id: ThemeColor, paper: Exclude<Paper, 'app'>): Colors {
+  const own = LIGHT_PAPERS[paper];
+  if (!own) return colorsOf(id, true, paper === 'black');
+  const key = `${id}${paper}`;
+  const c = papers.get(key) ?? { ...colorsOf(id, false), ...own };
+  papers.set(key, c);
+  return c;
+}

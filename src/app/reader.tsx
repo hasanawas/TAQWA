@@ -24,7 +24,7 @@ import { todayKey } from '../state/clock';
 import { counts, isSaved, juzAt, keepPlace, LANGUAGES, markPage, moveMark, pageAt, partsAt, refText, surahName, useText } from '../state/quran';
 import { getReady, recite, useBeat, useRecital, useStretch } from '../state/recite';
 import { useApp } from '../state/store';
-import { F, useTheme } from '../theme';
+import { F, QuranPaper, useTheme } from '../theme';
 
 const valid = (s: number, a: number): Ayah => {
   const surah = s >= 1 && s <= 114 ? Math.floor(s) : 1;
@@ -34,7 +34,7 @@ const valid = (s: number, a: number): Ayah => {
 export default function Reader() {
   const { s, a } = useLocalSearchParams<{ s?: string; a?: string }>();
   // A link can ask for another surah while the reader is open.
-  return <Pages key={`${s}:${a}`} start={valid(Number(s), Number(a))} />;
+  return <QuranPaper><Pages key={`${s}:${a}`} start={valid(Number(s), Number(a))} /></QuranPaper>;
 }
 
 /** The Quran, one page of the Madinah mushaf at a time. Pages turn to the right, as in a printed copy. */

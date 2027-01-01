@@ -1,5 +1,9 @@
 // What a person can choose about the look of the Quran pages.
+import type { Paper } from './colors.ts';
+
 export type QuranDesign = {
+  /** The color of the page while reading. */
+  paper: Paper;
   /** The player: the surah's window, the words as they are recited, or the name in a star. */
   player: 'window' | 'words' | 'star';
   /** What stands above a surah in the reader. */
@@ -7,7 +11,7 @@ export type QuranDesign = {
   /** The mark around the number of a surah. */
   number: 'arch' | 'star' | 'plain';
 };
-export const QURAN_DESIGN: QuranDesign = { player: 'window', heading: 'band', number: 'arch' };
+export const QURAN_DESIGN: QuranDesign = { paper: 'app', player: 'window', heading: 'band', number: 'arch' };
 
 /** Surahs that many people read or hear often. The person can change them. */
 export const OFTEN = [18, 36, 67, 55, 56, 2, 32, 19];

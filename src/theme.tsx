@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
-import { colorAt, colorsOf, type Colors, type ThemeColor } from './lib/colors.ts';
+import { colorAt, colorsOf, paperOf, type Colors, type ThemeColor } from './lib/colors.ts';
 import { useTextScale } from './native/size';
 import { useNow } from './state/clock';
 import { useApp } from './state/store';
@@ -57,3 +57,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 export const useTheme = () => useContext(Context);
+
+/** What is inside stands on the paper that the person chose for reading the Quran. */
+export function QuranPaper({ children }: { children: ReactNode }) {
+  const theme = useTheme();
+  const paper = useApp((s) => s.quran.design.paper);
+  const value = useMemo(() => (paper === 'app' ? theme : { ...theme, c: paperOf(theme.color, paper) }), [theme, paper]);
+  return <Context.Provider value={value}>{children}</Context.Provider>;
+}

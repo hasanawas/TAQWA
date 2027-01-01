@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { colorAt, colorsOf, DAY_COLORS, THEME_COLORS, toneOf, type Colors } from '../src/lib/colors.ts';
+import { colorAt, colorsOf, DAY_COLORS, PAPERS, paperOf, THEME_COLORS, toneOf, type Colors } from '../src/lib/colors.ts';
+import { INKS } from '../src/lib/mushaf.ts';
 
 const light = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
@@ -18,6 +19,18 @@ test('every theme can be read, in light, dark and black', () => {
   for (const { id } of THEME_COLORS) for (const [dark, black] of [[false, false], [true, false], [true, true]]) {
     const c = colorsOf(id, dark, black);
     for (const [ink, paper] of READ) if (contrast(c[ink], c[paper]) < 4.5) bad.push(`${id} ${dark ? (black ? 'black' : 'dark') : 'light'}: ${ink} on ${paper} ${contrast(c[ink], c[paper]).toFixed(2)}`);
+  }
+  assert.deepEqual(bad, []);
+});
+test('the Quran can be read on every paper, in every theme, and so can the tajweed colors', () => {
+  const bad: string[] = [];
+  for (const { id } of THEME_COLORS) for (const { id: paper } of PAPERS) {
+    if (paper === 'app') continue;
+    const c = paperOf(id, paper);
+    for (const [ink, page] of READ) if (contrast(c[ink], c[page]) < 4.5) bad.push(`${id} on ${paper}: ${ink} on ${page} ${contrast(c[ink], c[page]).toFixed(2)}`);
+    if (!c.dark) for (const ink of INKS.light) if (contrast(ink, c.raised) < 4.5) bad.push(`${ink} on ${paper} ${contrast(ink, c.raised).toFixed(2)}`);
+    assert.equal(c.dark, paper === 'night' || paper === 'black');
+    assert.equal(paperOf(id, paper), c);
   }
   assert.deepEqual(bad, []);
 });

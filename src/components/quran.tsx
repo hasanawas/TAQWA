@@ -11,7 +11,7 @@ import { recite } from '../state/recite';
 import { patch, useApp } from '../state/store';
 import { F, useTheme } from '../theme';
 import { PageStyle } from './mushaf';
-import { Heading, HeadingDesigns } from './quran-design';
+import { Heading, HeadingDesigns, PaperDesigns } from './quran-design';
 import { Arabic, Btn, Choice, Pick, Row, Section, Stepper, Toggle, Txt } from './ui';
 
 /** The head of a surah in the design the person likes, then the basmalah. */
@@ -80,7 +80,8 @@ export function QuranText() {
     <Row first={first} title={title} hint={hint} right={<Toggle label={title} on={q[k]} disabled={only(k)} onChange={(on) => patch('quran', { [k]: on })} />} />
   );
   const language = <Row title={t('Language of the meaning')} hint={`${lang.name}, ${lang.by}`} onPress={() => setLanguages(true)} />;
-  if (q.printed) return <><PageStyle />{language}<Txt kind="tiny" color={c.soft} style={{ marginTop: 8 }}>{t('Tap an ayah to see its meaning, save it or share it.')}</Txt></>;
+  const paper = <Section title={t('Color of the page')}><PaperDesigns /></Section>;
+  if (q.printed) return <><PageStyle />{language}<Txt kind="tiny" color={c.soft} style={{ marginTop: 8 }}>{t('Tap an ayah to see its meaning, save it or share it.')}</Txt>{paper}</>;
   return (
     <>
       <PageStyle />
@@ -88,6 +89,7 @@ export function QuranText() {
       {line('meaning', t('Meaning'))}
       {!rtl() && line('transliteration', t('Arabic in Latin letters'), t('A help for beginners. It cannot show every sound'))}
       {language}
+      {paper}
       <Section title={t('Arabic letters')}>
         <Choice label={t('Arabic letters')} options={[{ id: 'amiri', label: 'Amiri' }, { id: 'scheherazade', label: 'Scheherazade' }]} value={q.font} onChange={(font) => patch('quran', { font })} />
         <Arabic font={q.font === 'amiri' ? 'quran' : 'quranAlt'} center size={q.arabicSize} style={{ marginVertical: 8 }}>ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ</Arabic>

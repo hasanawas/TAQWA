@@ -387,6 +387,14 @@ async function run() {
     await wait(1500);
     picture(`heading-${heading.toLowerCase().split(' ')[0]}`);
   }
+  for (const paper of ['Cream', 'Like the app']) {
+    await tap(/^Text and language$/);
+    await scrollTo(paper);
+    await tap(new RegExp(`^${paper}$`));
+    phone('input keyevent KEYCODE_BACK');
+    await wait(1500);
+    if (paper === 'Cream') picture('paper-cream');
+  }
   await open('quran', 3500);
   await tap(/^Listen$/);
   await wait(1500);
