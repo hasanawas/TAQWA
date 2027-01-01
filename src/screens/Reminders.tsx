@@ -7,12 +7,13 @@ import { DayLine } from '../components/DayLine';
 import { Icon, type IconName } from '../components/Icon';
 import { StatusInk } from '../components/StatusInk';
 import { TimeButton } from '../components/time';
-import { Btn, IconBtn, Note, Pick, Press, Row, Section, Sheet, Toggle, Txt, goBack } from '../components/ui';
+import { AddRow, Btn, Divider, IconBtn, Note, Pick, Press, Row, Section, Sheet, Toggle, Txt, goBack } from '../components/ui';
 import { count, t } from '../i18n';
 import { nameOf, repeatText, whenText, type Group, type Reminder, type Sound } from '../lib/reminders.ts';
 import { PRAYERS } from '../lib/prayer.ts';
 import { TWELVE, TWELVE_SOURCE } from '../lib/sunnah.ts';
 import { addDays, clockAt, clockText, dayKey, daysBetween, MONTHS, parseKey, weekday, WEEKDAYS, type Day } from '../lib/time.ts';
+import { column } from '../native/size';
 import { askToBeExact, askToNotify, mayBeExact, mayNotify, OWN_SOUND, pickOwnSound, RINGS } from '../native/sync';
 import { use24, useNames, useNow, type Now } from '../state/clock';
 import { comingUp, ringsOn } from '../state/plan';
@@ -41,22 +42,22 @@ export function Reminders({ root }: { root?: boolean }) {
       <View style={[styles.above, { backgroundColor: c.wall }]} />
       <View style={{ backgroundColor: c.wall, paddingTop: insets.top + (root ? 14 : 6), paddingBottom: 20 }}>
         <Lattice height={250} />
-        <View style={[styles.head, root && { paddingStart: 20 }]}>
+        <View style={[styles.head, column, root && { paddingStart: 20 }]}>
           {!root && <IconBtn icon="arrow-left" label={t('Back')} onPress={goBack} color={c.onWall} />}
           <Txt kind={root ? 'title' : 'heading'} accessibilityRole="header" color={c.onWall} style={{ flex: 1 }}>{t('Reminders')}</Txt>
           <Toggle label={t('All reminders')} on={on} onChange={(remindersOn) => set({ remindersOn })} />
         </View>
-        {now ? <HowBusy now={now} /> : <Txt color={c.onWallSoft} style={{ paddingHorizontal: 20 }}>{t('Choose your place first, so the times can be worked out.')}</Txt>}
+        {now ? <HowBusy now={now} /> : <Txt color={c.onWallSoft} style={[column, { paddingHorizontal: 20 }]}>{t('Choose your place first, so the times can be worked out.')}</Txt>}
       </View>
-      <View style={{ paddingHorizontal: 20 }}>
+      <View style={[column, { paddingHorizontal: 20 }]}>
         <Allowed />
         <Five now={now} />
-        <Section title={t('More, only if you want them')}>
+        <Section box title={t('More, only if you want them')}>
           {GROUPS.map((g, i) => <GroupRow key={g.id} group={g} first={i === 0} />)}
         </Section>
         <Quiet now={now} />
         {Platform.OS !== 'ios' && (
-          <Section title={t('Rather without a sound?')}>
+          <Section box title={t('Rather without a sound?')}>
             <Row first icon="squares-four" title={t('Home screen widget')} hint={t('The next prayer at a glance. It never rings')} onPress={() => router.push('/settings/widget')} />
           </Section>
         )}
@@ -81,7 +82,7 @@ function HowBusy({ now }: { now: Now }) {
   const paused = s.pausedUntil && s.pausedUntil >= now.key;
   const soon = next && daysBetween(now.day, clockAt(next.at, zone));
   return (
-    <View style={{ paddingHorizontal: 20, gap: 14 }}>
+    <View style={[column, { paddingHorizontal: 20, gap: 14 }]}>
       {!s.remindersOn ? (
         <Txt color={c.onWallSoft}>{t('Taqwa is silent. Nothing will ring until you turn reminders on again. Your choices below are kept.')}</Txt>
       ) : (
@@ -161,7 +162,7 @@ function OnTime() {
         t('Open the app every few days. An iPhone only keeps the next 60 reminders.'),
       ];
   return (
-    <Section title={t('Ringing on time')}>
+    <Section box title={t('Ringing on time')}>
       {android && may && <Row first icon="clock" title={t('Ring like an alarm clock')} hint={t('Only if reminders come late. Your phone then shows a small clock at the top of the screen')} right={<Toggle label={t('Ring like an alarm clock')} on={alarm} onChange={(exact) => set({ exact })} />} />}
       <Row first={!android || !may} icon="question" title={t('A reminder did not ring?')} onPress={() => setHelp(true)} />
       <Sheet open={help} onClose={() => setHelp(false)} title={t('A reminder did not ring?')}>
@@ -185,7 +186,7 @@ function Five({ now }: { now: Now | null }) {
   const h24 = use24();
   const reminders = useApp((s) => s.reminders);
   return (
-    <Section title={t('The five prayers')}>
+    <Section box title={t('The five prayers')}>
       {PRAYERS.map((p, i) => {
         const main = reminders.find((r) => r.id === p);
         const extra = reminders.filter((r) => r.prayer === p && r.id !== p && r.on).length;
@@ -213,8 +214,9 @@ function GroupRow({ group, first }: { group: (typeof GROUPS)[number]; first: boo
   const list = all.filter((r) => r.group === group.id);
   const on = list.filter((r) => r.on).length;
   return (
-    <View style={!first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line }}>
-      <Press onPress={() => setOpen(!open)} accessibilityState={{ expanded: open }} aria-expanded={open} style={styles.group}>
+    <View>
+      <Press feel="row" onPress={() => setOpen(!open)} accessibilityState={{ expanded: open }} aria-expanded={open} style={styles.group}>
+        {!first && <Divider start={64} />}
         <View style={[styles.groupIcon, { backgroundColor: on ? c.primary : c.tint }]}><Icon name={group.icon} size={21} color={on ? c.onPrimary : c.onTint} /></View>
         <View style={{ flex: 1, gap: 1 }}>
           <Txt style={{ fontFamily: F.medium }}>{t(group.title)}</Txt>
@@ -223,18 +225,18 @@ function GroupRow({ group, first }: { group: (typeof GROUPS)[number]; first: boo
         <Icon name={open ? 'caret-up' : 'caret-down'} size={17} color={c.soft} />
       </Press>
       {open && (
-        <View style={{ paddingBottom: 14 }}>
+        <View style={{ backgroundColor: c.hover }}>
           {group.id === 'sunnah' && (
             <>
-              <Txt kind="small" style={{ paddingBottom: 6 }}>{`${t(TWELVE)} (${TWELVE_SOURCE})`}</Txt>
+              <Txt kind="small" style={{ paddingHorizontal: 16, paddingVertical: 12 }}>{`${t(TWELVE)} (${TWELVE_SOURCE})`}</Txt>
               <Row title={t('Mention them in the prayer reminder')} hint={t('For example: “Sunnah: four before, two after.” No extra notification.')} right={<Toggle label={t('Mention them in the prayer reminder')} on={note} onChange={(sunnahNote) => set({ sunnahNote })} />} />
             </>
           )}
           {list.map((r) => <ReminderRow key={r.id} r={r} />)}
           {group.id === 'own' && (
             <>
-              {!list.length && <Txt kind="small" style={{ paddingVertical: 6 }}>{t('Medicine, a class, visiting someone, a dua for a friend. Set the time and the words yourself.')}</Txt>}
-              <Btn kind="soft" icon="plus" title={t('Add a reminder')} onPress={() => router.push('/reminder/new')} style={{ marginTop: 8 }} />
+              {!list.length && <Txt kind="small" style={{ paddingHorizontal: 16, paddingVertical: 12 }}>{t('Medicine, a class, visiting someone, a dua for a friend. Set the time and the words yourself.')}</Txt>}
+              <AddRow title={t('Add a reminder')} onPress={() => router.push('/reminder/new')} />
             </>
           )}
         </View>
@@ -267,23 +269,24 @@ const PAUSES = [
 
 /** Everything that makes the app quieter, in one place. */
 function Quiet({ now }: { now: Now | null }) {
+  const { c } = useTheme();
   const quiet = useApp((s) => s.quiet);
   const pausedUntil = useApp((s) => s.pausedUntil);
   const [pause, setPause] = useState(false);
   const [sound, setSound] = useState(false);
   const paused = !!now && !!pausedUntil && pausedUntil >= now.key;
   return (
-    <Section title={t('Keep it quiet')}>
+    <Section box title={t('Keep it quiet')}>
       <Row first icon="moon" title={t('Quiet hours')} hint={quiet.on ? undefined : t('No sound at night or at work')} right={<Toggle label={t('Quiet hours')} on={quiet.on} onChange={(on) => patch('quiet', { on })} />} />
       {quiet.on && (
-        <View style={{ gap: 4, paddingBottom: 10 }}>
+        <View style={{ backgroundColor: c.hover }}>
           <View style={styles.span}>
             <Txt kind="small">{t('From')}</Txt>
             <TimeButton title={t('Quiet from')} minutes={quiet.from} onChange={(from) => patch('quiet', { from })} />
             <Txt kind="small">{t('to')}</Txt>
             <TimeButton title={t('Quiet until')} minutes={quiet.to} onChange={(to) => patch('quiet', { to })} />
           </View>
-          <Row first title={t('Still ring for the prayers')} right={<Toggle label={t('Still ring for the prayers')} on={quiet.keepPrayers} onChange={(keepPrayers) => patch('quiet', { keepPrayers })} />} />
+          <Row title={t('Still ring for the prayers')} right={<Toggle label={t('Still ring for the prayers')} on={quiet.keepPrayers} onChange={(keepPrayers) => patch('quiet', { keepPrayers })} />} />
         </View>
       )}
       <Row
@@ -340,7 +343,7 @@ const styles = StyleSheet.create({
   above: { position: 'absolute', top: -600, left: 0, right: 0, height: 600 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingStart: 8, paddingEnd: 20, marginBottom: 10, minHeight: 48 },
   see: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
-  group: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 66, paddingVertical: 11 },
-  groupIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  span: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingStart: 48 },
+  group: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 66, paddingHorizontal: 16, paddingVertical: 11 },
+  groupIcon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  span: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingStart: 64, paddingEnd: 16, paddingVertical: 10 },
 });

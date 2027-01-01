@@ -1,7 +1,7 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { DuaForm, DuaLook, DuaView } from '../../components/dua';
-import { Btn, IconBtn, Page, Row, Sheet, Txt } from '../../components/ui';
+import { Box, Btn, Empty, IconBtn, Page, Row, Sheet } from '../../components/ui';
 import { t } from '../../i18n';
 import { asDua, CATEGORIES, duaById, homeOf } from '../../state/duas';
 import { useApp, type MyDua } from '../../state/store';
@@ -15,9 +15,11 @@ export default function TopicsPage() {
   if (!group) return <Redirect href="/duas" />;
   return (
     <Page title={t(group.title)}>
-      {group.topics.map((x, i) => (
-        <Row key={x.id} first={i === 0} title={t(x.title)} value={x.items.length > 1 ? String(x.items.length) : undefined} onPress={() => router.push(`/dua/${x.id}`)} />
-      ))}
+      <Box style={{ marginTop: 6 }}>
+        {group.topics.map((x, i) => (
+          <Row key={x.id} first={i === 0} title={t(x.title)} value={x.items.length > 1 ? String(x.items.length) : undefined} onPress={() => router.push(`/dua/${x.id}`)} />
+        ))}
+      </Box>
     </Page>
   );
 }
@@ -31,7 +33,7 @@ function Saved() {
       {list.map((d, i) => (
         <DuaView key={d.id} d={d} first={i === 0} name={homeOf(d)} />
       ))}
-      {!list.length && <Txt kind="small" style={{ paddingVertical: 12 }}>{t('Tap the bookmark under a dua to keep it here.')}</Txt>}
+      {!list.length && <Empty icon="bookmark-simple">{t('Tap the bookmark under a dua to keep it here.')}</Empty>}
       <Sheet open={look} onClose={() => setLook(false)} title={t('Text')}><DuaLook /></Sheet>
     </Page>
   );
@@ -49,10 +51,9 @@ function Mine() {
         </DuaView>
       ))}
       {!mine.length && (
-        <>
-          <Txt style={{ paddingVertical: 12 }}>{t('Write what you ask Allah for, in any language. You can also add it to the morning, the evening, after prayer or before sleep.')}</Txt>
-          <Btn title={t('Add your own dua')} kind="soft" icon="plus" onPress={() => { setEditing(null); setOpen(true); }} />
-        </>
+        <Empty icon="note-pencil" action={<Btn title={t('Add your own dua')} icon="plus" onPress={() => { setEditing(null); setOpen(true); }} />}>
+          {t('Write what you ask Allah for, in any language. You can also add it to the morning, the evening, after prayer or before sleep.')}
+        </Empty>
       )}
       <Sheet open={open} onClose={() => setOpen(false)} title={editing ? t('Change your dua') : t('Add your own dua')}>
         <DuaForm key={editing?.id ?? 'new'} m={editing ?? undefined} onDone={() => setOpen(false)} />

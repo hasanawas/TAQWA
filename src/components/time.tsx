@@ -92,8 +92,10 @@ export function DayPicker({ days, onChange }: { days: number[]; onChange: (days:
       {[0, 1, 2, 3, 4, 5, 6].map((i) => (i + first) % 7).map((d) => {
         const on = all || days.includes(d);
         return (
-          <Press key={d} accessibilityRole="checkbox" accessibilityLabel={t(WEEKDAYS[d])} accessibilityState={{ checked: on }} aria-checked={on} onPress={() => flip(d)} style={[styles.day, { backgroundColor: on ? c.primary : 'transparent', borderColor: on ? c.primary : c.line }]}>
-            <Txt kind="small" color={on ? c.onPrimary : c.soft} style={{ fontFamily: F.strong }}>{t(TINY_DAYS[d])}</Txt>
+          <Press key={d} accessibilityRole="checkbox" accessibilityLabel={t(WEEKDAYS[d])} accessibilityState={{ checked: on }} aria-checked={on} onPress={() => flip(d)} style={styles.dayBtn}>
+            <View style={[styles.day, { backgroundColor: on ? c.primary : 'transparent', borderColor: on ? c.primary : c.line }]}>
+              <Txt kind="small" color={on ? c.onPrimary : c.soft} style={{ fontFamily: F.strong }}>{t(TINY_DAYS[d])}</Txt>
+            </View>
           </Press>
         );
       })}
@@ -108,5 +110,6 @@ const styles = StyleSheet.create({
   cell: { width: '14.4%', flexGrow: 1, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   button: { minHeight: 44, borderRadius: 22, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' },
   days: { flexDirection: 'row', justifyContent: 'space-between' },
-  day: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  dayBtn: { flex: 1, maxWidth: 56, height: 48, alignItems: 'center', justifyContent: 'center' },
+  day: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
 });

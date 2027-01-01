@@ -2,7 +2,7 @@ import { Fragment, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { APP_NAME } from '../brand';
 import { NoPlace } from '../components/NoPlace';
-import { Btn, IconBtn, Page, Txt } from '../components/ui';
+import { Box, Btn, IconBtn, Page, Txt } from '../components/ui';
 import { t } from '../i18n';
 import { textWidth } from '../lib/fit.ts';
 import { HIJRI_MONTHS, toHijri } from '../lib/hijri.ts';
@@ -48,7 +48,7 @@ function Month({ now }: { now: Now }) {
     }
   };
   // Six times next to the date, or below it when the text is large or the phone narrow.
-  const cell = (width - 24 - DATE) / TIMES.length;
+  const cell = (width - 62 - DATE) / TIMES.length;
   const wide = cell >= fs(14) * textWidth('00:00') + 7;
   return (
     <Page title={t('Prayer times')} right={<IconBtn icon={done ? 'check' : 'share-network'} label={done ? t('Copied') : t('Share this month')} onPress={() => void share()} />}>
@@ -60,8 +60,9 @@ function Month({ now }: { now: Now }) {
         </View>
         <IconBtn icon="caret-right" size={20} label={t('Next month')} onPress={() => go(1)} style={{ marginEnd: -12 }} />
       </View>
+      <Box>
       {wide && (
-        <View style={[styles.line, { borderTopWidth: 0, paddingBottom: 6 }]}>
+        <View style={[styles.line, { borderTopWidth: 0, backgroundColor: c.hover }]}>
           <View style={styles.date} />
           {TIMES.map((k) => <View key={k} style={styles.cell}><Txt kind="tiny" center fit={cell - 2}>{names[k]}</Txt></View>)}
         </View>
@@ -73,13 +74,13 @@ function Month({ now }: { now: Now }) {
         const said = `${t(WEEKDAYS[weekday(day)])} ${day.d}. ${TIMES.map((k) => `${names[k]} ${clock(times[k])}`).join(', ')}`;
         if (!wide) {
           return (
-            <View key={key} accessible accessibilityLabel={said} style={[styles.block, { borderTopColor: c.line }, isToday && styles.today, isToday && { backgroundColor: c.wall }]}>
-              <Txt kind="strong" color={isToday ? c.onWall : friday ? c.primary : c.text}>{`${t(WEEKDAYS[weekday(day)])}, ${day.d}`}<Txt kind="small" color={isToday ? c.onWallSoft : c.soft}>{`  ·  ${h.d} ${t(HIJRI_MONTHS[h.m - 1])}`}</Txt></Txt>
+            <View key={key} accessible accessibilityLabel={said} style={[styles.block, { borderTopColor: c.line }, day.d === 1 && { borderTopWidth: 0 }, isToday && { backgroundColor: c.tint }]}>
+              <Txt kind="strong" color={isToday ? c.onTint : friday ? c.primary : c.text}>{`${t(WEEKDAYS[weekday(day)])}, ${day.d}`}<Txt kind="small" color={isToday ? c.onTint : c.soft}>{`  ·  ${h.d} ${t(HIJRI_MONTHS[h.m - 1])}`}</Txt></Txt>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 6 }}>
                 {TIMES.map((k) => (
                   <View key={k} style={{ width: '33.33%' }}>
-                    <Txt kind="tiny" color={isToday ? c.onWallSoft : c.soft}>{names[k]}</Txt>
-                    <Txt kind="number" color={isToday ? c.onWall : k === 'sunrise' ? c.soft : c.text}>{clock(times[k])}</Txt>
+                    <Txt kind="tiny" color={isToday ? c.onTint : c.soft}>{names[k]}</Txt>
+                    <Txt kind="number" color={isToday ? c.onTint : k === 'sunrise' ? c.soft : c.text}>{clock(times[k])}</Txt>
                   </View>
                 ))}
               </View>
@@ -91,25 +92,26 @@ function Month({ now }: { now: Now }) {
             key={key}
             accessible
             accessibilityLabel={said}
-            style={[styles.line, { borderTopColor: c.line }, isToday && styles.today, isToday && { backgroundColor: c.wall }]}
+            style={[styles.line, { borderTopColor: c.line }, isToday && { backgroundColor: c.tint }]}
           >
             <View style={styles.date}>
-              <Txt kind="number" size={15} color={isToday ? c.onWall : friday ? c.primary : c.text}>{`${day.d} `}<Txt kind="tiny" color={isToday ? c.onWallSoft : friday ? c.primary : c.soft}>{t(TINY_DAYS[weekday(day)])}</Txt></Txt>
-              <Txt kind="tiny" size={12} color={isToday ? c.onWallSoft : c.soft}>{h.d}</Txt>
+              <Txt kind="number" size={15} color={isToday ? c.onTint : friday ? c.primary : c.text}>{`${day.d} `}<Txt kind="tiny" color={isToday ? c.onTint : friday ? c.primary : c.soft}>{t(TINY_DAYS[weekday(day)])}</Txt></Txt>
+              <Txt kind="tiny" size={12} color={isToday ? c.onTint : c.soft}>{h.d}</Txt>
             </View>
             {TIMES.map((k) => (
-              <Txt key={k} kind="number" size={14} center color={isToday ? c.onWall : k === 'sunrise' ? c.soft : c.text} style={[styles.cell, isToday && { fontFamily: F.title }]}>{clock(times[k])}</Txt>
+              <Txt key={k} kind="number" size={14} center color={isToday ? c.onTint : k === 'sunrise' ? c.soft : c.text} style={[styles.cell, isToday && { fontFamily: F.title }]}>{clock(times[k])}</Txt>
             ))}
           </View>
         );
         if (h.d !== 1) return line;
         return (
           <Fragment key={key}>
-            <Txt kind="small" color={c.primary} style={[styles.newMonth, { borderTopColor: c.line }]}>{`${t(HIJRI_MONTHS[h.m - 1])} ${h.y}`}</Txt>
+            <Txt kind="tiny" color={c.primary} style={[styles.newMonth, { borderTopColor: c.line, backgroundColor: c.hover }]}>{`${t(HIJRI_MONTHS[h.m - 1])} ${h.y}`}</Txt>
             {line}
           </Fragment>
         );
       })}
+      </Box>
       {at.y !== now.day.y || at.m !== now.day.m ? <Btn title={t('Back to this month')} kind="soft" onPress={() => setAt({ y: now.day.y, m: now.day.m })} style={{ marginTop: 20 }} /> : null}
     </Page>
   );
@@ -118,10 +120,9 @@ function Month({ now }: { now: Now }) {
 const DATE = 50;
 const styles = StyleSheet.create({
   month: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10 },
-  line: { flexDirection: 'row', alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth, marginHorizontal: -8, paddingHorizontal: 8, minHeight: 46 },
-  today: { borderRadius: 12, borderTopWidth: 0 },
-  newMonth: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 16, paddingBottom: 6 },
-  block: { borderTopWidth: StyleSheet.hairlineWidth, marginHorizontal: -10, paddingHorizontal: 10, paddingVertical: 12, gap: 6 },
+  line: { flexDirection: 'row', alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth, paddingStart: 14, paddingEnd: 8, minHeight: 46 },
+  newMonth: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 14, paddingVertical: 7 },
+  block: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 16, paddingVertical: 14, gap: 8 },
   date: { width: DATE },
   cell: { flex: 1 },
 });

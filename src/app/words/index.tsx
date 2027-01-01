@@ -54,7 +54,7 @@ export default function WordsPage() {
       <Section title={t('How far you are')}>
         <Progress value={known / all} color={known === all ? c.gold : undefined} />
         <Txt style={{ marginTop: 8 }}>{t('{n} of {all} words', { n: known, all })}</Txt>
-        <Txt kind="small">{known ? t('They make up {n}% of all the words in the Quran.', { n: percent(shareOf(own)) }) : t('Together these words make up {n}% of all the words in the Quran.', { n: percent(SHARE) })}</Txt>
+        <Txt kind="small">{shareOf(own) >= 0.01 ? t('They make up {n}% of all the words in the Quran.', { n: percent(shareOf(own)) }) : t('The {all} words together make up {n}% of all the words in the Quran.', { n: percent(SHARE), all: WORDS.length })}</Txt>
         <Row title={t('Light up the words I know')} hint={t('In the Quran, when it is shown as text')} right={<Toggle label={t('Light up the words I know')} on={own.light} onChange={(light) => patch('words', { light })} />} />
       </Section>
 

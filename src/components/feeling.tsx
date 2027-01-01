@@ -1,6 +1,6 @@
 // The three things somebody gets for a feeling: an ayah, a dua and a small good deed.
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { rtl, t } from '../i18n';
 import type { Passage } from '../lib/duas.ts';
 import { FEELINGS, type Deed, type Feeling } from '../lib/feelings.ts';
@@ -11,18 +11,13 @@ import { LANGUAGES, surahName, useText } from '../state/quran';
 import { useApp } from '../state/store';
 import { F, useTheme } from '../theme';
 import { open } from './guide';
-import { Arabic, Btn, Chip, Txt } from './ui';
+import { Arabic, Btn, Tile, Tiles, Txt } from './ui';
 
 export const openFeeling = (f: Feeling) => router.push(`/feeling/${f.id}`);
 
-/** All feelings, or the first ones with a way to the rest. */
+/** All feelings, or the first ones. */
 export function Feelings({ few }: { few?: number }) {
-  return (
-    <View style={styles.chips}>
-      {FEELINGS.slice(0, few).map((f) => <Chip key={f.id} label={t(f.title)} onPress={() => openFeeling(f)} />)}
-      {few ? <Chip label={t('More feelings')} icon="plus" onPress={() => router.push('/feeling')} /> : null}
-    </View>
-  );
+  return <Tiles least={few ? 102 : 150}>{FEELINGS.slice(0, few).map((f) => <Tile key={f.id} title={t(f.title)} onPress={() => openFeeling(f)} />)}</Tiles>;
 }
 
 /** A passage of the Quran with its meaning, in the letters and the language chosen for the Quran. */
@@ -57,5 +52,3 @@ export function DeedView({ deed }: { deed: Deed }) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({ chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 } });

@@ -4,7 +4,8 @@ import { StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { Door } from '../../components/Arch';
 import { FlightSky, SeatDial } from '../../components/flight';
 import { open } from '../../components/guide';
-import { Choice, IconBtn, Note, Page, Press, Row, Section, Stepper, Toggle, Txt } from '../../components/ui';
+import { Wall } from '../../components/Lattice';
+import { Box, Card, Choice, Divider, IconBtn, Note, Page, Press, Row, Section, Stepper, Toggle, Txt } from '../../components/ui';
 import { t } from '../../i18n';
 import { placeName } from '../../lib/cities.ts';
 import { hourOf, qiblaInSeat, type Flight, type OnBoard } from '../../lib/flight.ts';
@@ -74,7 +75,7 @@ function Shown({ f }: { f: Flight }) {
 
   return (
     <Page title={t('{from} to {to}', { from: placeName(f.from), to: placeName(f.to) })} scrollRef={scroll} right={<IconBtn icon="pencil-simple" label={t('Change the flight')} onPress={() => router.push(`/flight/edit?id=${f.id}`)} style={{ marginEnd: 4 }} />}>
-      <View style={[styles.wall, { backgroundColor: c.wall }]}>
+      <Wall height={150} style={styles.wall}>
         <FlightSky width={width} off={off} on={on} at={at} moment={moment} lights={aboard.map((p) => p.from)} from={`${f.from.code} ${show(off, f.from)}`} to={`${f.to.code} ${show(on, f.to)}`} onMoment={go} />
         <View style={styles.time}>
           <IconBtn icon="minus" color={c.onWall} label={t('{n} minutes earlier', { n: 15 })} onPress={() => go(moment - JUMP)} />
@@ -93,12 +94,13 @@ function Shown({ f }: { f: Flight }) {
           </View>
         </View>
         {flying && chosen !== null && <Press onPress={() => setChosen(null)} style={styles.back}><Txt kind="strong" color={c.gold}>{t('Back to now')}</Txt></Press>}
-      </View>
+      </Wall>
 
       {plan.polar && <Note icon="warning-circle">{t('This flight goes so far north or south that the sun does not rise or set as usual. The times there are an estimate. Ask someone of knowledge before you fly.')}</Note>}
 
       <Section title={t('Your prayers')}>
-        <Choice label={t('Whose clock')} options={[{ id: 'from', label: t('Time in {place}', { place: placeName(f.from) }) }, { id: 'to', label: t('Time in {place}', { place: placeName(f.to) }) }]} value={zone} onChange={setZone} style={{ marginBottom: 6 }} />
+        <Choice label={t('Whose clock')} options={[{ id: 'from', label: t('Time in {place}', { place: placeName(f.from) }) }, { id: 'to', label: t('Time in {place}', { place: placeName(f.to) }) }]} value={zone} onChange={setZone} style={{ marginBottom: 12 }} />
+        <Box>
         {plan.prayers.map((p, i) => {
           const [main, ...rest] = advice(p);
           const inside = p.from > off;
@@ -113,33 +115,36 @@ function Shown({ f }: { f: Flight }) {
               </View>
             </>
           );
-          const style = [styles.prayer, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line }];
-          return inside ? <Press key={p.from} onPress={() => { go(p.from); scroll.current?.scrollTo({ y: 0, animated: true }); }} style={style}>{body}</Press> : <View key={p.from} style={style}>{body}</View>;
+          const line = i > 0 && <Divider start={68} />;
+          return inside ? <Press key={p.from} feel="row" onPress={() => { go(p.from); scroll.current?.scrollTo({ y: 0, animated: true }); }} style={styles.prayer}>{line}{body}</Press> : <View key={p.from} style={styles.prayer}>{line}{body}</View>;
         })}
+        </Box>
         {plan.next && <Txt kind="small" style={{ marginTop: 10 }}>{t('After landing, the next prayer is {prayer}: {time}, the time in {place}.', { prayer: names[plan.next.key], time: show(plan.next.from, f.to), place: placeName(f.to) })}</Txt>}
       </Section>
 
-      <Section title={t('For this flight')}>
+      <Section box title={t('For this flight')}>
         <Row first title={t('The plane is late')} hint={t('All times move along')} right={<Stepper label={t('The plane is late')} value={f.late} min={0} max={720} step={f.late >= 60 ? 15 : 5} show={(n) => t('{n} min', { n })} onChange={(late) => keepFlight({ ...f, late })} />} />
         {RINGS && <Row title={t('Ring when a prayer begins on board')} hint={t('Your usual prayer reminders are quiet during the flight then')} right={<Toggle label={t('Ring when a prayer begins on board')} on={f.ring} onChange={(ring) => { keepFlight({ ...f, ring }); if (ring) void askToNotify(); }} />} />}
       </Section>
 
       <Section title={t('Good to know')}>
+        <Card>
         <Txt kind="small">{t('The times are worked out for the shortest way between the two airports at a height of 11 km. Your plane may fly another way, so they can be off by some minutes, and more on a long flight. What you see from the window counts.')}</Txt>
-        <Txt kind="small" style={{ marginTop: 10 }}>{t('Maghrib begins when you see the sun go down from the plane. Up there, that is later than on the ground below. If you are fasting, break your fast then.')}</Txt>
-        <View style={{ marginTop: 8 }}>
-          <Row first title={t('How to pray on a plane')} onPress={() => open('/guide/travel')} />
-          <Row title={t('Dua for a journey')} onPress={() => open('/dua/97')} />
-        </View>
+        <Txt kind="small">{t('Maghrib begins when you see the sun go down from the plane. Up there, that is later than on the ground below. If you are fasting, break your fast then.')}</Txt>
+        </Card>
+        <Box style={{ marginTop: 14 }}>
+          <Row first icon="steps" title={t('How to pray on a plane')} onPress={() => open('/guide/travel')} />
+          <Row icon="hands" title={t('Dua for a journey')} onPress={() => open('/dua/97')} />
+        </Box>
       </Section>
     </Page>
   );
 }
 
 const styles = StyleSheet.create({
-  wall: { borderRadius: 24, padding: 18, marginTop: 4, gap: 14 },
+  wall: { padding: 18, marginTop: 6, gap: 14 },
   time: { flexDirection: 'row', alignItems: 'center' },
   seat: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 16 },
   back: { alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: 16 },
-  prayer: { flexDirection: 'row', gap: 14, paddingVertical: 14 },
+  prayer: { flexDirection: 'row', gap: 14, paddingHorizontal: 16, paddingVertical: 16 },
 });

@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { DayWindow, Door } from '../components/Arch';
 import { Icon } from '../components/Icon';
 import { MonthGrid } from '../components/MonthGrid';
-import { Btn, Chip, IconBtn, Note, Page, Press, Row, Section, Sheet, Stepper, Toggle, Txt } from '../components/ui';
+import { AddRow, Btn, Chip, IconBtn, Note, Page, Press, Row, Section, Sheet, Stepper, Toggle, Txt } from '../components/ui';
 import { count, t } from '../i18n';
 import { noFasting, toHijri } from '../lib/hijri.ts';
 import { prayerName, PRAYERS, type Prayer } from '../lib/prayer.ts';
@@ -138,27 +138,24 @@ export function DaySheet({ date }: { date: string }) {
 }
 
 function MakeUp() {
-  const { c } = useTheme();
   const names = useNames();
   const makeUp = useApp((s) => s.makeUp);
   const [show, setShow] = useState(false);
   const [open, setOpen] = useState(false);
   const all = PRAYERS.reduce((n, p) => n + makeUp[p], 0);
   return (
-    <Section title={t('To make up')}>
-      {!all && !show ? (
+    <Section
+      box
+      title={t('To make up')}
+      hint={!all && !show ? t('Prayers you mark as missed are counted here, so you can pray them later.') : all ? `${count(all, 'One prayer', '{n} prayers')}. ${t('Take one off each time you have made one up.')}` : t('Nothing to make up.')}
+      foot={!all && !show ? undefined : t('The four schools say every missed prayer is made up, also one left on purpose. Some scholars say that prayers left on purpose cannot be made up, and that one repents and prays more voluntary prayers instead. Ask someone of knowledge about your own case.')}
+    >
+      {!all && !show ? <AddRow first title={t('Add prayers from before')} onPress={() => setShow(true)} /> : (
         <>
-          <Txt kind="small">{t('Prayers you mark as missed are counted here, so you can pray them later.')}</Txt>
-          <Row first icon="plus" title={t('Add prayers from before')} onPress={() => setShow(true)} />
-        </>
-      ) : (
-        <>
-          <Txt kind="small">{all ? `${count(all, 'One prayer', '{n} prayers')}. ${t('Take one off each time you have made one up.')}` : t('Nothing to make up.')}</Txt>
           {PRAYERS.map((p, i) => (
             <Row key={p} first={i === 0} title={names[p]} right={<Stepper label={names[p]} value={makeUp[p]} min={0} max={99999} onChange={(n) => patch('makeUp', { [p]: n })} />} />
           ))}
           <Row icon="calendar-blank" title={t('Work it out for me')} hint={t('For weeks, months or years of prayers')} onPress={() => setOpen(true)} />
-          <Txt kind="small" color={c.soft} style={{ marginTop: 8 }}>{t('The four schools say every missed prayer is made up, also one left on purpose. Some scholars say that prayers left on purpose cannot be made up, and that one repents and prays more voluntary prayers instead. Ask someone of knowledge about your own case.')}</Txt>
         </>
       )}
       <Sheet open={open} onClose={() => setOpen(false)} title={t('Work it out')}><WorkOut onDone={() => setOpen(false)} /></Sheet>
@@ -202,7 +199,7 @@ function Rest({ today }: { today: string }) {
     if (!missed) setOpen(false);
   };
   return (
-    <Section>
+    <Section box>
       <Row first icon="bed" title={t('Rest days')} hint={from ? t('Day {n}, since {day}', { n, day: dayText(parseKey(from)) }) : t('For women, on days without prayer')} onPress={() => { setFasts(0); setOpen(true); }} />
       <Row icon="steps" title={t('How to pray')} onPress={() => router.push('/guide')} />
       <Sheet open={open} onClose={() => setOpen(false)} title={t('Rest days')}>

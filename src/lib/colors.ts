@@ -3,7 +3,7 @@
 const light = {
   dark: false,
   bg: '#FAF8F0',
-  raised: '#FFFEFB',
+  raised: '#FFFFFF',
   sunken: '#F0EEE2',
   line: '#E1DECF',
   text: '#202B26',
@@ -22,6 +22,12 @@ const light = {
   /** What is written on gold. */
   onGold: '#06271E',
   scrim: 'rgba(3, 30, 23, 0.55)',
+  /** The soft shadow under a card, and the deeper one under something that floats above the page. */
+  shade: '0 1px 2px rgba(6, 39, 30, 0.05), 0 6px 20px rgba(6, 39, 30, 0.05)',
+  float: '0 2px 6px rgba(6, 39, 30, 0.08), 0 24px 64px rgba(6, 39, 30, 0.24)',
+  /** Lies over a line under the mouse, and over one that is touched. */
+  hover: 'rgba(6, 78, 59, 0.04)',
+  touch: 'rgba(6, 78, 59, 0.08)',
   /** Turns one of the greens of a drawing to the theme. */
   tone: (hex: string): string => hex,
 };
@@ -47,6 +53,11 @@ const dark: Colors = {
   danger: '#E8A192',
   onGold: '#06271E',
   scrim: 'rgba(0, 0, 0, 0.6)',
+  // On dark pages a card stands out by being lighter.
+  shade: '0 0 0 rgba(0, 0, 0, 0)',
+  float: '0 24px 64px rgba(0, 0, 0, 0.5)',
+  hover: 'rgba(255, 255, 255, 0.04)',
+  touch: 'rgba(255, 255, 255, 0.08)',
   tone: (hex) => hex,
 };
 

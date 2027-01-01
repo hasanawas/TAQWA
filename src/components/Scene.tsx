@@ -1,6 +1,7 @@
 import { memo, useId, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import { starPath } from '../lib/design.ts';
 import { SETS, type SetId } from '../lib/duas.ts';
 import { useTheme } from '../theme';
 import { archPath } from './Arch';
@@ -25,6 +26,7 @@ const DAY: Sky = ['#5E9B7E', '#F0DDB0'];
 const DUSK: Sky = ['#0A5C45', '#DDBF7E'];
 const NIGHT: Sky = ['#02241B', '#0B5A45'];
 
+export { starPath };
 export const Hills = ({ g, back = '#2B7F64', front = '#0B6B50' }: { g: Ink['g']; back?: string; front?: string }) => (
   <>
     <Path d="M0 88C20 78 36 80 55 86S86 79 100 83V116H0Z" fill={g(back)} />
@@ -41,7 +43,7 @@ export const Sun = ({ x, y, r, gold }: { x: number; y: number; r: number; gold: 
 export const Cloud = ({ x, y, s = 1, color = IVORY }: { x: number; y: number; s?: number; color?: string }) => (
   <Path d="M-20 8a8 8 0 0 1 2-15.7a12 12 0 0 1 22-4a9.5 9.5 0 0 1 15 7.7a6.2 6.2 0 0 1 0 12Z" transform={`translate(${x} ${y}) scale(${s})`} fill={color} />
 );
-const Coins = ({ x, y, n, gold }: { x: number; y: number; n: number; gold: string }) => (
+export const Coins = ({ x, y, n, gold }: { x: number; y: number; n: number; gold: string }) => (
   <>
     {Array.from({ length: n }, (_, i) => (
       <G key={i}>
@@ -51,13 +53,6 @@ const Coins = ({ x, y, n, gold }: { x: number; y: number; n: number; gold: strin
     ))}
   </>
 );
-/** A star of two squares. */
-export const starPath = (x: number, y: number, r: number) =>
-  Array.from({ length: 16 }, (_, i) => {
-    const a = (i * Math.PI) / 8;
-    const q = r * (i % 2 ? Math.SQRT1_2 / Math.cos(Math.PI / 8) : 1);
-    return `${i ? 'L' : 'M'}${(x + q * Math.cos(a)).toFixed(1)} ${(y + q * Math.sin(a)).toFixed(1)}`;
-  }).join('') + 'Z';
 
 export const SCENES = {
   qibla: { sky: DAY, draw: ({ gold, g }) => (
@@ -69,6 +64,22 @@ export const SCENES = {
       <Path d="M52 55.5 76 60V65L52 60.5Z" fill={gold} />
       <Path d="M60 92.3V74L67 74.7V90.6Z" fill={gold} />
       <Path d="M6 110C22 112 34 108 42 99" fill="none" stroke={g('#0B6B50')} strokeWidth={2.4} strokeDasharray="1 5" strokeLinecap="round" />
+    </>
+  ) },
+  ramadan: { sky: NIGHT, draw: ({ gold, g }) => (
+    <>
+      <Stars at={[[30, 34, 1.2], [72, 40, 1.4], [84, 62, 1.1], [14, 78, 1.2], [88, 84, 1.3]]} />
+      <Path d={moonShape(23, 58, 8, 0.14, false)} fill={MOON} />
+      <Hills g={g} back="#0A4A38" front="#053D2E" />
+      <Circle cx={50} cy={66} r={31} fill={gold} opacity={0.16} />
+      <Path d="M50 0V20" stroke={gold} strokeWidth={2} />
+      <Circle cx={50} cy={23.5} r={3.6} fill="none" stroke={gold} strokeWidth={2} />
+      <Path d="M50 27C58 31 62.5 37 63.5 45H36.5C37.5 37 42 31 50 27Z" fill={gold} />
+      <Path d="M38 50H62L67 66L61 84H39L33 66Z" fill="#F7E6B8" />
+      <Path d="M50 56C54.5 62 56.5 65.5 56.5 69.5A6.5 6.5 0 0 1 43.5 69.5C43.5 65.5 45.5 62 50 56Z" fill={gold} />
+      <Path d="M50 50V55M50 77V84M38 50L33 66L39 84M62 50L67 66L61 84M33 66H42M58 66H67" fill="none" stroke="#AE8B45" strokeWidth={2} />
+      <Path d="M34 45H66V50H34ZM36 84H64V89H36Z" fill="#AE8B45" />
+      <Path d="M41 89H59L55 97H45Z" fill={gold} />
     </>
   ) },
   times: { sky: DAY, draw: ({ gold, g }) => (
@@ -235,19 +246,18 @@ export const Scene = memo(function Scene({ scene, width, edge }: { scene: SceneI
 });
 
 /** The picture for a page of the app, found by its address. A page without one gets its icon in the same window. */
-export function PagePicture({ to, icon, width }: { to: string; icon: IconName; width: number }) {
+export function PagePicture({ to, icon, width, plain }: { to: string; icon: IconName; width: number; /** Only the icon, on a light window. */ plain?: boolean }) {
   const { c } = useTheme();
   const [, first, second] = to.split(/[/?]/);
-  if (first in SCENES) return <Scene scene={first as SceneId} width={width} />;
-  if (first === 'guide') return <Figure picture={second === 'walk' ? 'kaaba' : 'takbir'} width={width} />;
+  if (!plain && first in SCENES) return <Scene scene={first as SceneId} width={width} />;
+  if (!plain && first === 'guide') return <Figure picture={second === 'walk' ? 'kaaba' : 'takbir'} width={width} />;
   if (first === 'reader') return <Scene scene="quran" width={width} />;
-  if (first === 'ramadan') return <Scene scene="fasting" width={width} />;
   if (first === 'adhkar' && SETS.includes(second as SetId)) return <SetWindow set={second as SetId} width={width} />;
   const height = (width * H) / W;
   return (
     <View style={{ width, height, alignItems: 'center', justifyContent: 'center' }}>
-      <Svg width={width} height={height} viewBox={`0 0 ${W} ${H}`} style={StyleSheet.absoluteFill} aria-hidden><Path d={WINDOW} fill={c.dark ? c.wallRaised : c.wall} /></Svg>
-      <View style={{ marginTop: height * 0.16 }}><Icon name={icon} size={width * 0.42} color={c.gold} /></View>
+      <Svg width={width} height={height} viewBox={`0 0 ${W} ${H}`} style={StyleSheet.absoluteFill} aria-hidden><Path d={WINDOW} fill={plain ? c.tint : c.dark ? c.wallRaised : c.wall} /></Svg>
+      <View style={{ marginTop: height * 0.16 }}><Icon name={icon} size={width * 0.42} color={plain ? c.onTint : c.gold} /></View>
     </View>
   );
 }

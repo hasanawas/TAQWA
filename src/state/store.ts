@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import type { ThemeColor } from '../lib/colors.ts';
+import { firstDesign, type Design } from '../lib/design.ts';
 import type { Dhikr } from '../lib/dhikr.ts';
 import type { SetId } from '../lib/duas.ts';
 import type { Flight } from '../lib/flight.ts';
@@ -56,6 +57,8 @@ export type State = {
     /** The widget counts down to the next prayer. If not, it shows its time. */
     widgetLeft: boolean;
   };
+  /** Which design each part of the app has. */
+  design: Design;
   haptics: 'all' | 'rounds' | 'off';
   tabs: TabId[];
   today: { id: TodayId; on: boolean }[];
@@ -114,7 +117,9 @@ export type State = {
     count: number;
     rounds: number;
     totals: Record<string, Record<string, number>>;
-    /** Counting 33, 33, 34 after a prayer: which step, or -1. */
+    /** How often each of the three is said after a prayer. */
+    after: number[];
+    /** Counting after a prayer: which step, or -1. */
     step: number;
   };
   duas: {
@@ -181,6 +186,7 @@ export const initialState = (): State => ({
   names: { preset: 'standard', own: {} },
   hijri: { adjust: 'auto', atMaghrib: false },
   look: { theme: 'system', color: 'emerald', byPrayer: false, black: false, text: 1, clock: 'auto', motion: true, week: 'auto', calendar: 'hijri', person: 'man', widget: 'emerald', widgetLeft: true },
+  design: firstDesign,
   haptics: 'all',
   tabs: ['quran', 'tasbih', 'duas'],
   today: [
@@ -205,7 +211,7 @@ export const initialState = (): State => ({
   },
   memorise: { ayahs: {}, surahs: [], lesson: null, daily: 1, learned: { date: '', n: 0 }, hear: 3 },
   words: { known: {}, today: null, light: true },
-  tasbih: { current: 'subhanallah', own: [], targets: {}, hidden: [], count: 0, rounds: 0, totals: {}, step: -1 },
+  tasbih: { current: 'subhanallah', own: [], targets: {}, hidden: [], count: 0, rounds: 0, totals: {}, after: [33, 33, 34], step: -1 },
   duas: { favourites: [], often: [10, 70, 71, 6, 96, 36, 26, 1], full: [], hidden: [], times: {}, mine: [], arabicSize: 26, showMeaning: true, showTransliteration: true, goOn: true, progress: {} },
   reminders: defaultReminders(),
   remindersOn: true,
