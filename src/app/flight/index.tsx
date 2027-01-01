@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { open } from '../../components/guide';
-import { Lattice } from '../../components/Lattice';
+import { Wall } from '../../components/Lattice';
 import { Scene } from '../../components/Scene';
 import { Btn, Page, Row, Section, Txt } from '../../components/ui';
 import { t } from '../../i18n';
@@ -34,20 +34,19 @@ export default function Flights() {
   const past = sorted.filter(over).reverse();
   return (
     <Page title={t('On a flight')}>
-      <View style={[styles.intro, { backgroundColor: c.wall }]}>
-        <Lattice height={200} />
+      <Wall height={200} style={styles.intro}>
         <Txt style={{ flex: 1 }} color={c.onWall}>{t('Enter your flight once. Taqwa then shows when each prayer falls on board and where the Qibla is from your seat, also without internet.')}</Txt>
         <Scene scene="flight" width={88} edge />
-      </View>
-      {coming.length > 0 && <Section title={t('Your flights')}>{coming.map(line)}</Section>}
-      <Btn kind={coming.length ? 'soft' : 'main'} icon="plus" title={t('Add a flight')} onPress={() => router.push('/flight/edit')} style={{ marginTop: 20 }} />
-      {past.length > 0 && <Section title={t('Earlier flights')}>{past.map(line)}</Section>}
-      <Section title={t('See also')}>
-        <Row first title={t('Praying on a journey')} onPress={() => open('/guide/travel')} />
-        <Row title={t('Dua for a journey')} onPress={() => open('/dua/97')} />
+      </Wall>
+      {coming.length > 0 && <Section box title={t('Your flights')}>{coming.map(line)}</Section>}
+      <Btn kind={coming.length ? 'soft' : 'main'} icon="plus" title={t('Add a flight')} onPress={() => router.push('/flight/edit')} style={{ marginTop: 16 }} />
+      {past.length > 0 && <Section box title={t('Earlier flights')}>{past.map(line)}</Section>}
+      <Section box title={t('See also')}>
+        <Row first icon="steps" title={t('Praying on a journey')} onPress={() => open('/guide/travel')} />
+        <Row icon="hands" title={t('Dua for a journey')} onPress={() => open('/dua/97')} />
       </Section>
     </Page>
   );
 }
 
-const styles = StyleSheet.create({ intro: { flexDirection: 'row', alignItems: 'center', gap: 16, borderRadius: 24, padding: 20, marginTop: 4, overflow: 'hidden' } });
+const styles = StyleSheet.create({ intro: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 6 } });
