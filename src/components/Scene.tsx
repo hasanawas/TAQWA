@@ -182,6 +182,26 @@ const SCENES = {
       <Path d="M50 78 60 82 58 76ZM47 96 57 97 53 91Z" fill={gold} />
     </>
   ) },
+  memorise: { sky: NIGHT, draw: ({ gold, g }) => (
+    <>
+      {/* The words leave the page one after the other, and stay in the heart. */}
+      {([[30, 74, 14, 1], [49, 74, 20, 1], [34, 62, 20, 0.75], [59, 62, 11, 0.75], [38, 50, 9, 0.5], [51, 50, 14, 0.5], [44, 38, 14, 0.3]] as const).map(([x, y, w, clear]) => <Rect key={`${x}-${y}`} x={x} y={y} width={w} height={4.4} rx={2.2} fill={gold} opacity={clear} />)}
+      <Path d={starPath(50, 26, 5)} fill={MOON} />
+      <Path d="M50 92C40 83 24 82 12 86V107C24 103 40 104 50 112Z" fill={IVORY} />
+      <Path d="M50 92C60 83 76 82 88 86V107C76 103 60 104 50 112Z" fill={g('#E4EDE3')} />
+      <Path d="M19 92.5C28 91 37 92 44 96M81 92.5C72 91 63 92 56 96" fill="none" stroke={g(MOSS)} strokeWidth={1.8} strokeLinecap="round" />
+    </>
+  ) },
+  words: { sky: ['#0A5C45', '#4F8C74'], draw: ({ gold, g }) => (
+    <>
+      <Path d="M36 76H64L74 110H26Z" fill={g('#064E3B')} stroke={gold} strokeWidth={2.4} strokeLinejoin="round" />
+      <Path d="M39 104C39 92 44 86 50 82C56 86 61 92 61 104Z" fill={gold} opacity={0.85} />
+      <Path d="M24 110V114M31 110V114M38 110V114M45 110V114M52 110V114M59 110V114M66 110V114M73 110V114" stroke={gold} strokeWidth={1.6} strokeLinecap="round" />
+      <Path d="M35 30H65A9 9 0 0 1 74 39V53A9 9 0 0 1 65 62H55L48 70V62H35A9 9 0 0 1 26 53V39A9 9 0 0 1 35 30Z" fill={IVORY} />
+      <Path d="M64 41H42M64 51H51" stroke={g('#0B6B50')} strokeWidth={4} strokeLinecap="round" />
+      <Path d="M43 51H37" stroke={gold} strokeWidth={4} strokeLinecap="round" />
+    </>
+  ) },
 } satisfies Record<string, { sky: Sky; draw: (ink: Ink) => ReactNode }>;
 export type SceneId = keyof typeof SCENES;
 

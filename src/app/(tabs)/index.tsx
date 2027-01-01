@@ -22,8 +22,10 @@ import { rightNow } from '../../state/right-now';
 import { use24, useNames, useNow, type Now } from '../../state/clock';
 import { hadithOn, hadithSource, hadithWords, nameOn } from '../../state/daily';
 import { markPrayer } from '../../state/log';
-import { pageAt, surahName, surahs, whereToRead } from '../../state/quran';
+import { dueAyahs, nextToLearn } from '../../state/memorise';
+import { pageAt, refText, surahName, surahs, whereToRead } from '../../state/quran';
 import { hijriAdjust, isRest, set, useApp, type TodayId } from '../../state/store';
+import { dueWords, knownWords, wordToday } from '../../state/words';
 import { F, useTheme } from '../../theme';
 
 export default function Today() {
@@ -62,6 +64,7 @@ function TodayPage({ now }: { now: Now }) {
     week: () => <Week key="week" now={now} />,
     name: () => <NameOfDay key="name" now={now} />,
     next: () => <Coming key="next" now={now} />,
+    learn: () => <Learning key="learn" now={now} />,
   };
   return (
     <ScrollView style={{ backgroundColor: c.bg }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 28 }}>
@@ -240,6 +243,25 @@ function Reading({ now }: { now: Now }) {
           <Txt kind="small">{done >= q.plan.pages ? t("Today's reading is done") : t('{done} of {all} pages today', { done, all: q.plan.pages })}</Txt>
         </View>
       ) : null}
+    </Section>
+  );
+}
+
+/** What is learned by heart, and the word of the day. Only for those who began with it. */
+function Learning({ now }: { now: Now }) {
+  const memory = useApp((s) => s.memorise);
+  const words = useApp((s) => s.words);
+  const due = dueAyahs(memory, now.key).length;
+  const next = nextToLearn(memory);
+  const memorising = memory.surahs.length > 0;
+  const learning = knownWords(words).length > 0;
+  const word = learning ? wordToday(words, now.key) : undefined;
+  const check = dueWords(words, now.key).length;
+  if (!memorising && !learning) return null;
+  return (
+    <Section title={t('Learning')}>
+      {memorising && <Row first icon="brain" title={due ? count(due, '1 ayah to review', '{n} ayahs to review') : t('Learn by heart')} hint={due ? t('Say them from memory before they slip away.') : next ? t('Your next ayah: {ref}', { ref: refText(next) }) : undefined} onPress={() => router.push(due ? '/memorise/review' : '/memorise')} />}
+      {learning && <Row first={!memorising} icon="chat-text" title={word ? t("Today's word: {word}", { word: word.ar }) : t('Words of the prayer')} hint={check ? count(check, '1 word to check', '{n} words to check') : undefined} onPress={() => router.push('/words')} />}
     </Section>
   );
 }
