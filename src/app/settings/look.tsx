@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, G, Path } from 'react-native-svg';
 import { archPath } from '../../components/Arch';
 import { ModePhone, Phones } from '../../components/phones';
-import { Box, Choice, Page, Press, Row, Section, Toggle, Txt } from '../../components/ui';
+import { Box, Card, Choice, Page, Press, Row, Section, Toggle, Txt } from '../../components/ui';
 import { t } from '../../i18n';
 import { colorsOf, DAY_COLORS, THEME_COLORS, type ThemeColor } from '../../lib/colors.ts';
 import { useSize } from '../../native/size';
@@ -55,7 +55,7 @@ export default function Look() {
   const room = useSize().width - 40;
   // Four in a row, or two when the letters are large or the phone is small.
   const across = scale > 1.3 || room < 300 ? 2 : 4;
-  const phone = Math.min(64, (room - (across - 1) * 8) / across - 22);
+  const phone = Math.min(room > 560 ? 84 : 64, (room - (across - 1) * 8) / across - 22);
   const look = useApp((s) => s.look);
   const haptics = useApp((s) => s.haptics);
   return (
@@ -66,7 +66,7 @@ export default function Look() {
           {THEME_COLORS.map((o) => {
             const on = look.color === o.id && !look.byPrayer;
             return (
-              <Press key={o.id} accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on} onPress={() => patch('look', { color: o.id, byPrayer: false })} style={[styles.color, { borderColor: on ? c.primary : 'transparent', backgroundColor: on ? c.tint : 'transparent' }]}>
+              <Press key={o.id} accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on} onPress={() => patch('look', { color: o.id, byPrayer: false })} style={[styles.color, { width: room > 560 ? '12.5%' : '25%', borderColor: on ? c.primary : 'transparent', backgroundColor: on ? c.tint : 'transparent' }]}>
                 <Swatch id={o.id} on={on} />
                 <Txt kind="tiny" center most={1.3} color={on ? c.text : c.soft}>{t(o.label)}</Txt>
               </Press>
@@ -94,14 +94,14 @@ export default function Look() {
           })}
         </View>
         <Txt kind="small" center style={{ marginTop: 8 }}>{t(THEMES.find((o) => o.id === look.theme)!.hint)}</Txt>
-        {look.theme !== 'light' && <Row first title={t('Pure black')} hint={t('Black pages when it is dark. Saves battery on many phones')} right={<Toggle label={t('Pure black')} on={look.black} onChange={(black) => patch('look', { black })} />} />}
+        {look.theme !== 'light' && <Box style={{ marginTop: 14 }}><Row first title={t('Pure black')} hint={t('Black pages when it is dark. Saves battery on many phones')} right={<Toggle label={t('Pure black')} on={look.black} onChange={(black) => patch('look', { black })} />} /></Box>}
       </Section>
       <Section title={t('Text size')}>
         <Choice label={t('Text size')} options={[{ id: 0.9, label: t('Small') }, { id: 1, label: t('Normal') }, { id: 1.15, label: t('Large') }, { id: 1.3, label: t('Largest') }]} value={look.text} onChange={(text) => patch('look', { text })} />
-        <Box style={{ marginTop: 12, paddingVertical: 12 }}>
+        <Card style={{ marginTop: 12, gap: 4 }}>
           <Txt>{t('The deeds Allah loves most are the steady ones, even if they are small.')}</Txt>
-          <Txt kind="small" style={{ marginTop: 4 }}>{t('The Quran, duas and hadith have their own text size on their pages.')}</Txt>
-        </Box>
+          <Txt kind="small">{t('The Quran, duas and hadith have their own text size on their pages.')}</Txt>
+        </Card>
       </Section>
       <Section title={t('Clock')}>
         <Choice label={t('Clock')} options={[{ id: 'auto', label: t('Like my phone') }, { id: '12', label: `6:15 ${t('PM')}` }, { id: '24', label: '18:15' }]} value={look.clock} onChange={(clock) => patch('look', { clock })} />
@@ -110,7 +110,7 @@ export default function Look() {
         <Choice label={t('Vibration')} options={[{ id: 'all', label: t('All') }, { id: 'rounds', label: t('Only rounds') }, { id: 'off', label: t('Off') }]} value={haptics} onChange={(id) => set({ haptics: id })} />
         <Txt kind="small" style={{ marginTop: 8 }}>{haptics === 'all' ? t('A light touch for every count and switch, and a stronger one when a round is complete.') : haptics === 'rounds' ? t('Only when a round of the tasbih is complete.') : t('The app never vibrates while you use it. Reminders have their own setting.')}</Txt>
       </Section>
-      <Section>
+      <Section box>
         <Row first title={t('Moving screens')} hint={t('Pages slide when they open')} right={<Toggle label={t('Moving screens')} on={look.motion} onChange={(motion) => patch('look', { motion })} />} />
       </Section>
     </Page>
@@ -119,7 +119,7 @@ export default function Look() {
 
 const styles = StyleSheet.create({
   colors: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 8 },
-  color: { width: '25%', alignItems: 'center', gap: 5, paddingVertical: 9, paddingHorizontal: 2, borderWidth: 1.5, borderRadius: 18 },
+  color: { alignItems: 'center', gap: 5, paddingVertical: 9, paddingHorizontal: 2, borderWidth: 1.5, borderRadius: 18 },
   day: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1.5, borderRadius: 18, paddingVertical: 12, paddingHorizontal: 14 },
   modes: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   mode: { alignItems: 'center', gap: 8, borderWidth: 1.5, borderRadius: 18, paddingTop: 10, paddingBottom: 9, paddingHorizontal: 4 },

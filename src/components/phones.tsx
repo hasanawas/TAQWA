@@ -120,14 +120,13 @@ function Phone({ width, high = H, line, style, children }: { width: number; high
 export const Phones = memo(function Phones() {
   const { c } = useTheme();
   const room = useSize().width - 40;
-  const width = Math.min(112, (room - 64) / 3);
+  const width = Math.min(140, (room - 64) / 3);
   const tall = width * 1.62;
-  const shade = { boxShadow: c.dark ? '0 6px 18px rgba(0, 0, 0, 0.45)' : '0 6px 18px rgba(20, 40, 32, 0.16)' };
   return (
     <View style={[styles.shelf, { backgroundColor: c.sunken, height: tall, gap: 16 }]} aria-hidden>
-      <Phone width={width} line={c.line} style={[shade, { marginTop: 40 }]}><Today p={c} moon={c.dark} /></Phone>
-      <Phone width={width} line={c.line} style={[shade, { marginTop: 20 }]}><Quran p={c} /></Phone>
-      <Phone width={width} line={c.line} style={[shade, { marginTop: 40 }]}><Listen p={c} /></Phone>
+      <Phone width={width} line={c.line} style={[{ boxShadow: c.float }, { marginTop: 40 }]}><Today p={c} moon={c.dark} /></Phone>
+      <Phone width={width} line={c.line} style={[{ boxShadow: c.float }, { marginTop: 20 }]}><Quran p={c} /></Phone>
+      <Phone width={width} line={c.line} style={[{ boxShadow: c.float }, { marginTop: 40 }]}><Listen p={c} /></Phone>
     </View>
   );
 });
