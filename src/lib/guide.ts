@@ -277,7 +277,7 @@ export const GUIDES: Guide[] = [
       'Women pray like men. For Hanafis and many others, they fold their hands on the chest, keep their arms close to the body, and sit with both feet to the right.',
       'All of this goes back to the Prophet ﷺ and his Companions. Pray the way you learned it from people of knowledge.',
     ],
-    see: [{ title: "How many rak'ahs", go: '/guide/rakahs' }, { title: 'Duas after the prayer', go: '/adhkar/prayer' }, { title: 'More words for each position', go: '/topics/prayer' }, { title: 'You made a mistake?', go: '/guide/mistakes' }],
+    see: [{ title: "How many rak'ahs", go: '/guide/rakahs' }, { title: 'Duas after the prayer', go: '/adhkar/prayer' }, { title: 'Understand every word of it', go: '/words' }, { title: 'More words for each position', go: '/topics/prayer' }, { title: 'You made a mistake?', go: '/guide/mistakes' }],
   },
   {
     id: 'rakahs', title: "How many rak'ahs", about: 'All prayers at a glance', picture: 'folded',

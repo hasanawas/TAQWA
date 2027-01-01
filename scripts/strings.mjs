@@ -78,6 +78,8 @@ export function interfaceTexts() {
   const notes = (list) => list.flatMap((dua) => [dua.before, dua.after]).filter(Boolean);
   add(notes(duas.chapters.flatMap((chapter) => chapter.items)), 'data/duas.json');
   for (const file of ['data/adhkar.json', 'data/guide.json']) add(notes(JSON.parse(read(file))), file);
+  const prayer = JSON.parse(read('data/words.json'));
+  add([...prayer.parts.map((part) => part.title), ...prayer.words.map((word) => word.note).filter(Boolean)], 'data/words.json');
   const sources = [];
   for (const table of [GUIDES, duas, JSON.parse(read('data/adhkar.json')), JSON.parse(read('data/guide.json'))]) {
     JSON.stringify(table, (key, value) => ((key === 'src' || key === 'ref') && value ? sources.push(value) && value : value));

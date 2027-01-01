@@ -119,6 +119,19 @@ export function beatAt({ said }: Heard, seconds: number): Beat | null {
 /** The drawn pages write one word where the text has two, in 15:7. Gives the words of the text for a drawn one. */
 export const inText = ({ s, a }: Ayah, w: number): number[] => (s === 15 && a === 7 ? (w === 1 ? [1, 2] : [w + 1]) : [w]);
 
+/** When some words of an ayah are said for the first time, from the first to the last of them, in seconds. */
+export function bitOf({ from, to, said }: Heard, at: Ayah, [first, last]: [number, number]): { from: number; to: number } {
+  const has = (w: number, n: number) => inText(at, w).includes(n);
+  const start = said.findIndex(({ w }) => has(w, first));
+  const end = said.findIndex(({ w }, i) => i >= start && has(w, last));
+  if (start < 0 || end < 0) return { from: from * UNIT, to: to * UNIT };
+  const over = said[end].ends[said[end].ends.length - 1] ?? said[end].from;
+  // A little of the silence on both sides, so that no sound is cut off.
+  const before = start ? said[start - 1].ends[said[start - 1].ends.length - 1] ?? from : from;
+  const after = said[end + 1]?.from ?? to;
+  return { from: Math.max(before, said[start].from - 10) * UNIT, to: Math.min(after, over + 15) * UNIT };
+}
+
 /** The words of a text with their numbers. The signs for stopping and the rosette stand alone and are no words: they get 0. */
 export function wordsOf(text: string): { word: string; n: number }[] {
   let n = 0;

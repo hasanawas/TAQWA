@@ -15,6 +15,8 @@ const DOORS: [label: string, icon: IconName, to: string][] = [
   ['Prayer log', 'list-checks', '/log'],
   ['Fasting', 'moon', '/fasting'],
   ['Hijri calendar', 'calendar-dots', '/calendar'],
+  ['Learn by heart', 'brain', '/memorise'],
+  ['Words of the prayer', 'chat-text', '/words'],
   ['Hadith', 'book-open', '/hadith'],
   ['Names of Allah', 'star-and-crescent', '/names'],
   ['Zakat', 'hand-coins', '/zakat'],
