@@ -91,7 +91,7 @@ async function tap(what, seconds) {
 }
 /** Scrolls until something can be pressed. At the very bottom the bar of the phone would take the press. */
 async function scrollTo(what, times = 8) {
-  const height = Number(/\d+x(\d+)/.exec(phone('wm size'))?.[1] ?? 2400);
+  const height = high();
   for (let i = 0; i < times; i++) {
     const n = screen().find((x) => x.area > 0 && fits(x, what));
     if (n && n.y < height * 0.88) return;
@@ -99,6 +99,32 @@ async function scrollTo(what, times = 8) {
     await wait(900);
   }
 }
+const high = () => Number(/\d+x(\d+)/.exec(phone('wm size'))?.[1] ?? 2400);
+/** Where the keyboard begins on the screen. */
+function keyboardTop() {
+  return Number(/touchable region=SkRegion\(\(0,(\d+),/.exec(maybe('dumpsys window InputMethod'))?.[1] ?? 0) || Math.round(high() * 0.68);
+}
+/** Touches a field, types, and checks that the field holds the words and is not behind the keyboard. */
+async function type(words, field, name) {
+  if (!check(!!field, `${name} can be typed in`)) return;
+  touch(field);
+  await wait(1500);
+  phone(`input text ${words}`);
+  await wait(1200);
+  picture(`typing-${name.replace(/\W+/g, '-')}`);
+  const now = screen().filter((n) => n.type.endsWith('EditText') && n.area > 0).find((n) => n.text === words);
+  check(!!now, `${name} holds “${words}”`);
+  const top = keyboardTop();
+  if (now) check(now.y + 20 < top, `${name} is seen above the keyboard: ${now.y} of ${top}`);
+}
+/** The fields that can be touched now. The lowest part of the screen belongs to the phone. */
+const fields = () => screen().filter((n) => n.type.endsWith('EditText') && n.area > 0 && n.y < high() * 0.9);
+const back = async (times = 1) => {
+  for (let i = 0; i < times; i++) {
+    phone('input keyevent KEYCODE_BACK');
+    await wait(900);
+  }
+};
 const open = async (page, ms = 2500) => {
   phone(`am start -W -a android.intent.action.VIEW -d 'taqwa://${page}' ${ID}`);
   await wait(ms);
@@ -339,21 +365,27 @@ async function run() {
   }
   await open('tasbih', 3500);
   await tap('How many in a round');
-  const field = screen().find((n) => n.type.endsWith('EditText'));
-  if (check(!!field, 'a number can be typed')) {
-    touch(field);
-    await wait(1200);
-    phone('input text 7');
-    await wait(800);
-    picture('any-number');
-    // The first step back closes the keyboard, the second one the panel.
-    for (let i = 0; i < 3 && !(await find('of 7', 2)); i++) phone('input keyevent KEYCODE_BACK');
-    check(!!(await find('of 7', 5)), 'the tasbih counts to the number that was typed');
-  }
+  await type('7', fields()[0], 'another number');
+  // The first step back closes the keyboard, the second one the panel.
+  await back(2);
+  check(!!(await find('of 7', 5)), 'the tasbih counts to the number that was typed');
   picture('tasbih-hand-counter');
   await open('settings/design', 3500);
   await scrollTo('Put everything back', 16);
   await tap('Put everything back');
+
+  say('--- typing');
+  await open('duas', 3500);
+  await type('rain', fields()[0], 'the search of the duas');
+  check(!!(await find('Asking for rain', 5)), 'duas are found while typing');
+  await open('more', 2500);
+  await open('duas', 2500);
+  await tap('Add your own dua');
+  await type('abc', fields().at(-1), 'the last field of an own dua');
+  await back(2);
+  await open('zakat', 3500);
+  await type('5', fields().at(-1), 'the last field on the page of zakat');
+  await back(1);
 
   say('--- dark, and with large text');
   phone('cmd uimode night yes');

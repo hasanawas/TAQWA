@@ -1,9 +1,9 @@
 // The small pieces every screen is made of.
 import { router, useGlobalSearchParams, usePathname } from 'expo-router';
-import { createContext, isValidElement, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode, type Ref } from 'react';
+import { createContext, isValidElement, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode, type RefObject } from 'react';
 import {
-  Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
-  type PressableProps, type ScrollViewInstance, type ScrollViewProps, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle,
+  KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
+  type PressableProps, type ScrollViewInstance, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,6 +11,7 @@ import { rtl, t } from '../i18n';
 import { fitWords, longestWord } from '../lib/fit.ts';
 import { SHORT_MONTHS, type Day } from '../lib/time.ts';
 import { tap } from '../native/haptics';
+import { useFieldInSight } from '../native/keyboard';
 import { side } from '../native/side';
 import { useStatusLine } from '../native/status';
 import { fieldFont, scriptFont, scriptOf } from '../native/scripts';
@@ -539,12 +540,15 @@ export function Bar({ title, right, back = true, color }: { title?: string; righ
 }
 
 /** A scrolling page with a top bar. Pass `root` for pages that sit in the bottom bar. */
-export function Page({ title, right, root, children, footer, scroll, scrollRef, list }: { title: string; right?: ReactNode; root?: boolean; children?: ReactNode; footer?: ReactNode; scroll?: ScrollViewProps; scrollRef?: Ref<ScrollViewInstance>; /** A long list that scrolls by itself, in place of `children`. */ list?: ReactNode }) {
+export function Page({ title, right, root, children, footer, scrollRef, list }: { title: string; right?: ReactNode; root?: boolean; children?: ReactNode; footer?: ReactNode; scrollRef?: RefObject<ScrollViewInstance | null>; /** A long list that scrolls by itself, in place of `children`. */ list?: ReactNode }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const wide = useMenu() !== 'bottom';
+  const own = useRef<ScrollViewInstance>(null);
+  const scroll = scrollRef ?? own;
+  const inSight = useFieldInSight(scroll);
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg }}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: c.bg }}>
       <StatusInk />
       {root ? (
         <View style={[styles.rootBar, column, { paddingTop: insets.top + (wide ? 28 : 14) }]}>
@@ -555,12 +559,12 @@ export function Page({ title, right, root, children, footer, scroll, scrollRef, 
         <Bar title={title} right={right} />
       )}
       {list ?? (
-        <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} {...scroll} contentContainerStyle={[column, { paddingHorizontal: 20, paddingBottom: (root ? 24 : insets.bottom) + 32 }, scroll?.contentContainerStyle]}>
+        <ScrollView ref={scroll} {...inSight} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={[column, { paddingHorizontal: 20, paddingBottom: (root ? 24 : insets.bottom) + 32 }]}>
           {children}
         </ScrollView>
       )}
       {footer ? <View style={[styles.footer, { borderTopColor: c.line, backgroundColor: c.bg, paddingBottom: insets.bottom + 12 }]}><View style={column}>{footer}</View></View> : null}
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

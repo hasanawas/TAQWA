@@ -1,10 +1,11 @@
 import { Component, createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { BackHandler, Platform, Pressable, ScrollView, StyleSheet, Text, View, type ViewInstance } from 'react-native';
+import { BackHandler, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance, type ViewInstance } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { rtl, t } from '../i18n';
+import { useFieldInSight } from '../native/keyboard';
 import { fieldFont } from '../native/scripts';
 import { side } from '../native/side';
 import { Room, useMenu } from '../native/size';
@@ -25,7 +26,11 @@ const LEAVE = 170;
 /** Shows something above every screen, or takes it away again with `null`. `gently` gives it time to slide out. */
 export function showSheet(id: string, node: ReactNode | null, gently = false) {
   const now = sheets.find((s) => s.id === id);
-  if (node !== null) return change(now ? sheets.map((s) => (s.id === id ? { id, node } : s)) : [...sheets, { id, node }]);
+  if (node !== null) {
+    // A keyboard that is still there from the page would lie over it.
+    if (!now && Platform.OS !== 'web') Keyboard.dismiss();
+    return change(now ? sheets.map((s) => (s.id === id ? { id, node } : s)) : [...sheets, { id, node }]);
+  }
   if (!now || (gently && now.leaving)) return;
   if (!gently) return change(sheets.filter((s) => s.id !== id));
   const gone: Shown = { ...now, leaving: true };
@@ -100,6 +105,8 @@ export function Panel({ onClose, title, children }: { onClose: () => void; title
   const wide = useMenu() !== 'bottom';
   const leaving = useContext(Leaving);
   const here = useKeyboardHere();
+  const scroll = useRef<ScrollViewInstance>(null);
+  const inSight = useFieldInSight(scroll);
   const [{ width, height }, setSize] = useState({ width: 390, height: 700 });
   const p = useSharedValue(still ? 1 : 0);
   const pulled = useSharedValue(0);
@@ -123,7 +130,8 @@ export function Panel({ onClose, title, children }: { onClose: () => void; title
   const slide = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - p.get()) * (wide ? 16 : 80) + pulled.get() }], opacity: p.get() }));
   const room = wide ? Math.min(WINDOW, width - 48) : width;
   return (
-    <View style={[styles.wrap, wide && styles.middle]} onLayout={(e) => setSize(e.nativeEvent.layout)}>
+    // The room that a phone leaves below for its own bar may lie behind the keyboard.
+    <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={wide ? 0 : -insets.bottom} style={[styles.wrap, { paddingTop: insets.top + (wide ? 0 : 8) }, wide && styles.middle]} onLayout={(e) => setSize(e.nativeEvent.layout)}>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim }, fade]}>
         <Pressable accessibilityLabel={t('Close')} onPress={onClose} tabIndex={-1} style={[StyleSheet.absoluteFill, { cursor: 'auto' }]} />
       </Animated.View>
@@ -143,17 +151,17 @@ export function Panel({ onClose, title, children }: { onClose: () => void; title
           </View>
         </GestureDetector>
         <Room.Provider value={{ width: room, height }}>
-          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={wide} style={styles.scroll} contentContainerStyle={styles.inside}>{children}</ScrollView>
+          <ScrollView ref={scroll} {...inSight} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={wide} style={styles.scroll} contentContainerStyle={styles.inside}>{children}</ScrollView>
         </Room.Provider>
       </Animated.View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   wrap: { flex: 1, justifyContent: 'flex-end' },
   middle: { justifyContent: 'center', alignItems: 'center' },
-  sheet: { borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: StyleSheet.hairlineWidth, borderBottomWidth: 0, paddingHorizontal: 20, paddingTop: 8 },
+  sheet: { flexShrink: 1, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: StyleSheet.hairlineWidth, borderBottomWidth: 0, paddingHorizontal: 20, paddingTop: 8 },
   window: { borderRadius: 24, borderBottomWidth: StyleSheet.hairlineWidth, paddingTop: 14 },
   grip: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, opacity: 0.55 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, marginBottom: 6 },

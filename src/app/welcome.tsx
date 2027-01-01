@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { APP_NAME } from '../brand';
@@ -130,7 +130,7 @@ function Step({ step, onBack, onSkip, children }: { step: number; onBack: () => 
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg }}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: c.bg }}>
       <StatusInk />
       <View style={[column, styles.top, { paddingTop: insets.top + 8 }]}>
         <IconBtn icon="arrow-left" label={t('Back')} onPress={onBack} />
@@ -142,7 +142,7 @@ function Step({ step, onBack, onSkip, children }: { step: number; onBack: () => 
       <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={[column, { paddingHorizontal: 20, paddingTop: 14, paddingBottom: insets.bottom + 28, flexGrow: 1 }]}>
         {children}
       </ScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
