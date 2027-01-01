@@ -44,7 +44,7 @@ export function Door({ size = 32, mark, open, onWall, shape }: DoorProps) {
 }
 
 /** A day shown as one window that fills from the floor, one fifth for each prayer. */
-export function DayWindow({ share, today, size = 46, rest }: { share: number; today?: boolean; size?: number; rest?: boolean }) {
+export function DayWindow({ share, today, size = 46, rest, light }: { share: number; today?: boolean; size?: number; rest?: boolean; /** On a white card and not on a green wall. */ light?: boolean }) {
   const { c } = useTheme();
   const id = useId().replace(/:/g, '');
   const w = 30;
@@ -56,11 +56,11 @@ export function DayWindow({ share, today, size = 46, rest }: { share: number; to
           <Path d={archPath(w, h, 2, 2, 3)} />
         </ClipPath>
       </Defs>
-      <Path d={archPath(w, h, 2, 2, 3)} fill={c.dark ? '#FFFFFF10' : '#FFFFFF1F'} />
+      <Path d={archPath(w, h, 2, 2, 3)} fill={light ? c.sunken : c.dark ? '#FFFFFF10' : '#FFFFFF1F'} />
       <G clipPath={`url(#${id})`}>
-        <Rect x={2} y={2 + h * (1 - share)} width={w} height={h * share} fill={c.gold} />
+        <Rect x={2} y={2 + h * (1 - share)} width={w} height={h * share} fill={light && !c.dark ? c.primary : c.gold} />
       </G>
-      <Path d={archPath(w, h, 2, 2, 3)} fill="none" stroke={today ? c.gold : c.onWallSoft} strokeOpacity={today ? 1 : 0.45} strokeWidth={today ? 2 : 1.2} strokeDasharray={rest ? '3 3' : undefined} />
+      <Path d={archPath(w, h, 2, 2, 3)} fill="none" stroke={today ? (light && !c.dark ? c.primary : c.gold) : light ? (rest ? c.faint : c.line) : c.onWallSoft} strokeOpacity={today || light ? 1 : 0.45} strokeWidth={today ? 2 : 1.2} strokeDasharray={rest ? '3 3' : undefined} />
     </Svg>
   );
 }
