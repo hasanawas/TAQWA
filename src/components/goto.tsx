@@ -11,7 +11,7 @@ import { useTheme } from '../theme';
 import { Icon } from './Icon';
 import { Numbered } from './quran-design';
 import { SurahName } from './SurahName';
-import { Btn, Choice, Field, Press, Search, Sheet, Txt } from './ui';
+import { Btn, Choice, Divider, Field, Press, Search, Sheet, Txt } from './ui';
 
 type Go = (x: Ayah | null, page: number) => void;
 
@@ -56,8 +56,9 @@ function Surahs({ here, onPick, onInside }: { here: number; onPick: (n: number) 
       <Search value={words} onChange={setWords} placeholder={t('Name or number of a surah')} />
       <View style={{ marginTop: 6 }}>
         {list.map((s, i) => (
-          <View key={i} style={[styles.line, { borderTopColor: c.line }]}>
-            <Press onPress={() => onPick(s.n)} style={styles.name}>
+          <View key={i} style={styles.line}>
+            {i > 0 && <Divider start={54} />}
+            <Press feel="row" onPress={() => onPick(s.n)} style={styles.name}>
               <Numbered n={s.n} />
               <View style={{ flex: 1 }}>
                 <Txt kind="strong">{t(s.en)}</Txt>
@@ -65,7 +66,7 @@ function Surahs({ here, onPick, onInside }: { here: number; onPick: (n: number) 
               </View>
               {!rtl() && wide && <SurahName s={s.n} size={30} most={78} color={c.primary} />}
             </Press>
-            <Press onPress={() => onInside(s.n)} accessibilityLabel={t('Choose an ayah of {name}', { name: t(s.en) })} style={[styles.ayah, { borderColor: c.line }]}>
+            <Press feel="row" onPress={() => onInside(s.n)} accessibilityLabel={t('Choose an ayah of {name}', { name: t(s.en) })} style={[styles.ayah, { borderColor: c.line }]}>
               <Txt kind="small" color={c.primary}>{t('Ayah')}</Txt>
             </Press>
           </View>
@@ -90,7 +91,8 @@ export function SurahPicks({ picked, onChange }: { picked: number[]; onChange: (
         {list.map((s, i) => {
           const on = picked.includes(s.n);
           return (
-            <Press key={s.n} accessibilityRole="checkbox" accessibilityLabel={t(s.en)} accessibilityState={{ checked: on }} aria-checked={on} onPress={() => onChange(flip(picked, s.n))} style={[styles.pick, { borderTopColor: c.line, borderTopWidth: i ? StyleSheet.hairlineWidth : 0 }]}>
+            <Press key={s.n} feel="row" accessibilityRole="checkbox" accessibilityLabel={t(s.en)} accessibilityState={{ checked: on }} aria-checked={on} onPress={() => onChange(flip(picked, s.n))} style={styles.pick}>
+              {i > 0 && <Divider start={66} end={10} />}
               <Numbered n={s.n} />
               <Txt kind={on ? 'strong' : 'text'} style={{ flex: 1 }}>{t(s.en)}</Txt>
               <View style={[styles.tick, { borderColor: on ? c.primary : c.faint, backgroundColor: on ? c.primary : 'transparent' }]}>{on && <Icon name="check" size={14} color={c.onPrimary} />}</View>
@@ -110,7 +112,7 @@ function Tiles({ all, label, onPick }: { all: number; label: (n: number) => stri
   return (
     <View style={styles.tiles}>
       {Array.from({ length: all }, (_, i) => i + 1).map((n) => (
-        <Press key={n} onPress={() => onPick(n)} accessibilityLabel={label(n)} style={{ width: size, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: c.sunken }}>
+        <Press key={n} feel="push" onPress={() => onPick(n)} accessibilityLabel={label(n)} style={{ width: size, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: c.sunken }}>
           <Txt kind="number" size={16}>{String(n)}</Txt>
         </Press>
       ))}
@@ -135,10 +137,11 @@ function ByPage({ onGo }: { onGo: Go }) {
 }
 
 const styles = StyleSheet.create({
-  line: { flexDirection: 'row', alignItems: 'center', gap: 10, borderTopWidth: StyleSheet.hairlineWidth },
-  name: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 62, paddingVertical: 8 },
+  line: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  // It lights up a little wider than its words.
+  name: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 8, marginStart: -10, paddingHorizontal: 10, borderRadius: 12 },
   ayah: { minHeight: 44, minWidth: 58, borderRadius: 22, borderWidth: 1, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
-  pick: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, paddingVertical: 6 },
+  pick: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingVertical: 6, marginHorizontal: -10, paddingHorizontal: 10, borderRadius: 12 },
   tick: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
 });

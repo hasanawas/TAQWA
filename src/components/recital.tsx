@@ -8,7 +8,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { t } from '../i18n';
 import type { Ayah } from '../lib/quran.ts';
 import { clock, type Ending } from '../lib/recite.ts';
-import { useSize } from '../native/size';
+import { COLUMN, useMenu, useSize } from '../native/size';
 import { pauseOrPlay, setListen, stepAyah, stopReciting, usePassed, usePieces, useRecital, voiceOf, VOICES, type VoiceId } from '../state/recite';
 import { refText, surahName, surahs } from '../state/quran';
 import { patch, useApp } from '../state/store';
@@ -25,10 +25,12 @@ export function RecitalBar({ low }: { /** The bar stands at the very bottom of t
   const speed = useApp((s) => s.quran.listen.speed);
   // On a narrow screen or with large letters the name has a line of its own.
   const narrow = useSize().width / scale < 350;
+  // On a computer it floats above the foot of the page.
+  const wide = useMenu() !== 'bottom';
   const [settings, setSettings] = useState(false);
   if (!now) return null;
   return (
-    <View style={{ backgroundColor: c.wall, paddingBottom: low ? Math.max(6, insets.bottom) : 6, paddingTop: 8, paddingHorizontal: 8 }}>
+    <View style={[{ backgroundColor: c.wall, paddingBottom: low && !wide ? Math.max(6, insets.bottom) : 6, paddingTop: 8, paddingHorizontal: 8 }, wide && styles.floating]}>
       <Passed at={now.at} voice={now.voice} />
       <View style={[styles.row, narrow && { flexWrap: 'wrap', justifyContent: 'center' }]}>
         <Press onPress={() => router.push('/player')} accessibilityLabel={t('{ayah} is recited. Open the player', { ayah: refText(now.at) })} style={[styles.name, narrow && { flexBasis: '100%' }]}>
@@ -77,7 +79,7 @@ export function PlayBtn({ size, onPlay }: { size: number; /** Begins when nothin
   const { c } = useTheme();
   const now = useRecital();
   return (
-    <Press onPress={now ? pauseOrPlay : onPlay} accessibilityLabel={now?.playing ? t('Pause') : t('Play')} style={{ width: size, height: size, borderRadius: size, alignItems: 'center', justifyContent: 'center', backgroundColor: c.gold }}>
+    <Press onPress={now ? pauseOrPlay : onPlay} accessibilityLabel={now?.playing ? t('Pause') : t('Play')} feel="push" style={{ width: size, height: size, borderRadius: size, alignItems: 'center', justifyContent: 'center', backgroundColor: c.gold }}>
       {now?.waiting ? <ActivityIndicator color={c.onGold} /> : <Icon name={now?.playing ? 'pause' : 'play'} filled size={Math.round(size * 0.43)} color={c.onGold} />}
     </Press>
   );
@@ -173,6 +175,7 @@ export function Scrub({ value, all, onGo }: { value: number; all: number; onGo: 
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
+  floating: { alignSelf: 'center', width: '94%', maxWidth: COLUMN - 40, marginBottom: 18, borderRadius: 20, paddingHorizontal: 12, paddingBottom: 8, paddingTop: 10, overflow: 'hidden' },
   name: { flex: 1, minWidth: 0, minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 6 },
   passed: { position: 'absolute', top: 0, left: 0, right: 0, height: 2.5 },
   speed: { minWidth: 46, height: 44, alignItems: 'center', justifyContent: 'center' },

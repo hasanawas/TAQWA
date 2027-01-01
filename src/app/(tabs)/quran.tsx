@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { Lattice } from '../../components/Lattice';
+import { Wall } from '../../components/Lattice';
 import { Ribbon } from '../../components/mark';
 import { QuranText } from '../../components/quran';
 import { Numbered, NumberDesigns, PlayerDesigns } from '../../components/quran-design';
@@ -11,13 +11,13 @@ import { Icon, type IconName } from '../../components/Icon';
 import { SurahPicks } from '../../components/goto';
 import { SurahName } from '../../components/SurahName';
 import { SurahWindow } from '../../components/SurahWindow';
-import { Arabic, Btn, Chip, Choice, IconBtn, Page, Press, Progress, Row, Search, Section, Sheet, Stepper, Txt } from '../../components/ui';
+import { Arabic, Aside, Box, Btn, Chip, Choice, Divider, IconBtn, Page, partOf, Press, Progress, Row, Search, Section, Sheet, Stepper, Tile, Tiles, Txt } from '../../components/ui';
 import { count, rtl, t } from '../../i18n';
 import { fold } from '../../lib/cities.ts';
 import { isArabic, PAGES, planState, readRef, skeleton, type Ayah } from '../../lib/quran.ts';
 import { oftenNow } from '../../lib/quran-design.ts';
 import { weekday } from '../../lib/time.ts';
-import { useSize } from '../../native/size';
+import { column, useSize } from '../../native/size';
 import { FRIDAY, todayKey, useNow } from '../../state/clock';
 import { dueAyahs } from '../../state/memorise';
 import { counts, juzStart, LANGUAGES, loadText, pageAt, refText, type Surah, surahName, surahs, toggleSaved, whereToRead } from '../../state/quran';
@@ -35,7 +35,7 @@ const play = (x: Ayah) => { recite(x); router.push('/player'); };
 const surahItem = (s: Surah): Item => ({ key: `s${s.n}`, at: { s: s.n, a: 1 }, number: s.n, title: t(s.en), hint: `${rtl() ? '' : `${s.meaning} · `}${count(s.count, '{n} ayah', '{n} ayahs')}`, named: s.n });
 
 export default function QuranTab() {
-  const { c } = useTheme();
+  const { c, fs } = useTheme();
   const q = useApp((s) => s.quran);
   const [mode, setMode] = useState<Mode>('read');
   const [tab, setTab] = useState<Tab>('surah');
@@ -57,26 +57,32 @@ export default function QuranTab() {
     }
     return surahs.map(surahItem);
   }, [tab, q]);
+  const list = searching ? found : items;
+  // Two beside each other, or one under the other with large letters.
+  const room = useSize().width - 40;
+  const least = room < 2 * fs(140) ? room : room / 2 - 6;
   const choose = (next: Mode) => { setMode(next); setTab('surah'); if (next === 'listen') getReady(); };
   return (
     <Page root title={t('Quran')} right={<IconBtn icon="sliders-horizontal" label={t('Reading options')} onPress={() => setOptions(true)} style={{ marginEnd: -10 }} />} list={
       <FlatList
-        data={searching ? found : items}
+        data={list}
         keyExtractor={(i) => i.key}
-        renderItem={({ item, index }) => <Line item={item} words={searching ? query : ''} first={!index} last={index === (searching ? found : items).length - 1} onPress={listening ? play : open} listening={listening} />}
+        renderItem={({ item, index }) => <Line item={item} words={searching ? query : ''} part={partOf(index, list.length)} first={!index} onPress={listening ? play : open} listening={listening} />}
         initialNumToRender={12}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 28 }}
+        contentContainerStyle={[column, { paddingHorizontal: 20, paddingBottom: 32 }]}
         // Not a component of its own, so that the search field keeps the keyboard.
         ListHeaderComponent={
-          <View style={{ gap: 14, paddingBottom: 14 }}>
+          <View style={{ paddingBottom: 14 }}>
             <Choice label={t('Read or listen')} options={[{ id: 'read', label: t('Read') }, { id: 'listen', label: t('Listen') }]} value={mode} onChange={choose} />
-            <Search value={words} onChange={setWords} placeholder={t('Surah, 2:255, or a word')} />
+            <View style={{ marginTop: 12 }}><Search value={words} onChange={setWords} placeholder={t('Surah, 2:255, or a word')} /></View>
             {!searching && (
               <>
-                {listening ? <ContinueListening /> : <Continue />}
-                {!listening && <View style={styles.pair}><DailyReading /><ByHeart /></View>}
+                <View style={{ marginTop: 16, gap: 10 }}>
+                  {listening ? <ContinueListening /> : <Continue />}
+                  {!listening && <Tiles least={least}>{[<DailyReading key="daily" />, <ByHeart key="heart" />]}</Tiles>}
+                </View>
                 <Often listening={listening} />
                 <View style={styles.tabs}>
                   <Chip label={t('Surahs')} on={tab === 'surah'} onPress={() => setTab('surah')} />
@@ -102,16 +108,16 @@ export default function QuranTab() {
   );
 }
 
-function Line({ item, words, first, last, onPress, listening }: { item: Item; words: string; first: boolean; last: boolean; onPress: (x: Ayah) => void; listening: boolean }) {
+function Line({ item, words, part, first, onPress, listening }: { item: Item; words: string; part: ReturnType<typeof partOf>; first: boolean; onPress: (x: Ayah) => void; listening: boolean }) {
   const { c, scale } = useTheme();
   const text = item.key[0] === 'f';
   const playing = useRecital()?.at.s === item.at.s && listening;
   // The name in Arabic gives way where the room is small.
   const room = useSize().width / scale - (listening ? 34 : 0) > 330;
   return (
-    <View style={[styles.line, { backgroundColor: c.raised, borderColor: c.line }, first && styles.first, last && styles.last]}>
-      <View style={[styles.lineIn, { borderTopColor: c.line, borderTopWidth: first ? 0 : StyleSheet.hairlineWidth }]}>
-        <Press onPress={() => (playing ? router.push('/player') : onPress(item.at))} accessibilityLabel={listening ? t(playing ? 'Playing now: {name}' : 'Play {name}', { name: item.title }) : undefined} style={styles.lineBody}>
+    <Box part={part}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <Press feel="row" onPress={() => (playing ? router.push('/player') : onPress(item.at))} accessibilityLabel={listening ? t(playing ? 'Playing now: {name}' : 'Play {name}', { name: item.title }) : undefined} style={styles.line}>
           {item.number ? <Numbered n={item.number} /> : null}
           <View style={{ flex: 1, gap: 1 }}>
             <Txt kind="strong">{item.title}</Txt>
@@ -121,9 +127,10 @@ function Line({ item, words, first, last, onPress, listening }: { item: Item; wo
           {item.named && !rtl() && room ? <SurahName s={item.named} size={32} most={86} color={c.primary} /> : null}
           {listening && <Icon name={playing ? 'speaker-high' : 'play'} size={20} color={c.primary} filled={!playing} />}
         </Press>
-        {item.saved ? <IconBtn icon="x" size={18} color={c.soft} label={t('Remove {name}', { name: item.title })} onPress={() => toggleSaved(item.at)} style={{ marginEnd: -12 }} /> : null}
+        {item.saved ? <IconBtn icon="x" size={18} color={c.soft} label={t('Remove {name}', { name: item.title })} onPress={() => toggleSaved(item.at)} style={{ marginEnd: 4 }} /> : null}
+        {!first && <Divider start={item.number ? 66 : 16} />}
       </View>
-    </View>
+    </Box>
   );
 }
 
@@ -134,24 +141,27 @@ function OnWall({ at, label, page, right, onPress, ribbon }: { at: Ayah; label: 
   const surah = surahs[at.s - 1];
   const narrow = width / scale < 350;
   const picture = narrow ? 64 : 88;
+  const body = (
+    <>
+      <SurahWindow s={at.s} width={picture} edge />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Txt kind="small" color={c.onWallSoft} style={ribbon && { marginEnd: 16 }}>{label}</Txt>
+        <SurahName s={at.s} size={46} most={width - 40 - 40 - picture - 16 - (right ? 68 : ribbon ? 18 : 0)} color={c.gold} />
+        {!rtl() && <Txt kind="heading" color={c.onWall}>{t(surah.en)}</Txt>}
+        <Txt kind="small" color={c.onWallSoft}>{`${t('Ayah {a} of {all}', { a: at.a, all: surah.count })}${page ? ` · ${t('Page {p}', { p: pageAt(at) })}` : ''}`}</Txt>
+      </View>
+    </>
+  );
   return (
-    <View style={[styles.wall, { backgroundColor: c.wall }]}>
-      <Lattice height={190} strength={0.15} />
+    // With a button beside it, only the words and the picture can be touched.
+    <Wall height={190} onPress={right ? undefined : onPress} style={{ gap: 16 }}>
       <View style={styles.wallRow}>
-        <Press onPress={onPress} style={styles.wallBody}>
-          <SurahWindow s={at.s} width={picture} edge />
-          <View style={{ flex: 1, gap: 2 }}>
-            <Txt kind="small" color={c.onWallSoft}>{label}</Txt>
-            <SurahName s={at.s} size={46} most={width - 40 - 36 - picture - 16 - (right ? 68 : ribbon ? 18 : 0)} color={c.gold} />
-            {!rtl() && <Txt kind="heading" color={c.onWall}>{t(surah.en)}</Txt>}
-            <Txt kind="small" color={c.onWallSoft}>{`${t('Ayah {a} of {all}', { a: at.a, all: surah.count })}${page ? ` · ${t('Page {p}', { p: pageAt(at) })}` : ''}`}</Txt>
-          </View>
-        </Press>
+        {right ? <Press onPress={onPress} style={styles.wallBody}>{body}</Press> : <View style={styles.wallBody}>{body}</View>}
         {right}
       </View>
       <View aria-hidden importantForAccessibility="no-hide-descendants"><Progress value={at.a / surah.count} height={4} color={c.gold} track={`${c.onWallSoft}38`} /></View>
       {ribbon && <View style={styles.ribbon} pointerEvents="none"><Ribbon on height={46} color={c.gold} line={c.gold} /></View>}
-    </View>
+    </Wall>
   );
 }
 
@@ -169,34 +179,28 @@ function ContinueListening() {
   const [pick, setPick] = useState(false);
   const at = now?.at ?? q.heard ?? { s: 1, a: 1 };
   return (
-    <View style={{ gap: 14 }}>
+    <View style={{ gap: 10 }}>
       <OnWall at={at} label={now ? t('Playing now') : q.heard ? t('Go on listening') : t('Begin')} right={<PlayBtn size={54} onPlay={() => play(at)} />} onPress={() => (now ? router.push('/player') : play(at))} />
-      <View style={styles.pair}><Tile icon="headphones" title={t(voiceOf(q.listen.voice).name)} hint={t('Tap to hear another voice')} onPress={() => setPick(true)} /></View>
+      <Tile lead={<Round icon="headphones" />} title={t(voiceOf(q.listen.voice).name)} hint={t('Tap to hear another voice')} onPress={() => setPick(true)} />
       <Sheet open={pick} onClose={() => setPick(false)} title={t('Voice')}><VoicePick onDone={() => setPick(false)} /></Sheet>
     </View>
   );
 }
 
-/** A small card that opens something. */
-function Tile({ icon, title, hint, share, onPress }: { icon: IconName; title: string; hint: string; /** How much of it is done. A ring around the picture shows it. */ share?: number; onPress: () => void }) {
-  const { c, fs } = useTheme();
-  const around = 2 * Math.PI * 18;
+/** The round picture of a tile. A ring around it shows how much is done. */
+function Round({ icon, share }: { icon: IconName; share?: number }) {
+  const { c } = useTheme();
+  const around = 2 * Math.PI * 14.5;
   return (
-    <Press onPress={onPress} style={[styles.tile, { backgroundColor: c.raised, borderColor: c.line, flexBasis: fs(126) }]}>
-      <View style={styles.tileIcon}>
-        <Svg width={40} height={40} style={StyleSheet.absoluteFill} aria-hidden>
-          <Circle cx={20} cy={20} r={share === undefined ? 18 : 15} fill={c.tint} />
-          {share !== undefined && <Circle cx={20} cy={20} r={18} fill="none" stroke={c.sunken} strokeWidth={3} />}
-          {share ? <Path d="M20 2a18 18 0 1 1 -0.01 0" fill="none" stroke={c.primary} strokeWidth={3} strokeLinecap="round" strokeDasharray={[around * Math.min(1, share), around]} /> : null}
-        </Svg>
-        {/* In a view of its own, because a browser would draw the circle over a bare drawing. */}
-        <View><Icon name={icon} size={share === undefined ? 20 : 18} color={c.onTint} /></View>
-      </View>
-      <View style={{ flex: 1 }}>
-        <Txt kind="strong" size={15}>{title}</Txt>
-        <Txt kind="tiny">{hint}</Txt>
-      </View>
-    </Press>
+    <View style={styles.round}>
+      <Svg width={32} height={32} style={StyleSheet.absoluteFill} aria-hidden>
+        <Circle cx={16} cy={16} r={share === undefined ? 16 : 12} fill={c.tint} />
+        {share !== undefined && <Circle cx={16} cy={16} r={14.5} fill="none" stroke={c.sunken} strokeWidth={3} />}
+        {share ? <Path d="M16 1.5a14.5 14.5 0 1 1 -0.01 0" fill="none" stroke={c.primary} strokeWidth={3} strokeLinecap="round" strokeDasharray={[around * Math.min(1, share), around]} /> : null}
+      </Svg>
+      {/* In a view of its own, because a browser would draw the circle over a bare drawing. */}
+      <View><Icon name={icon} size={share === undefined ? 18 : 15} color={c.onTint} /></View>
+    </View>
   );
 }
 
@@ -208,7 +212,7 @@ function DailyReading() {
   return (
     <>
       <Tile
-        icon="target" title={t('Daily reading')} share={q.plan ? done / q.plan.pages : undefined} onPress={() => setEdit(true)}
+        lead={<Round icon="target" share={q.plan ? done / q.plan.pages : undefined} />} title={t('Daily reading')} onPress={() => setEdit(true)}
         hint={!q.plan ? t('A few every day') : done >= q.plan.pages ? t('Done for today') : t('{done} of {all} pages', { done, all: q.plan.pages })}
       />
       <Sheet open={edit} onClose={() => setEdit(false)} title={t('Daily reading')}><PlanForm onDone={() => setEdit(false)} /></Sheet>
@@ -219,7 +223,7 @@ function ByHeart() {
   const m = useApp((s) => s.memorise);
   const key = useApp((s) => todayKey(s.place));
   const due = useMemo(() => dueAyahs(m, key).length, [m, key]);
-  return <Tile icon="brain" title={t('Learn by heart')} hint={due ? count(due, '1 ayah to review', '{n} ayahs to review') : t('Ayah by ayah')} onPress={() => router.push('/memorise')} />;
+  return <Tile lead={<Round icon="brain" />} title={t('Learn by heart')} hint={due ? count(due, '1 ayah to review', '{n} ayahs to review') : t('Ayah by ayah')} onPress={() => router.push('/memorise')} />;
 }
 
 /** Windows of the surahs that the person wants at hand. */
@@ -232,31 +236,29 @@ function Often({ listening }: { listening: boolean }) {
   // The night belongs to the day after it, so Friday begins on Thursday evening.
   const friday = !!now && (now.ms < now.today.maghrib ? day === FRIDAY : day === FRIDAY - 1);
   const night = !!now && (now.ms >= now.today.isha || now.ms < now.today.fajr);
-  const width = Math.round(fs(76, 1.3));
+  // On a wide page they all stand there. On a phone the row runs on beyond the edge.
+  const room = useSize().width - 40;
+  const wide = room > 560;
+  const width = wide ? Math.min(Math.round(fs(76, 1.3)), Math.floor((room - 7 * 12) / 8)) : Math.round(fs(76, 1.3));
+  const windows = oftenNow(often, { friday, night }).map((s) => {
+    const hint = s === 18 && friday ? t('For Friday') : s === 67 && night ? t('Before sleep') : '';
+    return (
+      <Press key={s} feel="push" onPress={() => (listening ? play : open)({ s, a: 1 })} accessibilityLabel={`${listening ? t('Play {name}', { name: surahName(s) }) : surahName(s)}${hint ? `, ${hint}` : ''}`} style={{ width, alignItems: 'center', gap: 5 }}>
+        <SurahWindow s={s} width={width} />
+        <View style={{ marginHorizontal: -6 }}>
+          <Txt kind="small" center color={c.text} most={1.3}>{surahName(s)}</Txt>
+          {hint ? <Txt kind="tiny" center most={1.3} color={c.primary}>{hint}</Txt> : null}
+        </View>
+      </Press>
+    );
+  });
   return (
-    <View>
-      <View style={styles.oftenHead}>
-        <Txt kind="strong" accessibilityRole="header" style={{ flex: 1 }}>{t('Often read')}</Txt>
-        <Press onPress={() => setEdit(true)} accessibilityLabel={t('Choose the surahs here')} style={styles.edit}><Txt kind="small" color={c.primary}>{t('Choose')}</Txt></Press>
-      </View>
-      {often.length ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}>
-          {oftenNow(often, { friday, night }).map((s) => {
-            const hint = s === 18 && friday ? t('For Friday') : s === 67 && night ? t('Before sleep') : '';
-            return (
-              <Press key={s} onPress={() => (listening ? play : open)({ s, a: 1 })} accessibilityLabel={`${listening ? t('Play {name}', { name: surahName(s) }) : surahName(s)}${hint ? `, ${hint}` : ''}`} style={{ width, alignItems: 'center', gap: 5 }}>
-                <SurahWindow s={s} width={width} />
-                <View>
-                  <Txt kind="small" center color={c.text} most={1.3}>{surahName(s)}</Txt>
-                  {hint ? <Txt kind="tiny" center most={1.3} color={c.primary}>{hint}</Txt> : null}
-                </View>
-              </Press>
-            );
-          })}
-        </ScrollView>
-      ) : <Txt kind="small">{t('Choose the surahs you want at hand.')}</Txt>}
+    <Section title={t('Often read')} action={<Aside title={t('Choose')} label={t('Choose the surahs here')} onPress={() => setEdit(true)} />}>
+      {!often.length ? <Txt kind="small">{t('Choose the surahs you want at hand.')}</Txt> : wide ? <View style={styles.windows}>{windows}</View> : (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}>{windows}</ScrollView>
+      )}
       <Sheet open={edit} onClose={() => setEdit(false)} title={t('Often read')}><SurahPicks picked={often} onChange={(next) => patch('quran', { often: next })} /></Sheet>
-    </View>
+    </Section>
   );
 }
 
@@ -330,20 +332,11 @@ function around(text: string, words: string) {
 }
 
 const styles = StyleSheet.create({
-  wall: { borderRadius: 24, padding: 18, gap: 14, overflow: 'hidden' },
   wallRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   wallBody: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 16 },
   ribbon: { position: 'absolute', top: -2, end: 18 },
-  pair: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  tile: { flexGrow: 1, flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 60, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 10, paddingVertical: 9 },
-  tileIcon: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  oftenHead: { flexDirection: 'row', alignItems: 'center', minHeight: 44 },
-  edit: { minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'flex-end' },
-  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  // The lines stand together on one card.
-  line: { borderStartWidth: StyleSheet.hairlineWidth, borderEndWidth: StyleSheet.hairlineWidth, paddingHorizontal: 14 },
-  first: { borderTopWidth: StyleSheet.hairlineWidth, borderTopStartRadius: 20, borderTopEndRadius: 20 },
-  last: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomStartRadius: 20, borderBottomEndRadius: 20 },
-  lineIn: { flexDirection: 'row', alignItems: 'center' },
-  lineBody: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, minHeight: 66 },
+  round: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
+  windows: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 24 },
+  line: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, paddingHorizontal: 16, minHeight: 68 },
 });

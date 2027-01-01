@@ -57,7 +57,7 @@ export default function RootLayout() {
 }
 
 /** Pages that are one column from top to bottom. Every other page has its words in a column and goes from side to side. */
-const NARROW: Record<string, 'bg' | 'wall'> = { reader: 'bg', player: 'wall', 'adhkar/[set]': 'bg', 'guide/walk': 'bg', 'guide/rounds': 'bg', 'kids/story/[id]': 'bg' };
+const NARROW: Record<string, 'bg' | 'wall'> = { 'adhkar/[set]': 'bg', 'guide/walk': 'bg', 'guide/rounds': 'bg', 'kids/story/[id]': 'bg' };
 
 function Frame() {
   const { c } = useTheme();
