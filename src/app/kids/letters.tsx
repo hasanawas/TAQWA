@@ -24,7 +24,7 @@ export default function Letters() {
             <Press key={l.ar} onPress={() => router.push(`/kids/letter/${i + 1}` as Href)} accessibilityLabel={`${rtl() ? l.called : l.latin}${on ? `, ${t('learned')}` : ''}`} style={[styles.cell, { width: room }]}>
               <View style={styles.window}>
                 <Svg width={72} height={82} style={StyleSheet.absoluteFill} aria-hidden>
-                  <Path d={archPath(70, 80, 1, 1, 6)} fill={on ? '#0B6B50' : c.tint} stroke={on ? c.gold : c.primary} strokeOpacity={on ? 1 : 0.35} strokeWidth={1.4} />
+                  <Path d={archPath(70, 80, 1, 1, 6)} fill={on ? c.tone('#0B6B50') : c.tint} stroke={on ? c.gold : c.primary} strokeOpacity={on ? 1 : 0.35} strokeWidth={1.4} />
                 </Svg>
                 <Arabic font="arabicBold" center size={31} line={1.7} color={on ? '#FAF8F0' : c.onTint} style={{ marginTop: 6 }}>{l.ar}</Arabic>
               </View>

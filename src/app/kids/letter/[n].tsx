@@ -40,7 +40,7 @@ function One({ i }: { i: number }) {
       <Pad letter={l.ar} />
       <Press onPress={word.say} accessibilityLabel={t('Hear the word {word}', { word: l.quran })} style={[styles.word, { backgroundColor: c.wall }]}>
         <View style={[styles.play, { backgroundColor: c.gold }]}>
-          {word.state === 'waiting' ? <ActivityIndicator color="#06271E" /> : <Icon name="speaker-high" size={24} color="#06271E" />}
+          {word.state === 'waiting' ? <ActivityIndicator color={c.onGold} /> : <Icon name="speaker-high" size={24} color={c.onGold} />}
         </View>
         <View style={{ flex: 1 }}>
           {!rtl() && <Txt kind="strong" size={18} color={c.onWall}>{t(l.en)}</Txt>}
@@ -91,7 +91,7 @@ function Pad({ letter }: { letter: string }) {
         style={[{ width: size, height: size, borderRadius: 24, overflow: 'hidden', backgroundColor: c.sunken }, Platform.OS === 'web' && ({ touchAction: 'none', userSelect: 'none', cursor: 'crosshair' } as object)]}
       >
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
-          <Arabic font="arabicBold" center size={size * 0.5} line={1.8} color={c.dark ? '#2C5A48' : '#C3D6C6'}>{letter}</Arabic>
+          <Arabic font="arabicBold" center size={size * 0.5} line={1.8} color={c.tone(c.dark ? '#2C5A48' : '#C3D6C6')}>{letter}</Arabic>
         </View>
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
           <Svg width={size} height={size}>

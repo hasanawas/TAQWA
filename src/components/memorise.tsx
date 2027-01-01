@@ -60,7 +60,7 @@ export const AyahWindow = memo(function AyahWindow({ a, card, due, next }: { a: 
       <Svg width={38} height={46} viewBox="0 0 38 46" style={StyleSheet.absoluteFill} aria-hidden>
         <Path d={archPath(34, 42, 2, 2, 4)} fill={card ? c.gold : '#FFFFFF'} fillOpacity={card ? 0.3 + 0.7 * share : 0.08} stroke={due || next ? c.gold : c.onWallSoft} strokeOpacity={due || next ? 1 : 0.4} strokeWidth={due || next ? 2 : 1} strokeDasharray={due ? '4 3' : undefined} />
       </Svg>
-      <Arabic font="arabicBold" center size={15} line={1.5} color={card && share > 0.45 ? '#06271E' : c.onWall} style={{ marginTop: 9 }}>{String(a)}</Arabic>
+      <Arabic font="arabicBold" center size={15} line={1.5} color={card && share > 0.45 ? c.onGold : c.onWall} style={{ marginTop: 9 }}>{String(a)}</Arabic>
     </View>
   );
 });

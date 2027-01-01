@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Icon } from '../../components/Icon';
+import { Lattice } from '../../components/Lattice';
 import { Btn, Choice, Note, Page, Progress, Press, Row, Section, Sheet, Stepper, Txt } from '../../components/ui';
 import { count, t } from '../../i18n';
 import { useToday } from '../../state/clock';
@@ -25,6 +26,7 @@ export default function Memorise() {
   return (
     <Page title={t('Learn by heart')}>
       <View style={[styles.wall, { backgroundColor: c.wall }]}>
+        <Lattice height={210} />
         {!begun ? (
           <>
             <Txt kind="heading" size={22} color={c.onWall}>{t('One ayah at a time')}</Txt>
@@ -100,7 +102,7 @@ export default function Memorise() {
 }
 
 const styles = StyleSheet.create({
-  wall: { borderRadius: 22, padding: 20, gap: 6, marginTop: 8, marginBottom: 6 },
+  wall: { borderRadius: 22, padding: 20, gap: 6, marginTop: 8, marginBottom: 6, overflow: 'hidden' },
   go: { marginTop: 12 },
   surah: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 12 },
 });

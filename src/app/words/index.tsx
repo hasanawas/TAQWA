@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { Lattice } from '../../components/Lattice';
 import { meaningOf, SaidLine, WordMore } from '../../components/words';
 import { Arabic, Btn, Note, Page, Progress, Row, Section, Sheet, Toggle, Txt } from '../../components/ui';
 import { count, rtl, t } from '../../i18n';
@@ -28,6 +29,7 @@ export default function WordsPage() {
   return (
     <Page title={t('Words of the prayer')}>
       <View style={[styles.wall, { backgroundColor: c.wall }]}>
+        <Lattice height={210} />
         {word ? (
           <>
             <Txt kind="small" center color={c.onWallSoft}>{t("Today's word")}</Txt>
@@ -85,6 +87,6 @@ export default function WordsPage() {
 }
 
 const styles = StyleSheet.create({
-  wall: { borderRadius: 22, paddingHorizontal: 20, paddingVertical: 18, gap: 4, marginTop: 8, marginBottom: 6 },
+  wall: { borderRadius: 22, paddingHorizontal: 20, paddingVertical: 18, gap: 4, marginTop: 8, marginBottom: 6, overflow: 'hidden' },
   go: { marginTop: 14 },
 });

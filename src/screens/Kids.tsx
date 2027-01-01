@@ -6,6 +6,7 @@ import { archPath } from '../components/Arch';
 import { Figure } from '../components/Figure';
 import { Icon } from '../components/Icon';
 import { KidScene } from '../components/KidScene';
+import { Lattice } from '../components/Lattice';
 import { Arabic, Btn, Chip, Field, IconBtn, Page, Press, Section, Sheet, Txt } from '../components/ui';
 import { t } from '../i18n';
 import { DEEDS, KID_DUAS, KID_SURAHS, LETTERS, STORIES } from '../lib/kids.ts';
@@ -18,11 +19,12 @@ import { Source } from '../components/guide';
 
 /** An arch with Arabic in it, for what has no picture. */
 function Written({ text, width, size }: { text: string; width: number; size: number }) {
+  const { c } = useTheme();
   const height = (width * 232) / 200;
   return (
     <View style={{ width, height, alignItems: 'center', justifyContent: 'center' }}>
-      <Svg width={width} height={height} style={StyleSheet.absoluteFill} aria-hidden><Path d={archPath(width, height, 0, 0, 10)} fill="#064E3B" /></Svg>
-      <Arabic font="arabicBold" center size={size} line={1.7} color="#D6B56D" style={{ marginTop: height * 0.14 }}>{text}</Arabic>
+      <Svg width={width} height={height} style={StyleSheet.absoluteFill} aria-hidden><Path d={archPath(width, height, 0, 0, 10)} fill={c.tone('#064E3B')} /></Svg>
+      <Arabic font="arabicBold" center size={size} line={1.7} color={c.gold} style={{ marginTop: height * 0.14 }}>{text}</Arabic>
     </View>
   );
 }
@@ -78,6 +80,7 @@ function Deeds() {
   const all = deeds.length === DEEDS.length;
   return (
     <View style={[styles.deeds, { backgroundColor: c.wall }]}>
+      <Lattice />
       <Txt kind="heading" color={c.onWall} accessibilityRole="header">{t('My good deeds today')}</Txt>
       <Txt kind="small" color={c.onWallSoft} accessibilityLiveRegion="polite">{all ? t('All the windows are lit. May Allah accept it from you!') : t('Tap a window to light it.')}</Txt>
       <View style={styles.windows}>
@@ -89,7 +92,7 @@ function Deeds() {
                 <Svg width={54} height={62} style={StyleSheet.absoluteFill} aria-hidden>
                   <Path d={archPath(51, 59, 1.5, 1.5, 6)} fill={on ? c.gold : '#FFFFFF17'} stroke={on ? c.gold : c.onWallSoft} strokeOpacity={on ? 1 : 0.5} strokeWidth={1.5} />
                 </Svg>
-                <View style={{ marginTop: 14 }}><Icon name={d.icon} size={24} color={on ? '#06271E' : c.onWall} /></View>
+                <View style={{ marginTop: 14 }}><Icon name={d.icon} size={24} color={on ? c.onGold : c.onWall} /></View>
               </View>
               <Txt kind="tiny" center most={1.3} fit={room - 4} color={on ? c.gold : c.onWallSoft}>{t(d.label)}</Txt>
             </Press>
@@ -134,7 +137,7 @@ function Parents() {
 
 const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4, marginBottom: 12 },
-  deeds: { borderRadius: 24, paddingVertical: 18, paddingHorizontal: 12, gap: 4, marginTop: 4, alignItems: 'center' },
+  deeds: { borderRadius: 24, paddingVertical: 18, paddingHorizontal: 12, gap: 4, marginTop: 4, alignItems: 'center', overflow: 'hidden' },
   windows: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 10, rowGap: 14, alignSelf: 'stretch' },
   deed: { alignItems: 'center', gap: 5 },
   window: { width: 54, height: 62, alignItems: 'center', justifyContent: 'center' },
