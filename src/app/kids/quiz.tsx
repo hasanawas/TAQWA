@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { archPath } from '../../components/Arch';
 import { Source } from '../../components/guide';
+import { Wall } from '../../components/Lattice';
 import { Btn, goBack, Page, Press, Txt } from '../../components/ui';
 import { t } from '../../i18n';
 import { QUESTIONS, QUIZ } from '../../lib/kids.ts';
@@ -25,14 +26,14 @@ export default function Quiz() {
   const next = () => { setTried([]); setAt(at + 1); };
   return (
     <Page title={t('Quiz')}>
-      <View style={[styles.windows, { backgroundColor: c.wall }]} accessible accessibilityLabel={t('{n} of {all}', { n: lit, all: QUIZ })}>
+      <Wall height={120} style={styles.windows}><View style={styles.five} accessible accessibilityLabel={t('{n} of {all}', { n: lit, all: QUIZ })}>
         {Array.from({ length: QUIZ }, (_, i) => (
           <Svg key={i} width={44} height={52} aria-hidden>
             <Path d={archPath(41, 49, 1.5, 1.5, 5)} fill={i < lit ? c.gold : '#FFFFFF17'} stroke={i < lit || i === at ? c.gold : c.onWallSoft} strokeOpacity={i <= at ? 1 : 0.5} strokeWidth={1.6} />
             {i < lit && <Circle cx={22} cy={31} r={6} fill="#FAF8F0" />}
           </Svg>
         ))}
-      </View>
+      </View></Wall>
       {over ? (
         <View style={{ gap: 12, marginTop: 40 }}>
           <Txt kind="title" center>{t('Well done! All the windows are lit.')}</Txt>
@@ -47,7 +48,7 @@ export default function Quiz() {
             const won = o === 0 && right;
             const off = (right && !won) || (o !== 0 && tried.includes(o));
             return (
-              <Press key={o} quiet disabled={off} onPress={() => { if (right) return; setTried([...tried, o]); if (o === 0) knock(); else tick(); }} style={[styles.option, { borderColor: won ? c.primary : c.line, backgroundColor: won ? c.primary : c.raised, opacity: off ? 0.4 : 1 }]}>
+              <Press key={o} feel="push" quiet disabled={off} onPress={() => { if (right) return; setTried([...tried, o]); if (o === 0) knock(); else tick(); }} style={[styles.option, { borderColor: won ? c.primary : c.line, backgroundColor: won ? c.primary : c.raised, opacity: off ? 0.4 : 1 }]}>
                 <Txt kind="strong" size={18} center color={won ? c.onPrimary : c.text}>{t(q.options[o].label)}</Txt>
               </Press>
             );
@@ -67,6 +68,7 @@ export default function Quiz() {
   );
 }
 const styles = StyleSheet.create({
-  windows: { flexDirection: 'row', justifyContent: 'center', gap: 12, borderRadius: 24, paddingVertical: 16 },
+  windows: { paddingVertical: 16, marginTop: 6 },
+  five: { flexDirection: 'row', justifyContent: 'center', gap: 12 },
   option: { minHeight: 58, borderRadius: 20, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 10 },
 });

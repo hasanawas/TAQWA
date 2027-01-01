@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { TABS } from '../../components/tabs';
 import { OpeningChoice } from '../../components/Opening';
-import { Btn, IconBtn, Page, Row, Section, Toggle, Txt } from '../../components/ui';
+import { Btn, IconBtn, Page, Row, Section, Toggle } from '../../components/ui';
 import { count, t } from '../../i18n';
 import { initialState, set, useApp, type TabId, type TodayId } from '../../state/store';
 import { useTheme } from '../../theme';
@@ -42,8 +42,7 @@ export default function TodaySettings() {
   const off = all.filter((k) => !tabs.includes(k));
   return (
     <Page title={t('Your first page and buttons')}>
-      <Section title={t('On the first page')} style={{ marginTop: 14 }}>
-        <Txt kind="small">{t('Switch off what you do not need and move what matters to the top.')}</Txt>
+      <Section box title={t('On the first page')} hint={t('Switch off what you do not need and move what matters to the top.')} style={{ marginTop: 10 }}>
         {today.map((p, i) => {
           const [title, hint] = PARTS[p.id];
           return (
@@ -62,12 +61,10 @@ export default function TodaySettings() {
           );
         })}
       </Section>
-      <Section title={t('A hadith when the app opens')}>
-        <Txt kind="small" style={{ marginBottom: 10 }}>{t('A different one each time. None comes twice before you have seen them all.')}</Txt>
+      <Section title={t('A hadith when the app opens')} hint={t('A different one each time. None comes twice before you have seen them all.')}>
         <OpeningChoice />
       </Section>
-      <Section title={t('Buttons at the bottom')}>
-        <Txt kind="small">{count(tabs.length, 'Between Today and More there is room for three. You use {n}.', 'Between Today and More there is room for three. You use {n}.')}</Txt>
+      <Section box title={t('Buttons at the bottom')} hint={count(tabs.length, 'Between Today and More there is room for three. You use {n}.', 'Between Today and More there is room for three. You use {n}.')}>
         {tabs.map((id, i) => (
           <Row
             key={id}
@@ -83,7 +80,7 @@ export default function TodaySettings() {
           />
         ))}
         {off.map((id) => (
-          <Row key={id} icon={TABS[id].icon} title={t(TABS[id].label)} right={<Toggle label={t(TABS[id].label)} on={false} disabled={tabs.length >= 3} onChange={() => set({ tabs: [...tabs, id] })} />} />
+          <Row key={id} first={!tabs.length && id === off[0]} icon={TABS[id].icon} title={t(TABS[id].label)} right={<Toggle label={t(TABS[id].label)} on={false} disabled={tabs.length >= 3} onChange={() => set({ tabs: [...tabs, id] })} />} />
         ))}
       </Section>
       <Btn title={t('Put everything back')} kind="soft" icon="arrow-counter-clockwise" onPress={() => set({ today: initialState().today, tabs: initialState().tabs })} style={{ marginTop: 24 }} />

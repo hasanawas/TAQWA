@@ -7,7 +7,7 @@ import { loadCities, locate } from '../native/locate';
 import { countryName, samePlace } from '../state/places';
 import { get } from '../state/store';
 import { useTheme } from '../theme';
-import { Btn, Row, Search, Txt } from './ui';
+import { Box, Btn, Row, Search, Txt } from './ui';
 
 const PROBLEMS = {
   denied: 'Taqwa may not use your location. Allow it in the settings of your phone, or search for your town below.',
@@ -48,7 +48,7 @@ export function PlaceFinder({ onPick }: { onPick: (p: Place) => void }) {
       {words.trim().length > 1 && (
         <View>
           {!cities ? <ActivityIndicator color={c.primary} style={{ margin: 20 }} /> : null}
-          {found.map((p, i) => <Row key={`${p.name}${p.lat}${p.lon}`} first={i === 0} title={placeName(p)} hint={hint(p)} onPress={() => onPick(p)} />)}
+          {found.length > 0 && <Box>{found.map((p, i) => <Row key={`${p.name}${p.lat}${p.lon}`} first={i === 0} title={placeName(p)} hint={hint(p)} onPress={() => onPick(p)} />)}</Box>}
           {cities && !found.length ? <Txt kind="small" style={{ paddingVertical: 12 }}>{t('No town with that name. Try another spelling, or a larger town nearby.')}</Txt> : null}
         </View>
       )}

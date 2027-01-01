@@ -5,7 +5,8 @@ import Svg, { Path } from 'react-native-svg';
 import { Icon } from '../../../components/Icon';
 import { KnowBtn } from '../../../components/kids';
 import { Move } from '../../../components/turning';
-import { Arabic, IconBtn, Page, Press, Txt } from '../../../components/ui';
+import { Wall } from '../../../components/Lattice';
+import { Arabic, IconBtn, Page, Section, Txt } from '../../../components/ui';
 import { rtl, t } from '../../../i18n';
 import { formsOf, LETTERS } from '../../../lib/kids.ts';
 import { useSize } from '../../../native/size';
@@ -38,7 +39,7 @@ function One({ i }: { i: number }) {
       }
     >
       <Pad letter={l.ar} />
-      <Press onPress={word.say} accessibilityLabel={t('Hear the word {word}', { word: l.quran })} style={[styles.word, { backgroundColor: c.wall }]}>
+      <Wall height={120} onPress={word.say} label={t('Hear the word {word}', { word: l.quran })} style={styles.word}>
         <View style={[styles.play, { backgroundColor: c.gold }]}>
           {word.state === 'waiting' ? <ActivityIndicator color={c.onGold} /> : <Icon name="speaker-high" size={24} color={c.onGold} />}
         </View>
@@ -47,8 +48,8 @@ function One({ i }: { i: number }) {
           <Txt kind="small" color={c.onWallSoft} accessibilityLiveRegion="polite">{word.state === 'failed' ? t('It could not be loaded. Check your internet') : t('A word in {ayah}', { ayah: refText({ s: l.word[0], a: l.word[1] }) })}</Txt>
         </View>
         <Arabic font="quran" size={30} line={2.4} color={c.onWall}>{l.quran}</Arabic>
-      </Press>
-      <Txt kind="heading" accessibilityRole="header" style={{ marginTop: 22, marginBottom: 8 }}>{t('How it looks in a word')}</Txt>
+      </Wall>
+      <Section title={t('How it looks in a word')}>
       <View style={[styles.forms, { direction: 'rtl' }]}>
         {formsOf(l).map((f) => (
           <View key={f.at} style={[styles.form, { backgroundColor: c.tint }]}>
@@ -57,6 +58,7 @@ function One({ i }: { i: number }) {
           </View>
         ))}
       </View>
+      </Section>
     </Page>
   );
 }
@@ -110,7 +112,7 @@ function Pad({ letter }: { letter: string }) {
 const styles = StyleSheet.create({
   foot: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   under: { flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch', marginTop: 4 },
-  word: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 24, paddingHorizontal: 16, paddingVertical: 10, marginTop: 10 },
+  word: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 10, marginTop: 10 },
   play: { width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center' },
   forms: { flexDirection: 'row', gap: 8 },
   form: { flex: 1, borderRadius: 16, paddingBottom: 10, paddingHorizontal: 4, alignItems: 'center' },

@@ -12,16 +12,17 @@ import { useTheme } from '../../theme';
 /** The 28 letters, from right to left, as they are taught. */
 export default function Letters() {
   const { c } = useTheme();
-  const room = (useSize().width - 40) / 4;
+  const { width } = useSize();
+  const room = (width - 40) / (width > 560 ? 7 : 4);
   const done = useDone();
   return (
     <Page title={t('The Arabic letters')}>
-      <Txt>{t('Tap a letter to hear it in a word of the Quran and to write it with your finger.')}</Txt>
+      <Txt style={{ marginTop: 6 }}>{t('Tap a letter to hear it in a word of the Quran and to write it with your finger.')}</Txt>
       <View style={[styles.grid, { direction: 'rtl' }]}>
         {LETTERS.map((l, i) => {
           const on = done.includes(`letter/${i}`);
           return (
-            <Press key={l.ar} onPress={() => router.push(`/kids/letter/${i + 1}` as Href)} accessibilityLabel={`${rtl() ? l.called : l.latin}${on ? `, ${t('learned')}` : ''}`} style={[styles.cell, { width: room }]}>
+            <Press key={l.ar} feel="push" onPress={() => router.push(`/kids/letter/${i + 1}` as Href)} accessibilityLabel={`${rtl() ? l.called : l.latin}${on ? `, ${t('learned')}` : ''}`} style={[styles.cell, { width: room }]}>
               <View style={styles.window}>
                 <Svg width={72} height={82} style={StyleSheet.absoluteFill} aria-hidden>
                   <Path d={archPath(70, 80, 1, 1, 6)} fill={on ? c.tone('#0B6B50') : c.tint} stroke={on ? c.gold : c.primary} strokeOpacity={on ? 1 : 0.35} strokeWidth={1.4} />

@@ -4,7 +4,7 @@ import { StyleSheet, type ScrollViewInstance } from 'react-native';
 import { DeedView, PassageText } from '../../components/feeling';
 import { DuaLook, DuaView } from '../../components/dua';
 import { Wall } from '../../components/Lattice';
-import { Scene } from '../../components/Scene';
+import { Mood } from '../../components/Mood';
 import { Btn, Card, IconBtn, Note, Page, Section, Sheet, Txt } from '../../components/ui';
 import { t } from '../../i18n';
 import { feelingById, momentOf, turnOn } from '../../lib/feelings.ts';
@@ -35,7 +35,7 @@ export default function FeelingPage() {
   return (
     <Page title={t(f.title)} scrollRef={scroll} right={<IconBtn icon="text-aa" label={t('Text size and lines')} onPress={() => setLook(true)} style={{ marginEnd: 4 }} />}>
       <Wall height={170} style={styles.intro}>
-        <Scene scene="feeling" width={72} edge />
+        <Mood feeling={f.id} width={84} edge />
         <Txt kind="heading" style={{ flex: 1 }} color={c.onWall}>{t(f.intro)}</Txt>
       </Wall>
       <Section title={t('An ayah')}><Card><PassageText q={ayah} /></Card></Section>

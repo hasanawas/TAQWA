@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { KnowBtn } from '../../../components/kids';
 import { RecitalBar } from '../../../components/recital';
-import { Arabic, Btn, Page, Press, Txt, useLeave } from '../../../components/ui';
+import { Arabic, Btn, Card, Page, Press, Txt, useLeave } from '../../../components/ui';
 import { rtl, t } from '../../../i18n';
 import { ayahEnd, BASMALAH } from '../../../lib/quran.ts';
 import { KID_SURAHS } from '../../../lib/kids.ts';
@@ -37,14 +37,16 @@ function Learn({ s }: { s: number }) {
   return (
     <View style={{ flex: 1 }}>
       <Page title={surahName(s)}>
-        {!now && <Btn icon="play" title={t('Listen')} onPress={() => recite({ s, a: 1 })} style={{ marginBottom: 10 }} />}
+        {!now && <Btn icon="play" title={t('Listen')} onPress={() => recite({ s, a: 1 })} style={{ marginTop: 6, marginBottom: 14 }} />}
+        <Card style={styles.page}>
         {s !== 1 && <Arabic font={font} center size={25} color={c.soft}>{BASMALAH}</Arabic>}
         {ar?.map((text, i) => (
-          <Press key={i} onPress={() => recite({ s, a: i + 1 })} accessibilityHint={t('Plays this ayah')} style={[styles.ayah, at === i + 1 && { backgroundColor: c.tint }]}>
+          <Press key={i} feel="row" onPress={() => recite({ s, a: i + 1 })} accessibilityHint={t('Plays this ayah')} style={[styles.ayah, at === i + 1 && { backgroundColor: c.tint }]}>
             <Arabic font={font} center size={31}>{at === i + 1 ? <Lit text={text} /> : text}{` ${ayahEnd(i + 1)}`}</Arabic>
             {!rtl() && meaning ? <Txt center color={c.soft} style={way && { writingDirection: 'rtl', textAlign: side('right') }}>{meaning[i]}</Txt> : null}
           </Press>
         ))}
+        </Card>
         <View style={{ marginTop: 20 }}><KnowBtn id={`surah/${s}`} /></View>
       </Page>
       <RecitalBar low />
@@ -60,4 +62,7 @@ function Lit({ text }: { text: string }) {
   ));
 }
 
-const styles = StyleSheet.create({ ayah: { borderRadius: 18, paddingHorizontal: 12, paddingVertical: 10 } });
+const styles = StyleSheet.create({
+  page: { paddingHorizontal: 8, paddingVertical: 12, gap: 4 },
+  ayah: { borderRadius: 16, paddingHorizontal: 10, paddingVertical: 10 },
+});

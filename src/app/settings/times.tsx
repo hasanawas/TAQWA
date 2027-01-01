@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
 import { AsrChoice, MethodRow, TimesGrid, ZoneRow } from '../../components/calc';
+import { Wall } from '../../components/Lattice';
 import { NoPlace } from '../../components/NoPlace';
 import { Btn, Note, Page, Pick, Row, Section, Stepper, Txt } from '../../components/ui';
 import { t } from '../../i18n';
@@ -23,11 +23,11 @@ export default function TimesSettings() {
   const changed = JSON.stringify(calc) !== JSON.stringify(defaultCalc);
   return (
     <Page title={t('How times are calculated')}>
-      <View style={{ backgroundColor: c.wall, borderRadius: 18, padding: 18, marginTop: 8, gap: 12 }}>
+      <Wall height={150} style={{ marginTop: 6, gap: 12 }}>
         <Txt kind="small" color={c.onWallSoft}>{t('Today in {place}', { place: [placeName(now.place), countryName(now.place)].filter(Boolean).join(', ') })}</Txt>
         <TimesGrid now={now} onWall />
-      </View>
-      <Section>
+      </Wall>
+      <Section box style={{ marginTop: 16 }}>
         <MethodRow now={now} first />
         <ZoneRow now={now} />
         {calc.method === 'custom' && (
@@ -38,18 +38,19 @@ export default function TimesSettings() {
           </>
         )}
       </Section>
-      <Section title={t('When does Asr begin?')}><AsrChoice now={now} /></Section>
-      <Section title={t('Move a time')}>
-        <Txt kind="small">{t('Add or take away minutes until each time matches your mosque.')}</Txt>
+      <Section box title={t('When does Asr begin?')}><AsrChoice now={now} /></Section>
+      <Section
+        box
+        title={t('Move a time')}
+        hint={t('Add or take away minutes until each time matches your mosque.')}
+        foot={t('High up in a tower you see the sun for longer. From about the 6th floor, take 1 minute from Fajr and sunrise and add 1 to Maghrib and Isha. From about the 35th floor, 2 minutes.')}
+      >
         {TIMES.map((k, i) => <Row key={k} first={i === 0} title={names[k]} right={<Stepper label={names[k]} value={calc.adjust[k]} min={-60} max={60} show={minutes} onChange={(n) => patch('calc', { adjust: { ...calc.adjust, [k]: n } })} />} />)}
-        <Txt kind="small" style={{ marginTop: 10 }}>{t('High up in a tower you see the sun for longer. From about the 6th floor, take 1 minute from Fajr and sunrise and add 1 to Maghrib and Isha. From about the 35th floor, 2 minutes.')}</Txt>
       </Section>
-      <Section title={t("Jama'ah times")}>
-        <Txt kind="small">{t('The times your mosque prays together.')}</Txt>
+      <Section box title={t("Jama'ah times")} hint={t('The times your mosque prays together.')}>
         {PRAYERS.map((p, i) => <JamaahRow key={p} p={p} first={i === 0} />)}
       </Section>
-      <Section title={t('In the far north and south')}>
-        <Txt kind="small">{t('Above about 48° latitude the night can be too short for the usual Fajr and Isha. This decides what happens then.')}</Txt>
+      <Section box title={t('In the far north and south')} hint={t('Above about 48° latitude the night can be too short for the usual Fajr and Isha. This decides what happens then.')}>
         <Pick<Calc['highLatitude']>
           options={[
             { id: 'auto', label: t('Automatic'), hint: t('Picks the rule that suits your latitude') },

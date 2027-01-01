@@ -4,17 +4,17 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { APP_NAME } from '../brand';
-import { Lattice } from '../components/Lattice';
+import { Lattice, Wall } from '../components/Lattice';
 import { archPath, Door } from '../components/Arch';
 import { AsrChoice, MethodRow, TimesGrid } from '../components/calc';
 import { Icon, type IconName } from '../components/Icon';
 import { Logo } from '../components/Logo';
 import { PlaceFinder } from '../components/PlaceFinder';
 import { StatusInk } from '../components/StatusInk';
-import { Arabic, Btn, IconBtn, Note, Pick, Press, Section, Txt } from '../components/ui';
+import { Arabic, Box, Btn, IconBtn, Note, Pick, Press, Section, Txt } from '../components/ui';
 import { LANGUAGES, t } from '../i18n';
 import { PRAYERS } from '../lib/prayer.ts';
-import { useSize } from '../native/size';
+import { column, useSize } from '../native/size';
 import { askToBeExact, askToNotify, mayBeExact, RINGS } from '../native/sync';
 import { useNow } from '../state/clock';
 import { chooseLanguage, languageOf } from '../state/language';
@@ -77,7 +77,7 @@ function Hello({ onNext }: { onNext: () => void }) {
     <View style={{ flex: 1, backgroundColor: c.wall }}>
       <StatusInk onWall />
       <Lattice height={480} />
-      <ScrollView contentContainerStyle={[styles.hello, { paddingTop: insets.top + 24 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={[column, styles.hello, { paddingTop: insets.top + 24 }]} showsVerticalScrollIndicator={false}>
         <View style={{ gap: 10 }}>
           {LANGUAGES.length > 1 && <Languages />}
           <Arabic center size={23} line={1.8} color={c.onWallSoft} accessibilityLabel={t('In the name of Allah, the Most Gracious, the Most Merciful')}>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</Arabic>
@@ -102,7 +102,7 @@ function Hello({ onNext }: { onNext: () => void }) {
           ))}
         </View>
       </ScrollView>
-      <View style={{ gap: 4, paddingHorizontal: 26, paddingTop: 14, paddingBottom: insets.bottom + 12 }}>
+      <View style={[styles.begin, { paddingBottom: insets.bottom + 12 }]}>
         <Btn title={t('Bismillah, begin')} kind="gold" onPress={onNext} />
         <Btn title={t('Look around first')} kind="wall" onPress={() => finish()} />
       </View>
@@ -132,14 +132,14 @@ function Step({ step, onBack, onSkip, children }: { step: number; onBack: () => 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <StatusInk />
-      <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
+      <View style={[column, styles.top, { paddingTop: insets.top + 8 }]}>
         <IconBtn icon="arrow-left" label={t('Back')} onPress={onBack} />
         <View style={styles.doors} accessible accessibilityLabel={t('Step {n} of 3', { n: Math.min(step, 3) })}>
           {[1, 2, 3].map((n) => <Door key={n} size={26} mark={n < step ? 'done' : undefined} open={n === step} />)}
         </View>
         <Press onPress={onSkip} style={styles.skip}><Txt kind="small" color={c.primary} style={{ fontFamily: F.strong }}>{t('Skip')}</Txt></Press>
       </View>
-      <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 14, paddingBottom: insets.bottom + 28, flexGrow: 1 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={[column, { paddingHorizontal: 20, paddingTop: 14, paddingBottom: insets.bottom + 28, flexGrow: 1 }]}>
         {children}
       </ScrollView>
     </View>
@@ -159,16 +159,15 @@ function Where({ onNext }: { onNext: () => void }) {
 }
 
 function Times({ onNext }: { onNext: () => void }) {
-  const { c } = useTheme();
   const now = useNow();
   if (!now) return null;
   return (
     <>
       <Txt kind="title" accessibilityRole="header">{t('Do these times look right?')}</Txt>
       <Txt kind="small" style={{ marginTop: 6, marginBottom: 18 }}>{t('Today in {place}. Compare them with your mosque.', { place: [placeName(now.place), countryName(now.place)].filter(Boolean).join(', ') })}</Txt>
-      <View style={[styles.wall, { backgroundColor: c.wall }]}><TimesGrid now={now} onWall /></View>
-      <Section title={t('When does Asr begin for you?')}><AsrChoice now={now} /></Section>
-      <Section><MethodRow now={now} first /></Section>
+      <Wall height={150}><TimesGrid now={now} onWall /></Wall>
+      <Section box title={t('When does Asr begin for you?')}><AsrChoice now={now} /></Section>
+      <Section box style={{ marginTop: 16 }}><MethodRow now={now} first /></Section>
       <Note>{t('Is your mosque a few minutes different? You can move each prayer later by tapping it.')}</Note>
       <Btn title={t('They look right')} onPress={onNext} style={{ marginTop: 24 }} />
     </>
@@ -180,7 +179,8 @@ function HowMuch({ level, setLevel, onNext }: { level: Level; setLevel: (l: Leve
   return (
     <>
       <Txt kind="title" accessibilityRole="header">{t('How much should I remind you?')}</Txt>
-      <Txt kind="small" style={{ marginTop: 6, marginBottom: 10 }}>{t('Choose less if you are not sure. You can add, change or silence every reminder later.')}</Txt>
+      <Txt kind="small" style={{ marginTop: 6, marginBottom: 16 }}>{t('Choose less if you are not sure. You can add, change or silence every reminder later.')}</Txt>
+      <Box>
       <Pick<Level>
         options={[
           { id: 'none', label: t('Not at all'), hint: t('No notifications. You open the app when you want to') },
@@ -190,6 +190,7 @@ function HowMuch({ level, setLevel, onNext }: { level: Level; setLevel: (l: Leve
         value={level}
         onChange={setLevel}
       />
+      </Box>
       {!RINGS && <Note icon="device-mobile">{t('You are looking at the web version. Reminders ring only in the phone app.')}</Note>}
       <View style={{ flex: 1, minHeight: 24 }} />
       <Btn title={place ? t('Open {app}', { app: APP_NAME }) : t('Finish')} onPress={onNext} />
@@ -219,5 +220,5 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8 },
   doors: { flex: 1, flexDirection: 'row', justifyContent: 'center', gap: 10 },
   skip: { minWidth: 44, height: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 },
-  wall: { borderRadius: 18, padding: 18 },
+  begin: { width: '100%', maxWidth: 440, alignSelf: 'center', gap: 4, paddingHorizontal: 26, paddingTop: 14 },
 });

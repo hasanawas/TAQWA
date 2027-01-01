@@ -78,10 +78,10 @@ export default function Tasbih() {
           {d.ar && d.tr && d.ar.length < 70 && !rtl() ? <Txt center kind="strong" color={c.onWall}>{t(d.tr)}</Txt> : null}
           {d.en && t(d.en) !== t(d.tr) ? <Txt center kind="small" color={c.onWallSoft}>{t(d.en)}</Txt> : null}
         </View>
-        <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={[{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }, design.tasbih === 'counter' && { paddingBottom: size * 0.05 }]}>
           <View style={StyleSheet.absoluteFill}><Counting design={design.tasbih} bead={design.bead} size={size} count={tasbih.count} target={target} /></View>
-          <Animated.View style={number}><Txt kind="number" size={size * (design.tasbih === 'number' ? 0.46 : design.tasbih === 'counter' ? 0.19 : 0.25) * (tasbih.count > 999 ? 0.72 : 1)} center color={c.onWall}>{String(tasbih.count)}</Txt></Animated.View>
-          <Txt kind="small" center color={c.onWallSoft} style={design.tasbih === 'counter' && { marginTop: -size * 0.02 }}>
+          <Animated.View style={number}><Txt kind="number" size={size * (design.tasbih === 'number' ? 0.46 : design.tasbih === 'counter' ? 0.18 : 0.25) * (tasbih.count > 999 ? 0.72 : 1)} center color={c.onWall}>{String(tasbih.count)}</Txt></Animated.View>
+          <Txt kind="small" center color={c.onWallSoft} style={design.tasbih === 'counter' && { marginTop: -size * 0.015 }}>
             {allDone ? t('Complete') : target ? t('of {n}', { n: target }) + (tasbih.rounds && !guided ? ` · ${t('round {n}', { n: tasbih.rounds + (full ? 0 : 1) })}` : '') : t('No limit')}
           </Txt>
         </View>

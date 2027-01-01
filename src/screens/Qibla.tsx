@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
-import Svg, { Circle, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 import { router } from 'expo-router';
 import { archPath } from '../components/Arch';
+import { QiblaDesigns } from '../components/design';
 import { Wall } from '../components/Lattice';
 import { NoPlace } from '../components/NoPlace';
-import { Btn, Note, Page, Row, Section, Txt } from '../components/ui';
+import { QiblaDial } from '../components/QiblaDial';
+import { Btn, IconBtn, Note, Page, Row, Section, Sheet, Txt } from '../components/ui';
 import { t } from '../i18n';
 import { needleOff } from '../lib/north.ts';
 import { distanceKm, KAABA, qiblaFrom } from '../lib/prayer.ts';
@@ -18,11 +20,10 @@ import { findNearby } from '../native/maps';
 import { useSize } from '../native/size';
 import { nowMs, use24, useNow, type Now } from '../state/clock';
 import { placeName } from '../lib/cities.ts';
-import { scriptFont, scriptOf } from '../native/scripts';
-import { F, useTheme } from '../theme';
+import { useApp } from '../state/store';
+import { useTheme } from '../theme';
 
 const points = () => [t('north'), t('north-east'), t('east'), t('south-east'), t('south'), t('south-west'), t('west'), t('north-west')];
-const LETTERS = ['N', 'E', 'S', 'W'];
 const pointOf = (bearing: number) => points()[Math.round(bearing / 45) % 8];
 /** From -180 (left) to 180 (right). */
 const turn = (from: number, to: number) => ((to - from + 540) % 360) - 180;
@@ -36,6 +37,8 @@ export function Qibla({ root }: { root?: boolean }) {
 function Finder({ now, root }: { now: Now; root?: boolean }) {
   const { c } = useTheme();
   const size = Math.min(useSize().width - 40, 330);
+  const design = useApp((s) => s.design.qibla);
+  const [look, setLook] = useState(false);
   const { lat, lon } = now.place;
   const bearing = useMemo(() => qiblaFrom(lat, lon), [lat, lon]);
   const km = Math.round(distanceKm(lat, lon, KAABA.lat, KAABA.lon));
@@ -74,7 +77,7 @@ function Finder({ now, root }: { now: Now; root?: boolean }) {
   const dial = useAnimatedStyle(() => ({ transform: [{ rotate: `${angle.value}deg` }] }));
 
   return (
-    <Page root={root} title={t('Qibla')}>
+    <Page root={root} title={t('Qibla')} right={<IconBtn icon="palette" label={t('Look of the compass')} onPress={() => setLook(true)} style={root && { marginEnd: -10 }} />}>
       <Wall height={260} style={styles.wall}>
         <View style={{ width: size, height: size + 34, alignItems: 'center' }}>
           {/* The niche of a mosque wall. It lights up when the phone faces the Kaaba. */}
@@ -82,7 +85,7 @@ function Finder({ now, root }: { now: Now; root?: boolean }) {
             <Path d={archPath(50, 62, 2, 2)} fill={there ? '#D6B56D' : c.tone('#0B6B50')} stroke={there ? '#D6B56D' : c.tone('#A7C4AE')} strokeOpacity={0.8} strokeWidth={1.6} />
           </Svg>
           <Animated.View style={[{ width: size, height: size }, dial]}>
-            <Dial size={size} bearing={bearing} there={there} />
+            <QiblaDial design={design} size={size} bearing={bearing} there={there} />
           </Animated.View>
         </View>
         <View style={{ alignItems: 'center', gap: 2, minHeight: 62 }} accessibilityLiveRegion="polite">
@@ -112,38 +115,8 @@ function Finder({ now, root }: { now: Now; root?: boolean }) {
         <Row icon="mosque" title={t('Mosques nearby')} hint={t('Opens your maps app')} onPress={() => void findNearby('mosque')} />
         <Row icon="airplane-tilt" title={t('On a flight')} hint={t('Prayer times on board and the Qibla from your seat')} onPress={() => router.push('/flight')} />
       </Section>
+      <Sheet open={look} onClose={() => setLook(false)} title={t('Look of the compass')}><QiblaDesigns /></Sheet>
     </Page>
-  );
-}
-
-/** A dial with north at the top. The Kaaba sits on the rim where the Qibla is. */
-function Dial({ size, bearing, there }: { size: number; bearing: number; there: boolean }) {
-  const { c } = useTheme();
-  const on = (deg: number, r: number) => [150 + r * Math.sin((deg * Math.PI) / 180), 150 - r * Math.cos((deg * Math.PI) / 180)];
-  const [kx, ky] = on(bearing, 100);
-  return (
-    <Svg width={size} height={size} viewBox="0 0 300 300" aria-hidden>
-      <Circle cx={150} cy={150} r={138} fill={c.tone('#0B6B50')} fillOpacity={0.35} stroke={c.tone('#A7C4AE')} strokeOpacity={0.45} strokeWidth={1.5} />
-      {Array.from({ length: 72 }, (_, i) => {
-        const deg = i * 5;
-        const main = deg % 30 === 0;
-        const [x1, y1] = on(deg, 134);
-        const [x2, y2] = on(deg, main ? 124 : 129);
-        return <Line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={c.tone('#A7C4AE')} strokeOpacity={main ? 0.9 : 0.4} strokeWidth={main ? 2 : 1.2} />;
-      })}
-      {LETTERS.map((l, i) => {
-        const [x, y] = on(i * 90, 108);
-        const near = Math.abs(turn(i * 90, bearing)) < 14;
-        return near ? null : <SvgText key={l} x={x} y={y + 6} textAnchor="middle" fontFamily={scriptFont(scriptOf(t(l)) ?? '', true) ?? F.title} fontSize={17} fill={l === 'N' ? '#FAF8F0' : c.tone('#A7C4AE')}>{t(l)}</SvgText>;
-      })}
-      <Line x1={150} y1={150} x2={on(bearing, 78)[0]} y2={on(bearing, 78)[1]} stroke="#D6B56D" strokeWidth={3} strokeLinecap="round" />
-      <Circle cx={150} cy={150} r={6} fill="#D6B56D" />
-      <G transform={`rotate(${bearing} ${kx} ${ky})`}>
-        {there && <Circle cx={kx} cy={ky} r={25} fill="#D6B56D" fillOpacity={0.22} />}
-        <Rect x={kx - 14} y={ky - 14} width={28} height={28} rx={3} fill="#202B26" stroke="#D6B56D" strokeWidth={1.6} />
-        <Rect x={kx - 14} y={ky - 7} width={28} height={4.6} fill="#D6B56D" />
-      </G>
-    </Svg>
   );
 }
 

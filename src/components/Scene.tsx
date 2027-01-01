@@ -22,6 +22,8 @@ const MOON = '#F2E6C4';
 const CLOTH = '#0A211A';
 export type Ink = { gold: string; /** Turns a green to the theme. */ g: (hex: string) => string };
 export type Sky = [top: string, bottom: string];
+/** What is seen through a window. */
+export type Vista = { sky: Sky; draw: (ink: Ink) => ReactNode };
 const DAY: Sky = ['#5E9B7E', '#F0DDB0'];
 const DUSK: Sky = ['#0A5C45', '#DDBF7E'];
 const NIGHT: Sky = ['#02241B', '#0B5A45'];
@@ -220,13 +222,15 @@ export const SCENES = {
       <Path d="M43 51H37" stroke={gold} strokeWidth={4} strokeLinecap="round" />
     </>
   ) },
-} satisfies Record<string, { sky: Sky; draw: (ink: Ink) => ReactNode }>;
+} satisfies Record<string, Vista>;
 export type SceneId = keyof typeof SCENES;
 
-export const Scene = memo(function Scene({ scene, width, edge }: { scene: SceneId; width: number; /** A light line around it, on a green wall. */ edge?: boolean }) {
+type Framed = { width: number; /** A light line around it, on a green wall. */ edge?: boolean };
+export const Scene = ({ scene, ...rest }: Framed & { scene: SceneId }) => <Picture view={SCENES[scene]} {...rest} />;
+/** A view in its window. */
+export const Picture = memo(function Picture({ view: { sky: [top, bottom], draw }, width, edge }: Framed & { view: Vista }) {
   const { c } = useTheme();
   const id = useId().replace(/:/g, '');
-  const { sky: [top, bottom], draw } = SCENES[scene] as { sky: Sky; draw: (ink: Ink) => ReactNode };
   return (
     <Svg width={width} height={(width * H) / W} viewBox={`0 0 ${W} ${H}`} style={{ flexShrink: 0 }} aria-hidden>
       <Defs>
