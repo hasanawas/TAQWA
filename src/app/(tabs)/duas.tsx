@@ -26,32 +26,11 @@ export default function Duas() {
   const [panel, setPanel] = useState<'often' | 'form' | null>(null);
   const fits = now ? setFor(now) : 'morning';
   const found = useMemo(() => findDuas(words, TOPICS, [...duas.mine.map(asDua), ...ADHKAR], t).slice(0, 60), [words, duas.mine]);
-  const search = <Search value={words} onChange={setWords} placeholder={t('Search: travel, rain, worry')} />;
+  const searching = !!words.trim();
   const add = <IconBtn icon="plus" label={t('Add your own dua')} onPress={() => setPanel('form')} style={{ marginEnd: -10 }} />;
-  const form = <Sheet open={panel === 'form'} onClose={() => setPanel(null)} title={t('Add your own dua')}><DuaForm onDone={() => { setPanel(null); router.push('/topics/mine'); }} /></Sheet>;
 
-  if (words.trim()) {
-    return (
-      <>
-        <Page root title={t('Duas')} right={add} list={
-          <FlatList
-            data={found}
-            keyExtractor={(x) => `${x.topic?.id ?? ''}-${x.d?.id ?? ''}`}
-            renderItem={({ item, index }) => <Box part={partOf(index, found.length)}><Result x={item} first={index === 0} /></Box>}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={[column, { paddingHorizontal: 20, paddingBottom: 40 }]}
-            ListHeaderComponent={<View style={{ paddingBottom: 16 }}>{search}</View>}
-            ListEmptyComponent={<Empty icon="magnifying-glass">{t('Nothing found. Try another word, in English, in Arabic or as it sounds.')}</Empty>}
-          />
-        } />
-        {form}
-      </>
-    );
-  }
-  return (
-    <Page root title={t('Duas')} right={add}>
-      {search}
+  const all = (
+    <>
       <Today set={fits} />
       <View style={styles.sets}>
         {SETS.filter((x) => x !== fits).map((x) => <Small key={x} set={x} />)}
@@ -89,8 +68,30 @@ export default function Duas() {
           </View>
         ))}
       </Sheet>
-      {form}
-    </Page>
+    </>
+  );
+  return (
+    <>
+      <Page root title={t('Duas')} right={add} list={
+        <FlatList
+          data={searching ? found : []}
+          keyExtractor={(x) => `${x.topic?.id ?? ''}-${x.d?.id ?? ''}`}
+          renderItem={({ item, index }) => <Box part={partOf(index, found.length)}><Result x={item} first={index === 0} /></Box>}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[column, { paddingHorizontal: 20, paddingBottom: 56 }]}
+          // Always the same place for the search field, so that it keeps the keyboard.
+          ListHeaderComponent={
+            <View style={searching && { paddingBottom: 16 }}>
+              <Search value={words} onChange={setWords} placeholder={t('Search: travel, rain, worry')} />
+              {!searching && all}
+            </View>
+          }
+          ListEmptyComponent={searching ? <Empty icon="magnifying-glass">{t('Nothing found. Try another word, in English, in Arabic or as it sounds.')}</Empty> : undefined}
+        />
+      } />
+      <Sheet open={panel === 'form'} onClose={() => setPanel(null)} title={t('Add your own dua')}><DuaForm onDone={() => { setPanel(null); router.push('/topics/mine'); }} /></Sheet>
+    </>
   );
 }
 
