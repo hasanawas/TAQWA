@@ -41,6 +41,11 @@ const Palm = ({ x, y, h, s = 1, leaf, lean = 4 }: { x: number; y: number; h: num
   </G>
 );
 const Wave = ({ x, y, w, color }: { x: number; y: number; w: number; color: string }) => <Path d={`M${x} ${y}q${w / 8} -3 ${w / 4} 0t${w / 4} 0 ${w / 4} 0 ${w / 4} 0`} fill="none" stroke={color} strokeOpacity={0.6} strokeWidth={1.4} strokeLinecap="round" />;
+/** A star with eight equal rays. */
+const burst = (x: number, y: number, r: number, inner: number) =>
+  Array.from({ length: 16 }, (_, i) => { const a = (i * Math.PI) / 8 - Math.PI / 2; const d = i % 2 ? inner : r; return `${i ? 'L' : 'M'}${(x + d * Math.cos(a)).toFixed(1)} ${(y + d * Math.sin(a)).toFixed(1)}`; }).join('') + 'Z';
+/** One cell of a honeycomb. */
+const cell = (x: number, y: number, r: number) => `M${x} ${y - r}l${r * 0.866} ${r / 2}v${r}l${-r * 0.866} ${r / 2} ${-r * 0.866} ${-r / 2}v${-r}Z`;
 const Tree = ({ x, y, s = 1, g, light = '#2B7F64', dark = '#0B6B50' }: { x: number; y: number; s?: number; g: Ink['g']; light?: string; dark?: string }) => (
   <G transform={`translate(${x} ${y}) scale(${s})`}>
     <Path d="M-1.6 0V-14H1.6V0Z" fill={WOOD} />
@@ -139,15 +144,18 @@ const PICTURES: Record<string, Picture> = {
   aqsa: { sky: NIGHT, draw: ({ gold, g }) => (
     <>
       <Stars at={SPARKS} />
-      <Crescent x={70} y={38} r={6.5} />
-      <Path d="M30 78C30 60 42 54 50 47C58 54 70 60 70 78Z" fill={gold} />
-      <Path d="M50 40V48" stroke={gold} strokeWidth={1.6} />
-      <Path d="M50 48C44 55 37 62 37 78H43C43 64 47 55 50 48Z" fill={IVORY} opacity={0.35} />
-      <Path d="M27 78H73V84H27Z" fill={IVORY} />
-      <Path d="M14 84H86V116H14Z" fill={g('#A7C4AE')} />
-      <Path d="M14 84H86V88H14Z" fill={gold} />
-      {[20, 34, 58, 72].map((x) => <Path key={x} d={archPath(8, 18, x, 94, 0)} fill={g('#064E3B')} />)}
-      <Path d={archPath(10, 24, 45, 92, 0)} fill={g('#02241B')} />
+      <Crescent x={76} y={44} r={6.5} />
+      <Path d="M14 84C14 70 22 66 28 60C34 66 42 70 42 84Z" fill={gold} />
+      <Path d="M28 54V61" stroke={gold} strokeWidth={1.4} />
+      <Path d="M12 84H44V90H12Z" fill={IVORY} />
+      <Path d="M8 90H48V116H8Z" fill={g('#5E9B7E')} />
+      <Path d="M44 82C44 66 55 60 62 52C69 60 80 66 80 82Z" fill={IVORY} />
+      <Path d="M62 52C56 60 50 66 50 82H44C44 66 55 60 62 52Z" fill={g('#A7C4AE')} />
+      <Path d="M62 44V53" stroke={gold} strokeWidth={1.6} />
+      <Path d="M34 84H92V116H34Z" fill={g('#A7C4AE')} />
+      <Path d="M34 82H92V86.5H34Z" fill={gold} />
+      {[38.5, 48, 72, 81.5].map((x) => <Path key={x} d={archPath(6.5, 17, x, 95, 0)} fill={g('#064E3B')} />)}
+      <Path d={archPath(10, 24, 58, 92, 0)} fill={g('#02241B')} />
     </>
   ) },
   // The cave, and the sun that passes it by, 18:17
@@ -237,11 +245,12 @@ const PICTURES: Record<string, Picture> = {
   // The star, 53:1
   star: { sky: NIGHT, draw: ({ gold, g }) => (
     <>
-      <Stars at={SPARKS.slice(3)} />
-      <Circle cx={50} cy={52} r={24} fill={gold} opacity={0.12} />
-      <Path d="M50 22 54 46 76 52 54 58 50 82 46 58 24 52 46 46Z" fill={gold} />
-      <Path d="M50 52 64 38M50 52 64 66M50 52 36 66M50 52 36 38" stroke={MOON} strokeWidth={1.6} strokeLinecap="round" />
-      <Circle cx={50} cy={52} r={4} fill={IVORY} />
+      <Stars at={[[50, 12, 1.1], [22, 58, 1], [82, 74, 1], [16, 76, 0.9], [74, 34, 1], [86, 56, 0.9]]} />
+      <Path d="M74 26 40 68 32 60Z" fill={gold} opacity={0.28} />
+      <Path d="M68 33 41 66 35 60Z" fill={MOON} opacity={0.5} />
+      <Circle cx={37} cy={63} r={17} fill={gold} opacity={0.16} />
+      <Path d={burst(37, 63, 15, 6.5)} fill={gold} />
+      <Circle cx={37} cy={63} r={3.6} fill={IVORY} />
       <Hills g={g} back="#1B5A46" />
     </>
   ) },
@@ -339,26 +348,30 @@ const PICTURES: Record<string, Picture> = {
     </>
   ) },
   // The night that is better than a thousand months, 97:3
-  qadr: { sky: NIGHT, draw: ({ gold, g }) => (
+  qadr: { sky: ['#02241B', '#2B7F64'], draw: ({ gold, g }) => (
     <>
-      <Path d="M50-4 20 100H80Z" fill={MOON} opacity={0.1} />
-      <Path d="M50-4 34 100H66Z" fill={MOON} opacity={0.14} />
-      <Stars at={SPARKS.slice(1)} />
-      <G transform="translate(100 0) scale(-1 1)"><Crescent x={28} y={60} r={6.5} /></G>
-      <Hills g={g} back="#1B5A46" front="#0B6B50" />
-      <Path d="M40 104V94H60V104ZM43 94C43 88 50 87 50 83C50 87 57 88 57 94Z" fill={g('#02241B')} />
-      <Path d={archPath(6, 8, 47, 96)} fill={gold} />
+      <Stars at={[...SPARKS, [34, 60, 1], [70, 68, 0.9], [54, 72, 0.9], [22, 76, 0.9]]} />
+      <Crescent x={66} y={40} r={7.5} />
+      <Path d="M0 90C22 82 44 85 62 88S90 88 100 84V116H0Z" fill={g('#0B6B50')} />
+      <Path d="M36 102V92H64V102ZM40 92C40 84 50 82 50 77C50 82 60 84 60 92Z" fill={g('#02241B')} />
+      <Path d="M68 102V82H72V102ZM67 82H73L70 76Z" fill={g('#02241B')} />
+      <Path d={archPath(7, 9, 46.5, 93)} fill={gold} />
+      <Path d={`${archPath(3.6, 5, 39.5, 95)}${archPath(3.6, 5, 57, 95)}`} fill={gold} opacity={0.8} />
+      <Path d="M0 102C26 97 70 98 100 101V116H0Z" fill={g('#064E3B')} />
     </>
   ) },
   // The time of Asr, when shadows are long, 103:1
   shadow: { sky: DUSK, draw: ({ gold, g }) => (
     <>
-      <Sun x={28} y={56} r={9.5} gold={gold} />
-      <Path d="M0 84H100V116H0Z" fill={g('#2B7F64')} />
-      <Path d="M49 94 94 110 91 113 46 97Z" fill={g('#064E3B')} opacity={0.7} />
-      <Path d="M45 48H51V97H45Z" fill={IVORY} />
-      <Path d="M48 38 53 48H43Z" fill={gold} />
-      <Ellipse cx={48} cy={97} rx={8} ry={2.6} fill={g('#0B6B50')} />
+      <Sun x={27} y={58} r={9.5} gold={gold} />
+      <Path d="M0 86H100V116H0Z" fill={g('#2B7F64')} />
+      <Path d="M48 98 100 112V116H92L46 100Z" fill={g('#064E3B')} opacity={0.75} />
+      <Path d="M45 56H55V99H45Z" fill={IVORY} />
+      <Path d="M50 56H55V99H50Z" fill={g('#DCE8DC')} />
+      <Path d="M43 54H57V58H43ZM43 76H57V79H43Z" fill={gold} />
+      <Path d="M46 54V46C46 41 50 38 50 33C50 38 54 41 54 46V54Z" fill={g('#0B6B50')} />
+      <Path d={archPath(4, 9, 48, 63)} fill={g('#064E3B')} />
+      <Path d="M42 99H58V102H42Z" fill={g('#064E3B')} />
     </>
   ) },
   // The river of al-Kawthar, 108:1
@@ -394,14 +407,40 @@ const PICTURES: Record<string, Picture> = {
       <Circle cx={50} cy={82} r={7.5} fill={gold} />
     </>
   ) },
+  // What the bees make, 16:69
+  honey: { sky: DAWN, draw: ({ gold, g }) => (
+    <>
+      <Path d="M-4 104 20 78 40 92 62 74 104 100V116H-4Z" fill={g('#5E9B7E')} opacity={0.7} />
+      {[[50, 34], [37, 41.5], [63, 41.5], [50, 49], [37, 56.5], [63, 56.5], [50, 64], [24, 49], [76, 49], [37, 71.5]].map(([x, y], i) => (
+        <G key={`${x}${y}`}>
+          <Path d={cell(x, y, 8.4)} fill={i % 3 === 1 ? '#C99238' : gold} />
+          <Path d={cell(x, y, 5.6)} fill={i % 3 === 1 ? gold : '#E9CF8F'} />
+        </G>
+      ))}
+      <Path d="M50 72V84" stroke={gold} strokeWidth={3} strokeLinecap="round" />
+      <Path d="M50 84C47 89 46 91 46 93A4 4 0 0 0 54 93C54 91 53 89 50 84Z" fill={gold} />
+      <Path d="M0 108C24 100 72 101 100 106V116H0Z" fill={g('#0B6B50')} />
+    </>
+  ) },
+  // The winds that are sent, and the clouds, 77:1, 30:48
+  wind: { sky: DAY, draw: ({ gold, g }) => (
+    <>
+      <Sun x={64} y={38} r={8} gold={gold} />
+      <Cloud x={36} y={48} s={1} />
+      <Cloud x={74} y={56} s={0.75} color={g('#DCE8DC')} />
+      <Path d="M6 71H56C63 71 63 62 57 62S52 68 55 69M24 78H70C77 78 77 69 71 69S66 75 69 76M4 84H40" fill="none" stroke={IVORY} strokeWidth={1.9} strokeLinecap="round" />
+      <Path d="M0 94C22 84 42 88 60 92S88 92 100 88V116H0Z" fill={g('#2B7F64')} />
+      <Path d="M0 104C26 96 52 99 74 102S94 102 100 100V116H0Z" fill={g('#0B6B50')} />
+    </>
+  ) },
   kaaba: SCENES.qibla,
   ornament: SCENES.names,
 };
 const OF: Record<number, keyof typeof PICTURES> = {
-  1: 'path', 2: 'heavens', 3: 'kaaba', 5: 'table', 11: 'ark', 12: 'eleven', 13: 'thunder', 14: 'tree', 17: 'aqsa', 18: 'cave', 19: 'palm', 22: 'kaaba', 24: 'lamp', 25: 'seas',
-  36: 'orbits', 46: 'dunes', 48: 'gate', 51: 'dunes', 52: 'mountain', 53: 'star', 54: 'moon', 55: 'seas', 56: 'garden', 59: 'ornament', 62: 'mosque', 65: 'heavens', 67: 'seven', 68: 'pen',
-  71: 'ark', 73: 'night', 76: 'garden', 78: 'mountain', 85: 'star', 86: 'star', 89: 'daybreak', 91: 'sun', 92: 'night', 93: 'daybreak', 95: 'olive', 96: 'pen', 97: 'qadr', 103: 'shadow',
-  105: 'kaaba', 106: 'kaaba', 108: 'river', 110: 'gate', 112: 'ornament', 113: 'daybreak', 114: 'refuge',
+  1: 'path', 2: 'heavens', 3: 'kaaba', 5: 'table', 11: 'ark', 12: 'eleven', 13: 'thunder', 14: 'tree', 16: 'honey', 17: 'aqsa', 18: 'cave', 19: 'palm', 22: 'kaaba', 24: 'lamp', 25: 'seas',
+  30: 'wind', 34: 'garden', 36: 'orbits', 46: 'dunes', 48: 'gate', 51: 'wind', 52: 'mountain', 53: 'star', 54: 'moon', 55: 'seas', 56: 'garden', 59: 'ornament', 62: 'mosque', 65: 'heavens',
+  67: 'seven', 68: 'pen', 71: 'ark', 73: 'night', 76: 'garden', 77: 'wind', 78: 'mountain', 79: 'mountain', 80: 'olive', 84: 'moon', 85: 'seven', 86: 'star', 89: 'daybreak', 90: 'kaaba', 91: 'sun',
+  92: 'night', 93: 'daybreak', 95: 'olive', 96: 'pen', 97: 'qadr', 103: 'shadow', 105: 'kaaba', 106: 'kaaba', 108: 'river', 110: 'gate', 112: 'ornament', 113: 'daybreak', 114: 'refuge',
 };
 const SKIES = [DAY, DUSK, NIGHT, DAWN];
 

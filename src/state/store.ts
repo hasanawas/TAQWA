@@ -6,6 +6,7 @@ import type { Dhikr } from '../lib/dhikr.ts';
 import type { SetId } from '../lib/duas.ts';
 import type { Flight } from '../lib/flight.ts';
 import type { Ayah, Plan } from '../lib/quran.ts';
+import { OFTEN, QURAN_DESIGN, type QuranDesign } from '../lib/quran-design.ts';
 import type { Ending } from '../lib/recite.ts';
 import type { Cards } from '../lib/memorise.ts';
 import { hijriAdjustFor } from '../lib/hijri.ts';
@@ -84,6 +85,9 @@ export type State = {
     heard: Ayah | null;
     /** Surahs kept as favourites for listening. */
     liked: number[];
+    /** Surahs that are one touch away, above the list. */
+    often: number[];
+    design: QuranDesign;
   };
   /** Learning the Quran by heart. `ayahs` are the ones that are known, as "surah:ayah". */
   memorise: {
@@ -194,6 +198,8 @@ export const initialState = (): State => ({
     listen: { voice: 'muaiqly', speed: 1, repeat: 1, end: 'on', light: true },
     heard: null,
     liked: [],
+    often: OFTEN,
+    design: QURAN_DESIGN,
   },
   memorise: { ayahs: {}, surahs: [], lesson: null, daily: 1, learned: { date: '', n: 0 }, hear: 3 },
   words: { known: {}, today: null, light: true },

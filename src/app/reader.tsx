@@ -209,7 +209,7 @@ const PageView = memo(function PageView({ page, here, target, heard, onTouch, on
   const meaning = useText(q.meaning ? lang.id : null, true);
   const latin = useText(q.transliteration ? 'transliteration' : null, true);
   const scroll = useRef<ScrollViewInstance>(null);
-  const places = useRef({ surahs: {} as Record<number, number>, ayahs: {} as Record<string, number>, room: 0 });
+  const places = useRef({ surahs: {} as Record<number, number>, ayahs: {} as Record<string, number>, heads: {} as Record<number, number>, room: 0 });
   const calm = useReducedMotion();
   const motion = useApp((s) => s.look.motion) && !calm;
   const flowing = q.arabic && !q.meaning && !q.transliteration;
@@ -233,7 +233,8 @@ const PageView = memo(function PageView({ page, here, target, heard, onTouch, on
     const said = own.split(' ').slice(0, word - 1).join(' ').length;
     if (flowing) {
       const letters = (a: number, b: number) => ar[x.s - 1].slice(a - 1, b - 1).reduce((sum, v) => sum + size(v), 0);
-      return { head, y: head + (block * (letters(from, x.a) + said)) / letters(from, to + 1), past: 0 };
+      const title = from === 1 ? (places.current.heads[x.s] ?? 0) : 0;
+      return { head, y: head + title + ((block - title) * (letters(from, x.a) + said)) / letters(from, to + 1), past: 0 };
     }
     let below = 0;
     for (let a = x.a; a <= to; a++) below += ayahs[`${x.s}:${a}`];
@@ -279,7 +280,7 @@ const PageView = memo(function PageView({ page, here, target, heard, onTouch, on
         const list = Array.from({ length: to - from + 1 }, (_, i) => from + i);
         return (
           <Placed key={s} s={s} onPlace={keep}>
-            {from === 1 && <SurahHead s={s} basmalah={ar[0][0]} size={Math.round(q.arabicSize * 0.9)} font={font} />}
+            {from === 1 && <View onLayout={(e) => { places.current.heads[s] = e.nativeEvent.layout.height; }}><SurahHead s={s} basmalah={ar[0][0]} size={Math.round(q.arabicSize * 0.9)} font={font} /></View>}
             {flowing ? (
               <Arabic font={font} size={q.arabicSize} style={{ textAlign: 'justify', marginTop: from === 1 ? 0 : 14 }}>
                 {list.map((a) => (

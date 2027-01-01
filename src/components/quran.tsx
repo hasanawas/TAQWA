@@ -1,8 +1,7 @@
 // Pieces of the Quran reader.
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import { View } from 'react-native';
 import { rtl, t } from '../i18n';
 import type { Ayah } from '../lib/quran.ts';
 import { side } from '../native/side';
@@ -11,24 +10,18 @@ import { isSaved, keepPlace, LANGUAGES, refText, setMark, surahs, toggleSaved, u
 import { recite } from '../state/recite';
 import { patch, useApp } from '../state/store';
 import { F, useTheme } from '../theme';
-import { archPath } from './Arch';
 import { PageStyle } from './mushaf';
+import { Heading, HeadingDesigns } from './quran-design';
 import { Arabic, Btn, Choice, Pick, Row, Section, Stepper, Toggle, Txt } from './ui';
 
-/** The head of a surah: its name on an emerald band, then the basmalah. */
+/** The head of a surah in the design the person likes, then the basmalah. */
 export function SurahHead({ s, basmalah, size, font }: { s: number; basmalah: string; size: number; font: 'quran' | 'quranAlt' }) {
   const { c } = useTheme();
+  const design = useApp((x) => x.quran.design.heading);
   const x = surahs[s - 1];
   return (
     <View style={{ gap: 14, marginTop: 14, marginBottom: 10 }}>
-      <View style={[styles.head, { backgroundColor: c.wall }]} accessible accessibilityRole="header" accessibilityLabel={rtl() ? `سورة ${x.ar}` : `${x.en}, ${x.meaning}`}>
-        <Svg width={30} height={36} style={styles.left} aria-hidden><Path d={archPath(26, 32, 2, 2, 3)} fill="none" stroke={c.gold} strokeWidth={1.4} /></Svg>
-        <View style={{ alignItems: 'center', gap: 1 }}>
-          <Arabic font="arabicBold" center size={25} line={1.6} color={c.onWall}>{`سورة ${x.ar}`}</Arabic>
-          <Txt kind="tiny" center color={c.onWallSoft}>{`${rtl() ? '' : `${x.en} · ${x.meaning} · `}${t('{n} ayahs', { n: x.count })} · ${x.type === 'meccan' ? t('Makkah') : t('Madinah')}`}</Txt>
-        </View>
-        <Svg width={30} height={36} style={styles.right} aria-hidden><Path d={archPath(26, 32, 2, 2, 3)} fill="none" stroke={c.gold} strokeWidth={1.4} /></Svg>
-      </View>
+      <View accessible accessibilityRole="header" accessibilityLabel={rtl() ? `سورة ${x.ar}` : `${x.en}, ${x.meaning}`}><Heading s={s} design={design} /></View>
       {/* Al-Fatihah has it as its first ayah, and At-Tawbah begins without it. */}
       {s !== 1 && s !== 9 && <Arabic font={font} center size={size} color={c.text}>{basmalah}</Arabic>}
     </View>
@@ -102,12 +95,7 @@ export function QuranText() {
         <Row title={t('Size of the meaning')} right={<Stepper label={t('Size of the meaning')} value={q.meaningSize} min={13} max={28} onChange={(meaningSize) => patch('quran', { meaningSize })} />} />
       </Section>
       <Txt kind="tiny" color={c.soft} style={{ marginTop: 8, fontFamily: F.text }}>{t('With only the Arabic switched on, the page reads like a mushaf. Tap an ayah to see its meaning.')}</Txt>
+      <Section title={t('Heading of a surah')}><HeadingDesigns /></Section>
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  head: { borderRadius: 18, paddingVertical: 10, paddingHorizontal: 46, minHeight: 76, justifyContent: 'center' },
-  left: { position: 'absolute', left: 14, top: 20 },
-  right: { position: 'absolute', right: 14, top: 20 },
-});
