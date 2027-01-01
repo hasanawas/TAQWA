@@ -404,7 +404,8 @@ export function Section({ title, hint, foot, action, box, children, style }: Sec
           {action}
         </View>
       ) : null}
-      {hint ? <Txt kind="small" style={{ marginBottom: 10 }}>{hint}</Txt> : null}
+      {/* The dots of a last ya stand deep below an Arabic title. */}
+      {hint ? <Txt kind="small" style={{ marginTop: rtl() ? 4 : 0, marginBottom: 10 }}>{hint}</Txt> : null}
       {box ? <Box>{children}</Box> : children}
       {foot ? <Txt kind="small" style={{ marginTop: 10 }}>{foot}</Txt> : null}
     </View>
