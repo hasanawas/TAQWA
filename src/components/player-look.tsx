@@ -65,8 +65,8 @@ export function StarLook({ s, share, height }: { s: number; share: number; heigh
 }
 
 /** The ayah that is recited, in large letters. The word that is heard is gold, and a long ayah moves along. */
-export function WordsLook({ at, height }: { at: Ayah; height: number }) {
-  const { c } = useTheme();
+export function WordsLook({ at, height: room }: { at: Ayah; height: number }) {
+  const { c, phone } = useTheme();
   const q = useApp((s) => s.quran);
   const lang = LANGUAGES.find((l) => l.id === q.language) ?? LANGUAGES[0];
   const ar = useText('ar');
@@ -79,13 +79,16 @@ export function WordsLook({ at, height }: { at: Ayah; height: number }) {
   const [tall, setTall] = useState(0);
   const text = ar?.[at.s - 1][at.a - 1] ?? '';
   const word = now ? stretch : 1;
-  const long = tall > height;
+  const size = Math.min(40, Math.max(26, q.arabicSize + 2));
+  // A long ayah moves by whole lines, so that none is cut in half.
+  const line = Math.round(Math.round(size * phone) * 2.15);
+  const long = tall > room;
+  const height = long ? Math.max(2, Math.floor(room / line)) * line : room;
   useEffect(() => {
     if (!long) return;
     const said = text.split(' ').slice(0, word - 1).join(' ').length / Math.max(1, text.length);
-    scroll.current?.scrollTo({ y: Math.max(0, tall * said - height * 0.32), animated: motion });
-  }, [long, text, word, tall, height, motion]);
-  const size = Math.min(40, Math.max(26, q.arabicSize + 2));
+    scroll.current?.scrollTo({ y: Math.max(0, Math.round((tall * said - height * 0.32) / line) * line), animated: motion });
+  }, [long, text, word, tall, height, line, motion]);
   const font = q.font === 'amiri' ? 'quran' : 'quranAlt';
   return (
     <ScrollView ref={scroll} nestedScrollEnabled showsVerticalScrollIndicator={false} style={{ height, flexGrow: 0, alignSelf: 'stretch' }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', gap: 10 }}>

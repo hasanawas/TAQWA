@@ -363,6 +363,38 @@ async function run() {
     await wait(1200);
   }
 
+  say('--- what can be chosen about the look of the Quran pages');
+  await open('player', 3500);
+  picture('player-with-a-picture');
+  for (const look of ['Star shape', 'Words']) {
+    await tap(/^Look of the player$/);
+    await tap(new RegExp(`^${look}$`));
+    phone('input keyevent KEYCODE_BACK');
+    await wait(1200);
+    picture(`player-${look.toLowerCase().replace(' ', '-')}`);
+  }
+  await open('quran', 3500);
+  await tap(/^Reading options$/);
+  await tap(/^Simple text$/);
+  phone('input keyevent KEYCODE_BACK');
+  await wait(1200);
+  await open('reader?s=18', 4500);
+  for (const heading of ['Frame', 'Window with a picture']) {
+    await tap(/^Text and language$/);
+    await scrollTo(heading);
+    await tap(new RegExp(`^${heading}$`));
+    phone('input keyevent KEYCODE_BACK');
+    await wait(1500);
+    picture(`heading-${heading.toLowerCase().split(' ')[0]}`);
+  }
+  await open('quran', 3500);
+  await tap(/^Listen$/);
+  await wait(1500);
+  picture('quran-to-listen');
+  await tap(/^Read$/);
+  await tap(/^Reading options$/);
+  await tap(/^Printed mushaf$/);
+
   say('--- listening');
   // The recordings come from the internet, and are not there yet when a voice is new. The robot cannot read the page while
   // letters light up on it, so it looks at the bar in another tab.
