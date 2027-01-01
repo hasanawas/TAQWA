@@ -14,12 +14,15 @@ const DOORS: [label: string, icon: IconName, to: string][] = [
   ['Prayer log', 'list-checks', '/log'],
   ['Fasting', 'moon', '/fasting'],
   ['Hijri calendar', 'calendar-dots', '/calendar'],
+  ['Learn by heart', 'brain', '/memorise'],
+  ['Words of the prayer', 'chat-text', '/words'],
   ['Hadith', 'book-open', '/hadith'],
   ['Names of Allah', 'star-and-crescent', '/names'],
   ['Zakat', 'hand-coins', '/zakat'],
   ['Guide', 'steps', '/guide'],
   ['On a flight', 'airplane-tilt', '/flight'],
   ['How do you feel?', 'heart', '/feeling'],
+  ['Kids', 'balloon', '/kids'],
 ];
 const SETTINGS: [title: string, hint: string, icon: IconName, to: string][] = [
   ['Reminders', 'What rings, when and how', 'bell', '/reminders'],

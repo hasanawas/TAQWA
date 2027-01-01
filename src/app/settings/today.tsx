@@ -15,6 +15,7 @@ const PARTS: Record<TodayId, [title: string, hint: string]> = {
   tasbih: ['Tasbih', 'Start counting with one tap'],
   name: ['A name of Allah', 'One of the 99 names each day'],
   next: ['Coming up', 'The next days that matter in the Islamic year'],
+  learn: ['Learning', 'What you learn by heart and the word of the day, once you begin'],
 };
 const move = <T,>(list: T[], i: number, by: number): T[] => {
   const next = [...list];

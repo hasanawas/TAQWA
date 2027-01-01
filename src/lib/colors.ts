@@ -57,7 +57,7 @@ export const THEME_COLORS: { id: ThemeColor; label: string; hue: number; chroma:
   { id: 'ocean', label: 'Ocean', hue: 220, chroma: 0.95, paper: 0.8 },
   { id: 'night', label: 'Night blue', hue: 264, chroma: 1.25, paper: 0.8 },
   { id: 'plum', label: 'Plum', hue: 322, chroma: 1.05, paper: 0.8 },
-  { id: 'rose', label: 'Rose', hue: 8, chroma: 1.15, paper: 1 },
+  { id: 'rose', label: 'Rose pink', hue: 8, chroma: 1.15, paper: 1 },
   { id: 'clay', label: 'Clay', hue: 42, chroma: 1.05, paper: 1.3 },
   { id: 'sand', label: 'Sand', hue: 78, chroma: 0.6, paper: 1.6 },
   { id: 'ink', label: 'Ink', hue: 95, chroma: 0.04, paper: 0.2 },

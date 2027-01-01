@@ -69,6 +69,7 @@ export default function QuranTab() {
               <>
                 {listening ? <ContinueListening /> : <Continue />}
                 {!listening && q.plan && <PlanRow />}
+                {!listening && <Row icon="brain" title={t('Learn by heart')} hint={t('Ayah by ayah, and it comes back before you forget')} onPress={() => router.push('/memorise')} />}
                 <View style={styles.tabs}>
                   <Chip label={t('Surahs')} on={tab === 'surah'} onPress={() => setTab('surah')} />
                   {!listening && <Chip label={t('Juz')} on={tab === 'juz'} onPress={() => setTab('juz')} />}

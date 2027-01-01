@@ -15,6 +15,7 @@ import { MarkSheet, Ribbon, RibbonBtn } from '../components/mark';
 import { PrintedPage } from '../components/mushaf';
 import { RecitalBar } from '../components/recital';
 import { StatusInk } from '../components/StatusInk';
+import { WithKnown } from '../components/words';
 import { Arabic, Btn, goBack, IconBtn, Press, Progress, Sheet, Txt } from '../components/ui';
 import { rtl, t } from '../i18n';
 import { ayahEnd, PAGES, type Ayah } from '../lib/quran.ts';
@@ -212,6 +213,7 @@ const PageView = memo(function PageView({ page, here, target, heard, onTouch, on
   const calm = useReducedMotion();
   const motion = useApp((s) => s.look.motion) && !calm;
   const flowing = q.arabic && !q.meaning && !q.transliteration;
+  const lights = useApp((s) => s.words.light && Object.keys(s.words.known).length > 0);
   const stretch = useStretch(6);
   const word = heard ? stretch : 1;
   const both = q.meaning || q.transliteration;
@@ -269,7 +271,7 @@ const PageView = memo(function PageView({ page, here, target, heard, onTouch, on
   const isTarget = (s: number, a: number) => isHeard(s, a) || (!heard && here && !!target && target.a > 1 && target.s === s && target.a === a);
   const written = (s: number, a: number) => {
     const text = `${ar[s - 1][a - 1]}\u00A0${ayahEnd(a)}`;
-    return isHeard(s, a) && here && q.listen.light ? <Spoken text={text} at={{ s, a }} /> : text;
+    return isHeard(s, a) && here && q.listen.light ? <Spoken text={text} at={{ s, a }} /> : lights ? <WithKnown text={text} /> : text;
   };
   return (
     <ScrollView ref={scroll} onLayout={(e) => { places.current.room = e.nativeEvent.layout.height; }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}>

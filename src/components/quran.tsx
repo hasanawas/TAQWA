@@ -1,4 +1,5 @@
 // Pieces of the Quran reader.
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -63,6 +64,7 @@ export function AyahActions({ x, onDone }: { x: Ayah; onDone: () => void }) {
         style={{ marginBottom: 6 }}
       />
       <Row first arrow={false} icon="play" title={t('Listen from here')} onPress={() => { recite(x); onDone(); }} />
+      <Row icon="brain" title={t('Learn it by heart')} onPress={() => { onDone(); router.push(`/memorise/learn?s=${x.s}&a=${x.a}`); }} />
       <Row arrow={false} icon="bookmark-simple" title={saved ? t('Take out of saved') : t('Save this ayah')} onPress={() => { toggleSaved(x); onDone(); }} />
       <Row arrow={false} icon={did === 'copied' ? 'check' : 'copy'} title={did === 'copied' ? t('Copied') : t('Copy')} onPress={() => void copyText(text).then(() => { setDid('copied'); setTimeout(onDone, 700); })} />
       <Row arrow={false} icon="share-network" title={t('Share')} onPress={() => void shareText(text)} />
