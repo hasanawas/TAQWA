@@ -187,7 +187,7 @@ function RightNow({ now }: { now: Now }) {
             <Icon name={i.icon} size={26} color={c.onTint} />
             <View style={{ flex: 1 }}>
               <Txt kind="strong" color={c.onTint}>{i.title}</Txt>
-              <Txt kind="small" color={c.dark ? c.soft : '#41574B'}>{i.text}</Txt>
+              <Txt kind="small" color={c.dark ? c.soft : c.tone('#41574B')}>{i.text}</Txt>
             </View>
             <Icon name="arrow-right" size={20} color={c.onTint} />
           </Press>

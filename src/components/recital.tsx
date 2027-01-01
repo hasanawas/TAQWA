@@ -32,7 +32,7 @@ export function RecitalBar({ onOpen, low }: { /** Shows the ayah that is heard. 
         <View style={[styles.row, { direction: 'ltr' }]}>
           <IconBtn icon="skip-back" filled size={20} color={c.onWall} label={t('Ayah before')} onPress={() => stepAyah(-1)} />
           <Press onPress={pauseOrPlay} accessibilityLabel={now.playing ? t('Pause') : t('Play')} style={[styles.play, { backgroundColor: c.gold }]}>
-            {now.waiting ? <ActivityIndicator color="#06271E" /> : <Icon name={now.playing ? 'pause' : 'play'} filled size={20} color="#06271E" />}
+            {now.waiting ? <ActivityIndicator color={c.onGold} /> : <Icon name={now.playing ? 'pause' : 'play'} filled size={20} color={c.onGold} />}
           </Press>
           <IconBtn icon="skip-forward" filled size={20} color={c.onWall} label={t('Next ayah')} onPress={() => stepAyah(1)} />
         </View>

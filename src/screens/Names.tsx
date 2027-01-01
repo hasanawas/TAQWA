@@ -25,7 +25,7 @@ function NameWindow({ i, width, lit, onWall }: { i: number; width: number; lit?:
   const height = Math.round(width * 1.16);
   const { ar } = NAMES[i];
   const long = ar.includes(' ');
-  const fill = lit ? '#0B6B50' : onWall ? (c.dark ? '#FFFFFF0F' : '#FFFFFF1A') : c.tint;
+  const fill = lit ? c.tone('#0B6B50') : onWall ? (c.dark ? '#FFFFFF0F' : '#FFFFFF1A') : c.tint;
   return (
     <View style={{ width, height, alignItems: 'center', justifyContent: 'center' }}>
       <View style={StyleSheet.absoluteFill}>

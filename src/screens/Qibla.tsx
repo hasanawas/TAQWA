@@ -78,7 +78,7 @@ function Finder({ now, root }: { now: Now; root?: boolean }) {
         <View style={{ width: size, height: size + 34, alignItems: 'center' }}>
           {/* The niche of a mosque wall. It lights up when the phone faces the Kaaba. */}
           <Svg width={54} height={66} style={{ marginBottom: -38, zIndex: 1 }} aria-hidden>
-            <Path d={archPath(50, 62, 2, 2)} fill={there ? '#D6B56D' : '#0B6B50'} stroke={there ? '#D6B56D' : '#A7C4AE'} strokeOpacity={0.8} strokeWidth={1.6} />
+            <Path d={archPath(50, 62, 2, 2)} fill={there ? '#D6B56D' : c.tone('#0B6B50')} stroke={there ? '#D6B56D' : c.tone('#A7C4AE')} strokeOpacity={0.8} strokeWidth={1.6} />
           </Svg>
           <Animated.View style={[{ width: size, height: size }, dial]}>
             <Dial size={size} bearing={bearing} there={there} />
@@ -117,22 +117,23 @@ function Finder({ now, root }: { now: Now; root?: boolean }) {
 
 /** A dial with north at the top. The Kaaba sits on the rim where the Qibla is. */
 function Dial({ size, bearing, there }: { size: number; bearing: number; there: boolean }) {
+  const { c } = useTheme();
   const on = (deg: number, r: number) => [150 + r * Math.sin((deg * Math.PI) / 180), 150 - r * Math.cos((deg * Math.PI) / 180)];
   const [kx, ky] = on(bearing, 100);
   return (
     <Svg width={size} height={size} viewBox="0 0 300 300" aria-hidden>
-      <Circle cx={150} cy={150} r={138} fill="#0B6B50" fillOpacity={0.35} stroke="#A7C4AE" strokeOpacity={0.45} strokeWidth={1.5} />
+      <Circle cx={150} cy={150} r={138} fill={c.tone('#0B6B50')} fillOpacity={0.35} stroke={c.tone('#A7C4AE')} strokeOpacity={0.45} strokeWidth={1.5} />
       {Array.from({ length: 72 }, (_, i) => {
         const deg = i * 5;
         const main = deg % 30 === 0;
         const [x1, y1] = on(deg, 134);
         const [x2, y2] = on(deg, main ? 124 : 129);
-        return <Line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#A7C4AE" strokeOpacity={main ? 0.9 : 0.4} strokeWidth={main ? 2 : 1.2} />;
+        return <Line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={c.tone('#A7C4AE')} strokeOpacity={main ? 0.9 : 0.4} strokeWidth={main ? 2 : 1.2} />;
       })}
       {LETTERS.map((l, i) => {
         const [x, y] = on(i * 90, 108);
         const near = Math.abs(turn(i * 90, bearing)) < 14;
-        return near ? null : <SvgText key={l} x={x} y={y + 6} textAnchor="middle" fontFamily={scriptFont(scriptOf(t(l)) ?? '', true) ?? F.title} fontSize={17} fill={l === 'N' ? '#FAF8F0' : '#A7C4AE'}>{t(l)}</SvgText>;
+        return near ? null : <SvgText key={l} x={x} y={y + 6} textAnchor="middle" fontFamily={scriptFont(scriptOf(t(l)) ?? '', true) ?? F.title} fontSize={17} fill={l === 'N' ? '#FAF8F0' : c.tone('#A7C4AE')}>{t(l)}</SvgText>;
       })}
       <Line x1={150} y1={150} x2={on(bearing, 78)[0]} y2={on(bearing, 78)[1]} stroke="#D6B56D" strokeWidth={3} strokeLinecap="round" />
       <Circle cx={150} cy={150} r={6} fill="#D6B56D" />

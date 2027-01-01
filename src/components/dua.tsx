@@ -111,7 +111,7 @@ export function CountArch({ n, said, width, onPress }: { n: number; said: number
     >
       {/* The colors stop just inside the box, so no edge of them shows around the arch. */}
       <View style={[styles.level, { backgroundColor: c.tint }]}>
-        <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: full ? c.primary : c.dark ? '#0B6B50' : '#A7C4AE' }, fill]} />
+        <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: full ? c.primary : c.dark ? c.tone('#0B6B50') : c.tone('#A7C4AE') }, fill]} />
       </View>
       {/* What lies outside the arch is painted over in the color of the page. */}
       <View style={StyleSheet.absoluteFill}>
