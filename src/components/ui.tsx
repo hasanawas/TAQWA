@@ -106,7 +106,8 @@ type PressProps = Omit<PressableProps, 'style' | 'children'> & {
 };
 export function Press({ style, onPress, quiet, feel = 'dim', children, ...rest }: PressProps) {
   const { c } = useTheme();
-  const slop = Platform.OS === 'web' && typeof rest.hitSlop === 'number' ? -rest.hitSlop : 0;
+  const room = Platform.OS === 'web' ? rest.hitSlop : null;
+  const around = typeof room === 'number' ? { top: room, bottom: room, left: room, right: room } : room;
   return (
     <Pressable
       accessibilityRole="button"
@@ -119,8 +120,8 @@ export function Press({ style, onPress, quiet, feel = 'dim', children, ...rest }
         rest.disabled && styles.disabled,
       ]}
     >
-      {/* Browsers do not know the room around a button that also counts as the button. */}
-      {slop ? <View style={{ position: 'absolute', top: slop, bottom: slop, start: slop, end: slop }} /> : null}
+      {/* Browsers do not know hitSlop, the room around a button that also counts as the button. */}
+      {around && <View style={{ position: 'absolute', top: -(around.top ?? 0), bottom: -(around.bottom ?? 0), left: -(around.left ?? 0), right: -(around.right ?? 0) }} />}
       {children}
     </Pressable>
   );
