@@ -19,6 +19,7 @@ const SOURCES: [string, string][] = [
   ['Prayer times and Qibla', 'Adhan by Batoul Apps, worked out on your phone from the position of the sun.'],
   ['Hijri calendar', 'The Umm al-Qura calendar of Makkah, with the change you set for your country.'],
   ['Towns', 'GeoNames (CC BY 4.0).'],
+  ['Airports', 'OurAirports, free for everyone to use.'],
   ['Icons and fonts', 'Phosphor Icons. Outfit, Figtree, Amiri and Scheherazade New.'],
 ];
 
