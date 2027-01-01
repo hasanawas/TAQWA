@@ -65,9 +65,10 @@ export function SheetHost() {
 export function useBack(onClose: () => void) {
   useEffect(() => {
     if (Platform.OS === 'web') {
-      const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-      window.addEventListener('keydown', key);
-      return () => window.removeEventListener('keydown', key);
+      const key = (e: KeyboardEvent) => e.key === 'Escape' && !e.isComposing && onClose();
+      // Fields keep their keys to themselves, so this listens before they do.
+      window.addEventListener('keydown', key, true);
+      return () => window.removeEventListener('keydown', key, true);
     }
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       onClose();

@@ -8,6 +8,7 @@ import { passagesOf, SETS, type Dua, type SetId } from '../lib/duas.ts';
 import { BASMALAH } from '../lib/quran.ts';
 import { knock, tick } from '../native/haptics';
 import { copyText, shareText } from '../native/share';
+import { useDraft } from '../state/draft';
 import { duaText, meaningOf, SET_NAMES, soundOf, toggleSavedDua } from '../state/duas';
 import { flip, get, patch, useApp, type MyDua } from '../state/store';
 import { F, useTheme } from '../theme';
@@ -154,14 +155,11 @@ export function DuaLook({ steps }: { steps?: boolean }) {
 /** For writing a dua of one's own. */
 export function DuaForm({ m, set, onDone }: { m?: MyDua; set?: SetId; onDone: (id: string | null) => void }) {
   const mine = useApp((s) => s.duas.mine);
-  const [title, setTitle] = useState(m?.title ?? '');
-  const [text, setText] = useState(m?.text ?? '');
-  const [ar, setAr] = useState(m?.ar ?? '');
-  const [n, setN] = useState(m?.n ?? 1);
-  const [sets, setSets] = useState<SetId[]>(m?.sets ?? (set ? [set] : []));
+  const [{ title, text, ar, n, sets }, change, forget] = useDraft<Required<Omit<MyDua, 'id'>>>(m ? null : `dua-${set ?? 'new'}`, { title: '', text: '', ar: '', n: 1, sets: set ? [set] : [], ...m });
   const save = () => {
     const next: MyDua = { id: m?.id ?? `own-${Date.now()}`, title: title.trim() || t('My dua'), ar: ar.trim(), text: text.trim(), n, sets };
     patch('duas', { mine: m ? mine.map((x) => (x.id === m.id ? next : x)) : [...mine, next] });
+    forget();
     onDone(next.id);
   };
   const remove = () => {
@@ -170,16 +168,16 @@ export function DuaForm({ m, set, onDone }: { m?: MyDua; set?: SetId; onDone: (i
   };
   return (
     <View style={{ gap: 14 }}>
-      <Field label={t('Name')} value={title} onChangeText={setTitle} placeholder={t('For example: For my parents')} />
-      <Field label={t('Your words, or the meaning')} value={text} onChangeText={setText} multiline style={{ minHeight: 96, textAlignVertical: 'top' }} />
-      <Field label={t('Arabic, if you like')} value={ar} onChangeText={setAr} multiline style={{ textAlign: 'right', fontSize: 20 }} />
+      <Field label={t('Name')} value={title} onChangeText={(x) => change({ title: x })} placeholder={t('For example: For my parents')} />
+      <Field label={t('Your words, or the meaning')} value={text} onChangeText={(x) => change({ text: x })} multiline style={{ minHeight: 96, textAlignVertical: 'top' }} />
+      <Field label={t('Arabic, if you like')} value={ar} onChangeText={(x) => change({ ar: x })} multiline style={{ textAlign: 'right', fontSize: 20 }} />
       <View style={{ gap: 8 }}>
         <Txt kind="small">{t('Say it together with')}</Txt>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {SETS.map((s) => <Chip key={s} label={t(SET_NAMES[s].short)} on={sets.includes(s)} onPress={() => setSets(flip(sets, s))} />)}
+          {SETS.map((s) => <Chip key={s} label={t(SET_NAMES[s].short)} on={sets.includes(s)} onPress={() => change({ sets: flip(sets, s) })} />)}
         </View>
       </View>
-      <Row first title={t('How many times')} right={<Stepper label={t('How many times')} value={n} min={1} max={1000} onChange={setN} />} />
+      <Row first title={t('How many times')} right={<Stepper label={t('How many times')} value={n} min={1} max={1000} onChange={(x) => change({ n: x })} />} />
       <Btn title={t('Save')} disabled={!text.trim() && !ar.trim()} onPress={save} />
       {m && <Btn title={t('Delete this dua')} kind="danger" icon="trash" onPress={remove} />}
     </View>

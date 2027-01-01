@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { source, t } from '../i18n';
 import { AFTER_PRAYER, type Dhikr } from '../lib/dhikr.ts';
+import { useDraft } from '../state/draft';
 import { patch, useApp } from '../state/store';
 import { allDhikr, choose, countedToday, dhikrById, startAfterPrayer } from '../state/tasbih';
 import { F, useTheme } from '../theme';
@@ -126,22 +127,20 @@ function NumberField({ value, onChange, label, empty }: { value: number; onChang
 
 export function DhikrForm({ d, onDone }: { d?: Dhikr; onDone: () => void }) {
   const own = useApp((s) => s.tasbih.own);
-  const [tr, setTr] = useState(d?.tr ?? '');
-  const [ar, setAr] = useState(d?.ar ?? '');
-  const [en, setEn] = useState(d?.en ?? '');
-  const [target, setTarget] = useState(d?.target ?? 33);
+  const [{ tr, ar, en, target }, change, forget] = useDraft(d ? null : 'dhikr', d ?? { tr: '', ar: '', en: '', target: 33 });
   const save = () => {
     const next: Dhikr = { id: d?.id ?? `own-${Date.now()}`, tr: tr.trim(), ar: ar.trim(), en: en.trim(), target, own: true };
     patch('tasbih', { own: d ? own.map((x) => (x.id === d.id ? next : x)) : [...own, next] });
     choose(next.id);
+    forget();
     onDone();
   };
   return (
     <View style={{ gap: 14 }}>
-      <Field label={t('Words')} value={tr} onChangeText={setTr} placeholder={t('For example: Ya Rahman')} />
-      <Field label={t('Arabic, if you like')} value={ar} onChangeText={setAr} style={{ textAlign: 'right', fontSize: 20 }} />
-      <Field label={t('Meaning, if you like')} value={en} onChangeText={setEn} multiline />
-      <Row first title={t('How many in a round')} hint={t('Empty counts without an end')} right={<NumberField label={t('How many in a round')} value={target} empty onChange={setTarget} />} />
+      <Field label={t('Words')} value={tr} onChangeText={(x) => change({ tr: x })} placeholder={t('For example: Ya Rahman')} />
+      <Field label={t('Arabic, if you like')} value={ar} onChangeText={(x) => change({ ar: x })} style={{ textAlign: 'right', fontSize: 20 }} />
+      <Field label={t('Meaning, if you like')} value={en} onChangeText={(x) => change({ en: x })} multiline />
+      <Row first title={t('How many in a round')} hint={t('Empty counts without an end')} right={<NumberField label={t('How many in a round')} value={target} empty onChange={(x) => change({ target: x })} />} />
       <Btn title={t('Save')} disabled={!tr.trim() && !ar.trim()} onPress={save} />
     </View>
   );
