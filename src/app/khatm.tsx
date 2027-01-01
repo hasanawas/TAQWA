@@ -22,6 +22,8 @@ const open = (x: Ayah) => router.push(`/reader?s=${x.s}&a=${x.a}`);
 const LABELS: Record<Goal, () => string> = {
   ramadan: () => t('In Ramadan'), 30: () => t('Within {n} days', { n: 30 }), 60: () => t('Within {n} days', { n: 60 }), 180: () => t('Within half a year'), 365: () => t('Within a year'), own: () => t('At your own pace'),
 };
+/** The first page already brings a little light. */
+const seen = (share: number) => (share ? Math.max(0.14, share) : 0);
 /** What a plan asks of a day: "21 pages a day, about 4 after each prayer". */
 function paceText(pages: number) {
   const each = Math.round(pages / 5);
@@ -101,7 +103,7 @@ function Going({ plan }: { plan: Plan }) {
             <Txt kind="heading" size={23} color={c.onWall}>{title}</Txt>
             <Txt kind="small" color={c.onWallSoft}>{line}</Txt>
           </View>
-          <DayWindow share={!at ? 1 : begun && share ? Math.min(1, read / share) : 0} today size={74} />
+          <DayWindow share={!at ? 1 : begun && share ? seen(Math.min(1, read / share)) : 0} today size={74} />
         </View>
         {at ? (
           begun && <Btn kind="gold" title={enough ? t('Read on') : t('Read now')} onPress={() => open(at)} style={{ marginTop: 16 }} />
@@ -154,7 +156,7 @@ function Windows({ done, now }: { done: Set<number>; /** The page to read next. 
       <Box style={styles.windows}>
         {shares.map((share, i) => (
           <Press key={i} feel="push" onPress={() => open(juzStart(i + 1))} accessibilityLabel={`${t('Juz {n}', { n: i + 1 })}, ${share === 1 ? t('read') : t('{n} percent read', { n: Math.round(share * 100) })}`} style={[styles.window, wide && { width: '10%' }]}>
-            <DayWindow light share={share} today={i + 1 === here} size={40} />
+            <DayWindow light share={seen(share)} today={i + 1 === here} size={40} />
             <Txt kind="tiny" most={1.3} color={i + 1 === here ? c.primary : c.soft} style={{ lineHeight: undefined }}>{i + 1}</Txt>
           </Press>
         ))}

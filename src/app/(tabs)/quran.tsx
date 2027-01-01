@@ -207,7 +207,7 @@ function Round({ icon, share }: { icon: IconName; share?: number }) {
 function DailyReading() {
   const plan = useDaily();
   const start = useApp((s) => s.quran.plan?.start);
-  const hint = !plan ? t('Finish it in Ramadan, in a year…') : !plan.begun ? t('From {date}', { date: shortDay(parseKey(start!)) }) : plan.read >= plan.share ? t('Done for today') : t('{done} of {all} pages', { done: plan.read, all: plan.share });
+  const hint = !plan ? t('Choose a goal') : !plan.begun ? t('From {date}', { date: shortDay(parseKey(start!)) }) : plan.read >= plan.share ? t('Done for today') : t('{done} of {all} pages', { done: plan.read, all: plan.share });
   return <Tile lead={<Round icon="target" share={plan?.begun ? (plan.share ? plan.read / plan.share : 1) : undefined} />} title={t('Daily reading')} hint={hint} onPress={() => router.push('/khatm')} />;
 }
 function ByHeart() {
