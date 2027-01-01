@@ -75,7 +75,7 @@ function Month({ now }: { now: Now }) {
           if (!wide) {
             return (
               <View key={key} accessible accessibilityLabel={said} style={[styles.block, { borderTopColor: c.line }, day.d === 1 && { borderTopWidth: 0 }, isToday && { backgroundColor: c.tint }]}>
-                <Txt kind="strong" color={isToday ? c.onTint : friday ? c.primary : c.text}>{`${t(WEEKDAYS[weekday(day)])}, ${day.d}`}<Txt kind="small" color={isToday ? c.onTint : c.soft}>{`  ·  ${h.d} ${t(HIJRI_MONTHS[h.m - 1])}`}</Txt></Txt>
+                <Txt kind="strong" color={isToday ? c.onTint : friday ? c.primary : c.text}>{`${t(WEEKDAYS[weekday(day)])}, ${day.d}`}<Txt kind="small" color={isToday ? c.onTint : c.soft}>{`  ·  ${h.d}\u00a0${t(HIJRI_MONTHS[h.m - 1])}`}</Txt></Txt>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 6 }}>
                   {TIMES.map((k) => (
                     <View key={k} style={{ width: '33.33%' }}>

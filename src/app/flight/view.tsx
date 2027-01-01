@@ -9,7 +9,7 @@ import { Box, Card, Choice, Divider, IconBtn, Note, Page, Press, Row, Section, S
 import { t } from '../../i18n';
 import { placeName } from '../../lib/cities.ts';
 import { hourOf, qiblaInSeat, type Flight, type OnBoard } from '../../lib/flight.ts';
-import { clockAt, clockText, dayKey, inWords, MIN, SHORT_DAYS, weekday } from '../../lib/time.ts';
+import { clockAt, dayKey, inWords, MIN, SHORT_DAYS, timeText, weekday } from '../../lib/time.ts';
 import { useSize } from '../../native/size';
 import { askToNotify, RINGS } from '../../native/sync';
 import { use24, useMinutes, useNames } from '../../state/clock';
@@ -54,7 +54,7 @@ function Shown({ f }: { f: Flight }) {
 
   const show = (ms: number, { tz } = f[zone]) => {
     const day = clockAt(ms, tz);
-    const time = clockText(ms, tz, h24).join(' ').trim();
+    const time = timeText(ms, tz, h24);
     return dayKey(day) === f.day ? time : `${t(SHORT_DAYS[weekday(day)])} ${time}`;
   };
   const go = (ms: number) => setChosen(Math.min(on, Math.max(off, ms)) - off);

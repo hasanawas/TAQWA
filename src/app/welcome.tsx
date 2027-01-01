@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { APP_NAME } from '../brand';
@@ -70,15 +70,21 @@ function Hello({ onNext }: { onNext: () => void }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const { height } = useSize();
-  // Smaller where the words need more room.
-  const wordy = languageOf(useApp((s) => s.language)) !== 'en';
-  const w = Math.round(Math.min(214, height * (height < 620 || wordy ? 0.19 : 0.25)));
+  const gap = height < 700 ? 14 : 22;
+  // The picture gets the room that the words leave, so that a phone shows all of them at once. These are the heights in English, until they are measured.
+  const [tall, setTall] = useState({ page: height - insets.bottom - 134, top: 95, words: 236 });
+  const measure = (part: keyof typeof tall) => (e: LayoutChangeEvent) => {
+    const now = Math.round(e.nativeEvent.layout.height);
+    setTall((x) => (x[part] === now ? x : { ...x, [part]: now }));
+  };
+  const room = tall.page - tall.top - tall.words - insets.top - 4 * gap;
+  const w = Math.round(Math.max(100, Math.min(214, room / 1.224)));
   return (
     <View style={{ flex: 1, backgroundColor: c.wall }}>
       <StatusInk onWall />
       <Lattice height={480} />
-      <ScrollView contentContainerStyle={[column, styles.hello, { paddingTop: insets.top + 24 }]} showsVerticalScrollIndicator={false}>
-        <View style={{ gap: 10 }}>
+      <ScrollView onLayout={measure('page')} contentContainerStyle={[column, styles.hello, { gap, paddingTop: insets.top + gap, paddingBottom: gap }]} showsVerticalScrollIndicator={false}>
+        <View onLayout={measure('top')} style={{ gap: 10 }}>
           {LANGUAGES.length > 1 && <Languages />}
           <Arabic center size={23} line={1.8} color={c.onWallSoft} accessibilityLabel={t('In the name of Allah, the Most Gracious, the Most Merciful')}>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</Arabic>
         </View>
@@ -89,17 +95,19 @@ function Hello({ onNext }: { onNext: () => void }) {
           <Logo height={w * 0.3} body="#FAF8F0" dots="#D6B56D" />
           <Txt size={w * 0.1} most={1.2} color="#FAF8F0" style={{ fontFamily: F.title }}>{APP_NAME}</Txt>
         </View>
-        <View style={{ gap: 6 }}>
-          <Txt kind="title" center color={c.onWall} accessibilityRole="header">{t('Assalamu alaikum')}</Txt>
-          <Txt center color={c.onWallSoft}>{t('Prayer times, Quran, duas and gentle reminders, to make your day as a Muslim easier.')}</Txt>
-        </View>
-        <View style={{ gap: 12, alignSelf: 'center', maxWidth: '100%' }}>
-          {PROMISES.map(([icon, text]) => (
-            <View key={text} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-              <Icon name={icon} size={21} color={c.onWallSoft} />
-              <Txt kind="small" color={c.onWall} style={{ flexShrink: 1 }}>{t(text)}</Txt>
-            </View>
-          ))}
+        <View onLayout={measure('words')} style={{ gap }}>
+          <View style={{ gap: 6 }}>
+            <Txt kind="title" center color={c.onWall} accessibilityRole="header">{t('Assalamu alaikum')}</Txt>
+            <Txt center color={c.onWallSoft}>{t('Prayer times, Quran, duas and gentle reminders, to make your day as a Muslim easier.')}</Txt>
+          </View>
+          <View style={{ gap: 12, alignSelf: 'center', maxWidth: '100%' }}>
+            {PROMISES.map(([icon, text]) => (
+              <View key={text} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+                <Icon name={icon} size={21} color={c.onWallSoft} />
+                <Txt kind="small" color={c.onWall} style={{ flexShrink: 1 }}>{t(text)}</Txt>
+              </View>
+            ))}
+          </View>
         </View>
       </ScrollView>
       <View style={[styles.begin, { paddingBottom: insets.bottom + 12 }]}>
@@ -218,7 +226,7 @@ function OnTheMinute({ onNext }: { onNext: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  hello: { flexGrow: 1, paddingHorizontal: 26, paddingBottom: 12, gap: 22, justifyContent: 'space-between' },
+  hello: { flexGrow: 1, paddingHorizontal: 26, justifyContent: 'space-between' },
   languages: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 4 },
   language: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center' },
   arch: { alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },

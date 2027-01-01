@@ -13,7 +13,7 @@ import { t } from '../i18n';
 import { needleOff } from '../lib/north.ts';
 import { distanceKm, KAABA, qiblaFrom } from '../lib/prayer.ts';
 import { sunAt, sunOverBearing } from '../lib/sky.ts';
-import { clockText } from '../lib/time.ts';
+import { timeText } from '../lib/time.ts';
 import { knock } from '../native/haptics';
 import { compassNeedsPlace, watchHeading, type Heading, type NoHeading } from '../native/heading';
 import { findNearby } from '../native/maps';
@@ -124,7 +124,7 @@ function Finder({ now, root }: { now: Now; root?: boolean }) {
 function WithTheSun({ now, bearing }: { now: Now; bearing: number }) {
   const h24 = use24();
   const { lat, lon, tz } = now.place;
-  const show = (ms: number) => clockText(ms, tz, h24).join(' ').trim();
+  const show = (ms: number) => timeText(ms, tz, h24);
   const at = useMemo(() => sunOverBearing(now.today.sunrise + 10 * 60_000, now.today.maghrib - 5 * 60_000, lat, lon, bearing), [now.today, lat, lon, bearing]);
   const behind = useMemo(() => sunOverBearing(now.today.sunrise + 10 * 60_000, now.today.maghrib - 5 * 60_000, lat, lon, (bearing + 180) % 360), [now.today, lat, lon, bearing]);
   const sun = sunAt(now.ms, lat, lon);

@@ -7,7 +7,7 @@ import { APP_NAME } from '../brand';
 import { t } from '../i18n';
 import { HIJRI_MONTHS } from '../lib/hijri.ts';
 import { prayerName, type TimeKey } from '../lib/prayer.ts';
-import { clockText, inWords } from '../lib/time.ts';
+import { inWords, timeText } from '../lib/time.ts';
 import { menuWidth } from '../native/size';
 import { use24, useNames, useNow } from '../state/clock';
 import { useApp, type TabId } from '../state/store';
@@ -90,7 +90,7 @@ function Head({ side }: { side: boolean }) {
       {side && (
         <View style={{ flex: 1 }}>
           <Txt kind="heading" numberOfLines={1}>{APP_NAME}</Txt>
-          {now && <Txt kind="tiny" numberOfLines={1}>{`${now.hijri.d} ${t(HIJRI_MONTHS[now.hijri.m - 1])} ${now.hijri.y}`}</Txt>}
+          {now && <Txt kind="tiny" numberOfLines={1}>{`${now.hijri.d}\u00a0${t(HIJRI_MONTHS[now.hijri.m - 1])} ${now.hijri.y}`}</Txt>}
         </View>
       )}
     </View>
@@ -134,7 +134,7 @@ function NextPrayer() {
     <Press feel="push" onPress={() => router.dismissTo('/')} style={[styles.next, { backgroundColor: c.wall }]}>
       <View style={{ flex: 1 }}>
         <Txt kind="strong" most={1.2} color={c.onWall}>{prayerName(names, key as TimeKey, now.day)}</Txt>
-        <Txt kind="tiny" most={1.2} color={c.onWallSoft}>{clockText(at, now.place.tz, h24).join(' ').trim()}</Txt>
+        <Txt kind="tiny" most={1.2} color={c.onWallSoft}>{timeText(at, now.place.tz, h24)}</Txt>
       </View>
       <Txt kind="number" size={16} most={1.2} color={c.gold}>{inWords(at - now.ms)}</Txt>
     </Press>

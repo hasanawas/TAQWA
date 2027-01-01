@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { NoPlace } from '../components/NoPlace';
 import { Divider, Empty, inset, Page, Press, Section, Txt } from '../components/ui';
 import { t } from '../i18n';
-import { clockAt, clockText, dayKey, daysBetween } from '../lib/time.ts';
+import { clockAt, clockText, dayKey, daysBetween, timeText } from '../lib/time.ts';
 import { dayText } from '../screens/Reminders';
 import { use24, useNow } from '../state/clock';
 import { comingUp } from '../state/plan';
@@ -39,7 +39,7 @@ export default function Coming() {
           {d.items.map((p, i) => (
             <Press key={`${p.at}${p.id}`} feel="row" onPress={() => router.push(p.id.includes('-') || p.opens !== '/' || !(p.id in now.today) ? `/reminder/${p.id}` : `/prayer/${p.id}`)} style={[inset, { flexDirection: 'row', gap: 14 }]}>
               {i > 0 && <Divider start={30 + fs(h24 ? 44 : 68)} />}
-              <Txt kind="number" size={15} style={{ width: fs(h24 ? 44 : 68) }}>{clockText(p.at, now.place.tz, h24).join(' ').trim()}</Txt>
+              <Txt kind="number" size={15} style={{ width: fs(h24 ? 44 : 68) }}>{timeText(p.at, now.place.tz, h24)}</Txt>
               <View style={{ flex: 1 }}>
                 <Txt kind="strong">{p.title.replace(`, ${clockText(p.at, now.place.tz, h24).join(' ').trim()}`, '')}</Txt>
                 <Txt kind="small">{p.body}</Txt>

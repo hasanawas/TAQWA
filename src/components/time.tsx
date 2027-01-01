@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { t } from '../i18n';
-import { minutesText, TINY_DAYS, WEEKDAYS } from '../lib/time.ts';
+import { hourText, minutesText, TINY_DAYS, WEEKDAYS } from '../lib/time.ts';
 import { use24, useWeekStart } from '../state/clock';
 import { F, useTheme } from '../theme';
 import { Btn, Choice, IconBtn, Press, Sheet, Txt } from './ui';
@@ -66,7 +66,7 @@ export function TimeButton({ title, minutes, onChange }: { title: string; minute
   const { c } = useTheme();
   const h24 = use24();
   const [open, setOpen] = useState(false);
-  const text = minutesText(minutes, h24).join(' ').trim();
+  const text = hourText(minutes, h24);
   return (
     <>
       <Press onPress={() => setOpen(true)} accessibilityLabel={`${title}, ${text}`} style={[styles.button, { backgroundColor: c.tint }]}>

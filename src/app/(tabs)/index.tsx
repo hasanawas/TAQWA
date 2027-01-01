@@ -16,7 +16,7 @@ import { placeName } from '../../lib/cities.ts';
 import { textWidth } from '../../lib/fit.ts';
 import { fromHijri, HIJRI_MONTHS, KEY_DAYS } from '../../lib/hijri.ts';
 import { jamaahAt, prayerName, PRAYERS, TIMES, type Prayer, type TimeKey } from '../../lib/prayer.ts';
-import { addDays, clockText, dayKey, daysBetween, MONTHS, SHORT_DAYS, TINY_DAYS, weekday, WEEKDAYS } from '../../lib/time.ts';
+import { addDays, clockText, dayKey, daysBetween, MONTHS, SHORT_DAYS, timeText, TINY_DAYS, weekday, WEEKDAYS } from '../../lib/time.ts';
 import { column, Room, useArea, useMenu, useSize } from '../../native/size';
 import { rightNow } from '../../state/right-now';
 import { use24, useNames, useNow, type Now } from '../../state/clock';
@@ -107,7 +107,7 @@ function TodayPage({ now }: { now: Now }) {
 function Heading({ now }: { now: Now }) {
   const { c, fs } = useTheme();
   const { hijri: h, day } = now;
-  const dates = [`${t(WEEKDAYS[weekday(day)])}, ${day.d} ${t(MONTHS[day.m - 1])}`, `${h.d} ${t(HIJRI_MONTHS[h.m - 1])} ${h.y}`];
+  const dates = [`${t(WEEKDAYS[weekday(day)])}, ${day.d}\u00a0${t(MONTHS[day.m - 1])}`, `${h.d}\u00a0${t(HIJRI_MONTHS[h.m - 1])} ${h.y}`];
   const dot = fs(12, 1.4);
   return (
     <View style={styles.heading}>
@@ -165,7 +165,7 @@ function PrayerRow({ k, now, first }: { k: TimeKey; now: Now; first: boolean }) 
   const come = now.ms >= at;
   // What the name has beside the door, the time and the bell.
   const room = width - 167 - fs(20) * 2.8 - (half ? 4 + fs(22) : 0);
-  const note = here ? t('Now') : jamaah?.on ? t("Jama'ah {time}", { time: clockText(jamaahAt(jamaah, at, now.day, now.place.tz), now.place.tz, h24).join(' ').trim() }) : '';
+  const note = here ? t('Now') : jamaah?.on ? t("Jama'ah {time}", { time: timeText(jamaahAt(jamaah, at, now.day, now.place.tz), now.place.tz, h24) }) : '';
   return (
     <View style={[styles.prayer, here && { backgroundColor: c.tint }]}>
       {!first && <Divider start={64} />}
@@ -347,7 +347,7 @@ function Coming({ now }: { now: Now }) {
   return (
     <Section box title={t('Coming up')}>
       {next.map(({ k, day, left }, i) => (
-        <Row key={k.name} first={i === 0} lead={<Leaf day={day} />} title={t(k.name)} hint={`${t(WEEKDAYS[weekday(day)])}, ${day.d} ${t(MONTHS[day.m - 1])}`} value={left === 1 ? t('Tomorrow') : t('in {n} days', { n: left })} onPress={() => router.push('/calendar')} />
+        <Row key={k.name} first={i === 0} lead={<Leaf day={day} />} title={t(k.name)} hint={`${t(WEEKDAYS[weekday(day)])}, ${day.d}\u00a0${t(MONTHS[day.m - 1])}`} value={left === 1 ? t('Tomorrow') : t('in {n} days', { n: left })} onPress={() => router.push('/calendar')} />
       ))}
     </Section>
   );

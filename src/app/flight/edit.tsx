@@ -43,7 +43,7 @@ export default function EditFlight() {
       <Box style={{ marginTop: 6 }}>
         <Row first icon="airplane-tilt" title={t('From')} hint={nameOf(from)} onPress={() => setPanel('from')} />
         <Row icon="map-pin" title={t('To')} hint={nameOf(to)} onPress={() => setPanel('to')} />
-        <Row icon="calendar-blank" title={t('Date of departure')} hint={`${d} ${t(MONTHS[m - 1])} ${y}`} onPress={() => setPanel('day')} />
+        <Row icon="calendar-blank" title={t('Date of departure')} hint={`${d}\u00a0${t(MONTHS[m - 1])} ${y}`} onPress={() => setPanel('day')} />
         <Row icon="clock" title={t('Leaves at')} hint={from ? t('Time in {place}', { place: placeName(from) }) : t('As on your ticket')} right={<TimeButton title={t('Leaves at')} minutes={f.leave} onChange={(leave) => change({ leave })} />} />
         <Row icon="clock" title={t('Lands at')} hint={to ? t('Time in {place}', { place: placeName(to) }) : t('As on your ticket')} right={<TimeButton title={t('Lands at')} minutes={f.arrive} onChange={(arrive) => change({ arrive })} />} />
       </Box>

@@ -11,7 +11,7 @@ import { rtl, t } from '../i18n';
 import { fromHijri, HIJRI_MONTHS, HIJRI_MONTHS_AR, hijriMonthLength, KEY_DAYS, keyDaysOn, nextHijriMonth, noFasting, toHijri, type Hijri } from '../lib/hijri.ts';
 import { goodToFast } from '../lib/fasting.ts';
 import { moonPhase } from '../lib/sky.ts';
-import { clockText, dayKey, daysBetween, daysInMonth, momentOf, MONTHS, parseKey, weekday, WEEKDAYS, type Day } from '../lib/time.ts';
+import { dayKey, daysBetween, daysInMonth, momentOf, MONTHS, parseKey, timeText, weekday, WEEKDAYS, type Day } from '../lib/time.ts';
 import { side } from '../native/side';
 import { useSize } from '../native/size';
 import { use24, useNames, useToday } from '../state/clock';
@@ -20,7 +20,7 @@ import { hijriAdjust, patch, useApp } from '../state/store';
 import { F, useTheme } from '../theme';
 
 const away = (n: number) => (n === 0 ? t('Today') : n === 1 ? t('Tomorrow') : n === -1 ? t('Yesterday') : n > 0 ? t('In {n} days', { n }) : t('{n} days ago', { n: -n }));
-const longDate = (d: Day) => `${t(WEEKDAYS[weekday(d)])}, ${d.d} ${t(MONTHS[d.m - 1])} ${d.y}`;
+const longDate = (d: Day) => `${t(WEEKDAYS[weekday(d)])}, ${d.d}\u00a0${t(MONTHS[d.m - 1])} ${d.y}`;
 
 export function Calendar({ root }: { root?: boolean }) {
   const { c } = useTheme();
@@ -117,7 +117,7 @@ function Chosen({ day, today }: { day: Day; today: Day }) {
     <Wall height={170} style={styles.card}>
       <View style={{ flex: 1, gap: 3 }} accessibilityLiveRegion="polite">
         <Txt kind="small" color={c.gold} style={{ fontFamily: F.strong }}>{away(daysBetween(today, day))}</Txt>
-        <Txt kind="heading" size={23} color={c.onWall}>{`${h.d} ${t(HIJRI_MONTHS[h.m - 1])}${rtl() ? ` ${h.y}` : ''}`}</Txt>
+        <Txt kind="heading" size={23} color={c.onWall}>{`${h.d}\u00a0${t(HIJRI_MONTHS[h.m - 1])}${rtl() ? ` ${h.y}` : ''}`}</Txt>
         {!rtl() && <Arabic size={20} line={1.6} color={c.onWallSoft} style={{ textAlign: side('left') }}>{`${HIJRI_MONTHS_AR[h.m - 1]} ${h.y}`}</Arabic>}
         <Txt kind="small" color={c.onWallSoft}>{longDate(day)}</Txt>
         {keys.map((k) => (
@@ -142,7 +142,7 @@ function Cell({ width, day, h, hijri, isToday, on, onPress }: { width: number; d
   const fill = isToday ? c.primary : single ? c.wall : keys.length ? c.tint : 'transparent';
   const ink = isToday ? c.onPrimary : single ? c.gold : keys.length ? c.onTint : c.text;
   const edge = on ? (isToday || single ? c.gold : c.primary) : single && c.dark ? c.gold : 'none';
-  const label = [`${h.d} ${t(HIJRI_MONTHS[h.m - 1])}`, longDate(day), ...keys.map((k) => t(k.name)), good && t('Good day to fast'), fasted && t('You fasted')].filter(Boolean).join(', ');
+  const label = [`${h.d}\u00a0${t(HIJRI_MONTHS[h.m - 1])}`, longDate(day), ...keys.map((k) => t(k.name)), good && t('Good day to fast'), fasted && t('You fasted')].filter(Boolean).join(', ');
   return (
     <Press onPress={onPress} accessibilityLabel={label} accessibilityState={{ selected: on }} aria-pressed={on} style={[styles.day, { width }]}>
       <Svg width={width} height={54} style={StyleSheet.absoluteFill} aria-hidden>
@@ -167,7 +167,7 @@ function DayRows({ day, today }: { day: Day; today: Day }) {
   const adjust = useApp(hijriAdjust);
   const past = daysBetween(day, today) >= 0;
   const times = now?.on(day);
-  const text = (ms: number) => clockText(ms, now!.place.tz, h24).join(' ').trim();
+  const text = (ms: number) => timeText(ms, now!.place.tz, h24);
   const more = keyDaysOn(toHijri(day, adjust)).flatMap((k) => (k.more ? [k.more] : []));
   if (!times && !past && !more.length) return null;
   return (

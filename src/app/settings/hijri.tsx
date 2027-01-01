@@ -19,8 +19,8 @@ export default function HijriSettings() {
     <Page title={t('Hijri date')}>
       {now && (
         <Wall height={110} style={{ marginTop: 6, gap: 2 }}>
-          <Txt kind="title" color={c.onWall}>{`${now.hijri.d} ${t(HIJRI_MONTHS[now.hijri.m - 1])} ${now.hijri.y}`}</Txt>
-          <Txt kind="small" color={c.onWallSoft}>{`${now.day.d} ${t(MONTHS[now.day.m - 1])} ${now.day.y}`}</Txt>
+          <Txt kind="title" color={c.onWall}>{`${now.hijri.d}\u00a0${t(HIJRI_MONTHS[now.hijri.m - 1])} ${now.hijri.y}`}</Txt>
+          <Txt kind="small" color={c.onWallSoft}>{`${now.day.d}\u00a0${t(MONTHS[now.day.m - 1])} ${now.day.y}`}</Txt>
         </Wall>
       )}
       <Section box style={{ marginTop: 16 }}>

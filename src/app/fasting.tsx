@@ -10,7 +10,7 @@ import { Box, Btn, Card, Leaf, Page, Press, Progress, Row, Section, Stepper, Txt
 import { count, t } from '../i18n';
 import { goodDays, goodToFast } from '../lib/fasting.ts';
 import { fromHijri, HIJRI_MONTHS, hijriMonthLength, isRamadan, noFasting, type Hijri } from '../lib/hijri.ts';
-import { clockText, dayKey, daysBetween, inWords, weekday, WEEKDAYS, type Day } from '../lib/time.ts';
+import { dayKey, daysBetween, inWords, timeText, weekday, WEEKDAYS, type Day } from '../lib/time.ts';
 import { use24, useNames, useToday, type Now } from '../state/clock';
 import { flipFast } from '../state/log';
 import { hijriAdjust, patch, useApp } from '../state/store';
@@ -37,7 +37,7 @@ export default function Fasting() {
             const on = !!fasts[dayKey(d)];
             const name = t(WEEKDAYS[weekday(d)]);
             const weekly = g.name === 'Monday' || g.name === 'Thursday';
-            return <Row key={dayKey(d)} first={i === 0} lead={<Leaf day={d} />} title={weekly ? name : t(g.name)} hint={`${weekly ? '' : `${name} · `}${h.d} ${t(HIJRI_MONTHS[h.m - 1])}`} right={<View style={styles.left}>{on && <Icon name="check" size={16} color={c.primary} />}<Txt kind="small">{left === 0 ? t('Today') : left === 1 ? t('Tomorrow') : t('{n} days', { n: left })}</Txt></View>} />;
+            return <Row key={dayKey(d)} first={i === 0} lead={<Leaf day={d} />} title={weekly ? name : t(g.name)} hint={`${weekly ? '' : `${name} · `}${h.d}\u00a0${t(HIJRI_MONTHS[h.m - 1])}`} right={<View style={styles.left}>{on && <Icon name="check" size={16} color={c.primary} />}<Txt kind="small">{left === 0 ? t('Today') : left === 1 ? t('Tomorrow') : t('{n} days', { n: left })}</Txt></View>} />;
           })}
         </Section>
       )}
@@ -60,7 +60,7 @@ function TodayCard({ day, hijri, dateKey, now }: { day: Day; hijri: Hijri; dateK
   const none = noFasting(hijri);
   const month = isRamadan(hijri);
   const good = goodToFast(day, hijri);
-  const text = (ms: number) => clockText(ms, now!.place.tz, h24).join(' ').trim();
+  const text = (ms: number) => timeText(ms, now!.place.tz, h24);
   const a = now?.today.fajr ?? 0;
   const b = now?.today.maghrib ?? 0;
   const ms = now?.ms ?? 0;

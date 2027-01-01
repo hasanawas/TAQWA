@@ -81,6 +81,9 @@ export function minutesText(total: number, h24: boolean): [string, string] {
   const mm = String(min % 60).padStart(2, '0');
   return h24 ? [`${String(h).padStart(2, '0')}:${mm}`, ''] : [`${h % 12 || 12}:${mm}`, t(h < 12 ? 'AM' : 'PM')];
 }
+/** The two parts in one piece, "3:32 PM", which a line never breaks. */
+export const hourText = (total: number, h24: boolean) => minutesText(total, h24).join('\u00a0').trim();
+export const timeText = (ms: number, tz: string, h24: boolean) => clockText(ms, tz, h24).join('\u00a0').trim();
 
 /** Time left, as "1:24:09" in the last hours or "24:09" in the last hour. */
 export function countdown(ms: number): string {
@@ -111,4 +114,4 @@ export const TINY_DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 export const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** "8 Feb", for a line of a list. */
-export const shortDay = (d: Day) => `${d.d} ${t(SHORT_MONTHS[d.m - 1])}`;
+export const shortDay = (d: Day) => `${d.d}\u00a0${t(SHORT_MONTHS[d.m - 1])}`;

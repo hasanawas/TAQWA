@@ -10,7 +10,7 @@ import { Box, IconBtn, Page, Row, Section, Txt } from '../components/ui';
 import { t } from '../i18n';
 import { longestWord, textWidth } from '../lib/fit.ts';
 import { fromHijri, hijriMonthLength } from '../lib/hijri.ts';
-import { addDays, clockText, dayKey, daysBetween, inWords, SHORT_DAYS, SHORT_MONTHS, weekday, type Day } from '../lib/time.ts';
+import { addDays, clockText, dayKey, daysBetween, inWords, SHORT_DAYS, SHORT_MONTHS, timeText, weekday, type Day } from '../lib/time.ts';
 import { shareText } from '../native/share';
 import { useSize } from '../native/size';
 import { dayText } from '../screens/Reminders';
@@ -25,7 +25,7 @@ export default function RamadanPage() {
   return now ? <Month now={now} /> : <NoPlace title={t('Ramadan')} />;
 }
 
-const short = (d: Day) => `${t(SHORT_DAYS[weekday(d)])} ${d.d} ${t(SHORT_MONTHS[d.m - 1])}`;
+const short = (d: Day) => `${t(SHORT_DAYS[weekday(d)])} ${d.d}\u00a0${t(SHORT_MONTHS[d.m - 1])}`;
 
 function Month({ now }: { now: Now }) {
   const { c, fs } = useTheme();
@@ -43,7 +43,7 @@ function Month({ now }: { now: Now }) {
   }, [y, adjust, now]);
   const left = daysBetween(today, days[0].day);
   const clock = (ms: number) => clockText(ms, now.place.tz, h24)[0];
-  const whole = (ms: number) => clockText(ms, now.place.tz, h24).join(' ').trim();
+  const whole = (ms: number) => timeText(ms, now.place.tz, h24);
   const share = async () => {
     const lines = days.map(({ day, times }, i) => `${i + 1}. ${short(day)}: ${clock(times.fajr)} – ${clock(times.maghrib)}`);
     const how = await shareText([`${t('Ramadan')} ${y}, ${placeName(now.place)}`, `${t('Suhoor ends')} – ${t('Iftar')}`, '', ...lines, '', APP_NAME].join('\n'));

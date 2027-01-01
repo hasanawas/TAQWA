@@ -13,7 +13,7 @@ import { longestWord } from '../../lib/fit.ts';
 import { jamaahAt, prayerName, TIMES, type Jamaah, type Prayer, type TimeKey } from '../../lib/prayer.ts';
 import { endOf, repeatText, whenText, type Reminder } from '../../lib/reminders.ts';
 import { sunnahOf, sunnahTitle } from '../../lib/sunnah.ts';
-import { clockAt, clockText, inWords, weekday } from '../../lib/time.ts';
+import { clockAt, inWords, timeText, weekday } from '../../lib/time.ts';
 import { column } from '../../native/size';
 import { FRIDAY, NAME_PRESETS, use24, useNames, useNow, type Now } from '../../state/clock';
 import { markPrayer } from '../../state/log';
@@ -48,7 +48,7 @@ function One({ k, now }: { k: TimeKey; now: Now }) {
   const at = now.today[k];
   const end = isPrayer ? endOf(p, now.today) : now.today.duhaEnd;
   const here = now.current.now === k && now.ms >= at;
-  const text = (ms: number) => clockText(ms, now.place.tz, h24).join(' ').trim();
+  const text = (ms: number) => timeText(ms, now.place.tz, h24);
   const left = here ? t('{time} left', { time: inWords(end - now.ms) }) : now.ms < at ? t('in {time}', { time: inWords(at - now.ms) }) : '';
   return (
     <ScrollView style={{ flex: 1, backgroundColor: c.bg }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + 36 }}>
@@ -177,7 +177,7 @@ function Mosque({ p, now, name }: { p: Prayer; now: Now; name: string }) {
   const change = (x: Partial<Jamaah>) => patch('jamaah', { [p]: { ...j, ...x } });
   return (
     <Section box title={t("Jama'ah at my mosque")}>
-      <Row first title={t("Show the jama'ah time")} hint={j.on ? t('{name} is prayed at {time}', { name, time: clockText(jamaahAt(j, at, now.day, now.place.tz), now.place.tz, h24).join(' ').trim() }) : t('It appears under the prayer on the first page')} right={<Toggle label={t("Show the jama'ah time")} on={j.on} onChange={(on) => change({ on, clock: j.clock || Math.ceil((adhan.h * 60 + adhan.min + 15) / 5) * 5 })} />} />
+      <Row first title={t("Show the jama'ah time")} hint={j.on ? t('{name} is prayed at {time}', { name, time: timeText(jamaahAt(j, at, now.day, now.place.tz), now.place.tz, h24) }) : t('It appears under the prayer on the first page')} right={<Toggle label={t("Show the jama'ah time")} on={j.on} onChange={(on) => change({ on, clock: j.clock || Math.ceil((adhan.h * 60 + adhan.min + 15) / 5) * 5 })} />} />
       {j.on && (
         <>
           <View style={{ paddingHorizontal: 16, paddingBottom: 6 }}>

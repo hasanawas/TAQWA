@@ -7,7 +7,7 @@ import { Btn, Page, Row, Section, Txt } from '../../components/ui';
 import { t } from '../../i18n';
 import { placeName } from '../../lib/cities.ts';
 import type { Flight } from '../../lib/flight.ts';
-import { clockText, HOUR, MONTHS, parseKey } from '../../lib/time.ts';
+import { HOUR, MONTHS, parseKey, timeText } from '../../lib/time.ts';
 import { use24, useMinutes } from '../../state/clock';
 import { tripOfFlight } from '../../state/flight';
 import { useApp } from '../../state/store';
@@ -26,7 +26,7 @@ export default function Flights() {
     return (
       <Row
         key={f.id} first={i === 0} icon="airplane-tilt" title={t('{from} to {to}', { from: placeName(f.from), to: placeName(f.to) })}
-        hint={`${d} ${t(MONTHS[m - 1])}, ${clockText(tripOfFlight(f).off, f.from.tz, h24).join(' ').trim()}`} onPress={() => router.push(`/flight/view?id=${f.id}`)}
+        hint={`${d}\u00a0${t(MONTHS[m - 1])}, ${timeText(tripOfFlight(f).off, f.from.tz, h24)}`} onPress={() => router.push(`/flight/view?id=${f.id}`)}
       />
     );
   };

@@ -12,7 +12,7 @@ import { count, t } from '../i18n';
 import { nameOf, repeatText, whenText, type Group, type Reminder, type Sound } from '../lib/reminders.ts';
 import { PRAYERS } from '../lib/prayer.ts';
 import { TWELVE, TWELVE_SOURCE } from '../lib/sunnah.ts';
-import { addDays, clockAt, clockText, dayKey, daysBetween, MONTHS, parseKey, weekday, WEEKDAYS, type Day } from '../lib/time.ts';
+import { addDays, clockAt, dayKey, daysBetween, MONTHS, parseKey, timeText, weekday, WEEKDAYS, type Day } from '../lib/time.ts';
 import { column } from '../native/size';
 import { askToBeExact, askToNotify, mayBeExact, mayNotify, OWN_SOUND, pickOwnSound, RINGS } from '../native/sync';
 import { use24, useNames, useNow, type Now } from '../state/clock';
@@ -29,7 +29,7 @@ const GROUPS: { id: Exclude<Group, 'prayer'>; title: string; icon: IconName; abo
   { id: 'own', title: 'Your own', icon: 'note-pencil', about: 'Anything you want to be reminded of' },
 ];
 
-export const dayText = (d: Day) => `${t(WEEKDAYS[weekday(d)])}, ${d.d} ${t(MONTHS[d.m - 1])}`;
+export const dayText = (d: Day) => `${t(WEEKDAYS[weekday(d)])}, ${d.d}\u00a0${t(MONTHS[d.m - 1])}`;
 
 export function Reminders({ root }: { root?: boolean }) {
   const now = useNow();
@@ -92,7 +92,7 @@ function HowBusy({ now }: { now: Now }) {
             <View style={{ flex: 1 }}>
               <Txt kind="strong" color={c.onWall}>{paused ? t('Paused until {day}', { day: dayText(parseKey(s.pausedUntil!)) }) : rings.length === 1 ? t('notification today') : t('notifications today')}</Txt>
               <Txt kind="small" color={c.onWallSoft}>
-                {next ? t('Next: {what}, {when}', { what: next.title.replace(/[,،] [^,،]*\d(\s?([AP]M|[صم]))?$/, ''), when: `${soon === 1 ? `${t('tomorrow')} ` : soon ? `${t(WEEKDAYS[weekday(clockAt(next.at, zone))])} ` : ''}${clockText(next.at, zone, h24).join(' ').trim()}` }) : t('Nothing is coming')}
+                {next ? t('Next: {what}, {when}', { what: next.title.replace(/[,،] [^,،]*\d(\s?([AP]M|[صم]))?$/, ''), when: `${soon === 1 ? `${t('tomorrow')} ` : soon ? `${t(WEEKDAYS[weekday(clockAt(next.at, zone))])} ` : ''}${timeText(next.at, zone, h24)}` }) : t('Nothing is coming')}
               </Txt>
             </View>
           </View>
@@ -190,7 +190,7 @@ function Five({ now }: { now: Now | null }) {
       {PRAYERS.map((p, i) => {
         const main = reminders.find((r) => r.id === p);
         const extra = reminders.filter((r) => r.prayer === p && r.id !== p && r.on).length;
-        const parts = [now ? clockText(now.today[p], now.place.tz, h24).join(' ').trim() : '', extra ? count(extra, '{n} more reminder', '{n} more reminders') : ''].filter(Boolean);
+        const parts = [now ? timeText(now.today[p], now.place.tz, h24) : '', extra ? count(extra, '{n} more reminder', '{n} more reminders') : ''].filter(Boolean);
         return (
           <Row
             key={p}

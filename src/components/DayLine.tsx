@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { t } from '../i18n';
-import { minutesText } from '../lib/time.ts';
+import { hourText, minutesText } from '../lib/time.ts';
 import { use24 } from '../state/clock';
 import { useTheme } from '../theme';
 import { Txt } from './ui';
@@ -16,7 +16,7 @@ export function DayLine({ marks, now, quiet }: { marks: Mark24[]; now?: number; 
   const at = (m: number) => `${(m / 1440) * 100}%` as const;
   const quietParts = !quiet ? [] : quiet.from <= quiet.to ? [[quiet.from, quiet.to]] : [[quiet.from, 1440], [0, quiet.to]];
   return (
-    <View accessible accessibilityLabel={t('Your phone rings at {times}', { times: marks.map((m) => minutesText(m.minutes, h24).join(' ').trim()).join(', ') || t('no time today') })}>
+    <View accessible accessibilityLabel={t('Your phone rings at {times}', { times: marks.map((m) => hourText(m.minutes, h24)).join(', ') || t('no time today') })}>
       <View style={styles.line}>
         <View style={[styles.base, { backgroundColor: c.dark ? '#FFFFFF24' : '#FFFFFF30' }]} />
         {quietParts.map(([a, b]) => <View key={a} style={[styles.quiet, { start: at(a), width: at(b - a), backgroundColor: c.dark ? '#00000038' : c.tone('#02231A66') }]} />)}
