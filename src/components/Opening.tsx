@@ -7,7 +7,8 @@ import { copyText, shareText } from '../native/share';
 import { dealHadith, hadithAsText, HADITHS, hadithSource, wantsHadith, type HadithItem } from '../state/daily';
 import { flip, get, patch, useApp } from '../state/store';
 import { F, useTheme } from '../theme';
-import { Icon } from './Icon';
+import { Lattice } from './Lattice';
+import { Scene } from './Scene';
 import { Arabic, Btn, Choice, Cover, IconBtn, Txt } from './ui';
 
 /** When a hadith greets the person: a choice for the settings and for the greeting itself. */
@@ -71,10 +72,11 @@ function Greeting({ h, onClose }: { h: HadithItem; onClose: () => void }) {
   return (
     <Cover onClose={onClose}>
       <View accessibilityViewIsModal aria-modal role="dialog" aria-label={t(h.title)} style={{ flex: 1, backgroundColor: c.wall, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 14, paddingHorizontal: 16 }}>
+        <Lattice height={520} />
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}>
           <View style={[styles.door, { backgroundColor: c.wallRaised }]}>
             <View style={{ alignItems: 'center', gap: 10 }}>
-              <Icon name="book-open" size={28} color={c.gold} />
+              <Scene scene="hadith" width={72} edge />
               <Txt kind="heading" center accessibilityRole="header" color={c.onWall} style={{ paddingHorizontal: 34 }}>{t(h.title)}</Txt>
             </View>
             {rtl() && h.ctx ? <Txt kind="small" center color={c.onWallSoft}>{t(h.ctx)}</Txt> : null}

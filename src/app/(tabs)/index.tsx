@@ -4,6 +4,8 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DayWindow, Door } from '../../components/Arch';
 import { Icon } from '../../components/Icon';
+import { Lattice } from '../../components/Lattice';
+import { PagePicture, Scene } from '../../components/Scene';
 import { SkyWindow } from '../../components/SkyWindow';
 import { StatusInk } from '../../components/StatusInk';
 import { Arabic, Btn, Press, Progress, Row, Section, Txt } from '../../components/ui';
@@ -64,6 +66,7 @@ function TodayPage({ now }: { now: Now }) {
       <StatusInk onWall />
       <View style={[styles.above, { backgroundColor: c.wall }]} />
       <View style={{ backgroundColor: c.wall, paddingTop: insets.top + 10 }}>
+        <Lattice height={insets.top + 330} />
         <Heading now={now} />
         <View style={{ alignItems: 'center', marginTop: 14 }}>
           <SkyWindow now={now} width={Math.min(width - 76, 312)} />
@@ -184,7 +187,7 @@ function RightNow({ now }: { now: Now }) {
       <View style={{ gap: 10 }}>
         {ideas.map((i) => (
           <Press key={i.id} onPress={() => router.push(i.opens as '/')} style={[styles.idea, { backgroundColor: c.tint }]}>
-            <Icon name={i.icon} size={26} color={c.onTint} />
+            <PagePicture to={i.opens} icon={i.icon} width={50} />
             <View style={{ flex: 1 }}>
               <Txt kind="strong" color={c.onTint}>{i.title}</Txt>
               <Txt kind="small" color={c.dark ? c.soft : c.tone('#41574B')}>{i.text}</Txt>
@@ -202,10 +205,11 @@ function HadithToday({ now }: { now: Now }) {
   const h = hadithOn(now.day, useApp(hijriAdjust));
   return (
     <Section title={t('Hadith of the day')} action={<Btn title={t('More hadith')} kind="plain" onPress={() => router.push('/hadith')} style={{ minHeight: 44, paddingHorizontal: 8, marginEnd: -8 }} />}>
-      <Press onPress={() => router.push('/hadith')} style={{ gap: 8, paddingVertical: 4 }}>
-        {h.ctx ? <Txt kind="small">{t(h.ctx)}</Txt> : null}
-        <Txt size={18} numberOfLines={7}>{hadithWords(h)}</Txt>
-        <Txt kind="small" color={c.primary} style={{ fontFamily: F.strong }}>{hadithSource(h)}</Txt>
+      <Press onPress={() => router.push('/hadith')} style={[styles.hadith, { backgroundColor: c.wall }]}>
+        <Lattice height={190} />
+        {h.ctx ? <Txt kind="small" color={c.onWallSoft}>{t(h.ctx)}</Txt> : null}
+        <Txt size={19} numberOfLines={7} color={c.onWall}>{hadithWords(h)}</Txt>
+        <Txt kind="small" color={c.gold} style={{ fontFamily: F.strong }}>{hadithSource(h)}</Txt>
       </Press>
     </Section>
   );
@@ -220,7 +224,8 @@ function Reading({ now }: { now: Now }) {
   const done = q.pages[now.key]?.length ?? 0;
   return (
     <Section title={t('Quran')}>
-      <Press onPress={() => router.push(`/reader?s=${at.s}&a=${at.a}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 8 }}>
+      <Press onPress={() => router.push(`/reader?s=${at.s}&a=${at.a}`)} style={[styles.book, { backgroundColor: c.raised, borderColor: c.line }]}>
+        <Scene scene="quran" width={56} />
         <View style={{ flex: 1, gap: 2 }}>
           <Txt kind="strong">{fresh ? t('Begin with Al-Fatihah') : t('Continue {name}', { name: surahName(at.s) })}</Txt>
           <Txt kind="small">{fresh ? t('Your place is kept each time you read') : t('Ayah {a}, page {p}', { a: at.a, p: pageAt(at) })}</Txt>
@@ -228,7 +233,7 @@ function Reading({ now }: { now: Now }) {
         <Arabic font="arabicBold" size={26} line={1.5} color={c.primary}>{surah.ar}</Arabic>
       </Press>
       {q.plan ? (
-        <View style={{ gap: 6, marginTop: 4 }}>
+        <View style={{ gap: 6, marginTop: 12 }}>
           <Progress value={done / q.plan.pages} />
           <Txt kind="small">{done >= q.plan.pages ? t("Today's reading is done") : t('{done} of {all} pages today', { done, all: q.plan.pages })}</Txt>
         </View>
@@ -326,7 +331,9 @@ const styles = StyleSheet.create({
   prayer: { flexDirection: 'row', alignItems: 'center', minHeight: 58 },
   doorBtn: { width: 48, height: 52, alignItems: 'flex-start', justifyContent: 'center' },
   prayerBody: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52 },
-  idea: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 14 },
+  idea: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 18, padding: 12, paddingEnd: 16 },
+  hadith: { gap: 10, borderRadius: 24, padding: 20, overflow: 'hidden' },
+  book: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, padding: 12, paddingEnd: 18 },
   week: { flexDirection: 'row', justifyContent: 'space-between', borderRadius: 18, paddingHorizontal: 14, paddingTop: 16, paddingBottom: 12 },
   arrange: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', minHeight: 48, marginTop: 26 },
 });

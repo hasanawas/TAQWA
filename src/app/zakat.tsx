@@ -1,6 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
+import { Lattice } from '../components/Lattice';
+import { Scene } from '../components/Scene';
 import { Choice, Note, Page, Progress, Row, Section, Sheet, Stepper, Txt } from '../components/ui';
 import { rtl, t } from '../i18n';
 import { repeatText, type Reminder } from '../lib/reminders.ts';
@@ -23,6 +25,9 @@ export default function Zakat() {
   return (
     <Page title={t('Zakat')}>
       <View style={[styles.card, { backgroundColor: c.wall }]}>
+        <Lattice height={170} />
+        {!due && <Scene scene="zakat" width={84} edge />}
+        <View style={{ flex: 1 }}>
         <Txt kind="small" color={c.onWallSoft}>{due ? (w.given ? t('Left to give') : t('Your zakat')) : t('Zakat')}</Txt>
         <Txt kind="title" size={due ? 38 : 25} color={c.onWall} accessibilityLiveRegion="polite" adjustsFontSizeToFit numberOfLines={due ? 1 : 3}>
           {due ? money(left) : !total ? t('Fill in what you own') : !nisab ? t("Fill in today's price of {metal}", { metal }) : t('Nothing to give this year')}
@@ -34,6 +39,7 @@ export default function Zakat() {
           </View>
         )}
         {due > 0 && <Txt kind="small" color={c.onWallSoft} style={{ marginTop: 4 }}>{t('One fortieth, which is 2.5%, of what you have had for a whole Islamic year.')}</Txt>}
+        </View>
       </View>
 
       <Section title={t('The limit')}>
@@ -177,7 +183,7 @@ function Receivers() {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 24, padding: 20, marginTop: 6 },
+  card: { flexDirection: 'row', alignItems: 'center', gap: 18, borderRadius: 24, padding: 20, marginTop: 6, overflow: 'hidden' },
   line: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 66, paddingVertical: 10 },
   box: { flexDirection: 'row', alignItems: 'center', gap: 6, width: 156, minHeight: 46, borderRadius: 14, borderWidth: 1, paddingHorizontal: 12 },
   input: { flex: 1, minWidth: 0, height: 44, fontFamily: F.number, padding: 0 },

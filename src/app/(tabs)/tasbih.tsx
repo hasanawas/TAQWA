@@ -8,6 +8,7 @@ import { Door } from '../../components/Arch';
 import { Beads } from '../../components/Beads';
 import { DhikrForm, DhikrList, ThisDhikr } from '../../components/dhikr';
 import { Icon, type IconName } from '../../components/Icon';
+import { Lattice } from '../../components/Lattice';
 import { StatusInk } from '../../components/StatusInk';
 import { Arabic, Cover, Press, Sheet, Txt } from '../../components/ui';
 import { rtl, t } from '../../i18n';
@@ -53,6 +54,7 @@ export default function Tasbih() {
   return (
     <View style={{ flex: 1, backgroundColor: c.wall, paddingTop: insets.top + 8 }}>
       <StatusInk onWall />
+      <Lattice height={420} />
       <View style={styles.top}>
         <Press onPress={() => setPanel('list')} style={[styles.pick, { backgroundColor: c.wallRaised }]} accessibilityLabel={t('Choose what to count. Now: {name}', { name: guided ? t('After the prayer') : t(d.tr) })}>
           <Txt kind="small" color={c.onWall} numberOfLines={1} style={{ fontFamily: F.strong, flexShrink: 1 }}>{guided ? t('After the prayer') : t(d.tr)}</Txt>

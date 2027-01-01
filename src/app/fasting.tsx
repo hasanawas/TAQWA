@@ -1,6 +1,8 @@
 import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { Lattice } from '../components/Lattice';
+import { Scene } from '../components/Scene';
 import { DayWindow } from '../components/Arch';
 import { Reminding } from '../components/fasting';
 import { Icon } from '../components/Icon';
@@ -64,12 +66,13 @@ function TodayCard({ day, hijri, dateKey, now }: { day: Day; hijri: Hijri; dateK
   const line = !now ? '' : !month && !on ? t('A fast today is from {a} to {b}', { a: text(a), b: text(b) }) : ms < a ? t('Eating ends at {time}, in {left}', { time: text(a), left: inWords(a - ms) }) : ms < b ? t('Iftar at {time}, in {left}', { time: text(b), left: inWords(b - ms) }) : t('The fast ended at {time}', { time: text(b) });
   return (
     <View style={[styles.card, { backgroundColor: c.wall }]}>
+      <Lattice height={190} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <View style={{ flex: 1, gap: 4 }}>
           <Txt kind="heading" size={23} color={c.onWall}>{month ? t('Day {n} of Ramadan', { n: hijri.d }) : on ? t('You are fasting today') : none ? t('No fasting today') : good ? t('A good day to fast') : t('Today')}</Txt>
           <Txt kind="small" color={c.onWallSoft}>{none ? t('Today is a day of eating, drinking and remembering Allah.') : month || on || !good ? line || t('Choose your place to see when the fast begins and ends.') : t(good.about)}</Txt>
         </View>
-        <DayWindow share={on ? Math.min(1, Math.max(0.12, (ms - a) / (b - a || 1))) : 0} today={on} size={74} />
+        {on ? <DayWindow share={Math.min(1, Math.max(0.12, (ms - a) / (b - a || 1)))} today size={74} /> : <Scene scene="fasting" width={76} edge />}
       </View>
       {!none && now && (month || on) && (
         <View style={{ gap: 6, marginTop: 16 }}>
@@ -132,7 +135,7 @@ function Missed() {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 24, padding: 20, marginTop: 6 },
+  card: { borderRadius: 24, padding: 20, marginTop: 6, overflow: 'hidden' },
   windows: { flexDirection: 'row', flexWrap: 'wrap', borderRadius: 24, paddingHorizontal: 10, paddingVertical: 12 },
   window: { width: '14.28%', alignItems: 'center', minHeight: 58, justifyContent: 'center' },
   left: { flexDirection: 'row', alignItems: 'center', gap: 6 },

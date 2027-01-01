@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { AppState, Linking, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Lattice } from '../components/Lattice';
 import { DayLine } from '../components/DayLine';
 import { Icon, type IconName } from '../components/Icon';
 import { StatusInk } from '../components/StatusInk';
@@ -39,6 +40,7 @@ export function Reminders({ root }: { root?: boolean }) {
       <StatusInk onWall />
       <View style={[styles.above, { backgroundColor: c.wall }]} />
       <View style={{ backgroundColor: c.wall, paddingTop: insets.top + (root ? 14 : 6), paddingBottom: 20 }}>
+        <Lattice height={250} />
         <View style={[styles.head, root && { paddingStart: 20 }]}>
           {!root && <IconBtn icon="arrow-left" label={t('Back')} onPress={goBack} color={c.onWall} />}
           <Txt kind={root ? 'title' : 'heading'} accessibilityRole="header" color={c.onWall} style={{ flex: 1 }}>{t('Reminders')}</Txt>

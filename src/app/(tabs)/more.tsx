@@ -1,8 +1,7 @@
 import { router, type Href } from 'expo-router';
 import { Platform, StyleSheet, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
-import { archPath } from '../../components/Arch';
-import { Icon, type IconName } from '../../components/Icon';
+import type { IconName } from '../../components/Icon';
+import { PagePicture } from '../../components/Scene';
 import { Page, Press, Row, Section, Txt } from '../../components/ui';
 import { LANGUAGES, t } from '../../i18n';
 import { isWebsite } from '../../native/installed';
@@ -46,12 +45,7 @@ export default function More() {
       <View style={styles.doors}>
         {DOORS.map(([label, icon, to]) => (
           <Press key={to} onPress={() => router.push(to as Href)} style={styles.door} accessibilityLabel={t(label)}>
-            <View style={styles.arch}>
-              <Svg width={76} height={88} style={StyleSheet.absoluteFill}>
-                <Path d={archPath(76, 88, 0, 0, 10)} fill={c.tint} />
-              </Svg>
-              <View style={{ marginTop: 20 }}><Icon name={icon} size={30} color={c.onTint} /></View>
-            </View>
+            <PagePicture to={to} icon={icon} width={Math.min(104, Math.floor((width - 40) / 3) - 20)} />
             <Txt kind="small" center fit={(width - 40) / 3 - 8} color={c.text} style={{ fontFamily: F.medium }}>{t(label)}</Txt>
           </Press>
         ))}
@@ -64,7 +58,6 @@ export default function More() {
 }
 
 const styles = StyleSheet.create({
-  doors: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 20, paddingTop: 10 },
+  doors: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 22, paddingTop: 10 },
   door: { width: '33.33%', alignItems: 'center', gap: 7, paddingHorizontal: 4 },
-  arch: { width: 76, height: 88, alignItems: 'center', justifyContent: 'center' },
 });

@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { APP_NAME } from '../brand';
+import { Lattice } from '../components/Lattice';
 import { archPath, Door } from '../components/Arch';
 import { AsrChoice, MethodRow, TimesGrid } from '../components/calc';
 import { Icon, type IconName } from '../components/Icon';
@@ -75,6 +76,7 @@ function Hello({ onNext }: { onNext: () => void }) {
   return (
     <View style={{ flex: 1, backgroundColor: c.wall }}>
       <StatusInk onWall />
+      <Lattice height={480} />
       <ScrollView contentContainerStyle={[styles.hello, { paddingTop: insets.top + 24 }]} showsVerticalScrollIndicator={false}>
         <View style={{ gap: 10 }}>
           {LANGUAGES.length > 1 && <Languages />}
