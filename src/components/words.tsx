@@ -34,7 +34,7 @@ export function SaidLine({ words, onTouch }: { words: Said[]; onTouch?: (id: str
   const { c } = useTheme();
   const known = useApp((s) => s.words.known);
   return (
-    <View style={styles.line}>
+    <View style={[styles.line, { direction: 'rtl' }]}>
       {words.map((w, i) => {
         const on = !!known[w.id];
         return (
@@ -80,6 +80,6 @@ export function WordMore({ w, onDone }: { w: PrayerWord; onDone?: () => void }) 
 }
 
 const styles = StyleSheet.create({
-  line: { direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 10, paddingVertical: 12 },
+  line: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 10, paddingVertical: 12 },
   word: { alignItems: 'center', maxWidth: 130, minHeight: 44 },
 });

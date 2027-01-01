@@ -33,7 +33,7 @@ export default function SurahPage() {
       <View style={[styles.wall, { backgroundColor: c.wall }]}>
         <Arabic font="arabicBold" center size={30} line={1.6} color={c.gold}>{surah.ar}</Arabic>
         <Txt kind="small" center color={c.onWallSoft}>{t('{n} of {all} ayahs', { n: known, all: surah.count })}</Txt>
-        <View style={styles.windows}>
+        <View style={[styles.windows, { direction: 'rtl' }]}>
           {Array.from({ length: surah.count }, (_, i) => i + 1).map((a) => {
             const own = m.ayahs[`${s}:${a}`];
             return (
@@ -73,5 +73,5 @@ export default function SurahPage() {
 
 const styles = StyleSheet.create({
   wall: { borderRadius: 22, paddingVertical: 18, paddingHorizontal: 12, marginTop: 8, gap: 4 },
-  windows: { direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 14 },
+  windows: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 14 },
 });

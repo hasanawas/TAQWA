@@ -53,7 +53,8 @@ export const Coins = ({ x, y, n, gold }: { x: number; y: number; n: number; gold
     ))}
   </>
 );
-const SCENES = {
+
+export const SCENES = {
   qibla: { sky: DAY, draw: ({ gold, g }) => (
     <>
       <Hills g={g} back={SAGE} front="#DDE8DA" />

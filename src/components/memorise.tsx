@@ -24,7 +24,7 @@ export function AyahWords({ x, words, span, hidden, shown, onShow, soft }: { x: 
   const lit = light && beat && at?.s === x.s && at.a === x.a ? inText(x, beat.w) : [];
   const own = words.filter(({ n }) => n >= span[0] && n <= span[1]);
   return (
-    <View style={styles.words}>
+    <View style={[styles.words, { direction: 'rtl' }]}>
       {own.map(({ n, text }) => (
         <OneWord key={n} text={text} size={size} font={font} color={soft ? c.soft : c.text} gone={hidden.has(n) && !shown.has(n)} lit={lit.includes(n)} onShow={() => onShow(n)} />
       ))}
@@ -66,7 +66,7 @@ export const AyahWindow = memo(function AyahWindow({ a, card, due, next }: { a: 
 });
 
 const styles = StyleSheet.create({
-  words: { direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 2, alignItems: 'center' },
+  words: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 2, alignItems: 'center' },
   line: { position: 'absolute', start: 2, end: 2, bottom: 12, height: 2, borderRadius: 1, opacity: 0.55 },
   window: { width: 38, height: 46, alignItems: 'center' },
 });
