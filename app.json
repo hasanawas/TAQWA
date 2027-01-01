@@ -10,14 +10,9 @@
     "backgroundColor": "#FAF8F0",
     "description": "Your Everyday Islamic Companion. Free, private and offline.",
     "locales": {
-      "ta": {
+      "ar": {
         "ios": {
-          "NSLocationWhenInUseUsageDescription": "தொழுகை நேரங்களையும் கிப்லாவையும் கணிக்க Taqwa உங்கள் இருப்பிடத்தைப் பயன்படுத்துகிறது. அது உங்கள் தொலைபேசியிலேயே இருக்கும்."
-        }
-      },
-      "si": {
-        "ios": {
-          "NSLocationWhenInUseUsageDescription": "සලාත් වේලා සහ කිබ්ලාව ගණනය කිරීමට Taqwa ඔබේ ස්ථානය භාවිත කරයි. එය ඔබේ දුරකථනයේම පවතී."
+          "NSLocationWhenInUseUsageDescription": "يستخدم Taqwa موقعك لحساب أوقات الصلاة واتجاه القبلة. ويبقى موقعك على هاتفك."
         }
       }
     },
