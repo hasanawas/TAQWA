@@ -106,7 +106,7 @@ const visit = async (page, name) => {
   before = after;
   check(running() && change > 2, `/${page} is open (the screen changed by ${change.toFixed(1)})`);
 };
-for (const page of ['quran', 'player', 'reader?s=1', 'reader?s=36', 'tasbih', 'duas', 'adhkar/morning', 'feeling', 'feeling/worried', 'more', 'qibla', 'calendar', 'log', 'fasting', 'ramadan', 'hadith', 'names', 'zakat', 'guide', 'guide/prayer', 'guide/walk?what=prayer', 'guide/umrah', 'guide/rounds?of=tawaf', 'kids', 'flight', 'times', 'reminders', 'coming', 'settings/look', 'settings/design', 'settings/language', 'settings/times', 'settings/data', 'about', 'privacy']) await visit(page);
+for (const page of ['quran', 'khatm', 'player', 'reader?s=1', 'reader?s=36', 'tasbih', 'duas', 'adhkar/morning', 'feeling', 'feeling/worried', 'more', 'qibla', 'calendar', 'log', 'fasting', 'ramadan', 'hadith', 'names', 'zakat', 'guide', 'guide/prayer', 'guide/walk?what=prayer', 'guide/umrah', 'guide/rounds?of=tawaf', 'memorise', 'words', 'kids', 'flight', 'times', 'reminders', 'coming', 'settings/look', 'settings/design', 'settings/language', 'settings/times', 'settings/data', 'about', 'privacy']) await visit(page);
 
 // Other designs than the first ones.
 for (const [name, design, pages] of [
