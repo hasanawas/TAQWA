@@ -98,8 +98,8 @@ export const Counting = memo(function Counting({ design, bead, size, count, targ
           <Stop offset="1" stopColor="#96712F" />
         </RadialGradient>
         <LinearGradient id={`${id}f`} x1="0" y1="8" x2="0" y2="292" gradientUnits="userSpaceOnUse">
-          <Stop offset="0" stopColor={c.gold} stopOpacity={0.5} />
-          <Stop offset="1" stopColor={c.gold} stopOpacity={0.28} />
+          <Stop offset="0" stopColor={c.gold} stopOpacity={0.36} />
+          <Stop offset="1" stopColor={c.gold} stopOpacity={0.2} />
         </LinearGradient>
       </Defs>
       {design === 'beads' ? beadsDrawing() : design === 'ring' ? ringDrawing() : design === 'window' ? windowDrawing() : design === 'rays' ? raysDrawing() : design === 'counter' ? counterDrawing() : null}
