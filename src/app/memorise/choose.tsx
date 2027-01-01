@@ -7,7 +7,7 @@ import { fold } from '../../lib/cities.ts';
 import { bare } from '../../lib/quran.ts';
 import { column } from '../../native/size';
 import { knownIn } from '../../state/memorise';
-import { surahs } from '../../state/quran';
+import { meantBy, surahs } from '../../state/quran';
 import { useApp } from '../../state/store';
 import { useTheme } from '../../theme';
 
@@ -49,7 +49,7 @@ export default function ChooseSurah() {
               <Txt kind="number" size={15} color={c.primary} style={{ minWidth: 32 }}>{String(s.n)}</Txt>
               <View style={{ flex: 1 }}>
                 <Txt kind="strong">{t(s.en)}</Txt>
-                <Txt kind="small">{known ? t('{n} of {all} ayahs', { n: known, all: s.count }) : `${rtl() ? '' : `${s.meaning} · `}${count(s.count, '{n} ayah', '{n} ayahs')}`}</Txt>
+                <Txt kind="small">{known ? t('{n} of {all} ayahs', { n: known, all: s.count }) : [rtl() ? '' : meantBy(s), count(s.count, '{n} ayah', '{n} ayahs')].filter(Boolean).join('\u00a0· ')}</Txt>
               </View>
               {!rtl() && <Arabic font="arabicBold" size={21} line={1.5} color={c.primary}>{s.ar}</Arabic>}
             </Press>
