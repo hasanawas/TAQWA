@@ -37,7 +37,7 @@ test('ayahs named as a source exist', () => {
 });
 
 test('every link in the guide leads to a page', () => {
-  const page = (path: string) => [path, `${path}/index`].some((file) => fs.existsSync(new URL(`../src/app${file}.tsx`, import.meta.url)));
+  const page = (path: string) => [`${path}.tsx`, `${path}/index.tsx`].some((f) => fs.existsSync(new URL(`../src/app${f}`, import.meta.url)));
   const known: Record<string, readonly string[]> = {
     guide: GUIDES.map((g) => g.id),
     dua: chapters.map((c) => String(c.id)),

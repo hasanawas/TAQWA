@@ -41,6 +41,13 @@ Files here that are edited by hand. Have a qualified person review changes to th
 - `extra-places.json`: towns missing from the city list, and other spellings
 - `../src/data/names.json`: the 99 names, checked letter by letter against two lists
 - `../src/lib/guide.ts`: the guide to wudu, the prayer, fasting and more. Each hadith number was looked up in the collections on 2026-12-25
+- `../src/lib/feelings.ts`: which ayahs, duas and deeds belong to a feeling. It only names them by number; the one line of company and the wording of the deeds are our own
+
+## The airports
+
+`src/data/airports.txt` holds every airport with a scheduled service and a code of three letters: code, town, name, country, place and
+time zone. It comes from `airports.csv` of OurAirports (public domain), https://github.com/davidmegginson/ourairports-data.
+`node scripts/build-airports.mjs <airports.csv>` makes it, with `tz-lookup` from `.data-src/` for the time zones.
 
 ## The printed mushaf
 

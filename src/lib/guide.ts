@@ -413,7 +413,7 @@ export const GUIDES: Guide[] = [
         ],
       },
     ],
-    see: [{ title: 'Dua for a journey', go: '/dua/97' }, { title: 'Qibla', go: '/qibla' }, { title: 'Mosques nearby, in your maps app', go: 'maps:mosque' }, { title: 'Halal food nearby, in your maps app', go: 'maps:halal food' }],
+    see: [{ title: 'Prayer times on a flight', go: '/flight' }, { title: 'Dua for a journey', go: '/dua/97' }, { title: 'Qibla', go: '/qibla' }, { title: 'Mosques nearby, in your maps app', go: 'maps:mosque' }, { title: 'Halal food nearby, in your maps app', go: 'maps:halal food' }],
   },
   {
     id: 'ill', title: 'When you are ill', about: 'Praying sitting or lying down', picture: 'pointing',

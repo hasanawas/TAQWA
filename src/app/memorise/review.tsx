@@ -75,9 +75,9 @@ function One({ x, text, before, share, onGrade }: { x: Ayah; text: string; befor
       footer={open ? (
         <View style={{ gap: 8 }}>
           <Btn title={t('I knew it')} icon="check" onPress={() => onGrade('knew')} />
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Btn title={t('Nearly')} kind="soft" onPress={() => onGrade('nearly')} style={{ flex: 1 }} />
-            <Btn title={t('I forgot it')} kind="soft" onPress={() => onGrade('forgot')} style={{ flex: 1 }} />
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            <Btn title={t('Nearly')} kind="soft" onPress={() => onGrade('nearly')} style={{ flexGrow: 1 }} />
+            <Btn title={t('I forgot it')} kind="soft" onPress={() => onGrade('forgot')} style={{ flexGrow: 1 }} />
           </View>
         </View>
       ) : (
