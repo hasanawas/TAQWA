@@ -67,7 +67,7 @@ function Goals({ value, onChange, pages, onPages, from }: { value: Goal; onChang
   const today = useToday();
   const options = GOALS.map((id) => {
     const plan = planned(id, today, { pages, from });
-    const when = id === 'ramadan' ? `${t('{from} to {to}', { from: shortDay(parseKey(plan.start)), to: shortDay(parseKey(plan.until!)) })}\u00a0· ` : '';
+    const when = id === 'ramadan' ? `${t('{from} to {to}', { from: shortDay(parseKey(plan.start)), to: shortDay(parseKey(plan.until!)) })}\n` : '';
     return { id, label: LABELS[id](), hint: id === 'own' ? t('You choose how many pages a day') : when + paceText(plan.pages) };
   });
   return (

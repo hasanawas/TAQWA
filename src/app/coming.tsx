@@ -42,7 +42,8 @@ export default function Coming() {
               <Txt kind="number" size={15} style={{ width: fs(h24 ? 44 : 68) }}>{timeText(p.at, now.place.tz, h24)}</Txt>
               <View style={{ flex: 1 }}>
                 <Txt kind="strong">{p.title.replace(`, ${clockText(p.at, now.place.tz, h24).join(' ').trim()}`, '')}</Txt>
-                <Txt kind="small">{p.body}</Txt>
+                {/* The first line is filled, so that the second sentence mostly begins at the same place in each row. */}
+                <Txt kind="small" textBreakStrategy="simple">{p.body}</Txt>
               </View>
             </Press>
           ))}
