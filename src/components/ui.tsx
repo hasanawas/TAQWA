@@ -96,15 +96,17 @@ const EASE = Platform.OS === 'web' && ({ transitionProperty: 'opacity, transform
 /** Only a mouse hovers. */
 type Touched = { pressed: boolean; hovered?: boolean };
 
-type PressProps = Omit<PressableProps, 'style'> & {
+type PressProps = Omit<PressableProps, 'style' | 'children'> & {
   style?: StyleProp<ViewStyle>;
+  children?: ReactNode;
   /** No vibration. */
   quiet?: boolean;
   /** How it answers a finger: it dims, it gives way a little as buttons and cards do, or the whole line lights up. */
   feel?: 'dim' | 'push' | 'row';
 };
-export function Press({ style, onPress, quiet, feel = 'dim', ...rest }: PressProps) {
+export function Press({ style, onPress, quiet, feel = 'dim', children, ...rest }: PressProps) {
   const { c } = useTheme();
+  const slop = Platform.OS === 'web' && typeof rest.hitSlop === 'number' ? -rest.hitSlop : 0;
   return (
     <Pressable
       accessibilityRole="button"
@@ -116,7 +118,11 @@ export function Press({ style, onPress, quiet, feel = 'dim', ...rest }: PressPro
         feel === 'row' ? (pressed || hovered) && { backgroundColor: pressed ? c.touch : c.hover } : pressed ? (feel === 'push' ? styles.pushed : styles.pressed) : hovered && styles.hovered,
         rest.disabled && styles.disabled,
       ]}
-    />
+    >
+      {/* Browsers do not know the room around a button that also counts as the button. */}
+      {slop ? <View style={{ position: 'absolute', top: slop, bottom: slop, start: slop, end: slop }} /> : null}
+      {children}
+    </Pressable>
   );
 }
 
