@@ -293,13 +293,15 @@ const PageView = memo(function PageView({ page, here, target, heard, onTouch, on
               list.map((a, i) => (
                 <Placed key={a} s={s} a={a} onPlace={keep}>
                   <Press onPress={() => onTouch({ s, a })} accessibilityLabel={t('Ayah {ref}. {text}', { ref: `${s}:${a}`, text: meaning?.[s - 1][a - 1] ?? '' })} style={[styles.ayah, { borderTopColor: c.line, borderTopWidth: i ? StyleSheet.hairlineWidth : 0 }, isTarget(s, a) && { backgroundColor: c.tint }]}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                      <Txt kind="tiny" color={c.primary} style={{ fontFamily: F.strong }}>{`${s}:${a}`}</Txt>
+                    <View style={styles.over}>
+                      <View style={[styles.number, { backgroundColor: isTarget(s, a) ? c.raised : c.tint }]}><Txt kind="tiny" color={c.onTint} style={{ fontFamily: F.strong }}>{`${s}:${a}`}</Txt></View>
                       {marked(s, a) && <Ribbon on height={20} color={c.gold} line={c.primary} />}
                       {isSaved(q, { s, a }) && <Icon name="bookmark-simple" size={14} color={c.primary} filled />}
+                      <View style={{ flex: 1 }} />
+                      <Icon name="dots-three" size={22} color={c.faint} />
                     </View>
                     {q.arabic && <Arabic font={font} size={q.arabicSize}>{written(s, a)}</Arabic>}
-                    {latin && <Txt size={fs(q.meaningSize)} color={c.soft}>{latin[s - 1][a - 1]}</Txt>}
+                    {latin && <Txt size={q.meaningSize} color={c.soft}>{latin[s - 1][a - 1]}</Txt>}
                     {meaning && <Txt size={q.meaningSize} style={lang.rtl ? { writingDirection: 'rtl', textAlign: side('right'), lineHeight: fs(q.meaningSize) * 1.8 } : undefined}>{meaning[s - 1][a - 1]}</Txt>}
                   </Press>
                 </Placed>
@@ -333,4 +335,6 @@ function PageEnd({ page, onNext }: { page: number; onNext: () => void }) {
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingBottom: 6, gap: 4, borderBottomWidth: StyleSheet.hairlineWidth },
   ayah: { gap: 8, paddingVertical: 14, marginHorizontal: -20, paddingHorizontal: 20 },
+  over: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  number: { borderRadius: 10, paddingHorizontal: 9, paddingVertical: 2 },
 });
