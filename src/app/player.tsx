@@ -112,5 +112,5 @@ const styles = StyleSheet.create({
   buttons: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   step: { width: 52, height: 52 },
   tools: { flexDirection: 'row', justifyContent: 'space-between' },
-  tool: { flex: 1, minHeight: 60, alignItems: 'center', gap: 4, paddingVertical: 4 },
+  tool: { flex: 1, minHeight: 60, alignItems: 'center', gap: 4, paddingVertical: 4, paddingHorizontal: 3 },
 });
