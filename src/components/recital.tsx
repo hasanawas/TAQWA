@@ -59,7 +59,7 @@ export function PlayBtn({ size, onPlay }: { size: number; /** Begins when nothin
   const now = useRecital();
   return (
     <Press onPress={now ? pauseOrPlay : onPlay} accessibilityLabel={now?.playing ? t('Pause') : t('Play')} style={{ width: size, height: size, borderRadius: size, alignItems: 'center', justifyContent: 'center', backgroundColor: c.gold }}>
-      {now?.waiting ? <ActivityIndicator color="#06271E" /> : <Icon name={now?.playing ? 'pause' : 'play'} filled size={Math.round(size * 0.43)} color="#06271E" />}
+      {now?.waiting ? <ActivityIndicator color={c.onGold} /> : <Icon name={now?.playing ? 'pause' : 'play'} filled size={Math.round(size * 0.43)} color={c.onGold} />}
     </Press>
   );
 }

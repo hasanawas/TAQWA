@@ -108,7 +108,7 @@ function Today({ set }: { set: SetId }) {
         <Txt kind="heading" size={22} fit={width - 198} color={c.onWall}>{set === 'prayer' && prayer ? t('After {prayer}', { prayer: names[prayer] }) : t(SET_NAMES[set].title)}</Txt>
         <Txt kind="small" color={c.onWallSoft}>{done ? t('You have said these') : begun ? t('You are at {n} of {all}', { n: at + 1, all: steps.length }) : sizeOf(steps.length, minutesFor(steps))}</Txt>
         <View style={[styles.go, { backgroundColor: done ? c.wallRaised : c.gold }]}>
-          <Txt kind="strong" color={done ? c.onWall : '#06271E'}>{done ? t('Open') : begun ? t('Go on') : t('Begin')}</Txt>
+          <Txt kind="strong" color={done ? c.onWall : c.onGold}>{done ? t('Open') : begun ? t('Go on') : t('Begin')}</Txt>
         </View>
       </View>
       <SetWindow set={set} width={104} />

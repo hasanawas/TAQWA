@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
+import type { ThemeColor } from '../lib/colors.ts';
 import type { Dhikr } from '../lib/dhikr.ts';
 import type { SetId } from '../lib/duas.ts';
 import type { Ayah, Plan } from '../lib/quran.ts';
@@ -33,6 +34,9 @@ export type State = {
   /** 'sun' is light by day and dark from Maghrib to sunrise. */
   look: {
     theme: 'system' | 'light' | 'dark' | 'sun';
+    color: ThemeColor;
+    /** Black instead of a dark color, which saves power on many screens. */
+    black: boolean;
     text: number;
     clock: 'auto' | '12' | '24';
     motion: boolean;
@@ -149,7 +153,7 @@ export const initialState = (): State => ({
   jamaah: {},
   names: { preset: 'standard', own: {} },
   hijri: { adjust: 'auto', atMaghrib: false },
-  look: { theme: 'system', text: 1, clock: 'auto', motion: true, week: 'auto', calendar: 'hijri', person: 'man', widget: 'emerald', widgetLeft: true },
+  look: { theme: 'system', color: 'emerald', black: false, text: 1, clock: 'auto', motion: true, week: 'auto', calendar: 'hijri', person: 'man', widget: 'emerald', widgetLeft: true },
   haptics: 'all',
   tabs: ['quran', 'tasbih', 'duas'],
   today: [

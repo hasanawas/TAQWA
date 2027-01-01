@@ -11,8 +11,9 @@ on:
 permissions:
   contents: read
 
+# A newer run stops the older one of the same branch, never that of another branch.
 concurrency:
-  group: android
+  group: android-${{ github.ref }}
   cancel-in-progress: true
 
 env:

@@ -22,7 +22,7 @@ const DOORS: [label: string, icon: IconName, to: string][] = [
 ];
 const SETTINGS: [title: string, hint: string, icon: IconName, to: string][] = [
   ['Reminders', 'What rings, when and how', 'bell', '/reminders'],
-  ['Look and feel', 'Light, dark, text size, vibration', 'palette', '/settings/look'],
+  ['Theme and text size', 'Colors, dark mode, vibration', 'palette', '/settings/look'],
   // All the names, so that a person finds it from any language.
   ['Language', LANGUAGES.map((l) => l.name).join(', '), 'translate', '/settings/language'],
   ['First page and buttons', 'What you see first', 'rows', '/settings/today'],

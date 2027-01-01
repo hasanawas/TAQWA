@@ -2,6 +2,7 @@ import { memo, useId } from 'react';
 import Svg, { Circle, ClipPath, Defs, G, Line, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import type { SetId } from '../lib/duas.ts';
 import { archPath } from './Arch';
+import { useTheme } from '../theme';
 
 // Drawn on a field of 100 by 128. The skies are the ones of the main window at these hours.
 const SKY: Record<SetId, [string, string, string]> = {
@@ -14,8 +15,9 @@ const STARS = [[30, 44, 1.5], [46, 26, 1.1], [71, 49, 1.3], [24, 66, 1], [57, 60
 
 /** A set of duas as a window: sunrise, sunset, the lamp in its niche, or the night. */
 export const SetWindow = memo(function SetWindow({ set, width }: { set: SetId; width: number }) {
+  const { c } = useTheme();
   const id = useId().replace(/:/g, '');
-  const [top, middle, low] = SKY[set];
+  const [top, middle, low] = SKY[set].map(c.tone);
   const outline = archPath(97, 125.5, 1.5, 1.5, 6);
   return (
     <Svg width={width} height={width * 1.28} viewBox="0 0 100 128" aria-hidden>
@@ -50,16 +52,16 @@ export const SetWindow = memo(function SetWindow({ set, width }: { set: SetId; w
         )}
         {set === 'prayer' ? (
           <>
-            <Path d={archPath(66, 96, 17, 32)} fill="#0C7458" stroke="#A7C4AE" strokeOpacity={0.55} strokeWidth={1.4} />
-            <Path d={archPath(42, 74, 29, 54)} fill="#064E3B" />
+            <Path d={archPath(66, 96, 17, 32)} fill={c.tone('#0C7458')} stroke={c.tone('#A7C4AE')} strokeOpacity={0.55} strokeWidth={1.4} />
+            <Path d={archPath(42, 74, 29, 54)} fill={c.tone('#064E3B')} />
             <Line x1={50} y1={54} x2={50} y2={76} stroke="#D6B56D" strokeWidth={1.3} />
             <Circle cx={50} cy={84} r={15} fill="#D6B56D" opacity={0.22} />
             <Circle cx={50} cy={84} r={7.5} fill="#D6B56D" />
           </>
         ) : (
           <>
-            <Path d="M0 93C20 83 36 85 55 91S86 84 100 88V128H0Z" fill="#2B7F64" opacity={set === 'sleep' ? 0.45 : 0.8} />
-            <Path d="M0 103C22 95 45 92 66 97S90 102 100 100V128H0Z" fill="#0B6B50" />
+            <Path d="M0 93C20 83 36 85 55 91S86 84 100 88V128H0Z" fill={c.tone('#2B7F64')} opacity={set === 'sleep' ? 0.45 : 0.8} />
+            <Path d="M0 103C22 95 45 92 66 97S90 102 100 100V128H0Z" fill={c.tone('#0B6B50')} />
           </>
         )}
       </G>

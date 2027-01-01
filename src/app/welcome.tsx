@@ -82,7 +82,7 @@ function Hello({ onNext }: { onNext: () => void }) {
         </View>
         <View style={[styles.arch, { width: w, height: w * 1.224, gap: w * 0.055, paddingTop: w * 0.2 }]}>
           <Svg width={w} height={w * 1.224} viewBox="0 0 214 262" style={StyleSheet.absoluteFill}>
-            <Path d={archPath(212, 260, 1, 1, 10)} fill="#0B6B50" />
+            <Path d={archPath(212, 260, 1, 1, 10)} fill={c.tone('#0B6B50')} />
           </Svg>
           <Logo height={w * 0.3} body="#FAF8F0" dots="#D6B56D" />
           <Txt size={w * 0.1} most={1.2} color="#FAF8F0" style={{ fontFamily: F.title }}>{APP_NAME}</Txt>

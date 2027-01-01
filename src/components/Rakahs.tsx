@@ -27,7 +27,7 @@ function One({ kind }: { kind: Kind }) {
   const full = kind === 'fard';
   return (
     <Svg width={20} height={26} viewBox="0 0 20 26" aria-hidden>
-      <Path d={archPath(17, 23, 1.5, 1.5, 2)} fill={full ? (c.dark ? '#0B6B50' : c.primary) : 'transparent'} stroke={full ? (c.dark ? '#0B6B50' : c.primary) : c.dark ? c.soft : c.primary} strokeWidth={1.5} strokeDasharray={kind === 'free' ? '2.5 2.5' : undefined} />
+      <Path d={archPath(17, 23, 1.5, 1.5, 2)} fill={full ? (c.dark ? c.tone('#0B6B50') : c.primary) : 'transparent'} stroke={full ? (c.dark ? c.tone('#0B6B50') : c.primary) : c.dark ? c.soft : c.primary} strokeWidth={1.5} strokeDasharray={kind === 'free' ? '2.5 2.5' : undefined} />
       {(full || kind === 'witr') && <Circle cx={10} cy={15.5} r={full ? 3.2 : 2.6} fill={full ? c.gold : c.dark ? c.gold : c.primary} />}
     </Svg>
   );
