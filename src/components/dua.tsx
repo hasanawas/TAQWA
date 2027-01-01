@@ -13,7 +13,7 @@ import { flip, get, patch, useApp, type MyDua } from '../state/store';
 import { F, useTheme } from '../theme';
 import { archPath } from './Arch';
 import { Icon } from './Icon';
-import { Arabic, Btn, Chip, Field, IconBtn, Press, Row, Stepper, Toggle, Txt } from './ui';
+import { Arabic, Btn, Card, Chip, Field, IconBtn, Press, Row, Stepper, Toggle, Txt } from './ui';
 
 /** Short duas are centred. Longer ones are easier to follow from the side. */
 export const isShort = (d: Dua) => (d.ar ?? '').replace(/[^\u0621-\u064a\u0671]/g, '').length < 90;
@@ -72,23 +72,23 @@ export function DuaView({ d, first, name, children }: { d: Dua; first?: boolean;
     setSaid(n);
   };
   return (
-    <View style={[styles.item, !first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line }]}>
+    <Card style={[styles.item, !first && { marginTop: 14 }]}>
       {name ? <Txt kind="heading" accessibilityRole="header">{name}</Txt> : null}
       <DuaText d={d} center={false} />
       {d.ar || d.title ? (
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 12 }}>
           <View style={{ flex: 1 }}><DuaActions d={d}>{children}</DuaActions></View>
-          {d.n > 1 && <CountArch n={d.n} said={said} width={54} onPress={say} />}
+          {d.n > 1 && <CountArch ground={c.raised} n={d.n} said={said} width={54} onPress={say} />}
         </View>
       ) : (
         <Txt kind="small" color={c.primary} style={{ fontFamily: F.strong }}>{source(d.ref)}</Txt>
       )}
-    </View>
+    </Card>
   );
 }
 
 /** The button that counts: a doorway that fills from the floor, a little more each time. */
-export function CountArch({ n, said, width, onPress }: { n: number; said: number; width: number; onPress: () => void }) {
+export function CountArch({ n, said, width, onPress, ground }: { n: number; said: number; width: number; onPress: () => void; /** What it stands on, when that is not the page. */ ground?: string }) {
   const { c, fs } = useTheme();
   const still = useReducedMotion();
   const height = Math.round(width * 1.18);
@@ -113,10 +113,10 @@ export function CountArch({ n, said, width, onPress }: { n: number; said: number
       <View style={[styles.level, { backgroundColor: c.tint }]}>
         <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: full ? c.primary : c.dark ? c.tone('#0B6B50') : c.tone('#A7C4AE') }, fill]} />
       </View>
-      {/* What lies outside the arch is painted over in the color of the page. */}
+      {/* What lies outside the arch is painted over in the color of what it stands on. */}
       <View style={StyleSheet.absoluteFill}>
         <Svg width={width} height={height} aria-hidden>
-          <Path d={`M-1 -1H${width + 1}V${height + 1}H-1Z${shape}`} fillRule="evenodd" fill={c.bg} />
+          <Path d={`M-1 -1H${width + 1}V${height + 1}H-1Z${shape}`} fillRule="evenodd" fill={ground ?? c.bg} />
           <Path d={shape} fill="none" stroke={c.primary} strokeWidth={big ? 2 : 1.5} />
         </Svg>
       </View>
@@ -187,7 +187,7 @@ export function DuaForm({ m, set, onDone }: { m?: MyDua; set?: SetId; onDone: (i
 }
 
 const styles = StyleSheet.create({
-  item: { paddingVertical: 20, gap: 14 },
+  item: { paddingTop: 20, paddingBottom: 12, gap: 14 },
   actions: { flexDirection: 'row', alignItems: 'center', marginStart: -10 },
   level: { position: 'absolute', left: 1, right: 1, top: 1, bottom: 1, overflow: 'hidden' },
 });

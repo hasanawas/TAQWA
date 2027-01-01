@@ -3,16 +3,16 @@ import { useMemo, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { Lattice } from '../components/Lattice';
+import { Wall } from '../components/Lattice';
 import { archPath } from '../components/Arch';
 import { EveryDay } from '../components/EveryDay';
-import { Arabic, Btn, Chip, Cover, IconBtn, Page, Press, Progress, Search, Sheet, Txt } from '../components/ui';
+import { Arabic, Btn, Card, Choice, Cover, Empty, IconBtn, Page, Press, Progress, Search, Sheet, Txt } from '../components/ui';
 import { count, source, t } from '../i18n';
 import { longestWord } from '../lib/fit.ts';
 import { knock, tick } from '../native/haptics';
 import { side } from '../native/side';
 import { shareText } from '../native/share';
-import { useSize } from '../native/size';
+import { column, useSize } from '../native/size';
 import { useToday } from '../state/clock';
 import { nameOn } from '../state/daily';
 import { findNames, NAMES, toggleKnown, toggleSavedName } from '../state/names';
@@ -44,16 +44,17 @@ type Show = 'all' | 'new' | 'saved';
 
 export function Names({ root }: { root?: boolean }) {
   const { n } = useLocalSearchParams<{ n?: string }>();
-  return <Wall key={n} asked={Number(n ?? -1)} root={root} />;
+  return <Windows key={n} asked={Number(n ?? -1)} root={root} />;
 }
 
 /** The 99 names as a wall of windows. */
-function Wall({ asked, root }: { asked: number; root?: boolean }) {
+function Windows({ asked, root }: { asked: number; root?: boolean }) {
   const { c, fs } = useTheme();
   const { width } = useSize();
   // Two in a row where the meanings are long words or the text is large.
   const longest = useMemo(() => Math.max(...NAMES.map((name) => longestWord(t(name.en)))), []);
-  const columns = longest * fs(11.4) > (width - 40) / 3 - 8 ? 2 : 3;
+  const fits = Math.floor((width - 40) / (width > 560 ? 124 : 100));
+  const columns = Math.max(2, Math.min(fits, Math.floor((width - 40) / (longest * fs(11.4) + 8))));
   const room = (width - 40) / columns - 8;
   const { day } = useToday();
   const known = useApp((s) => s.names99.known);
@@ -72,29 +73,24 @@ function Wall({ asked, root }: { asked: number; root?: boolean }) {
 
   const head = (
     <View style={{ paddingBottom: 14 }}>
-      <Press onPress={() => setOpen(today)} accessibilityLabel={`${t('Name of the day')}, ${t(NAMES[today].tr)}, ${t(NAMES[today].en)}`} style={[styles.day, { backgroundColor: c.wall }]}>
-        <Lattice height={190} />
+      <Wall height={190} onPress={() => setOpen(today)} label={`${t('Name of the day')}, ${t(NAMES[today].tr)}, ${t(NAMES[today].en)}`} style={styles.day}>
         <NameWindow i={today} width={116} lit={known.includes(today)} onWall />
         <View style={{ flex: 1, gap: 3 }}>
           <Txt kind="small" color={c.gold}>{t('Name of the day')}</Txt>
           <Txt kind="heading" size={22} fit={width - 222} color={c.onWall}>{t(NAMES[today].tr)}</Txt>
           <Txt fit={width - 222} color={c.onWallSoft}>{t(NAMES[today].en)}</Txt>
         </View>
-      </Press>
-      <Txt kind="small" style={{ marginTop: 16 }}>{t('The Prophet ﷺ said that Allah has ninety-nine names, and that whoever knows them will enter Paradise (Sahih al-Bukhari 2736).')}</Txt>
-      <View style={styles.learn}>
+      </Wall>
+      <Card style={styles.learn}>
         <View style={{ flex: 1, gap: 8 }}>
           <Txt kind="strong">{known.length ? t('{n} of 99 learned', { n: known.length }) : t('Learn them a few at a time')}</Txt>
           <Progress value={known.length / NAMES.length} />
         </View>
         {known.length < NAMES.length && <Btn title={known.length ? t('Go on') : t('Begin')} onPress={() => setLearn(true)} style={{ minHeight: 46, paddingVertical: 8 }} />}
-      </View>
+      </Card>
+      <Txt kind="small" style={{ marginTop: 14, marginBottom: 20 }}>{t('The Prophet ﷺ said that Allah has ninety-nine names, and that whoever knows them will enter Paradise (Sahih al-Bukhari 2736).')}</Txt>
       <Search value={words} onChange={setWords} placeholder={t('Search a name or a meaning')} />
-      <View style={styles.tabs}>
-        <Chip label={t('All')} on={show === 'all'} onPress={() => setShow('all')} />
-        <Chip label={t('Not learned yet')} on={show === 'new'} onPress={() => setShow('new')} />
-        <Chip label={t('Saved')} icon="bookmark-simple" on={show === 'saved'} onPress={() => setShow('saved')} />
-      </View>
+      <Choice label={t('Names of Allah')} value={show} onChange={setShow} style={{ marginTop: 12 }} options={[{ id: 'all', label: t('All') }, { id: 'new', label: t('Not learned yet') }, { id: 'saved', label: t('Saved') }]} />
     </View>
   );
   const foot = (
@@ -115,8 +111,8 @@ function Wall({ asked, root }: { asked: number; root?: boolean }) {
           extraData={known}
           renderItem={({ item: i }) =>
             i < 0 ? <View style={{ flex: 1 }} /> : (
-              <Press onPress={() => setOpen(i)} accessibilityLabel={`${t(NAMES[i].tr)}, ${t(NAMES[i].en)}${known.includes(i) ? `, ${t('learned')}` : ''}`} style={styles.cell}>
-                <NameWindow i={i} width={columns === 3 ? 94 : 112} lit={known.includes(i)} />
+              <Press feel="push" onPress={() => setOpen(i)} accessibilityLabel={`${t(NAMES[i].tr)}, ${t(NAMES[i].en)}${known.includes(i) ? `, ${t('learned')}` : ''}`} style={styles.cell}>
+                <NameWindow i={i} width={columns === 2 ? 112 : 94} lit={known.includes(i)} />
                 <Txt kind="strong" size={14} center fit={room} style={{ marginTop: 6 }}>{t(NAMES[i].tr)}</Txt>
                 <Txt kind="tiny" center fit={room}>{t(NAMES[i].en)}</Txt>
               </Press>
@@ -124,9 +120,9 @@ function Wall({ asked, root }: { asked: number; root?: boolean }) {
           }
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 44 }}
+          contentContainerStyle={[column, { paddingHorizontal: 20, paddingBottom: 44 }]}
           ListHeaderComponent={head}
-          ListEmptyComponent={<Txt kind="small" style={{ paddingVertical: 20 }}>{words ? t('Nothing found. Try another word.') : show === 'new' ? t('You have learned all of them.') : t('Tap the bookmark on a name to keep it here.')}</Txt>}
+          ListEmptyComponent={<Empty icon={words ? 'magnifying-glass' : show === 'new' ? 'seal-check' : 'bookmark-simple'}>{words ? t('Nothing found. Try another word.') : show === 'new' ? t('You have learned all of them.') : t('Tap the bookmark on a name to keep it here.')}</Empty>}
           ListFooterComponent={foot}
         />
       } />
@@ -210,7 +206,8 @@ function Learn({ onClose }: { onClose: () => void }) {
   };
   return (
     <Cover onClose={onClose}>
-      <View style={{ flex: 1, backgroundColor: c.wall, paddingTop: insets.top + 10, paddingBottom: insets.bottom + 20, paddingHorizontal: 20 }}>
+      <View style={{ flex: 1, backgroundColor: c.wall, paddingTop: insets.top + 10, paddingBottom: insets.bottom + 20 }}>
+      <View style={[column, { flex: 1, paddingHorizontal: 20 }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <View style={{ flex: 1 }}><Progress value={1 - queue.length / size} color={c.gold} track="#FFFFFF2B" /></View>
           <Txt kind="small" color={c.onWallSoft}>{t('{n} of {all}', { n: size - queue.length, all: size })}</Txt>
@@ -251,14 +248,14 @@ function Learn({ onClose }: { onClose: () => void }) {
           </>
         )}
       </View>
+      </View>
     </Cover>
   );
 }
 
 const styles = StyleSheet.create({
-  day: { flexDirection: 'row', alignItems: 'center', gap: 18, borderRadius: 24, paddingVertical: 18, paddingHorizontal: 20, marginTop: 6, overflow: 'hidden' },
-  learn: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 18, marginBottom: 18 },
-  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
+  day: { flexDirection: 'row', alignItems: 'center', gap: 18, marginTop: 6 },
+  learn: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 14 },
   cell: { flex: 1, alignItems: 'center', paddingHorizontal: 4, paddingVertical: 10 },
   big: { flexDirection: 'row', alignItems: 'center', borderRadius: 24, paddingVertical: 20 },
   card: { flex: 1, alignItems: 'center', justifyContent: 'center' },

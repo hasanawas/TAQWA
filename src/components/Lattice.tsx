@@ -1,10 +1,11 @@
-import { memo, useId } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { memo, useId, type ReactNode } from 'react';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { starPath, type Design } from '../lib/design.ts';
 import { useArea } from '../native/size';
 import { useApp } from '../state/store';
 import { useTheme } from '../theme';
+import { Press } from './ui';
 
 const H = 540;
 type Pattern = Exclude<Design['pattern'], 'none'>;
@@ -59,3 +60,14 @@ export const Lattice = memo(function Lattice({ height = 260, strength = 0.13, pa
     </View>
   );
 });
+
+type WallProps = { /** Where the pattern has faded away. */ height?: number; onPress?: () => void; label?: string; style?: StyleProp<ViewStyle>; children: ReactNode };
+/** The one dark card of a page, for what matters most on it. */
+export function Wall({ height = 180, onPress, label, style, children }: WallProps) {
+  const { c } = useTheme();
+  const look = [styles.wall, { backgroundColor: c.wall }, style];
+  const inside = <><Lattice height={height} />{children}</>;
+  return onPress ? <Press feel="push" accessibilityLabel={label} onPress={onPress} style={look}>{inside}</Press> : <View style={look}>{inside}</View>;
+}
+
+const styles = StyleSheet.create({ wall: { borderRadius: 24, padding: 20, overflow: 'hidden' } });

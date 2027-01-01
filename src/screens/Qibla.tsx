@@ -4,6 +4,7 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTimin
 import Svg, { Circle, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 import { router } from 'expo-router';
 import { archPath } from '../components/Arch';
+import { Wall } from '../components/Lattice';
 import { NoPlace } from '../components/NoPlace';
 import { Btn, Note, Page, Row, Section, Txt } from '../components/ui';
 import { t } from '../i18n';
@@ -74,7 +75,7 @@ function Finder({ now, root }: { now: Now; root?: boolean }) {
 
   return (
     <Page root={root} title={t('Qibla')}>
-      <View style={[styles.wall, { backgroundColor: c.wall }]}>
+      <Wall height={260} style={styles.wall}>
         <View style={{ width: size, height: size + 34, alignItems: 'center' }}>
           {/* The niche of a mosque wall. It lights up when the phone faces the Kaaba. */}
           <Svg width={54} height={66} style={{ marginBottom: -38, zIndex: 1 }} aria-hidden>
@@ -94,7 +95,7 @@ function Finder({ now, root }: { now: Now; root?: boolean }) {
         </View>
         {state === 'ask' && compassNeedsPlace && <Txt kind="small" center color={c.onWallSoft} style={{ marginTop: 8 }}>{t('An iPhone only shares its compass with apps that may use your location. Taqwa keeps it on your phone.')}</Txt>}
         {state === 'ask' && <Btn title={t('Turn on the compass')} kind="gold" icon="compass" onPress={() => { setState('waiting'); setTapped(true); }} style={{ marginTop: 10 }} />}
-      </View>
+      </Wall>
 
       {heading && heading.accuracy <= 1 && <Note icon="infinity">{t('The compass is not sure. Move your phone in a figure of eight, away from metal and magnets.')}</Note>}
       {state === 'none' && <Note icon="compass">{t('There is no compass here. On a phone the circle turns with you. Until then, use a compass, a map or the sun.')}</Note>}
@@ -106,11 +107,10 @@ function Finder({ now, root }: { now: Now; root?: boolean }) {
       )}
 
       <WithTheSun now={now} bearing={bearing} />
-      <Section title={t('Good to know')}>
+      <Section box title={t('Good to know')} foot={t('Facing the general direction of the Kaaba is enough when you cannot find the exact line. A small difference does not spoil your prayer.')}>
         <Row first icon="map-pin" title={t('Your place is {name}', { name: placeName(now.place) })} hint={now.place.gps ? t('Found by GPS') : t('For the exact direction, use your GPS location')} onPress={() => router.push('/place')} />
         <Row icon="mosque" title={t('Mosques nearby')} hint={t('Opens your maps app')} onPress={() => void findNearby('mosque')} />
         <Row icon="airplane-tilt" title={t('On a flight')} hint={t('Prayer times on board and the Qibla from your seat')} onPress={() => router.push('/flight')} />
-        <Txt kind="small" style={{ marginTop: 8 }}>{t('Facing the general direction of the Kaaba is enough when you cannot find the exact line. A small difference does not spoil your prayer.')}</Txt>
       </Section>
     </Page>
   );
@@ -158,19 +158,17 @@ function WithTheSun({ now, bearing }: { now: Now; bearing: number }) {
   const up = sun.altitude > 4 && sun.altitude < 75;
   const by = Math.round(turn(sun.azimuth, bearing));
   return (
-    <Section title={t('Check with the sun')}>
+    <Section box={at !== null || behind !== null || up} title={t('Check with the sun')} hint={at === null && behind === null ? t('Today the sun does not stand over the Qibla from here. Use the line below while the sun is out.') : undefined}>
       {at !== null ? (
         <Row first icon="sun" title={t('At {time} face the sun', { time: show(at) })} hint={t('At that moment today the sun stands over the Qibla. Do not look straight at it: turn until your shadow falls behind you.')} />
       ) : behind !== null ? (
         <Row first icon="sun" title={t('At {time} follow your shadow', { time: show(behind) })} hint={t('At that moment today your shadow points to the Qibla.')} />
-      ) : (
-        <Txt kind="small">{t('Today the sun does not stand over the Qibla from here. Use the line below while the sun is out.')}</Txt>
-      )}
-      {up && <Row icon="sun-dim" title={Math.abs(by) < 4 ? t('Right now the sun is over the Qibla') : by > 0 ? t('Now: {n}° to the right of the sun', { n: by }) : t('Now: {n}° to the left of the sun', { n: -by })} hint={t('Face the sun with your eyes down, then turn that far. A fist at arm’s length is about 10°.')} />}
+      ) : null}
+      {up && <Row first={at === null && behind === null} icon="sun-dim" title={Math.abs(by) < 4 ? t('Right now the sun is over the Qibla') : by > 0 ? t('Now: {n}° to the right of the sun', { n: by }) : t('Now: {n}° to the left of the sun', { n: -by })} hint={t('Face the sun with your eyes down, then turn that far. A fist at arm’s length is about 10°.')} />}
     </Section>
   );
 }
 
 const styles = StyleSheet.create({
-  wall: { borderRadius: 24, alignItems: 'center', paddingTop: 16, paddingBottom: 18, paddingHorizontal: 14, marginTop: 8, overflow: 'hidden' },
+  wall: { alignItems: 'center', paddingTop: 18, paddingHorizontal: 14, marginTop: 6 },
 });

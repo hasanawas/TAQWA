@@ -218,10 +218,34 @@ export function Divider({ start = 16, end = 0 }: { start?: number; end?: number 
   return <View pointerEvents="none" style={[styles.divider, { start, end, backgroundColor: c.line }]} />;
 }
 
-/** A white card. Lists always stand in one. */
-export function Box({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+/** A white card. Lists always stand in one. A long list, which is only drawn where somebody is, makes its card out of `part`s. */
+export function Box({ part, children, style }: { part?: 'top' | 'middle' | 'bottom'; children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const { c } = useTheme();
-  return <View style={[styles.box, { backgroundColor: c.raised, borderColor: c.line, boxShadow: c.shade }, style]}><InBox.Provider value>{children}</InBox.Provider></View>;
+  return <View style={[styles.box, part && styles[part], { backgroundColor: c.raised, borderColor: c.line, boxShadow: part ? undefined : c.shade }, style]}><InBox.Provider value>{children}</InBox.Provider></View>;
+}
+/** The `part` of line `i` in a list of `n`. */
+export const partOf = (i: number, n: number) => (n === 1 ? undefined : i === 0 ? 'top' : i === n - 1 ? 'bottom' : 'middle');
+
+type CardProps = { children: ReactNode; onPress?: () => void; label?: string; style?: StyleProp<ViewStyle> };
+/** A white card for something to read or to look at. */
+export function Card({ children, onPress, label, style }: CardProps) {
+  const { c } = useTheme();
+  const look = [styles.box, styles.card, { backgroundColor: c.raised, borderColor: c.line, boxShadow: c.shade }, style];
+  return onPress ? <Press feel="push" accessibilityLabel={label} onPress={onPress} style={look}>{children}</Press> : <View style={look}>{children}</View>;
+}
+
+/** A small white card that opens something. Several of them stand beside each other in <Tiles>. */
+export function Tile({ title, hint, icon, lead, onPress }: { title: string; hint?: string; icon?: IconName; lead?: ReactNode; onPress: () => void }) {
+  const { c } = useTheme();
+  return (
+    <Press feel="push" onPress={onPress} style={[styles.tile, { backgroundColor: c.raised, borderColor: c.line, boxShadow: c.shade }]}>
+      {lead ?? (icon ? <Icon name={icon} size={20} color={c.primary} /> : null)}
+      <View style={{ flex: 1 }}>
+        <Txt size={15} numberOfLines={3} style={{ fontFamily: F.medium }}>{title}</Txt>
+        {hint ? <Txt kind="tiny">{hint}</Txt> : null}
+      </View>
+    </Press>
+  );
 }
 
 /** A list of choices, one per line, with room to explain each. */
@@ -270,16 +294,18 @@ type RowProps = {
   danger?: boolean;
   /** False for something that happens right here and opens nothing. */
   arrow?: boolean;
+  /** The most lines for the title and for the explanation. */
+  lines?: number;
 };
 /** One line in a list: a title, maybe an explanation, and something on the right. A switch on the right is moved by touching anywhere on the line. */
-export function Row({ title, hint, icon, lead, value, onPress, right, first, danger, arrow = true }: RowProps) {
+export function Row({ title, hint, icon, lead, value, onPress, right, first, danger, arrow = true, lines }: RowProps) {
   const { c, fs } = useTheme();
   const line = useLine();
   const before = lead ? 56 : icon ? 48 : 0;
   const words = (
     <>
-      <Txt style={{ fontFamily: F.medium }} color={danger ? c.danger : c.text}>{title}</Txt>
-      {hint ? <Txt kind="small" style={{ marginTop: 1 }}>{hint}</Txt> : null}
+      <Txt numberOfLines={lines} style={{ fontFamily: F.medium }} color={danger ? c.danger : c.text}>{title}</Txt>
+      {hint ? <Txt kind="small" numberOfLines={lines} style={{ marginTop: 1 }}>{hint}</Txt> : null}
     </>
   );
   const body = (
@@ -324,6 +350,22 @@ export function Row({ title, hint, icon, lead, value, onPress, right, first, dan
   );
 }
 
+/** The last line of a card, which adds one more to it. */
+export function AddRow({ title, first, onPress }: { title: string; first?: boolean; onPress: () => void }) {
+  const { c } = useTheme();
+  const line = useLine();
+  return (
+    <Press feel="row" onPress={onPress} style={[styles.row, line.style]}>
+      {!first && <Divider start={line.edge} end={line.edge === 16 ? 0 : line.edge} />}
+      <Icon name="plus" size={20} color={c.primary} />
+      <Txt kind="strong" color={c.primary} style={{ flex: 1 }}>{title}</Txt>
+    </Press>
+  );
+}
+
+/** What stands in a card without being a line of it keeps this far from its edges. */
+export const inset: ViewStyle = { paddingHorizontal: 16, paddingVertical: 14 };
+
 type SectionProps = {
   title?: string;
   /** Explains the title. */
@@ -353,6 +395,9 @@ export function Section({ title, hint, foot, action, box, children, style }: Sec
   );
 }
 
+/** The small button beside the title of a section. */
+export const Aside = ({ title, label, onPress }: { title: string; label?: string; onPress: () => void }) => <Btn title={title} label={label} kind="plain" onPress={onPress} style={styles.aside} />;
+
 /** Equal tiles beside each other, as many as fit when each is at least so wide. */
 export function Tiles({ least, gap = 10, children, style }: { least: number; gap?: number; children: ReactNode[]; style?: StyleProp<ViewStyle> }) {
   const n = Math.max(1, Math.floor((useSize().width - 40 + gap) / (least + gap)));
@@ -380,6 +425,18 @@ export function Note({ children, icon = 'info' }: { children: ReactNode; icon?: 
     <View style={[styles.note, { backgroundColor: c.sunken }]}>
       <Icon name={icon} size={18} color={c.soft} />
       <Txt kind="small" style={{ flex: 1 }}>{children}</Txt>
+    </View>
+  );
+}
+
+/** Says what will stand here, while there is nothing yet. */
+export function Empty({ icon, children, action }: { icon: IconName; children: string; action?: ReactNode }) {
+  const { c } = useTheme();
+  return (
+    <View style={styles.empty}>
+      <View style={[styles.emptyIcon, { backgroundColor: c.tint }]}><Icon name={icon} size={28} color={c.onTint} /></View>
+      <Txt center color={c.soft} style={{ maxWidth: 340 }}>{children}</Txt>
+      {action}
     </View>
   );
 }
@@ -553,6 +610,11 @@ const styles = StyleSheet.create({
   choiceLine: { minHeight: 44, borderRadius: 20, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 6 },
   choiceItem: { flex: 1, minHeight: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, paddingVertical: 6 },
   box: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
+  card: { padding: 18, gap: 12 },
+  tile: { flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 11, minHeight: 56, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 14, paddingVertical: 10 },
+  top: { borderBottomLeftRadius: 0, borderBottomRightRadius: 0, borderBottomWidth: 0 },
+  middle: { borderRadius: 0, borderTopWidth: 0, borderBottomWidth: 0 },
+  bottom: { borderTopLeftRadius: 0, borderTopRightRadius: 0, borderTopWidth: 0 },
   boxed: { paddingHorizontal: 16 },
   bare: { marginHorizontal: -10, paddingHorizontal: 10, borderRadius: 12 },
   divider: { position: 'absolute', top: 0, height: StyleSheet.hairlineWidth },
@@ -568,7 +630,10 @@ const styles = StyleSheet.create({
   apart: { borderStartWidth: StyleSheet.hairlineWidth, paddingStart: 14, minHeight: 36, justifyContent: 'center' },
   leaf: { width: 44, height: 46, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   sectionHead: { flexDirection: 'row', alignItems: 'center', marginBottom: 8, minHeight: 32 },
+  aside: { minHeight: 44, paddingHorizontal: 8, marginEnd: -8 },
   note: { flexDirection: 'row', gap: 10, borderRadius: 16, padding: 14, marginTop: 16 },
+  empty: { alignItems: 'center', gap: 16, paddingHorizontal: 12, paddingVertical: 36 },
+  emptyIcon: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center' },
   field: { minHeight: 50, borderRadius: 14, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 11 },
   search: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 25, borderWidth: 1, paddingHorizontal: 16 },
   bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingBottom: 6, gap: 4 },

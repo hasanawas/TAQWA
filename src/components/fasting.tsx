@@ -15,7 +15,7 @@ export function Reminding({ ramadan, first }: { /** Only those of Ramadan. */ ra
   const all = useApp((s) => s.reminders).filter((r) => r.group === 'fasting' && (!ramadan || ofRamadan(r)));
   const list = first ? [...all.filter(ofRamadan), ...all.filter((r) => !ofRamadan(r))] : all;
   return (
-    <Section title={t('Remind me')}>
+    <Section box title={t('Remind me')}>
       {list.map((r, i) => (
         <Row key={r.id} first={i === 0} title={nameOf(r, names)} hint={`${whenText(r.when, names, h24)} · ${repeatText(r.repeat, r.dayBefore)}`} onPress={() => router.push(`/reminder/${r.id}`)} right={<Toggle label={nameOf(r, names)} on={r.on} onChange={(on) => { editReminder(r.id, { on }); if (on) void askToNotify(); }} />} />
       ))}

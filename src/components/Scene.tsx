@@ -2,7 +2,6 @@ import { memo, useId, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { starPath } from '../lib/design.ts';
-export { starPath } from '../lib/design.ts';
 import { SETS, type SetId } from '../lib/duas.ts';
 import { useTheme } from '../theme';
 import { archPath } from './Arch';
@@ -27,6 +26,7 @@ const DAY: Sky = ['#5E9B7E', '#F0DDB0'];
 const DUSK: Sky = ['#0A5C45', '#DDBF7E'];
 const NIGHT: Sky = ['#02241B', '#0B5A45'];
 
+export { starPath };
 export const Hills = ({ g, back = '#2B7F64', front = '#0B6B50' }: { g: Ink['g']; back?: string; front?: string }) => (
   <>
     <Path d="M0 88C20 78 36 80 55 86S86 79 100 83V116H0Z" fill={g(back)} />

@@ -73,7 +73,7 @@ function Greeting({ h, onClose }: { h: HadithItem; onClose: () => void }) {
     <Cover onClose={onClose}>
       <View accessibilityViewIsModal aria-modal role="dialog" aria-label={t(h.title)} style={{ flex: 1, backgroundColor: c.wall, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 14, paddingHorizontal: 16 }}>
         <Lattice height={520} />
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.middle, { flexGrow: 1, justifyContent: 'center' }]}>
           <View style={[styles.door, { backgroundColor: c.wallRaised }]}>
             <View style={{ alignItems: 'center', gap: 10 }}>
               <Scene scene="hadith" width={72} edge />
@@ -95,13 +95,14 @@ function Greeting({ h, onClose }: { h: HadithItem; onClose: () => void }) {
             </View>
           </View>
         </ScrollView>
-        <Btn kind="gold" title={t('Continue')} onPress={onClose} style={{ marginTop: 14 }} />
-        {choosing ? <View style={{ marginTop: 12 }}><OpeningChoice /></View> : <Btn kind="wall" title={t('How often should a hadith greet you?')} onPress={() => setChoosing(true)} style={{ minHeight: 44, paddingVertical: 6, marginTop: 6 }} />}
+        <Btn kind="gold" title={t('Continue')} onPress={onClose} style={[styles.middle, { marginTop: 14 }]} />
+        {choosing ? <View style={[styles.middle, { marginTop: 12 }]}><OpeningChoice /></View> : <Btn kind="wall" title={t('How often should a hadith greet you?')} onPress={() => setChoosing(true)} style={{ minHeight: 44, paddingVertical: 6, marginTop: 6 }} />}
       </View>
     </Cover>
   );
 }
 
 const styles = StyleSheet.create({
+  middle: { width: '100%', maxWidth: 440, alignSelf: 'center' },
   door: { borderTopLeftRadius: 170, borderTopRightRadius: 170, borderBottomLeftRadius: 26, borderBottomRightRadius: 26, paddingTop: 46, paddingBottom: 16, paddingHorizontal: 22, gap: 18 },
 });

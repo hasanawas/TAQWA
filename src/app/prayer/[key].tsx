@@ -7,13 +7,14 @@ import { Icon } from '../../components/Icon';
 import { NoPlace } from '../../components/NoPlace';
 import { StatusInk } from '../../components/StatusInk';
 import { TimeButton } from '../../components/time';
-import { Arabic, Bar, Btn, Choice, Press, Row, Section, Stepper, Toggle, Txt } from '../../components/ui';
+import { AddRow, Arabic, Aside, Bar, Choice, Divider, Press, Row, Section, Stepper, Toggle, Txt } from '../../components/ui';
 import { rtl, source, t } from '../../i18n';
 import { longestWord } from '../../lib/fit.ts';
 import { jamaahAt, prayerName, TIMES, type Jamaah, type Prayer, type TimeKey } from '../../lib/prayer.ts';
 import { endOf, repeatText, whenText, type Reminder } from '../../lib/reminders.ts';
 import { sunnahOf, sunnahTitle } from '../../lib/sunnah.ts';
 import { clockAt, clockText, inWords, weekday } from '../../lib/time.ts';
+import { column } from '../../native/size';
 import { FRIDAY, NAME_PRESETS, use24, useNames, useNow, type Now } from '../../state/clock';
 import { markPrayer } from '../../state/log';
 import { editReminder, patch, set, toggleSunnah, useApp, type Mark } from '../../state/store';
@@ -56,7 +57,7 @@ function One({ k, now }: { k: TimeKey; now: Now }) {
       <View style={{ backgroundColor: c.wall, paddingBottom: 24 }}>
         <Lattice height={220} />
         <Bar color={c.onWall} />
-        <View style={styles.top}>
+        <View style={[styles.top, column]}>
           {isPrayer ? <Door size={92} mark={mark} open={here} onWall /> : <Icon name="sun-horizon" size={64} color={c.gold} />}
           <View style={{ flex: 1, gap: 2 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
@@ -68,16 +69,15 @@ function One({ k, now }: { k: TimeKey; now: Now }) {
           </View>
         </View>
       </View>
-      <View style={{ paddingHorizontal: 20 }}>
+      <View style={[column, { paddingHorizontal: 20 }]}>
         {isPrayer && now.ms >= at && <MarkIt p={p} date={now.key} mark={mark} />}
         {isPrayer && <SunnahPart p={p} now={now} friday={friday} />}
         <Rings k={k} />
         {isPrayer && <Mosque p={p} now={now} name={name} />}
-        <Section title={t('Adjust this time')}>
-          <Txt kind="small">{t('If your mosque uses a slightly different time, move it here.')}</Txt>
+        <Section box title={t('Adjust this time')} hint={t('If your mosque uses a slightly different time, move it here.')}>
           <Row first title={name} hint={text(at)} right={<Adjust k={k} />} />
         </Section>
-        <Section>
+        <Section box>
           <Row first icon="calendar-dots" title={t('Times for the whole month')} onPress={() => router.push('/times')} />
           <Row icon="sliders-horizontal" title={t('How times are calculated')} onPress={() => router.push('/settings/times')} />
           {isPrayer && <Row icon="hands" title={t('Duas after the prayer')} onPress={() => router.push('/adhkar/prayer')} />}
@@ -102,7 +102,7 @@ function MarkIt({ p, date, mark }: { p: Prayer; date: string; mark?: Mark }) {
         {MARKS.map((m) => {
           const on = mark === m.id;
           return (
-            <Press key={m.id} accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on} onPress={() => markPrayer(date, p, on ? undefined : m.id)} style={[styles.mark, { minWidth: least, borderColor: on ? c.primary : c.line, backgroundColor: on ? c.tint : c.raised }]}>
+            <Press key={m.id} feel="push" accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on} onPress={() => markPrayer(date, p, on ? undefined : m.id)} style={[styles.mark, { minWidth: least, borderColor: on ? c.primary : c.line, backgroundColor: on ? c.tint : c.raised, boxShadow: c.shade }]}>
               <Door size={34} mark={m.id} />
               <Txt style={{ fontFamily: on ? F.strong : F.medium, flexShrink: 1 }} size={15}>{t(m.label)}</Txt>
             </Press>
@@ -121,12 +121,13 @@ function SunnahPart({ p, now, friday }: { p: Prayer; now: Now; friday: boolean }
   const list = sunnahOf(p, friday);
   if (!list.length) return null;
   return (
-    <Section title={t('Sunnah with this prayer')} action={<Press onPress={() => router.push('/guide/voluntary')} hitSlop={8}><Txt kind="small" color={c.primary} style={{ fontFamily: F.strong }}>{t('All of them')}</Txt></Press>}>
+    <Section box title={t('Sunnah with this prayer')} action={<Aside title={t('All of them')} onPress={() => router.push('/guide/voluntary')} />}>
       {list.map((s, i) => {
         const on = !!done?.includes(s.id);
         const name = sunnahTitle(s, names);
         return (
-          <Press key={s.id} accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} onPress={() => toggleSunnah(now.key, s.id)} style={[styles.sunnah, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line }]}>
+          <Press key={s.id} feel="row" accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} onPress={() => toggleSunnah(now.key, s.id)} style={styles.sunnah}>
+            {i > 0 && <Divider start={56} />}
             <View style={[styles.tick, { borderColor: on ? c.primary : c.faint, backgroundColor: on ? c.primary : 'transparent' }]}>{on && <Icon name="check" size={15} color={c.onPrimary} />}</View>
             <View style={{ flex: 1 }}>
               <Txt style={{ fontFamily: F.medium }}>{name}</Txt>
@@ -152,7 +153,7 @@ function Rings({ k }: { k: TimeKey }) {
     router.push(`/reminder/${id}`);
   };
   return (
-    <Section title={t('Remind me')}>
+    <Section box title={t('Remind me')}>
       {mine.filter((r) => !r.id.endsWith('-jamaah') || jamaah?.on).map((r, i) => (
         <Row
           key={r.id}
@@ -163,7 +164,7 @@ function Rings({ k }: { k: TimeKey }) {
           right={<Toggle label={label(r)} on={r.on} onChange={(on) => editReminder(r.id, { on })} />}
         />
       ))}
-      <Btn kind="soft" icon="plus" title={t('Add another')} onPress={more} style={{ marginTop: 8 }} />
+      <AddRow title={t('Add another')} onPress={more} />
     </Section>
   );
 }
@@ -175,11 +176,13 @@ function Mosque({ p, now, name }: { p: Prayer; now: Now; name: string }) {
   const adhan = clockAt(at, now.place.tz);
   const change = (x: Partial<Jamaah>) => patch('jamaah', { [p]: { ...j, ...x } });
   return (
-    <Section title={t("Jama'ah at my mosque")}>
+    <Section box title={t("Jama'ah at my mosque")}>
       <Row first title={t("Show the jama'ah time")} hint={j.on ? t('{name} is prayed at {time}', { name, time: clockText(jamaahAt(j, at, now.day, now.place.tz), now.place.tz, h24).join(' ').trim() }) : t('It appears under the prayer on the first page')} right={<Toggle label={t("Show the jama'ah time")} on={j.on} onChange={(on) => change({ on, clock: j.clock || Math.ceil((adhan.h * 60 + adhan.min + 15) / 5) * 5 })} />} />
       {j.on && (
         <>
-          <Choice label={t("Jama'ah time")} options={[{ id: 'after', label: t('Minutes after') }, { id: 'clock', label: t('Fixed time') }]} value={j.mode} onChange={(mode) => change({ mode })} />
+          <View style={{ paddingHorizontal: 16, paddingBottom: 6 }}>
+            <Choice label={t("Jama'ah time")} options={[{ id: 'after', label: t('Minutes after') }, { id: 'clock', label: t('Fixed time') }]} value={j.mode} onChange={(mode) => change({ mode })} />
+          </View>
           {j.mode === 'after' ? (
             <Row first title={t('After {name} begins', { name })} right={<Stepper label={t('Minutes')} value={j.after} min={0} max={120} step={5} show={(n) => t('{n} min', { n })} onChange={(after) => change({ after })} />} />
           ) : (
@@ -195,6 +198,6 @@ const styles = StyleSheet.create({
   above: { position: 'absolute', top: -600, left: 0, right: 0, height: 600 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 20, paddingHorizontal: 24, paddingTop: 6 },
   mark: { flexGrow: 1, width: '46%', flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderRadius: 16, paddingHorizontal: 14, minHeight: 60 },
-  sunnah: { flexDirection: 'row', gap: 14, paddingVertical: 12 },
+  sunnah: { flexDirection: 'row', gap: 14, paddingHorizontal: 16, paddingVertical: 14 },
   tick: { width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
 });

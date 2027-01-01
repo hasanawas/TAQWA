@@ -5,11 +5,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DayWindow, Door } from '../../components/Arch';
 import { DayDial } from '../../components/DayDial';
 import { Icon } from '../../components/Icon';
-import { Lattice } from '../../components/Lattice';
+import { Lattice, Wall } from '../../components/Lattice';
 import { PagePicture, Scene } from '../../components/Scene';
 import { Next, SkyWindow } from '../../components/SkyWindow';
 import { StatusInk } from '../../components/StatusInk';
-import { Arabic, Box, Btn, Divider, Leaf, Press, Progress, Row, Section, Txt } from '../../components/ui';
+import { Arabic, Aside, Box, Btn, Divider, Leaf, Press, Progress, Row, Section, Txt } from '../../components/ui';
 import { count, t } from '../../i18n';
 import NAMES from '../../data/names.json';
 import { placeName } from '../../lib/cities.ts';
@@ -214,19 +214,15 @@ function HadithToday({ now }: { now: Now }) {
   const { c } = useTheme();
   const h = hadithOn(now.day, useApp(hijriAdjust));
   return (
-    <Section title={t('Hadith of the day')} action={<More title={t('More hadith')} to="/hadith" />}>
-      <Press feel="push" onPress={() => router.push('/hadith')} style={[styles.hadith, { backgroundColor: c.wall }]}>
-        <Lattice height={190} />
+    <Section title={t('Hadith of the day')} action={<Aside title={t('More hadith')} onPress={() => router.push('/hadith')} />}>
+      <Wall height={190} onPress={() => router.push('/hadith')} style={{ gap: 10 }}>
         {h.ctx ? <Txt kind="small" color={c.onWallSoft}>{t(h.ctx)}</Txt> : null}
         <Txt size={19} numberOfLines={7} color={c.onWall}>{hadithWords(h)}</Txt>
         <Txt kind="small" color={c.gold} style={{ fontFamily: F.strong }}>{hadithSource(h)}</Txt>
-      </Press>
+      </Wall>
     </Section>
   );
 }
-
-/** The way from a part of this page to the page with everything. */
-const More = ({ title, to }: { title: string; to: '/hadith' | '/log' }) => <Btn title={title} kind="plain" onPress={() => router.push(to)} style={{ minHeight: 44, paddingHorizontal: 8, marginEnd: -8 }} />;
 
 function Reading({ now }: { now: Now }) {
   const { c } = useTheme();
@@ -299,7 +295,7 @@ function Week({ now }: { now: Now }) {
   const room = (useSize().width - 72) / 7 - 4;
   const names = SHORT_DAYS.every((name) => textWidth(t(name)) * fs(12.5) <= room) ? SHORT_DAYS : TINY_DAYS;
   return (
-    <Section title={t('Your week')} action={<More title={t('Prayer log')} to="/log" />}>
+    <Section title={t('Your week')} action={<Aside title={t('Prayer log')} onPress={() => router.push('/log')} />}>
       <Press feel="push" onPress={() => router.push('/log')} accessibilityLabel={t('Your week of prayers. Open the prayer log')}>
         <Box style={styles.week}>
           {days.map((d) => {
@@ -366,6 +362,5 @@ const styles = StyleSheet.create({
   doorBtn: { width: 48, height: 52, alignItems: 'flex-start', justifyContent: 'center' },
   prayerBody: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 72, paddingHorizontal: 16, paddingVertical: 10 },
-  hadith: { gap: 10, borderRadius: 24, padding: 20, overflow: 'hidden' },
   week: { flexDirection: 'row', paddingHorizontal: 12, paddingTop: 16, paddingBottom: 13 },
 });
