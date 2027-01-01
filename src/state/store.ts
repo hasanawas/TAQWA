@@ -15,7 +15,7 @@ import type { WidgetLook } from '../lib/widget.ts';
 import { noWealth, type Wealth } from '../lib/zakat.ts';
 
 export type Mark = 'done' | 'jamaah' | 'late' | 'missed';
-export type TabId = 'quran' | 'tasbih' | 'duas' | 'qibla' | 'log' | 'reminders' | 'calendar' | 'names' | 'hadith';
+export type TabId = 'quran' | 'tasbih' | 'duas' | 'qibla' | 'log' | 'reminders' | 'calendar' | 'names' | 'hadith' | 'kids';
 export type TodayId = 'prayers' | 'now' | 'hadith' | 'quran' | 'tasbih' | 'week' | 'name' | 'next';
 /** A dua the user wrote. `sets` are the ones it is also said with. */
 export type MyDua = { id: string; title: string; ar: string; text: string; n?: number; sets?: SetId[] };
@@ -141,6 +141,8 @@ export type State = {
   /** Flights the person entered, for the prayers on board. */
   flights: Flight[];
   zakat: Wealth;
+  /** The kids section. What a child knows is kept as "letter/3" or "story/nuh", and good deeds per date, both under the id of the child. */
+  kids: { children: { id: string; name: string }[]; who: string; done: Record<string, string[]>; deeds: Record<string, Record<string, string[]>> };
   /** The sign of the user's money, or null for the one of their country. */
   zakatCurrency: string | null;
 };
@@ -198,6 +200,7 @@ export const initialState = (): State => ({
   flights: [],
   zakat: noWealth,
   zakatCurrency: null,
+  kids: { children: [{ id: '1', name: '' }], who: '1', done: {}, deeds: {} },
 });
 
 const KEY = 'taqwa.v1';

@@ -20,6 +20,7 @@ const DOORS: [label: string, icon: IconName, to: string][] = [
   ['Guide', 'steps', '/guide'],
   ['On a flight', 'airplane-tilt', '/flight'],
   ['How do you feel?', 'heart', '/feeling'],
+  ['Kids', 'balloon', '/kids'],
 ];
 const SETTINGS: [title: string, hint: string, icon: IconName, to: string][] = [
   ['Reminders', 'What rings, when and how', 'bell', '/reminders'],
