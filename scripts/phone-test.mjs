@@ -90,9 +90,9 @@ async function tap(what, seconds) {
   return true;
 }
 /** Scrolls until something can be pressed. At the very bottom the bar of the phone would take the press. */
-async function scrollTo(what) {
+async function scrollTo(what, times = 8) {
   const height = Number(/\d+x(\d+)/.exec(phone('wm size'))?.[1] ?? 2400);
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < times; i++) {
     const n = screen().find((x) => x.area > 0 && fits(x, what));
     if (n && n.y < height * 0.88) return;
     phone('input swipe 500 1600 500 1000 400');
@@ -302,7 +302,7 @@ async function run() {
   check(tight.all >= 100 && tight.exact === tight.all, `allowed again: ${tight.exact} of ${tight.all} on the exact minute`);
 
   say('--- every page');
-  const pages = ['', 'quran', 'reader?s=1', 'reader?s=36', 'tasbih', 'duas', 'adhkar/morning', 'more', 'qibla', 'calendar', 'log', 'fasting', 'ramadan', 'hadith', 'names', 'zakat', 'memorise', 'memorise/choose', 'memorise/surah?s=1', 'memorise/learn?s=112&a=1', 'words', 'guide', 'guide/prayer', 'guide/walk?what=prayer', 'guide/umrah', 'guide/rounds?of=tawaf', 'times', 'reminders', 'coming', 'settings/look', 'settings/language', 'settings/times', 'settings/data', 'about', 'privacy'];
+  const pages = ['', 'quran', 'reader?s=1', 'reader?s=36', 'tasbih', 'duas', 'adhkar/morning', 'more', 'qibla', 'calendar', 'log', 'fasting', 'ramadan', 'hadith', 'names', 'zakat', 'memorise', 'memorise/choose', 'memorise/surah?s=1', 'memorise/learn?s=112&a=1', 'words', 'guide', 'guide/prayer', 'guide/walk?what=prayer', 'guide/umrah', 'guide/rounds?of=tawaf', 'feeling', 'feeling/worried', 'flight', 'kids', 'times', 'reminders', 'coming', 'settings/look', 'settings/language', 'settings/times', 'settings/data', 'about', 'privacy'];
   for (const page of pages) {
     await open(page, page.startsWith('reader') ? 4500 : 2200);
     picture(page.replace(/\W+/g, '-') || 'first-page');
@@ -324,6 +324,36 @@ async function run() {
   await tap(/^I know this word now$/);
   await open('reader?s=2&a=255', 4500);
   picture('known-words');
+
+  say('--- designs to choose from, and any number to count to');
+  await open('settings/design', 3500);
+  picture('designs');
+  for (const design of ['Day circle', 'Hand counter', 'Wood', 'Compass rose', 'Hexagons']) {
+    await scrollTo(design);
+    await tap(design);
+  }
+  picture('designs-chosen');
+  for (const page of ['', 'qibla']) {
+    await open(page, 3500);
+    picture(`other-design-${page || 'first-page'}`);
+  }
+  await open('tasbih', 3500);
+  await tap('How many in a round');
+  const field = screen().find((n) => n.type.endsWith('EditText'));
+  if (check(!!field, 'a number can be typed')) {
+    touch(field);
+    await wait(1200);
+    phone('input text 7');
+    await wait(800);
+    picture('any-number');
+    // The first step back closes the keyboard, the second one the panel.
+    for (let i = 0; i < 3 && !(await find('of 7', 2)); i++) phone('input keyevent KEYCODE_BACK');
+    check(!!(await find('of 7', 5)), 'the tasbih counts to the number that was typed');
+  }
+  picture('tasbih-hand-counter');
+  await open('settings/design', 3500);
+  await scrollTo('Put everything back', 16);
+  await tap('Put everything back');
 
   say('--- dark, and with large text');
   phone('cmd uimode night yes');
