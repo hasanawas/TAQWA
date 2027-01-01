@@ -111,6 +111,10 @@ export function toggleSaved(x: Ayah) {
   const { bookmarks } = get().quran;
   patch('quran', { bookmarks: isSaved(get().quran, x) ? bookmarks.filter((b) => b.s !== x.s || b.a !== x.a) : [{ s: x.s, a: x.a, at: Date.now() }, ...bookmarks] });
 }
+export function toggleLiked(s: number) {
+  const { liked } = get().quran;
+  patch('quran', { liked: liked.includes(s) ? liked.filter((x) => x !== s) : [...liked, s] });
+}
 export function markPage(page: number) {
   const s = get();
   const key = todayKey(s.place);

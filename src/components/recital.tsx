@@ -1,20 +1,26 @@
 // The bar that plays the Quran, and how it is played.
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { scheduleOnRN } from 'react-native-worklets';
 import { t } from '../i18n';
+import { clock, type Ending } from '../lib/recite.ts';
 import { useSize } from '../native/size';
-import { getReady, pauseOrPlay, setListen, stepAyah, stopReciting, useRecital, voiceOf, VOICES } from '../state/recite';
+import { pauseOrPlay, setListen, stepAyah, stopReciting, useRecital, voiceOf, VOICES } from '../state/recite';
 import { refText } from '../state/quran';
 import { patch, useApp } from '../state/store';
 import { F, useTheme } from '../theme';
 import { Icon } from './Icon';
-import { Btn, Choice, IconBtn, Pick, Press, Row, Section, Sheet, Toggle, Txt } from './ui';
+import { Choice, IconBtn, Pick, Press, Row, Section, Sheet, Toggle, Txt } from './ui';
 
-export function RecitalBar({ onOpen, low }: { /** Shows the ayah that is heard. */ onOpen?: () => void; /** The bar stands at the very bottom of the screen. */ low?: boolean }) {
+/** What is heard, on every page. A tap on the name opens the player. */
+export function RecitalBar({ low }: { /** The bar stands at the very bottom of the screen. */ low?: boolean }) {
   const { c, scale } = useTheme();
   const insets = useSafeAreaInsets();
   const now = useRecital();
+  const speed = useApp((s) => s.quran.listen.speed);
   // On a narrow screen or with large letters the name has a line of its own.
   const narrow = useSize().width / scale < 350;
   const [settings, setSettings] = useState(false);
@@ -22,7 +28,7 @@ export function RecitalBar({ onOpen, low }: { /** Shows the ayah that is heard. 
   return (
     <View style={{ backgroundColor: c.wall, paddingBottom: low ? Math.max(6, insets.bottom) : 6, paddingTop: 6, paddingHorizontal: 8 }}>
       <View style={[styles.row, narrow && { flexWrap: 'wrap', justifyContent: 'center' }]}>
-        <Press onPress={() => (onOpen ? onOpen() : setSettings(true))} accessibilityLabel={t('{ayah} is recited. Show it', { ayah: refText(now.at) })} style={[styles.name, narrow && { flexBasis: '100%' }]}>
+        <Press onPress={() => router.push('/player')} accessibilityLabel={t('{ayah} is recited. Open the player', { ayah: refText(now.at) })} style={[styles.name, narrow && { flexBasis: '100%' }]}>
           <Txt kind="strong" color={c.onWall} numberOfLines={1} most={1.3}>{refText(now.at)}</Txt>
           <Txt kind="tiny" color={c.onWallSoft} numberOfLines={now.failed ? 2 : 1} most={1.3} accessibilityLiveRegion="polite">
             {now.failed ? t('It could not be loaded. Check your internet') : t(voiceOf(now.voice).name)}
@@ -30,62 +36,125 @@ export function RecitalBar({ onOpen, low }: { /** Shows the ayah that is heard. 
         </Press>
         {/* Players look the same everywhere: back on the left, forward on the right. */}
         <View style={[styles.row, { direction: 'ltr' }]}>
-          <IconBtn icon="skip-back" filled size={20} color={c.onWall} label={t('Ayah before')} onPress={() => stepAyah(-1)} />
-          <Press onPress={pauseOrPlay} accessibilityLabel={now.playing ? t('Pause') : t('Play')} style={[styles.play, { backgroundColor: c.gold }]}>
-            {now.waiting ? <ActivityIndicator color="#06271E" /> : <Icon name={now.playing ? 'pause' : 'play'} filled size={20} color="#06271E" />}
-          </Press>
-          <IconBtn icon="skip-forward" filled size={20} color={c.onWall} label={t('Next ayah')} onPress={() => stepAyah(1)} />
+          <IconBtn icon="rewind" filled size={20} color={c.onWall} label={t('Ayah before')} onPress={() => stepAyah(-1)} />
+          <PlayBtn size={46} />
+          <IconBtn icon="fast-forward" filled size={20} color={c.onWall} label={t('Next ayah')} onPress={() => stepAyah(1)} />
         </View>
-        <IconBtn icon="sliders-horizontal" size={21} color={c.onWallSoft} label={t('How it is recited')} onPress={() => setSettings(true)} />
-        <IconBtn icon="x" size={20} color={c.onWallSoft} label={t('Stop listening')} onPress={stopReciting} />
+        <Press onPress={() => setSettings(true)} accessibilityLabel={t('Speed {n}, voice and more', { n: times(speed) })} style={styles.speed}>
+          <Txt kind="number" size={14.5} most={1.2} color={c.onWall}>{times(speed)}</Txt>
+        </Press>
+        <IconBtn icon="x" size={20} color={c.onWallSoft} label={t('Stop listening')} onPress={() => stopReciting()} />
       </View>
       <Sheet open={settings} onClose={() => setSettings(false)} title={t('Listening')}><Listening /></Sheet>
     </View>
   );
 }
 
+/** "1.5×" */
+export const times = (speed: number) => `${speed}×`;
+const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
+
+export function PlayBtn({ size, onPlay }: { size: number; /** Begins when nothing is recited yet. */ onPlay?: () => void }) {
+  const { c } = useTheme();
+  const now = useRecital();
+  return (
+    <Press onPress={now ? pauseOrPlay : onPlay} accessibilityLabel={now?.playing ? t('Pause') : t('Play')} style={{ width: size, height: size, borderRadius: size, alignItems: 'center', justifyContent: 'center', backgroundColor: c.gold }}>
+      {now?.waiting ? <ActivityIndicator color="#06271E" /> : <Icon name={now?.playing ? 'pause' : 'play'} filled size={Math.round(size * 0.43)} color="#06271E" />}
+    </Press>
+  );
+}
+
+export function VoicePick({ onDone }: { onDone?: () => void }) {
+  const voice = useApp((s) => s.quran.listen.voice);
+  return <Pick options={VOICES.map((v) => ({ id: v.id as string, label: t(v.name) }))} value={voiceOf(voice).id} onChange={(id) => { setListen({ voice: id }); onDone?.(); }} />;
+}
+export function SpeedPick() {
+  const speed = useApp((s) => s.quran.listen.speed);
+  return (
+    <>
+      <Choice label={t('Speed')} options={SPEEDS.map((id) => ({ id, label: times(id) }))} value={speed} onChange={(x) => setListen({ speed: x })} />
+      <Txt kind="small" style={{ marginTop: 8 }}>{speed < 1 ? t('Slower, to follow each letter.') : speed > 1 ? t('Faster, to go over what you know.') : t('As it was recited.')}</Txt>
+    </>
+  );
+}
+export function RepeatPick() {
+  const { repeat, end } = useApp((s) => s.quran.listen);
+  return (
+    <>
+      <Section title={t('When the surah is over')} style={{ marginTop: 0 }}>
+        <Pick<Ending> options={[{ id: 'on', label: t('Go on to the next surah') }, { id: 'again', label: t('Play the surah again') }, { id: 'surah', label: t('Stop') }, { id: 'page', label: t('Stop after each page') }]} value={end} onChange={(x) => setListen({ end: x })} />
+      </Section>
+      <Section title={t('Each ayah')}>
+        <Choice label={t('Each ayah')} options={[{ id: 1, label: t('Once') }, { id: 3, label: t('3 times') }, { id: 5, label: t('5 times') }, { id: 10, label: t('10 times') }]} value={repeat} onChange={(x) => setListen({ repeat: x })} />
+        <Txt kind="small" style={{ marginTop: 8 }}>{t('Hearing an ayah again and again helps you learn it by heart.')}</Txt>
+      </Section>
+    </>
+  );
+}
+
+/** Everything about listening in one panel, for the bar. */
 export function Listening() {
   const { c } = useTheme();
-  const listen = useApp((s) => s.quran.listen);
+  const light = useApp((s) => s.quran.listen.light);
   const printed = useApp((s) => s.quran.printed);
   return (
     <>
-      <Section title={t('Voice')} style={{ marginTop: 0 }}>
-        <Pick options={VOICES.map((v) => ({ id: v.id as string, label: t(v.name) }))} value={voiceOf(listen.voice).id} onChange={(voice) => setListen({ voice })} />
-      </Section>
-      <Section title={t('Speed')}>
-        <Choice label={t('Speed')} options={[{ id: 0.75, label: t('Slow') }, { id: 1, label: t('As recited') }, { id: 1.25, label: t('Faster') }]} value={listen.speed} onChange={(speed) => setListen({ speed })} />
-      </Section>
-      <Section title={t('Each ayah')}>
-        <Choice label={t('Each ayah')} options={[{ id: 1, label: t('Once') }, { id: 3, label: t('3 times') }, { id: 5, label: t('5 times') }, { id: 10, label: t('10 times') }]} value={listen.repeat} onChange={(repeat) => setListen({ repeat })} />
-        <Txt kind="small" style={{ marginTop: 8 }}>{t('Hearing an ayah again and again helps you learn it by heart.')}</Txt>
-      </Section>
+      <Section title={t('Speed')} style={{ marginTop: 0 }}><SpeedPick /></Section>
+      <Section title={t('Voice')}><VoicePick /></Section>
+      <View style={{ height: 28 }} />
+      <RepeatPick />
       <View style={{ height: 14 }} />
-      <Row title={t('Light up what is recited')} hint={printed ? t('The gold moves along, letter by letter') : t('Word by word here, letter by letter in the printed mushaf')} right={<Toggle label={t('Light up what is recited')} on={listen.light} onChange={(light) => setListen({ light })} />} />
+      <Row title={t('Light up what is recited')} hint={printed ? t('The gold moves along, letter by letter') : t('Word by word here, letter by letter in the printed mushaf')} right={<Toggle label={t('Light up what is recited')} on={light} onChange={(on) => setListen({ light: on })} />} />
       {!printed && <Row icon="book-open" title={t('Follow it in the printed mushaf')} onPress={() => patch('quran', { printed: true })} />}
-      <Row title={t('Go on to the next page')} hint={t('Until you stop it')} right={<Toggle label={t('Go on to the next page')} on={listen.goOn} onChange={(goOn) => setListen({ goOn })} />} />
       <Txt kind="tiny" color={c.soft} style={{ marginTop: 10, fontFamily: F.text }}>{t('All voices are published by the King Fahd Complex in Madinah. A program found the moment of each letter, so the light can be a little early or late.')}</Txt>
     </>
   );
 }
 
-/** Opens a place in the Quran and recites from there. In the Quran tab, so that people find it. */
-export function ListenRow({ onBegin }: { onBegin: () => void }) {
-  const voice = useApp((s) => s.quran.listen.voice);
-  const [open, setOpen] = useState(false);
+/** How far the surah is. A finger or a mouse can take it to another place. */
+export function Scrub({ value, all, onGo }: { value: number; all: number; onGo: (second: number) => void }) {
+  const { c } = useTheme();
+  const [width, setWidth] = useState(0);
+  const [held, setHeld] = useState<number | null>(null);
+  const at = held ?? value;
+  const share = all ? Math.min(1, at / all) : 0;
+  const second = (x: number) => Math.min(all, Math.max(0, (x / Math.max(1, width)) * all));
+  const hold = (x: number) => setHeld(second(x));
+  const drop = (x: number) => { setHeld(null); onGo(second(x)); };
+  const pan = usePanGesture({
+    minDistance: 0,
+    enabled: all > 0,
+    onBegin: (e) => { 'worklet'; scheduleOnRN(hold, e.x); },
+    onUpdate: (e) => { 'worklet'; scheduleOnRN(hold, e.x); },
+    onFinalize: (e) => { 'worklet'; scheduleOnRN(drop, e.x); },
+  });
+  const step = (by: number) => onGo(Math.min(all - 1, Math.max(0, value + by)));
   return (
-    <>
-      <Row icon="play" title={t('Listen and follow')} hint={t('The letters light up as {name} recites', { name: t(voiceOf(voice).name) })} onPress={() => { getReady(); setOpen(true); }} />
-      <Sheet open={open} onClose={() => setOpen(false)} title={t('Listen and follow')}>
-        <Btn title={t('Begin where I read')} icon="play" onPress={() => { setOpen(false); onBegin(); }} style={{ marginBottom: 18 }} />
-        <Listening />
-      </Sheet>
-    </>
+    // The line runs from left to right in every language, as the buttons under it do.
+    <View style={{ direction: 'ltr', alignSelf: 'stretch' }}>
+      <GestureDetector gesture={pan} touchAction="pan-y">
+        <View
+          onLayout={(e) => setWidth(e.nativeEvent.layout.width)} collapsable={false} style={{ height: 44, justifyContent: 'center' }}
+          accessible accessibilityRole="adjustable" accessibilityLabel={t('Place in the surah')} accessibilityValue={{ text: `${clock(at)} / ${clock(all)}` }}
+          accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]} onAccessibilityAction={(e) => step(e.nativeEvent.actionName === 'increment' ? 15 : -15)}
+        >
+          <View style={{ height: 5, borderRadius: 3, backgroundColor: `${c.onWallSoft}40`, overflow: 'hidden' }}>
+            <View style={{ height: 5, width: `${share * 100}%`, backgroundColor: c.gold }} />
+          </View>
+          <View style={[styles.knob, { left: share * Math.max(0, width - 16), backgroundColor: c.gold, transform: [{ scale: held === null ? 1 : 1.4 }] }]} />
+        </View>
+      </GestureDetector>
+      <View style={[styles.row, { justifyContent: 'space-between', marginTop: -6 }]}>
+        <Txt kind="number" size={13} color={c.onWallSoft}>{clock(at)}</Txt>
+        <Txt kind="number" size={13} color={c.onWallSoft}>{all ? clock(all) : ''}</Txt>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   name: { flex: 1, minWidth: 0, minHeight: 44, justifyContent: 'center', paddingHorizontal: 10 },
-  play: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
+  speed: { minWidth: 46, height: 44, alignItems: 'center', justifyContent: 'center' },
+  knob: { position: 'absolute', width: 16, height: 16, borderRadius: 8 },
 });

@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 import type { Dhikr } from '../lib/dhikr.ts';
 import type { SetId } from '../lib/duas.ts';
 import type { Ayah, Plan } from '../lib/quran.ts';
+import type { Ending } from '../lib/recite.ts';
 import { hijriAdjustFor } from '../lib/hijri.ts';
 import { defaultCalc, type Calc, type Jamaah, type Names, type Place, type Prayer } from '../lib/prayer.ts';
 import { defaultReminders, type Quiet, type Reminder } from '../lib/reminders.ts';
@@ -71,8 +72,12 @@ export type State = {
     /** Pages read on each date, for the reading plan. */
     pages: Record<string, number[]>;
     plan: Plan | null;
-    /** Listening: whose voice, how fast, how often each ayah is heard, whether the next page follows, and whether the letters light up. */
-    listen: { voice: string; speed: number; repeat: number; goOn: boolean; light: boolean };
+    /** Listening: whose voice, how fast, how often each ayah is heard, what comes after the surah, and whether the letters light up. */
+    listen: { voice: string; speed: number; repeat: number; end: Ending; light: boolean };
+    /** Where the person was listening last. */
+    heard: Ayah | null;
+    /** Surahs kept as favourites for listening. */
+    liked: number[];
   };
   tasbih: {
     current: string;
@@ -160,7 +165,9 @@ export const initialState = (): State => ({
   quran: {
     language: 'en', printed: false, tajweed: true, arabic: true, meaning: true, transliteration: false, font: 'amiri', arabicSize: 28, meaningSize: 16,
     recent: [], bookmarks: [], mark: null, markMoves: true, pages: {}, plan: null,
-    listen: { voice: 'muaiqly', speed: 1, repeat: 1, goOn: true, light: true },
+    listen: { voice: 'muaiqly', speed: 1, repeat: 1, end: 'on', light: true },
+    heard: null,
+    liked: [],
   },
   tasbih: { current: 'subhanallah', own: [], targets: {}, hidden: [], count: 0, rounds: 0, totals: {}, step: -1 },
   duas: { favourites: [], often: [10, 70, 71, 6, 96, 36, 26, 1], full: [], hidden: [], times: {}, mine: [], arabicSize: 26, showMeaning: true, showTransliteration: true, goOn: true, progress: {} },
@@ -204,6 +211,9 @@ export function merge<T>(base: T, saved: unknown): T {
 export function revive(raw: unknown): State {
   if (!isPlain(raw) || raw.v !== 1) throw new Error('not a Taqwa backup');
   const next = merge(initialState(), raw);
+  // Before there was a player, listening could only stop at the end of a page or not.
+  const { goOn, ...listen } = next.quran.listen as State['quran']['listen'] & { goOn?: boolean };
+  next.quran = { ...next.quran, listen: goOn === false ? { ...listen, end: 'page' } : listen };
   // New built-in reminders appear in the list. Ones the user deleted stay deleted.
   const known = new Set(next.reminders.map((r) => r.id));
   const seen = new Set((raw.seenReminders as string[] | undefined) ?? defaultReminders().map((r) => r.id));

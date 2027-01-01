@@ -332,7 +332,7 @@ async function run() {
     return two;
   };
   await open('quran', 3500);
-  await tap(/Page style/);
+  await tap(/^Reading options$/);
   await tap(/^Printed mushaf$/);
   picture('page-style');
   for (const page of ['reader?s=1', 'reader?s=2&a=20', 'reader?s=112', 'reader?s=36']) {
@@ -356,8 +356,13 @@ async function run() {
   await wait(12000);
   picture('listening');
   await open('quran', 3500);
-  check(!!(await find(/ is recited\. Show it/, 10)), 'the recitation goes on in another tab');
+  check(!!(await find(/ is recited\. Open the player/, 10)), 'the recitation goes on in another tab');
   picture('listening-tab');
+  await tap(/ is recited\. Open the player/);
+  await wait(2500);
+  picture('player'); // its clock moves, so the robot cannot read it
+  phone('input keyevent KEYCODE_BACK');
+  await wait(1500);
   if (await find(/It could not be loaded/, 2)) say('the recording is not online yet, or this phone has no internet');
   await tap(/^Stop listening$/);
 
@@ -373,7 +378,7 @@ async function run() {
   await open('reader?s=36', 3500);
   await inPlace();
   await open('quran', 3500);
-  await tap(/شكل الصفحة/);
+  await tap(/^خيارات القراءة$/);
   await tap(/^نص بسيط$/);
   await open('reader?s=36', 3500);
   picture('arabic-simple-text');

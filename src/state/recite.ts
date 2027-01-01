@@ -8,12 +8,12 @@ import muaiqly from '../data/voices/muaiqly.page';
 import muhanna from '../data/voices/muhanna.page';
 import { REPO_URL } from '../brand';
 import { PAGES, type Ayah } from '../lib/quran.ts';
-import { afterAyah, ayahsIn, beatAt, beginOf, heardAt, readSpots, readTimes, type Beat, type Heard, type Spot } from '../lib/recite.ts';
+import { afterAyah, ayahsIn, beatAt, beginOf, heardAt, pieceAt, piecesOf, readSpots, readTimes, type Beat, type Heard, type Piece, type Spot } from '../lib/recite.ts';
 import { readBytes } from '../native/file';
 import { recordingAt } from '../native/recordings';
 import { openVoice, type Playing, type Voice } from '../native/voice';
 import { t } from '../i18n';
-import { pageAt, partsAt, refText } from './quran';
+import { counts, pageAt, partsAt, refText } from './quran';
 import { get, patch, type State } from './store';
 
 /** The voices, all published by the King Fahd Complex. `file` tells when each letter is said, `tag` is the release that holds a recording for each page. */
@@ -48,6 +48,19 @@ export const useBeat = () => useSyncExternalStore(beat.watch, beat.get, () => nu
 /** The same, but only every few words, for moving the page along. */
 export const useStretch = (words: number) => useSyncExternalStore(beat.watch, () => Math.floor(((beat.get()?.w ?? 1) - 1) / words) * words + 1, () => 1);
 
+/** The second of the page that is heard. */
+const second = watched(0);
+/** When the sleep timer ends the listening, or null. */
+const sleep = watched<number | null>(null);
+/** The minutes that are left, or null. */
+export const useSleep = () => useSyncExternalStore(
+  (f) => { const both = [sleep.watch(f), second.watch(f)]; return () => both.forEach((stop) => stop()); },
+  () => { const over = sleep.get(); return over && Math.max(1, Math.ceil((over - Date.now()) / 60_000)); },
+  () => null,
+);
+/** Falls silent after so many minutes, once the ayah is over. */
+export const sleepIn = (minutes: number | null) => sleep.set(minutes && Date.now() + minutes * 60_000);
+
 const lines = async (file: number) => strFromU8(gunzipSync(await readBytes(file))).split('\n');
 /** Reads a packed file once, and again if that failed. */
 function once(file: number) {
@@ -70,6 +83,28 @@ export function useSpots(page: number | null): Spot[][] | null {
     return () => { gone = true; };
   }, [page]);
   return found && found.page === page ? found.spots : null;
+}
+
+let whole = { key: '', pieces: [] as Piece[] };
+function surahPieces(id: VoiceId, s: number, all: string[]): Piece[] {
+  const key = `${id}:${s}`;
+  if (whole.key !== key) whole = { key, pieces: piecesOf(s, pageAt({ s, a: 1 }), counts[s - 1], (page) => ayahsIn(partsAt(page)), all) };
+  return whole.pieces;
+}
+/** A surah as one recording over all its pages. Null until the times of the voice are read. */
+export function usePieces(s: number, id: VoiceId): Piece[] | null {
+  const [, again] = useState(0);
+  const all = times[id].ready;
+  useEffect(() => {
+    if (!times[id].ready) times[id].read().then(() => again((n) => n + 1), () => {});
+  }, [id]);
+  return all && surahPieces(id, s, all);
+}
+/** How many seconds of its surah have been heard. */
+export function usePassed(pieces: Piece[] | null, at: Ayah): number {
+  const on = useSyncExternalStore(second.watch, second.get, () => 0);
+  const piece = pieces?.[at.a - 1];
+  return piece ? piece.start + Math.min(piece.long, Math.max(0, on - piece.from)) : 0;
 }
 
 let player: Voice | null = null;
@@ -96,27 +131,41 @@ function onPlaying(h: Playing) {
   const r = now.get();
   if (!r || !ayahs.length) return;
   if (h.failed) { known = { ...known, going: false }; now.set({ ...r, playing: false, waiting: false, failed: true }); return; }
-  const { repeat, goOn } = get().quran.listen;
+  const { repeat, end } = get().quran.listen;
   const i = h.ended ? ayahs.length - 1 : heardAt(ayahs, h.at);
   if (h.ended || (h.playing && i === r.i + 1)) {
-    const next = afterAyah({ ayahs, i: r.i, heard, times: repeat, last: r.page === PAGES, goOn });
+    const over = sleep.get();
+    if (over && Date.now() >= over) {
+      const page = ayahsIn(partsAt(r.page));
+      keepHeard(page[r.i + 1] ?? (r.page < PAGES ? ayahsIn(partsAt(r.page + 1))[0] : { s: 1, a: 1 }));
+      return stopReciting(true);
+    }
+    const next = afterAyah({ ayahs, i: r.i, heard, times: repeat, last: r.page === PAGES, closes: r.at.a === counts[r.at.s - 1], end });
     if (next.go === 'back') {
       heard += 1;
       if (h.ended) return void begin(r.page, r.i, heard);
       return player?.seek(next.to);
     }
     if (next.go === 'page') return void begin(r.page + 1, 0);
-    if (next.go === 'stop') return stopReciting();
+    if (next.go === 'again') return recite({ s: r.at.s, a: 1 });
+    if (next.go === 'stop') {
+      keepHeard(r.at.a === counts[r.at.s - 1] ? { s: r.at.s, a: 1 } : r.at);
+      return stopReciting(true);
+    }
     heard = 1;
   }
   known = { at: h.at, when: Date.now(), going: h.playing && !h.waiting };
+  second.set(Math.floor(h.at));
   if (i !== r.i || h.playing !== r.playing || h.waiting !== r.waiting || r.failed) {
     now.set({ ...r, i, at: ayahsIn(partsAt(r.page))[i], playing: h.playing, waiting: h.waiting, failed: false });
   }
   follow();
 }
 
-async function begin(page: number, i: number, again = 1) {
+/** Remembers the place, so that listening goes on there another day. */
+const keepHeard = (heard: Ayah) => patch('quran', { heard });
+
+async function begin(page: number, i: number, again = 1, from?: number) {
   const mine = ++turn;
   const { id, name } = voiceOf(get().quran.listen.voice);
   heard = again;
@@ -125,17 +174,19 @@ async function begin(page: number, i: number, again = 1) {
   clearTimeout(timer);
   now.set({ voice: id, page, i, at, playing: true, waiting: true, failed: false });
   beat.set(null);
+  keepHeard(at);
   try {
     const all = times[id].ready ?? (await times[id].read());
     const found = recording(id, page);
     const uri = typeof found === 'string' ? found : await found;
     if (mine !== turn) return;
     ayahs = readTimes(all[page - 1]);
-    player ??= openVoice(onPlaying);
+    player ??= openVoice(onPlaying, stepSurah);
+    second.set(Math.floor(from ?? beginOf(ayahs, i)));
     // The basmalah before a surah is heard when a surah begins, not when one ayah is said again.
-    player.start(uri, beginOf(ayahs, i), get().quran.listen.speed, refText(at), t(name));
+    player.start(uri, from ?? beginOf(ayahs, i), get().quran.listen.speed, refText(at), t(name));
     // The next page comes along now, so that there is no gap between the two.
-    if (page < PAGES && get().quran.listen.goOn) void Promise.resolve(recording(id, page + 1)).catch(() => {});
+    if (page < PAGES && get().quran.listen.end !== 'page') void Promise.resolve(recording(id, page + 1)).catch(() => {});
   } catch {
     const r = now.get();
     if (mine === turn && r) now.set({ ...r, playing: false, waiting: false, failed: true });
@@ -150,7 +201,10 @@ export function pauseOrPlay() {
   const r = now.get();
   if (!r) return;
   if (r.failed || !player) void begin(r.page, r.i);
-  else if (r.playing) player.pause();
+  else if (r.playing) {
+    player.pause();
+    keepHeard(r.at);
+  }
   else player.play();
 }
 /** The ayah before or after, also across pages. */
@@ -160,6 +214,19 @@ export function stepAyah(by: 1 | -1) {
   const i = r.i + by;
   if (i >= 0 && i < ayahsIn(partsAt(r.page)).length) void begin(r.page, i);
   else if (r.page + by >= 1 && r.page + by <= PAGES) void begin(r.page + by, by > 0 ? 0 : ayahsIn(partsAt(r.page + by)).length - 1);
+}
+/** The surah before or after. Back goes to the beginning of this one first, as in any player. */
+export function stepSurah(by: 1 | -1) {
+  const r = now.get();
+  if (!r) return;
+  const s = by < 0 && r.at.a > 1 ? r.at.s : r.at.s + by;
+  if (s >= 1 && s <= counts.length) recite({ s, a: 1 });
+}
+/** Goes to a second of the surah that is recited. */
+export function goTo(pieces: Piece[], at: number) {
+  const { page, i, from, start, long } = pieceAt(pieces, at);
+  // Not to the very end of an ayah, where the next one would begin.
+  void begin(page, i, 1, from + Math.min(Math.max(0, at - start), Math.max(0, long - 0.3)));
 }
 /** Changes how it is recited. Another voice goes on from the same ayah. */
 export function setListen(some: Partial<State['quran']['listen']>) {
@@ -172,7 +239,11 @@ export function setListen(some: Partial<State['quran']['listen']>) {
     else getReady();
   }
 }
-export function stopReciting() {
+/** `kept` when the place for the next time is already known. */
+export function stopReciting(kept = false) {
+  const r = now.get();
+  if (r && !kept) keepHeard(r.at);
+  sleep.set(null);
   turn += 1;
   clearTimeout(timer);
   player?.close();
@@ -180,4 +251,5 @@ export function stopReciting() {
   ayahs = [];
   now.set(null);
   beat.set(null);
+  second.set(0);
 }

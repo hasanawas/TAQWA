@@ -4,80 +4,101 @@ import { FlatList, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { archPath } from '../../components/Arch';
 import { Ribbon } from '../../components/mark';
-import { PageStyleRow } from '../../components/mushaf';
-import { ListenRow } from '../../components/recital';
-import { Arabic, Btn, Chip, IconBtn, Page, Press, Progress, Row, Search, Sheet, Stepper, Txt } from '../../components/ui';
+import { QuranText } from '../../components/quran';
+import { PlayBtn, VoicePick } from '../../components/recital';
+import { Icon } from '../../components/Icon';
+import { Arabic, Btn, Chip, Choice, IconBtn, Page, Press, Progress, Row, Search, Sheet, Stepper, Txt } from '../../components/ui';
 import { count, rtl, t } from '../../i18n';
 import { fold } from '../../lib/cities.ts';
 import { isArabic, PAGES, planState, readRef, skeleton, type Ayah } from '../../lib/quran.ts';
 import { todayKey } from '../../state/clock';
 import { counts, juzStart, LANGUAGES, loadText, pageAt, refText, type Surah, surahName, surahs, toggleSaved, whereToRead } from '../../state/quran';
-import { recite } from '../../state/recite';
+import { getReady, recite, useRecital, voiceOf } from '../../state/recite';
 import { patch, useApp } from '../../state/store';
 import { useTheme } from '../../theme';
 
-type Tab = 'surah' | 'juz' | 'saved';
+type Mode = 'read' | 'listen';
+type Tab = 'surah' | 'juz' | 'saved' | 'liked';
 type Item = { key: string; at: Ayah; number?: number; title: string; hint?: string; ar?: string; saved?: boolean };
 const open = (x: Ayah) => router.push(`/reader?s=${x.s}&a=${x.a}`);
+/** Plays from there and shows the player. */
+const play = (x: Ayah) => { recite(x); router.push('/player'); };
 
 const surahItem = (s: Surah): Item => ({ key: `s${s.n}`, at: { s: s.n, a: 1 }, number: s.n, title: t(s.en), hint: `${rtl() ? '' : `${s.meaning} · `}${count(s.count, '{n} ayah', '{n} ayahs')}`, ar: s.ar });
 
 export default function QuranTab() {
   const { c } = useTheme();
   const q = useApp((s) => s.quran);
+  const [mode, setMode] = useState<Mode>('read');
   const [tab, setTab] = useState<Tab>('surah');
-  const [searching, setSearching] = useState(false);
+  const [options, setOptions] = useState(false);
   const [words, setWords] = useState('');
   const query = useDeferredValue(words);
+  const searching = !!words.trim();
+  const listening = mode === 'listen';
   const found = useFound(searching ? query : '', q.language);
   const items = useMemo((): Item[] => {
     if (tab === 'juz') return Array.from({ length: 30 }, (_, i) => { const at = juzStart(i + 1); return { key: `j${i}`, at, number: i + 1, title: t('Juz {n}', { n: i + 1 }), hint: t('From {ref}, page {p}', { ref: refText(at), p: pageAt(at) }), ar: surahs[at.s - 1].ar }; });
-    if (tab === 'saved') return q.bookmarks.map((b) => ({ key: `b${b.s}:${b.a}`, at: b, title: refText(b), hint: t('Page {p}', { p: pageAt(b) }), ar: surahs[b.s - 1].ar, saved: true }));
+    if (tab === 'liked') return surahs.filter((s) => q.liked.includes(s.n)).map(surahItem);
+    if (tab === 'saved') {
+      const here = pageAt(whereToRead(q));
+      return [
+        ...q.recent.filter((r) => r.page !== here).map((r) => ({ key: `r${r.page}`, at: r, title: refText(r), hint: t('Also being read, page {p}', { p: r.page }), ar: surahs[r.s - 1].ar })),
+        ...q.bookmarks.map((b) => ({ key: `b${b.s}:${b.a}`, at: b, title: refText(b), hint: t('Page {p}', { p: pageAt(b) }), ar: surahs[b.s - 1].ar, saved: true })),
+      ];
+    }
     return surahs.map(surahItem);
-  }, [tab, q.bookmarks]);
-  const bar = <IconBtn icon={searching ? 'x' : 'magnifying-glass'} label={searching ? t('Close search') : t('Search the Quran')} onPress={() => { setSearching(!searching); setWords(''); }} style={{ marginEnd: -10 }} />;
+  }, [tab, q]);
+  const choose = (next: Mode) => { setMode(next); setTab('surah'); if (next === 'listen') getReady(); };
   return (
-    <Page root title={t('Quran')} right={bar} list={
+    <Page root title={t('Quran')} right={<IconBtn icon="sliders-horizontal" label={t('Reading options')} onPress={() => setOptions(true)} style={{ marginEnd: -10 }} />} list={
       <FlatList
         data={searching ? found : items}
         keyExtractor={(i) => i.key}
-        renderItem={({ item }) => <Line item={item} words={searching ? query : ''} />}
+        renderItem={({ item }) => <Line item={item} words={searching ? query : ''} onPress={listening ? play : open} listening={listening} />}
         initialNumToRender={14}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 28 }}
+        // Not a component of its own, so that the search field keeps the keyboard.
         ListHeaderComponent={
-          <View>
-            {searching ? (
-              <View style={{ marginBottom: 8 }}><Search value={words} onChange={setWords} autoFocus placeholder={t('Surah, 2:255, or a word')} /></View>
-            ) : (
+          <View style={{ gap: 12, paddingBottom: 12 }}>
+            <Choice label={t('Read or listen')} options={[{ id: 'read', label: t('Read') }, { id: 'listen', label: t('Listen') }]} value={mode} onChange={choose} />
+            <Search value={words} onChange={setWords} placeholder={t('Surah, 2:255, or a word')} />
+            {!searching && (
               <>
-                <Continue />
-                <PlanRow />
-                <PageStyleRow />
-                <ListenRow onBegin={() => { const at = whereToRead(q); recite(at); open(at); }} />
+                {listening ? <ContinueListening /> : <Continue />}
+                {!listening && q.plan && <PlanRow />}
                 <View style={styles.tabs}>
                   <Chip label={t('Surahs')} on={tab === 'surah'} onPress={() => setTab('surah')} />
-                  <Chip label={t('Juz')} on={tab === 'juz'} onPress={() => setTab('juz')} />
-                  <Chip label={t('Saved')} icon="bookmark-simple" on={tab === 'saved'} onPress={() => setTab('saved')} />
+                  {!listening && <Chip label={t('Juz')} on={tab === 'juz'} onPress={() => setTab('juz')} />}
+                  {!listening && <Chip label={t('Saved')} icon="bookmark-simple" on={tab === 'saved'} onPress={() => setTab('saved')} />}
+                  {listening && <Chip label={t('Favourites')} icon="heart" on={tab === 'liked'} onPress={() => setTab('liked')} />}
                 </View>
               </>
             )}
           </View>
         }
-        ListEmptyComponent={<Txt kind="small" style={{ paddingVertical: 18 }}>{searching ? (query.trim().length < 2 ? t('Try “kahf”, “36”, “2:255”, “patience” or a word in Arabic.') : t('Nothing found. Try another word.')) : t('Tap an ayah while reading to save it here.')}</Txt>}
+        ListEmptyComponent={<Txt kind="small" style={{ paddingVertical: 18 }}>{searching ? (query.trim().length < 2 ? t('Try “kahf”, “36”, “2:255”, “patience” or a word in Arabic.') : t('Nothing found. Try another word.')) : listening ? t('Tap the heart in the player to keep a surah here.') : t('Tap an ayah while reading to save it here.')}</Txt>}
+        ListFooterComponent={
+          <Sheet open={options} onClose={() => setOptions(false)} title={t('Reading options')}>
+            <PlanRow />
+            <View style={{ height: 16 }} />
+            <QuranText />
+          </Sheet>
+        }
         style={{ backgroundColor: c.bg }}
       />
     } />
   );
 }
 
-function Line({ item, words }: { item: Item; words: string }) {
+function Line({ item, words, onPress, listening }: { item: Item; words: string; onPress: (x: Ayah) => void; listening: boolean }) {
   const { c } = useTheme();
   const text = item.key[0] === 'f';
   return (
     <View style={[styles.line, { borderTopColor: c.line }]}>
-      <Press onPress={() => open(item.at)} style={styles.lineBody}>
+      <Press onPress={() => onPress(item.at)} accessibilityLabel={listening ? t('Play {name}', { name: item.title }) : undefined} style={styles.lineBody}>
         {item.number ? <Numbered n={item.number} /> : null}
         <View style={{ flex: 1, gap: 1 }}>
           <Txt kind="strong">{item.title}</Txt>
@@ -85,6 +106,7 @@ function Line({ item, words }: { item: Item; words: string }) {
           {text && item.ar ? <Arabic font="quran" size={20} numberOfLines={2}>{item.ar}</Arabic> : null}
         </View>
         {!text && item.ar && !rtl() ? <Arabic font="arabicBold" size={21} line={1.5} color={c.primary}>{item.ar}</Arabic> : null}
+        {listening && <Icon name="play" size={20} color={c.primary} filled />}
       </Press>
       {item.saved ? <IconBtn icon="x" size={18} color={c.soft} label={t('Remove {name}', { name: item.title })} onPress={() => toggleSaved(item.at)} style={{ marginEnd: -12 }} /> : null}
     </View>
@@ -108,20 +130,39 @@ function Continue() {
   const at = whereToRead(q);
   const surah = surahs[at.s - 1];
   const fresh = !q.recent.length && !q.plan && !q.mark;
-  const others = q.recent.filter((r) => r.page !== pageAt(at)).slice(0, 2);
   return (
-    <>
-      <Press onPress={() => open(at)} style={[styles.wall, { backgroundColor: c.wall }]}>
-        {q.mark && <View style={{ alignSelf: 'flex-start', marginTop: -17 }}><Ribbon on height={52} color={c.gold} line={c.gold} /></View>}
-        <View style={{ flex: 1, gap: 2 }}>
-          <Txt kind="small" color={c.onWallSoft}>{q.mark ? t('Continue from your bookmark') : fresh ? t('Begin') : t('Continue')}</Txt>
-          <Txt kind="heading" size={21} color={c.onWall}>{t(surah.en)}</Txt>
-          <Txt kind="small" color={c.onWallSoft}>{t('Ayah {a}, page {p}', { a: at.a, p: pageAt(at) })}</Txt>
-        </View>
-        {!rtl() && <Arabic font="arabicBold" size={33} line={1.5} color={c.gold}>{surah.ar}</Arabic>}
-      </Press>
-      {others.map((r) => <Row key={r.page} icon="book-open" title={refText(r)} hint={t('Also being read, page {p}', { p: r.page })} first onPress={() => open(r)} />)}
-    </>
+    <Press onPress={() => open(at)} style={[styles.wall, { backgroundColor: c.wall }]}>
+      {q.mark && <View style={{ alignSelf: 'flex-start', marginTop: -17 }}><Ribbon on height={52} color={c.gold} line={c.gold} /></View>}
+      <View style={{ flex: 1, gap: 2 }}>
+        <Txt kind="small" color={c.onWallSoft}>{q.mark ? t('Continue from your bookmark') : fresh ? t('Begin') : t('Continue')}</Txt>
+        <Txt kind="heading" size={21} color={c.onWall}>{t(surah.en)}</Txt>
+        <Txt kind="small" color={c.onWallSoft}>{t('Ayah {a}, page {p}', { a: at.a, p: pageAt(at) })}</Txt>
+      </View>
+      {!rtl() && <Arabic font="arabicBold" size={33} line={1.5} color={c.gold}>{surah.ar}</Arabic>}
+    </Press>
+  );
+}
+
+/** What was heard last, and the voice. */
+function ContinueListening() {
+  const { c } = useTheme();
+  const q = useApp((s) => s.quran);
+  const now = useRecital();
+  const [pick, setPick] = useState(false);
+  const at = now?.at ?? q.heard ?? { s: 1, a: 1 };
+  return (
+    <View>
+      <View style={[styles.wall, { backgroundColor: c.wall }]}>
+        <Press onPress={() => (now ? router.push('/player') : play(at))} style={{ flex: 1, gap: 2 }}>
+          <Txt kind="small" color={c.onWallSoft}>{now ? t('Playing now') : q.heard ? t('Go on listening') : t('Begin')}</Txt>
+          <Txt kind="heading" size={21} color={c.onWall}>{surahName(at.s)}</Txt>
+          <Txt kind="small" color={c.onWallSoft}>{t('Ayah {a} of {all}', { a: at.a, all: surahs[at.s - 1].count })}</Txt>
+        </Press>
+        <PlayBtn size={54} onPlay={() => play(at)} />
+      </View>
+      <Row first icon="headphones" title={t(voiceOf(q.listen.voice).name)} hint={t('Tap to hear another voice')} onPress={() => setPick(true)} />
+      <Sheet open={pick} onClose={() => setPick(false)} title={t('Voice')}><VoicePick onDone={() => setPick(false)} /></Sheet>
+    </View>
   );
 }
 
@@ -219,8 +260,8 @@ function around(text: string, words: string) {
 }
 
 const styles = StyleSheet.create({
-  wall: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 20, paddingHorizontal: 18, paddingVertical: 16, marginTop: 4 },
-  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingVertical: 12 },
+  wall: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 20, paddingHorizontal: 18, paddingVertical: 16 },
+  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   line: { flexDirection: 'row', alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth },
   lineBody: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 11, minHeight: 62 },
   number: { width: 34, height: 40, alignItems: 'center', justifyContent: 'center' },

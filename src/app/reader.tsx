@@ -8,18 +8,19 @@ import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
+import { GoTo } from '../components/goto';
 import { Icon } from '../components/Icon';
 import { AyahActions, QuranText, SurahHead } from '../components/quran';
 import { MarkSheet, Ribbon, RibbonBtn } from '../components/mark';
 import { PrintedPage } from '../components/mushaf';
 import { RecitalBar } from '../components/recital';
 import { StatusInk } from '../components/StatusInk';
-import { Arabic, Btn, Field, goBack, IconBtn, Press, Progress, Sheet, Txt } from '../components/ui';
+import { Arabic, Btn, goBack, IconBtn, Press, Progress, Sheet, Txt } from '../components/ui';
 import { rtl, t } from '../i18n';
-import { ayahEnd, PAGES, readRef, type Ayah } from '../lib/quran.ts';
+import { ayahEnd, PAGES, type Ayah } from '../lib/quran.ts';
 import { inText, wordsOf } from '../lib/recite.ts';
 import { todayKey } from '../state/clock';
-import { counts, isSaved, juzAt, keepPlace, LANGUAGES, markPage, moveMark, pageAt, partsAt, refText, surahName, surahs, useText } from '../state/quran';
+import { counts, isSaved, juzAt, keepPlace, LANGUAGES, markPage, moveMark, pageAt, partsAt, refText, surahName, useText } from '../state/quran';
 import { getReady, recite, useBeat, useRecital, useStretch } from '../state/recite';
 import { useApp } from '../state/store';
 import { F, useTheme } from '../theme';
@@ -117,31 +118,15 @@ function Pages({ start }: { start: Ayah }) {
             : <PageView page={p} here={p === page} target={target} heard={recitalPage === p ? heard : null} onTouch={touch} onNext={next} />)}
         </Pager>
       </View>
-      <RecitalBar low onOpen={() => { if (recital) setPage(recital.page); }} />
+      <RecitalBar low />
       <Sheet open={!!touched} onClose={() => setTouched(null)} title={touched ? refText(touched) : ''}>{touched && <AyahActions x={touched} onDone={() => setTouched(null)} />}</Sheet>
       <Sheet open={panel === 'text'} onClose={() => setPanel(null)} title={t('Text and language')}><QuranText /></Sheet>
       <Sheet open={panel === 'mark'} onClose={() => setPanel(null)} title={t('Bookmark')}>
         <MarkSheet page={page} first={aim} onDone={() => setPanel(null)} onGo={(x) => { setTarget(x); setPage(pageAt(x)); setPanel(null); }} />
       </Sheet>
       <Sheet open={panel === 'go'} onClose={() => setPanel(null)} title={t('Go to')}>
-        <GoTo onGo={(x, p) => { setTarget(x); setPage(p); setPanel(null); }} />
+        <GoTo s={first.s} onGo={(x, p) => { setTarget(x); setPage(p); setPanel(null); }} />
       </Sheet>
-    </View>
-  );
-}
-
-function GoTo({ onGo }: { onGo: (x: Ayah | null, page: number) => void }) {
-  const [text, setText] = useState('');
-  const ref = readRef(text, counts);
-  const page = /^\s*\d{1,3}\s*$/.test(text) && +text >= 1 && +text <= PAGES ? +text : null;
-  const go = () => {
-    if (ref) onGo(ref, pageAt(ref));
-    else if (page) onGo(null, page);
-  };
-  return (
-    <View style={{ gap: 14 }}>
-      <Field label={t('A page, or a surah and ayah')} placeholder={t('45 or 2:255')} value={text} onChangeText={setText} autoFocus inputMode={Platform.OS === 'web' ? 'text' : undefined} keyboardType="numbers-and-punctuation" onSubmitEditing={go} hint={ref ? refText(ref) : page ? t('Page {p}, {surah}', { p: page, surah: surahs[partsAt(page)[0].s - 1].en }) : t('Pages go from 1 to 604')} />
-      <Btn title={t('Go')} disabled={!ref && !page} onPress={go} />
     </View>
   );
 }

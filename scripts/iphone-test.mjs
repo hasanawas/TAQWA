@@ -106,7 +106,7 @@ const visit = async (page, name) => {
   before = after;
   check(running() && change > 2, `/${page} is open (the screen changed by ${change.toFixed(1)})`);
 };
-for (const page of ['quran', 'reader?s=1', 'reader?s=36', 'tasbih', 'duas', 'adhkar/morning', 'more', 'qibla', 'calendar', 'log', 'fasting', 'ramadan', 'hadith', 'names', 'zakat', 'guide', 'guide/prayer', 'guide/walk?what=prayer', 'guide/umrah', 'guide/rounds?of=tawaf', 'times', 'reminders', 'coming', 'settings/look', 'settings/language', 'settings/times', 'settings/data', 'about', 'privacy']) await visit(page);
+for (const page of ['quran', 'player', 'reader?s=1', 'reader?s=36', 'tasbih', 'duas', 'adhkar/morning', 'more', 'qibla', 'calendar', 'log', 'fasting', 'ramadan', 'hadith', 'names', 'zakat', 'guide', 'guide/prayer', 'guide/walk?what=prayer', 'guide/umrah', 'guide/rounds?of=tawaf', 'times', 'reminders', 'coming', 'settings/look', 'settings/language', 'settings/times', 'settings/data', 'about', 'privacy']) await visit(page);
 
 // The same in Arabic, from right to left.
 close();
@@ -115,7 +115,7 @@ open();
 await wait(6000);
 picture('arabic-today');
 before = dots();
-for (const page of ['quran', 'reader?s=36', 'duas', 'hadith', 'guide/prayer', 'reminders', 'zakat']) await visit(page, `arabic-${page.replace(/\W+/g, '-')}`);
+for (const page of ['quran', 'player', 'reader?s=36', 'duas', 'hadith', 'guide/prayer', 'reminders', 'zakat']) await visit(page, `arabic-${page.replace(/\W+/g, '-')}`);
 
 // The other style of the Quran, drawn like a printed mushaf.
 close();

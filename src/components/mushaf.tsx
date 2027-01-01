@@ -236,18 +236,6 @@ export function PageStyle() {
   );
 }
 
-/** The same choice in the Quran tab, so that people find it before they open a page. */
-export function PageStyleRow() {
-  const printed = useApp((s) => s.quran.printed);
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <Row icon="book-open" title={t('Page style')} hint={printed ? t('Printed mushaf') : t('Simple text, or like a printed mushaf with tajweed colors')} onPress={() => setOpen(true)} />
-      <Sheet open={open} onClose={() => setOpen(false)} title={t('Page style')}><PageStyle /></Sheet>
-    </>
-  );
-}
-
 const styles = StyleSheet.create({
   outer: { marginHorizontal: OUT, marginTop: 8, padding: IN, borderWidth: 1, borderRadius: 14 },
   foot: { alignItems: 'center', gap: 2, marginTop: 8 },

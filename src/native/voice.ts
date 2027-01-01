@@ -13,7 +13,7 @@ export type Voice = {
 };
 
 /** One player for the whole app. It goes on while the phone is locked and can be paused there. */
-export function openVoice(tell: (playing: Playing) => void): Voice {
+export function openVoice(tell: (playing: Playing) => void, _step?: (by: 1 | -1) => void): Voice {
   void setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'doNotMix', shouldPlayInBackground: true });
   const player: AudioPlayer = createAudioPlayer(null, { updateInterval: 100 });
   let uri = '';
