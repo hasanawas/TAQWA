@@ -7,7 +7,7 @@ import { PRAYERS, type Prayer } from '../lib/prayer.ts';
 import { useNames } from '../state/clock';
 import { useTheme } from '../theme';
 import { archPath } from './Arch';
-import { Choice, Txt } from './ui';
+import { Box, Choice, Divider, Txt } from './ui';
 
 type Kind = 'fard' | 'sunnah' | 'free' | 'witr';
 type Row = { p: Prayer; name: string; aloud: string; groups: [Kind, number][] };
@@ -36,7 +36,6 @@ function One({ kind }: { kind: Kind }) {
 export const RakahWindows = ({ n, kind = 'fard' }: { n: number; kind?: Kind }) => <View style={{ flexDirection: 'row', gap: 3 }}>{Array.from({ length: n }, (_, j) => <One key={j} kind={kind} />)}</View>;
 
 export function Rakahs() {
-  const { c } = useTheme();
   const names = useNames();
   const [when, setWhen] = useState<'home' | 'friday' | 'away'>('home');
   const rows: Row[] = PRAYERS.map((p) => {
@@ -57,17 +56,20 @@ export function Rakahs() {
       <View style={styles.legend}>
         {used.map((k) => <View key={k} style={styles.key}><One kind={k} /><Txt kind="small">{t(KINDS[k])}</Txt></View>)}
       </View>
-      {rows.map((r) => (
-        <View key={r.p} accessible accessibilityLabel={`${r.name}: ${r.groups.map(([k, n]) => `${count(n, "1 rak'ah", "{n} rak'ahs")} ${t(KINDS[k]).toLowerCase()}`).join(', ')}. ${r.aloud}`} style={[styles.row, { borderTopColor: c.line }]}>
-          <View style={{ width: 92 }}>
-            <Txt kind="strong">{r.name}</Txt>
-            <Txt kind="tiny">{r.aloud}</Txt>
+      <Box>
+        {rows.map((r, i) => (
+          <View key={r.p} accessible accessibilityLabel={`${r.name}: ${r.groups.map(([k, n]) => `${count(n, "1 rak'ah", "{n} rak'ahs")} ${t(KINDS[k]).toLowerCase()}`).join(', ')}. ${r.aloud}`} style={styles.row}>
+            {i > 0 && <Divider />}
+            <View style={{ width: 92 }}>
+              <Txt kind="strong">{r.name}</Txt>
+              <Txt kind="tiny">{r.aloud}</Txt>
+            </View>
+            <View style={styles.windows}>
+              {r.groups.map(([k, n], g) => <RakahWindows key={g} n={n} kind={k} />)}
+            </View>
           </View>
-          <View style={styles.windows}>
-            {r.groups.map(([k, n], i) => <RakahWindows key={i} n={n} kind={k} />)}
-          </View>
-        </View>
-      ))}
+        ))}
+      </Box>
       <Txt kind="small" style={{ marginTop: 14 }}>
         {when === 'away' ? t('On a journey, the Prophet ﷺ still prayed the two before Fajr and Witr (Sahih Muslim 680, Sahih al-Bukhari 1098). Other voluntary prayers are up to you.') : t('From left to right, in the order you pray them. Some pray two before Dhuhr, and Witr can be 1, 3 or another odd number.')}
       </Txt>
@@ -78,6 +80,6 @@ export function Rakahs() {
 const styles = StyleSheet.create({
   legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 18, rowGap: 6, marginTop: 18, marginBottom: 14 },
   key: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 66, borderTopWidth: StyleSheet.hairlineWidth, paddingVertical: 10 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 68, paddingHorizontal: 16, paddingVertical: 10 },
   windows: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', columnGap: 11, rowGap: 6 },
 });

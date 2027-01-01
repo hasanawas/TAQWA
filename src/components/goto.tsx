@@ -5,8 +5,13 @@ import { count, rtl, t } from '../i18n';
 import { fold } from '../lib/cities.ts';
 import { isArabic, PAGES, readRef, skeleton, type Ayah } from '../lib/quran.ts';
 import { counts, juzStart, pageAt, partsAt, refText, surahName, surahs, type Surah } from '../state/quran';
+import { useSize } from '../native/size';
+import { flip } from '../state/store';
 import { useTheme } from '../theme';
-import { Arabic, Btn, Choice, Field, Press, Search, Sheet, Txt } from './ui';
+import { Icon } from './Icon';
+import { Numbered } from './quran-design';
+import { SurahName } from './SurahName';
+import { Btn, Choice, Divider, Field, Press, Search, Sheet, Txt } from './ui';
 
 type Go = (x: Ayah | null, page: number) => void;
 
@@ -42,7 +47,8 @@ function fits(s: Surah, words: string) {
 }
 
 function Surahs({ here, onPick, onInside }: { here: number; onPick: (n: number) => void; onInside: (n: number) => void }) {
-  const { c } = useTheme();
+  const { c, scale } = useTheme();
+  const wide = useSize().width / scale > 370;
   const [words, setWords] = useState('');
   const list = words.trim() ? surahs.filter((s) => fits(s, words)) : [surahs[here - 1], ...surahs];
   return (
@@ -50,20 +56,49 @@ function Surahs({ here, onPick, onInside }: { here: number; onPick: (n: number) 
       <Search value={words} onChange={setWords} placeholder={t('Name or number of a surah')} />
       <View style={{ marginTop: 6 }}>
         {list.map((s, i) => (
-          <View key={i} style={[styles.line, { borderTopColor: c.line }]}>
-            <Press onPress={() => onPick(s.n)} style={styles.name}>
-              <Txt kind="number" size={14} color={c.primary} style={{ minWidth: 30 }}>{String(s.n)}</Txt>
+          <View key={i} style={styles.line}>
+            {i > 0 && <Divider start={54} />}
+            <Press feel="row" onPress={() => onPick(s.n)} style={styles.name}>
+              <Numbered n={s.n} />
               <View style={{ flex: 1 }}>
                 <Txt kind="strong">{t(s.en)}</Txt>
                 <Txt kind="small">{!words.trim() && !i ? t('Open now') : count(s.count, '{n} ayah', '{n} ayahs')}</Txt>
               </View>
-              {!rtl() && <Arabic font="arabicBold" size={19} line={1.5} color={c.primary}>{s.ar}</Arabic>}
+              {!rtl() && wide && <SurahName s={s.n} size={30} most={78} color={c.primary} />}
             </Press>
-            <Press onPress={() => onInside(s.n)} accessibilityLabel={t('Choose an ayah of {name}', { name: t(s.en) })} style={[styles.ayah, { backgroundColor: c.tint }]}>
-              <Txt kind="small" color={c.onTint}>{t('Ayah')}</Txt>
+            <Press feel="row" onPress={() => onInside(s.n)} accessibilityLabel={t('Choose an ayah of {name}', { name: t(s.en) })} style={[styles.ayah, { borderColor: c.line }]}>
+              <Txt kind="small" color={c.primary}>{t('Ayah')}</Txt>
             </Press>
           </View>
         ))}
+        {!list.length && <Txt kind="small" style={{ paddingVertical: 18 }}>{t('Nothing found. Try another word.')}</Txt>}
+      </View>
+    </View>
+  );
+}
+
+/** A list of all surahs in which some are ticked. */
+export function SurahPicks({ picked, onChange }: { picked: number[]; onChange: (next: number[]) => void }) {
+  const { c } = useTheme();
+  const [words, setWords] = useState('');
+  // The ticked ones stand first, but a tap does not move a line away under the finger.
+  const [order] = useState(() => [...picked, ...surahs.map((s) => s.n).filter((n) => !picked.includes(n))]);
+  const list = order.map((n) => surahs[n - 1]).filter((s) => fits(s, words));
+  return (
+    <View>
+      <Search value={words} onChange={setWords} placeholder={t('Name or number of a surah')} />
+      <View style={{ marginTop: 6 }}>
+        {list.map((s, i) => {
+          const on = picked.includes(s.n);
+          return (
+            <Press key={s.n} feel="row" accessibilityRole="checkbox" accessibilityLabel={t(s.en)} accessibilityState={{ checked: on }} aria-checked={on} onPress={() => onChange(flip(picked, s.n))} style={styles.pick}>
+              {i > 0 && <Divider start={66} end={10} />}
+              <Numbered n={s.n} />
+              <Txt kind={on ? 'strong' : 'text'} style={{ flex: 1 }}>{t(s.en)}</Txt>
+              <View style={[styles.tick, { borderColor: on ? c.primary : c.faint, backgroundColor: on ? c.primary : 'transparent' }]}>{on && <Icon name="check" size={14} color={c.onPrimary} />}</View>
+            </Press>
+          );
+        })}
         {!list.length && <Txt kind="small" style={{ paddingVertical: 18 }}>{t('Nothing found. Try another word.')}</Txt>}
       </View>
     </View>
@@ -77,7 +112,7 @@ function Tiles({ all, label, onPick }: { all: number; label: (n: number) => stri
   return (
     <View style={styles.tiles}>
       {Array.from({ length: all }, (_, i) => i + 1).map((n) => (
-        <Press key={n} onPress={() => onPick(n)} accessibilityLabel={label(n)} style={{ width: size, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: c.sunken }}>
+        <Press key={n} feel="push" onPress={() => onPick(n)} accessibilityLabel={label(n)} style={{ width: size, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: c.sunken }}>
           <Txt kind="number" size={16}>{String(n)}</Txt>
         </Press>
       ))}
@@ -102,8 +137,11 @@ function ByPage({ onGo }: { onGo: Go }) {
 }
 
 const styles = StyleSheet.create({
-  line: { flexDirection: 'row', alignItems: 'center', gap: 10, borderTopWidth: StyleSheet.hairlineWidth },
-  name: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 60, paddingVertical: 8 },
-  ayah: { minHeight: 44, minWidth: 56, borderRadius: 22, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
+  line: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  // It lights up a little wider than its words.
+  name: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 8, marginStart: -10, paddingHorizontal: 10, borderRadius: 12 },
+  ayah: { minHeight: 44, minWidth: 58, borderRadius: 22, borderWidth: 1, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
+  pick: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingVertical: 6, marginHorizontal: -10, paddingHorizontal: 10, borderRadius: 12 },
+  tick: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
 });

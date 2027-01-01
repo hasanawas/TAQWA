@@ -11,7 +11,7 @@ import { t } from '../../../i18n';
 import { STORIES, type Story } from '../../../lib/kids.ts';
 import { useAwake } from '../../../native/awake';
 import { knock } from '../../../native/haptics';
-import { useSize } from '../../../native/size';
+import { column, useSize } from '../../../native/size';
 import { markDone } from '../../../state/kids';
 import { useTheme } from '../../../theme';
 
@@ -37,7 +37,7 @@ function Tell({ story }: { story: Story }) {
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <StatusInk />
       <Bar title={t(story.title)} />
-      <View style={{ paddingHorizontal: 20 }}><Progress value={i / all} height={4} color={c.gold} /></View>
+      <View style={[column, { paddingHorizontal: 20 }]}><Progress value={i / all} height={4} color={c.gold} /></View>
       <Turning id={String(i)} at={i} onTurn={go}>
         <View style={{ alignItems: 'center', gap: 20 }}>
           <KidScene scene={page.scene} width={i < all ? art : art * 0.7} />
@@ -56,14 +56,15 @@ function Tell({ story }: { story: Story }) {
           )}
         </View>
       </Turning>
-      <View style={[styles.foot, { borderTopColor: c.line, paddingBottom: insets.bottom + 12 }]}>
+      <View style={[styles.foot, { borderTopColor: c.line, paddingBottom: insets.bottom + 12 }]}><View style={[column, styles.turn]}>
         <Move icon="arrow-left" label={t('The page before')} off={i === 0} onPress={() => go(-1)} />
         <Txt kind="small">{i < all ? t('{n} of {all}', { n: i + 1, all }) : t('The end of the story')}</Txt>
         <Move icon="arrow-right" main label={t('Next page')} off={i === all} onPress={() => go(1)} />
-      </View>
+      </View></View>
     </View>
   );
 }
 const styles = StyleSheet.create({
-  foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 28, paddingTop: 12 },
+  foot: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 28, paddingTop: 12 },
+  turn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
 });

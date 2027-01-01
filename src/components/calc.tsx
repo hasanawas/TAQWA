@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { t } from '../i18n';
 import { ZONES, zoneOf } from '../lib/lanka.ts';
 import { asrInUse, METHODS, methodInUse, TIMES, timesFor, zoneInUse, type Calc } from '../lib/prayer.ts';
-import { clockText } from '../lib/time.ts';
+import { clockText, timeText } from '../lib/time.ts';
 import { use24, useNames, type Now } from '../state/clock';
 import { patch, useApp } from '../state/store';
 import { useTheme } from '../theme';
@@ -87,7 +87,7 @@ export function ZoneRow({ now }: { now: Now }) {
 export function AsrChoice({ now }: { now: Now }) {
   const calc = useApp((s) => s.calc);
   const h24 = use24();
-  const at = (asr: Calc['asr']) => clockText(timesFor(now.place, now.day, { ...calc, asr }).asr, now.place.tz, h24).join(' ').trim();
+  const at = (asr: Calc['asr']) => timeText(timesFor(now.place, now.day, { ...calc, asr }).asr, now.place.tz, h24);
   return (
     <Pick
       options={[

@@ -2,10 +2,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import type { ThemeColor } from '../lib/colors.ts';
+import { firstDesign, soundDesign, type Design } from '../lib/design.ts';
 import type { Dhikr } from '../lib/dhikr.ts';
 import type { SetId } from '../lib/duas.ts';
 import type { Flight } from '../lib/flight.ts';
-import type { Ayah, Plan } from '../lib/quran.ts';
+import type { Plan } from '../lib/khatm.ts';
+import type { Ayah } from '../lib/quran.ts';
+import { OFTEN, QURAN_DESIGN, type QuranDesign } from '../lib/quran-design.ts';
 import type { Ending } from '../lib/recite.ts';
 import type { Cards } from '../lib/memorise.ts';
 import { hijriAdjustFor } from '../lib/hijri.ts';
@@ -37,6 +40,8 @@ export type State = {
   look: {
     theme: 'system' | 'light' | 'dark' | 'sun';
     color: ThemeColor;
+    /** A new color with each prayer, in the place of the one above. */
+    byPrayer: boolean;
     /** Black instead of a dark color, which saves power on many screens. */
     black: boolean;
     text: number;
@@ -53,6 +58,8 @@ export type State = {
     /** The widget counts down to the next prayer. If not, it shows its time. */
     widgetLeft: boolean;
   };
+  /** Which design each part of the app has. */
+  design: Design;
   haptics: 'all' | 'rounds' | 'off';
   tabs: TabId[];
   today: { id: TodayId; on: boolean }[];
@@ -84,6 +91,9 @@ export type State = {
     heard: Ayah | null;
     /** Surahs kept as favourites for listening. */
     liked: number[];
+    /** Surahs that are one touch away, above the list. */
+    often: number[];
+    design: QuranDesign;
   };
   /** Learning the Quran by heart. `ayahs` are the ones that are known, as "surah:ayah". */
   memorise: {
@@ -108,7 +118,9 @@ export type State = {
     count: number;
     rounds: number;
     totals: Record<string, Record<string, number>>;
-    /** Counting 33, 33, 34 after a prayer: which step, or -1. */
+    /** How often each of the three is said after a prayer. */
+    after: number[];
+    /** Counting after a prayer: which step, or -1. */
     step: number;
   };
   duas: {
@@ -174,7 +186,8 @@ export const initialState = (): State => ({
   jamaah: {},
   names: { preset: 'standard', own: {} },
   hijri: { adjust: 'auto', atMaghrib: false },
-  look: { theme: 'system', color: 'emerald', black: false, text: 1, clock: 'auto', motion: true, week: 'auto', calendar: 'hijri', person: 'man', widget: 'emerald', widgetLeft: true },
+  look: { theme: 'system', color: 'emerald', byPrayer: false, black: false, text: 1, clock: 'auto', motion: true, week: 'auto', calendar: 'hijri', person: 'man', widget: 'emerald', widgetLeft: true },
+  design: firstDesign,
   haptics: 'all',
   tabs: ['quran', 'tasbih', 'duas'],
   today: [
@@ -194,10 +207,12 @@ export const initialState = (): State => ({
     listen: { voice: 'muaiqly', speed: 1, repeat: 1, end: 'on', light: true },
     heard: null,
     liked: [],
+    often: OFTEN,
+    design: QURAN_DESIGN,
   },
   memorise: { ayahs: {}, surahs: [], lesson: null, daily: 1, learned: { date: '', n: 0 }, hear: 3 },
   words: { known: {}, today: null, light: true },
-  tasbih: { current: 'subhanallah', own: [], targets: {}, hidden: [], count: 0, rounds: 0, totals: {}, step: -1 },
+  tasbih: { current: 'subhanallah', own: [], targets: {}, hidden: [], count: 0, rounds: 0, totals: {}, after: [33, 33, 34], step: -1 },
   duas: { favourites: [], often: [10, 70, 71, 6, 96, 36, 26, 1], full: [], hidden: [], times: {}, mine: [], arabicSize: 26, showMeaning: true, showTransliteration: true, goOn: true, progress: {} },
   reminders: defaultReminders(),
   remindersOn: true,
@@ -244,6 +259,7 @@ export function revive(raw: unknown): State {
   // Before there was a player, listening could only stop at the end of a page or not.
   const { goOn, ...listen } = next.quran.listen as State['quran']['listen'] & { goOn?: boolean };
   next.quran = { ...next.quran, listen: goOn === false ? { ...listen, end: 'page' } : listen };
+  next.design = soundDesign(next.design);
   // New built-in reminders appear in the list. Ones the user deleted stay deleted.
   const known = new Set(next.reminders.map((r) => r.id));
   const seen = new Set((raw.seenReminders as string[] | undefined) ?? defaultReminders().map((r) => r.id));

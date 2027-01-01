@@ -6,13 +6,15 @@ import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { t } from '../i18n';
+import type { Ayah } from '../lib/quran.ts';
 import { clock, type Ending } from '../lib/recite.ts';
-import { useSize } from '../native/size';
-import { pauseOrPlay, setListen, stepAyah, stopReciting, useRecital, voiceOf, VOICES } from '../state/recite';
-import { refText } from '../state/quran';
+import { COLUMN, useMenu, useSize } from '../native/size';
+import { pauseOrPlay, setListen, stepAyah, stopReciting, usePassed, usePieces, useRecital, voiceOf, VOICES, type VoiceId } from '../state/recite';
+import { refText, surahName, surahs } from '../state/quran';
 import { patch, useApp } from '../state/store';
 import { F, useTheme } from '../theme';
 import { Icon } from './Icon';
+import { SurahWindow } from './SurahWindow';
 import { Choice, IconBtn, Pick, Press, Row, Section, Sheet, Toggle, Txt } from './ui';
 
 /** What is heard, on every page. A tap on the name opens the player. */
@@ -23,16 +25,22 @@ export function RecitalBar({ low }: { /** The bar stands at the very bottom of t
   const speed = useApp((s) => s.quran.listen.speed);
   // On a narrow screen or with large letters the name has a line of its own.
   const narrow = useSize().width / scale < 350;
+  // On a computer it floats above the foot of the page.
+  const wide = useMenu() !== 'bottom';
   const [settings, setSettings] = useState(false);
   if (!now) return null;
   return (
-    <View style={{ backgroundColor: c.wall, paddingBottom: low ? Math.max(6, insets.bottom) : 6, paddingTop: 6, paddingHorizontal: 8 }}>
+    <View style={[{ backgroundColor: c.wall, paddingBottom: low && !wide ? Math.max(6, insets.bottom) : 6, paddingTop: 8, paddingHorizontal: 8 }, wide && styles.floating]}>
+      <Passed at={now.at} voice={now.voice} />
       <View style={[styles.row, narrow && { flexWrap: 'wrap', justifyContent: 'center' }]}>
         <Press onPress={() => router.push('/player')} accessibilityLabel={t('{ayah} is recited. Open the player', { ayah: refText(now.at) })} style={[styles.name, narrow && { flexBasis: '100%' }]}>
-          <Txt kind="strong" color={c.onWall} numberOfLines={1} most={1.3}>{refText(now.at)}</Txt>
-          <Txt kind="tiny" color={c.onWallSoft} numberOfLines={now.failed ? 2 : 1} most={1.3} accessibilityLiveRegion="polite">
-            {now.failed ? t('It could not be loaded. Check your internet') : t(voiceOf(now.voice).name)}
-          </Txt>
+          <SurahWindow s={now.at.s} width={34} edge />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Txt kind="strong" color={c.onWall} numberOfLines={1} most={1.3}>{surahName(now.at.s)}</Txt>
+            <Txt kind="tiny" color={c.onWallSoft} numberOfLines={now.failed ? 2 : 1} most={1.3} accessibilityLiveRegion="polite">
+              {now.failed ? t('It could not be loaded. Check your internet') : t('Ayah {a} of {all}', { a: now.at.a, all: surahs[now.at.s - 1].count })}
+            </Txt>
+          </View>
         </Press>
         {/* Players look the same everywhere: back on the left, forward on the right. */}
         <View style={[styles.row, { direction: 'ltr' }]}>
@@ -50,6 +58,19 @@ export function RecitalBar({ low }: { /** The bar stands at the very bottom of t
   );
 }
 
+/** How far the surah is, as a thin line on the edge of the bar. */
+function Passed({ at, voice }: { at: Ayah; voice: VoiceId }) {
+  const { c } = useTheme();
+  const pieces = usePieces(at.s, voice);
+  const passed = usePassed(pieces, at);
+  const last = pieces?.[pieces.length - 1];
+  return (
+    <View style={[styles.passed, { direction: 'ltr', backgroundColor: `${c.onWallSoft}38` }]} aria-hidden>
+      <View style={{ width: `${last ? Math.min(100, (passed / (last.start + last.long)) * 100) : 0}%`, height: 2.5, backgroundColor: c.gold }} />
+    </View>
+  );
+}
+
 /** "1.5×" */
 export const times = (speed: number) => `${speed}×`;
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
@@ -58,7 +79,7 @@ export function PlayBtn({ size, onPlay }: { size: number; /** Begins when nothin
   const { c } = useTheme();
   const now = useRecital();
   return (
-    <Press onPress={now ? pauseOrPlay : onPlay} accessibilityLabel={now?.playing ? t('Pause') : t('Play')} style={{ width: size, height: size, borderRadius: size, alignItems: 'center', justifyContent: 'center', backgroundColor: c.gold }}>
+    <Press onPress={now ? pauseOrPlay : onPlay} accessibilityLabel={now?.playing ? t('Pause') : t('Play')} feel="push" style={{ width: size, height: size, borderRadius: size, alignItems: 'center', justifyContent: 'center', backgroundColor: c.gold }}>
       {now?.waiting ? <ActivityIndicator color={c.onGold} /> : <Icon name={now?.playing ? 'pause' : 'play'} filled size={Math.round(size * 0.43)} color={c.onGold} />}
     </Press>
   );
@@ -154,7 +175,9 @@ export function Scrub({ value, all, onGo }: { value: number; all: number; onGo: 
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
-  name: { flex: 1, minWidth: 0, minHeight: 44, justifyContent: 'center', paddingHorizontal: 10 },
+  floating: { alignSelf: 'center', width: '94%', maxWidth: COLUMN - 40, marginBottom: 18, borderRadius: 20, paddingHorizontal: 12, paddingBottom: 8, paddingTop: 10, overflow: 'hidden' },
+  name: { flex: 1, minWidth: 0, minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 6 },
+  passed: { position: 'absolute', top: 0, left: 0, right: 0, height: 2.5 },
   speed: { minWidth: 46, height: 44, alignItems: 'center', justifyContent: 'center' },
   knob: { position: 'absolute', width: 16, height: 16, borderRadius: 8 },
 });

@@ -4,7 +4,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { HomeWidget } from '../../components/HomeWidget';
 import { NoPlace } from '../../components/NoPlace';
-import { Btn, Choice, Note, Page, Row, Section, Txt } from '../../components/ui';
+import { Box, Btn, Choice, Note, Page, Row, Section, Txt } from '../../components/ui';
 import { t } from '../../i18n';
 import type { WidgetLook } from '../../lib/widget.ts';
 import { useSize } from '../../native/size';
@@ -38,7 +38,7 @@ export default function WidgetSettings() {
   if (!now) return <NoPlace title={t('Home screen widget')} />;
   return (
     <Page title={t('Home screen widget')}>
-      <Txt style={{ marginTop: 2, marginBottom: 16 }}>{t('See the next prayer at a glance. It makes no sound, and you do not have to open the app.')}</Txt>
+      <Txt style={{ marginTop: 6, marginBottom: 16 }}>{t('See the next prayer at a glance. It makes no sound, and you do not have to open the app.')}</Txt>
       <HomeScreen />
       <Section title={t('Look')}>
         <Choice label={t('Look')} options={LOOKS.map((o) => ({ ...o, label: t(o.label) }))} value={look} onChange={(widget) => patch('look', { widget })} />
@@ -54,9 +54,9 @@ export default function WidgetSettings() {
       </Section>
       {HAS_WIDGET ? (
         <Section title={t('Put it on your home screen')}>
-          {canAddWidget() && KINDS.map((k, i) => (
+          {canAddWidget() && <Box>{KINDS.map((k, i) => (
             <Row key={k.id} first={i === 0} title={t(k.title)} hint={t(k.hint)} right={<Btn kind="soft" title={t('Add')} label={`${t('Add')}: ${t(k.title)}`} onPress={() => void addWidget(k.id)} style={{ minHeight: 44, paddingVertical: 8, paddingHorizontal: 20 }} />} />
-          ))}
+          ))}</Box>}
           <Txt kind="small" style={{ marginTop: 10 }}>{t('You can also hold an empty place on your home screen, choose Widgets and look for Taqwa. Hold a widget to make it larger or smaller.')}</Txt>
         </Section>
       ) : (

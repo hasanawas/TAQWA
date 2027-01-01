@@ -6,21 +6,31 @@ import type { Passage } from '../lib/duas.ts';
 import { FEELINGS, type Deed, type Feeling } from '../lib/feelings.ts';
 import { ayahEnd } from '../lib/quran.ts';
 import { side } from '../native/side';
+import { useSize } from '../native/size';
 import { HADITHS, hadithSource } from '../state/daily';
 import { LANGUAGES, surahName, useText } from '../state/quran';
 import { useApp } from '../state/store';
 import { F, useTheme } from '../theme';
 import { open } from './guide';
-import { Arabic, Btn, Chip, Txt } from './ui';
+import { Mood } from './Mood';
+import { Arabic, Btn, Press, Txt } from './ui';
 
 export const openFeeling = (f: Feeling) => router.push(`/feeling/${f.id}`);
 
-/** All feelings, or the first ones with a way to the rest. */
-export function Feelings({ few }: { few?: number }) {
+/** All feelings, each in its window, or the first ones. */
+export function Feelings({ few }: { few?: boolean }) {
+  const { c } = useTheme();
+  const room = useSize().width - 40;
+  const columns = few ? Math.max(4, Math.floor(room / 90)) : Math.max(3, Math.floor(room / 118));
+  const each = Math.floor((room - (columns - 1) * 8) / columns);
   return (
-    <View style={styles.chips}>
-      {FEELINGS.slice(0, few).map((f) => <Chip key={f.id} label={t(f.title)} onPress={() => openFeeling(f)} />)}
-      {few ? <Chip label={t('More feelings')} icon="plus" onPress={() => router.push('/feeling')} /> : null}
+    <View style={[styles.windows, { rowGap: few ? 16 : 22 }]}>
+      {FEELINGS.slice(0, few ? columns * (columns > 5 ? 1 : 2) : undefined).map((f) => (
+        <Press key={f.id} feel="push" onPress={() => openFeeling(f)} style={{ width: each, alignItems: 'center', gap: 7 }}>
+          <Mood feeling={f.id} width={Math.min(few ? 66 : 88, each - 8)} />
+          <Txt kind="small" center color={c.text} fit={each} style={{ fontFamily: F.medium }}>{t(f.title)}</Txt>
+        </Press>
+      ))}
     </View>
   );
 }
@@ -58,4 +68,4 @@ export function DeedView({ deed }: { deed: Deed }) {
   );
 }
 
-const styles = StyleSheet.create({ chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 } });
+const styles = StyleSheet.create({ windows: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8 } });

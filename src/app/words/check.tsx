@@ -48,7 +48,7 @@ export default function CheckWords() {
           const right = chosen && x.id === now.w.id;
           const wrong = chosen === x.id && !right;
           return (
-            <Press key={x.id} onPress={() => choose(x.id)} accessibilityState={{ disabled: !!chosen, selected: chosen === x.id }} style={[styles.answer, { borderColor: right ? c.primary : wrong ? c.danger : c.line, backgroundColor: right ? c.tint : c.raised }]}>
+            <Press key={x.id} feel="push" onPress={() => choose(x.id)} accessibilityState={{ disabled: !!chosen, selected: chosen === x.id }} style={[styles.answer, { borderColor: right ? c.primary : wrong ? c.danger : c.line, backgroundColor: right ? c.tint : c.raised }]}>
               <Txt style={{ flex: 1 }} color={right ? c.onTint : c.text}>{meaningOf(x)}</Txt>
               {right ? <Icon name="check" size={20} color={c.onTint} /> : wrong ? <Icon name="x" size={20} color={c.danger} /> : null}
             </Press>

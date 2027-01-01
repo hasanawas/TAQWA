@@ -29,27 +29,19 @@
       })('%BASE%');
     </script>
     <style id="expo-reset">
-      html, body { height: 100%; margin: 0; background: #e9ede4; }
-      body { overflow: hidden; }
-      #root { display: flex; height: 100%; flex: 1; margin: 0 auto; background: #faf8f0; }
-      /* On a computer the app is shown at phone size. */
-      @media (min-width: 640px) and (min-height: 600px) {
-        body { display: grid; place-items: center; }
-        #root {
-          position: relative; width: 402px; height: min(874px, calc(100vh - 48px)); overflow: hidden;
-          border-radius: 44px; box-shadow: 0 0 0 10px #202b26, 0 24px 60px rgba(6, 78, 59, 0.28);
-          transform: translateZ(0);
-        }
-      }
+      html, body { height: 100%; margin: 0; background: #faf8f0; }
+      body { overflow: hidden; text-wrap: pretty; }
+      #root { display: flex; height: 100%; flex: 1; }
+      /* Whoever moves with the keyboard sees where they are. The light ring is for dark areas. */
+      :focus-visible { outline: 2px solid var(--focus, #0b6b50); outline-offset: 2px; box-shadow: 0 0 0 2px var(--page, #faf8f0) !important; }
+      input:focus-visible, textarea:focus-visible, [role=dialog]:focus-visible { outline: none; box-shadow: none !important; }
+      * { scrollbar-width: thin; scrollbar-color: var(--bar, #9aa69d) transparent; }
       /* The logo, until the first page of the app stands behind it. */
       #splash { position: fixed; inset: 0; display: grid; place-items: center; background: #0b6b50; }
       #splash svg { width: 180px; }
       #splash.gone { opacity: 0; visibility: hidden; transition: opacity 0.25s 0.1s, visibility 0s 0.35s; }
-      @media (min-width: 640px) and (min-height: 600px) {
-        #splash { inset: auto; width: 402px; height: min(874px, calc(100vh - 48px)); border-radius: 44px; }
-      }
-      @media (prefers-color-scheme: dark) { html, body { background: #0b1512; } #root { background: #07130f; } #splash { background: #064e3b; } }
-      @media (prefers-reduced-motion: reduce) { #splash.gone { transition: none; } }
+      @media (prefers-color-scheme: dark) { html, body { background: #081a15; } #splash { background: #064e3b; } }
+      @media (prefers-reduced-motion: reduce) { *, #splash.gone { transition-duration: 0s !important; } }
     </style>
     <!-- %EARLY% -->
   </head>

@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Lattice } from '../../components/Lattice';
+import { Wall } from '../../components/Lattice';
 import { meaningOf, SaidLine, WordMore } from '../../components/words';
-import { Arabic, Btn, Note, Page, Progress, Row, Section, Sheet, Toggle, Txt } from '../../components/ui';
+import { Arabic, Box, Btn, Card, inset, Note, Page, Progress, Row, Section, Sheet, Toggle, Txt } from '../../components/ui';
 import { count, rtl, t } from '../../i18n';
 import { useToday } from '../../state/clock';
 import { patch, useApp } from '../../state/store';
@@ -28,8 +28,7 @@ export default function WordsPage() {
   const look = touched ? wordById(touched) : undefined;
   return (
     <Page title={t('Words of the prayer')}>
-      <View style={[styles.wall, { backgroundColor: c.wall }]}>
-        <Lattice height={210} />
+      <Wall height={210} style={styles.wall}>
         {word ? (
           <>
             <Txt kind="small" center color={c.onWallSoft}>{t("Today's word")}</Txt>
@@ -47,25 +46,28 @@ export default function WordsPage() {
             <Txt center color={c.onWallSoft}>{t('May Allah accept your prayers.')}</Txt>
           </>
         )}
-      </View>
-      {due > 0 && <Row first icon="question" title={count(due, '1 word to check', '{n} words to check')} hint={t('Do you still know what they mean?')} onPress={() => router.push('/words/check')} />}
-      {word && <View style={{ marginTop: 18 }}><WordMore w={word} /></View>}
+      </Wall>
+      {due > 0 && <Box style={{ marginTop: 14 }}><Row first icon="question" title={count(due, '1 word to check', '{n} words to check')} hint={t('Do you still know what they mean?')} onPress={() => router.push('/words/check')} /></Box>}
+      {word && <Card style={{ marginTop: 14 }}><WordMore w={word} /></Card>}
 
-      <Section title={t('How far you are')}>
-        <Progress value={known / all} color={known === all ? c.gold : undefined} />
-        <Txt style={{ marginTop: 8 }}>{t('{n} of {all} words', { n: known, all })}</Txt>
-        <Txt kind="small">{shareOf(own) >= 0.01 ? t('They make up {n}% of all the words in the Quran.', { n: percent(shareOf(own)) }) : t('The {all} words together make up {n}% of all the words in the Quran.', { n: percent(SHARE), all: WORDS.length })}</Txt>
+      <Section box title={t('How far you are')}>
+        <View style={inset}>
+          <Progress value={known / all} color={known === all ? c.gold : undefined} />
+          <Txt style={{ marginTop: 8 }}>{t('{n} of {all} words', { n: known, all })}</Txt>
+          <Txt kind="small">{shareOf(own) >= 0.01 ? t('They make up {n}% of all the words in the Quran.', { n: percent(shareOf(own)) }) : t('The {all} words together make up {n}% of all the words in the Quran.', { n: percent(SHARE), all: WORDS.length })}</Txt>
+        </View>
         <Row title={t('Light up the words I know')} hint={t('In the Quran, when it is shown as text')} right={<Toggle label={t('Light up the words I know')} on={own.light} onChange={(light) => patch('words', { light })} />} />
       </Section>
 
-      <Section title={t('What you say in the prayer')}>
-        <Txt kind="small">{t('The words you know are gold. Tap any word to learn it.')}</Txt>
-        {SAID.map(({ title, lines }) => (
-          <View key={title} style={{ marginTop: 18 }}>
-            <Txt kind="strong">{t(title)}</Txt>
-            {lines.map((p) => <SaidLine key={p.from} words={p.words} onTouch={setTouched} />)}
-          </View>
-        ))}
+      <Section title={t('What you say in the prayer')} hint={t('The words you know are gold. Tap any word to learn it.')}>
+        <View style={{ gap: 14 }}>
+          {SAID.map(({ title, lines }) => (
+            <Card key={title} style={{ gap: 2 }}>
+              <Txt kind="strong">{t(title)}</Txt>
+              {lines.map((p) => <SaidLine key={p.from} words={p.words} onTouch={setTouched} />)}
+            </Card>
+          ))}
+        </View>
       </Section>
       <Note>{t('The meanings are short and simple, to help you follow your prayer. They are no tafsir.')}</Note>
 
@@ -87,6 +89,6 @@ export default function WordsPage() {
 }
 
 const styles = StyleSheet.create({
-  wall: { borderRadius: 22, paddingHorizontal: 20, paddingVertical: 18, gap: 4, marginTop: 8, marginBottom: 6, overflow: 'hidden' },
+  wall: { gap: 4, marginTop: 6 },
   go: { marginTop: 14 },
 });

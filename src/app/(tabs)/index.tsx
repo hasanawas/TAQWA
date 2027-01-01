@@ -3,26 +3,27 @@ import { useMemo } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DayWindow, Door } from '../../components/Arch';
+import { DayDial } from '../../components/DayDial';
 import { Icon } from '../../components/Icon';
-import { Lattice } from '../../components/Lattice';
+import { Lattice, Wall } from '../../components/Lattice';
 import { PagePicture, Scene } from '../../components/Scene';
-import { SkyWindow } from '../../components/SkyWindow';
+import { Next, SkyWindow } from '../../components/SkyWindow';
 import { StatusInk } from '../../components/StatusInk';
-import { Arabic, Btn, Press, Progress, Row, Section, Txt } from '../../components/ui';
+import { Arabic, Aside, Box, Btn, Divider, Leaf, Press, Progress, Row, Section, Txt } from '../../components/ui';
 import { count, t } from '../../i18n';
 import NAMES from '../../data/names.json';
 import { placeName } from '../../lib/cities.ts';
 import { textWidth } from '../../lib/fit.ts';
 import { fromHijri, HIJRI_MONTHS, KEY_DAYS } from '../../lib/hijri.ts';
 import { jamaahAt, prayerName, PRAYERS, TIMES, type Prayer, type TimeKey } from '../../lib/prayer.ts';
-import { addDays, clockText, dayKey, daysBetween, MONTHS, SHORT_DAYS, TINY_DAYS, weekday, WEEKDAYS } from '../../lib/time.ts';
-import { useSize } from '../../native/size';
+import { addDays, clockText, dayKey, daysBetween, MONTHS, SHORT_DAYS, timeText, TINY_DAYS, weekday, WEEKDAYS } from '../../lib/time.ts';
+import { column, Room, useArea, useMenu, useSize } from '../../native/size';
 import { rightNow } from '../../state/right-now';
 import { use24, useNames, useNow, type Now } from '../../state/clock';
 import { hadithOn, hadithSource, hadithWords, nameOn } from '../../state/daily';
 import { markPrayer } from '../../state/log';
 import { dueAyahs, nextToLearn } from '../../state/memorise';
-import { pageAt, refText, surahName, surahs, whereToRead } from '../../state/quran';
+import { pageAt, refText, surahName, surahs, useDaily, whereToRead } from '../../state/quran';
 import { hijriAdjust, isRest, set, useApp, type TodayId } from '../../state/store';
 import { dueWords, knownWords, wordToday } from '../../state/words';
 import { F, useTheme } from '../../theme';
@@ -39,49 +40,66 @@ function NoPlace() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <View style={{ flex: 1, backgroundColor: c.wall, paddingTop: insets.top, justifyContent: 'center', padding: 28, gap: 14 }}>
+    <View style={{ flex: 1, backgroundColor: c.wall, paddingTop: insets.top, justifyContent: 'center', padding: 28 }}>
       <StatusInk onWall />
-      <Txt kind="title" color={c.onWall}>{t('Where are you?')}</Txt>
-      <Txt color={c.onWallSoft}>{t('Prayer times and the Qibla depend on your place. It is kept on your phone and never sent anywhere.')}</Txt>
-      <Btn title={t('Choose my place')} kind="gold" onPress={() => router.push('/place')} style={{ marginTop: 10 }} />
+      <Lattice height={420} />
+      <View style={{ width: '100%', maxWidth: 420, alignSelf: 'center', alignItems: 'center', gap: 14 }}>
+        <Scene scene="qibla" width={112} edge />
+        <Txt kind="title" center color={c.onWall} style={{ marginTop: 10 }}>{t('Where are you?')}</Txt>
+        <Txt center color={c.onWallSoft}>{t('Prayer times and the Qibla depend on your place. It is kept on your phone and never sent anywhere.')}</Txt>
+        <Btn title={t('Choose my place')} kind="gold" onPress={() => router.push('/place')} style={{ marginTop: 10, alignSelf: 'stretch' }} />
+      </View>
     </View>
   );
 }
 
+/** With room for two columns, these stand on the side where reading begins and everything else on the other. */
+const FIRST: TodayId[] = ['prayers', 'week', 'tasbih', 'next'];
+const GAP = 28;
+const WIDE = 1120;
+
 function TodayPage({ now }: { now: Now }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const { width } = useSize();
+  const { width, height } = useSize();
+  const area = useArea();
+  const wide = useMenu() !== 'bottom';
   const layout = useApp((s) => s.today);
+  const sky = useApp((s) => s.design.sky);
   const parts: Record<TodayId, () => React.ReactNode> = {
     prayers: () => <Prayers key="prayers" now={now} />,
     now: () => <RightNow key="now" now={now} />,
     hadith: () => <HadithToday key="hadith" now={now} />,
-    quran: () => <Reading key="quran" now={now} />,
+    quran: () => <Reading key="quran" />,
     tasbih: () => <Counting key="tasbih" now={now} />,
     week: () => <Week key="week" now={now} />,
     name: () => <NameOfDay key="name" now={now} />,
     next: () => <Coming key="next" now={now} />,
     learn: () => <Learning key="learn" now={now} />,
   };
+  const shown = layout.filter((p) => p.on).map((p) => p.id);
+  const sides = [shown.filter((id) => FIRST.includes(id)), shown.filter((id) => !FIRST.includes(id))];
+  const two = area >= 960 && sides.every((x) => x.length);
+  const room = (Math.min(area, WIDE) - 40 - GAP) / 2;
+  const frame = two ? styles.wide : column;
   return (
-    <ScrollView style={{ backgroundColor: c.bg }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 28 }}>
+    <ScrollView style={{ backgroundColor: c.bg }} showsVerticalScrollIndicator={wide} contentContainerStyle={{ paddingBottom: 32 }}>
       <StatusInk onWall />
       <View style={[styles.above, { backgroundColor: c.wall }]} />
-      <View style={{ backgroundColor: c.wall, paddingTop: insets.top + 10 }}>
+      <View style={{ backgroundColor: c.wall, paddingTop: insets.top + (wide ? 22 : 10) }}>
         <Lattice height={insets.top + 330} />
-        <Heading now={now} />
-        <View style={{ alignItems: 'center', marginTop: 14 }}>
-          <SkyWindow now={now} width={Math.min(width - 76, 312)} />
+        <View style={frame}><Heading now={now} /></View>
+        <View style={{ alignItems: 'center', marginTop: wide ? -18 : 14 }}>
+          {sky === 'dial' ? <DayDial now={now} width={Math.min(width - 76, 296)} /> : sky === 'plain' ? <View style={{ paddingTop: 10, paddingBottom: 30 }}><Next now={now} most={1.3} size={64} /></View> : <SkyWindow now={now} width={Math.min(width - 76, 312)} />}
         </View>
       </View>
-      <View style={{ paddingHorizontal: 20 }}>
-        {layout.filter((p) => p.on).map((p) => parts[p.id]?.())}
-        <Press onPress={() => router.push('/settings/today')} style={styles.arrange}>
-          <Icon name="sliders-horizontal" size={19} color={c.primary} />
-          <Txt kind="small" color={c.primary} style={{ fontFamily: F.strong }}>{t('Choose what this page shows')}</Txt>
-        </Press>
+      <View style={[frame, { paddingHorizontal: 20 }, two && { flexDirection: 'row', gap: GAP }]}>
+        {two ? sides.map((ids, i) => (
+          // The room counts the margins of a page too.
+          <Room.Provider key={i} value={{ width: room + 40, height }}><View style={{ flex: 1, marginTop: ids[0] === 'prayers' ? 0 : -8 }}>{ids.map((id) => parts[id]?.())}</View></Room.Provider>
+        )) : shown.map((id) => parts[id]?.())}
       </View>
+      <Btn kind="plain" icon="sliders-horizontal" title={t('Choose what this page shows')} onPress={() => router.push('/settings/today')} style={{ marginTop: 20, alignSelf: 'center' }} />
     </ScrollView>
   );
 }
@@ -89,7 +107,7 @@ function TodayPage({ now }: { now: Now }) {
 function Heading({ now }: { now: Now }) {
   const { c, fs } = useTheme();
   const { hijri: h, day } = now;
-  const dates = [`${t(WEEKDAYS[weekday(day)])}, ${day.d} ${t(MONTHS[day.m - 1])}`, `${h.d} ${t(HIJRI_MONTHS[h.m - 1])} ${h.y}`];
+  const dates = [`${t(WEEKDAYS[weekday(day)])}, ${day.d}\u00a0${t(MONTHS[day.m - 1])}`, `${h.d}\u00a0${t(HIJRI_MONTHS[h.m - 1])} ${h.y}`];
   const dot = fs(12, 1.4);
   return (
     <View style={styles.heading}>
@@ -124,10 +142,10 @@ function Prayers({ now }: { now: Now }) {
   const from = useApp((s) => s.restFrom);
   const quiet = useApp((s) => s.restQuiet);
   return (
-    <View style={{ marginTop: 6 }}>
+    <Box style={{ marginTop: 20 }}>
       {TIMES.map((k, i) => <PrayerRow key={k} k={k} now={now} first={i === 0} />)}
       {from && <Row icon="bed" title={t('Rest days')} hint={quiet ? t('Prayer reminders are quiet') : undefined} onPress={() => router.push('/log')} />}
-    </View>
+    </Box>
   );
 }
 
@@ -146,10 +164,11 @@ function PrayerRow({ k, now, first }: { k: TimeKey; now: Now; first: boolean }) 
   const name = prayerName(names, k, now.day);
   const come = now.ms >= at;
   // What the name has beside the door, the time and the bell.
-  const room = width - 135 - fs(20) * 2.8 - (half ? 4 + fs(22) : 0);
-  const note = here ? t('Now') : jamaah?.on ? t("Jama'ah {time}", { time: clockText(jamaahAt(jamaah, at, now.day, now.place.tz), now.place.tz, h24).join(' ').trim() }) : '';
+  const room = width - 167 - fs(20) * 2.8 - (half ? 4 + fs(22) : 0);
+  const note = here ? t('Now') : jamaah?.on ? t("Jama'ah {time}", { time: timeText(jamaahAt(jamaah, at, now.day, now.place.tz), now.place.tz, h24) }) : '';
   return (
-    <View style={[styles.prayer, !first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line }]}>
+    <View style={[styles.prayer, here && { backgroundColor: c.tint }]}>
+      {!first && <Divider start={64} />}
       {isPrayer ? (
         <Press
           accessibilityRole="checkbox"
@@ -168,11 +187,11 @@ function PrayerRow({ k, now, first }: { k: TimeKey; now: Now; first: boolean }) 
       <Press onPress={() => router.push(`/prayer/${k}`)} accessibilityLabel={`${name}, ${time} ${half}${note ? `, ${note}` : ''}`} style={styles.prayerBody}>
         <View style={{ flex: 1 }}>
           <Txt size={17} fit={room} style={{ fontFamily: here ? F.strong : F.medium }} color={isPrayer ? c.text : c.soft}>{name}</Txt>
-          {note ? <Txt kind="tiny" color={here ? c.primary : c.soft}>{note}</Txt> : null}
+          {note ? <Txt kind="tiny" color={here ? c.onTint : c.soft}>{note}</Txt> : null}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
           <Txt kind="number" size={20} color={isPrayer ? c.text : c.soft}>{time}</Txt>
-          {half ? <Txt kind="tiny" numberOfLines={1} style={{ minWidth: fs(22) }}>{half}</Txt> : null}
+          {half ? <Txt kind="tiny" numberOfLines={1} color={here ? c.onTint : c.soft} style={{ minWidth: fs(22) }}>{half}</Txt> : null}
         </View>
         <Icon name={bell ? 'bell' : 'bell-slash'} size={19} color={bell ? c.primary : c.faint} filled={bell} />
       </Press>
@@ -181,24 +200,12 @@ function PrayerRow({ k, now, first }: { k: TimeKey; now: Now; first: boolean }) 
 }
 
 function RightNow({ now }: { now: Now }) {
-  const { c } = useTheme();
   const state = useApp((s) => s);
   const ideas = rightNow(now, state).slice(0, 2);
   if (!ideas.length) return null;
   return (
-    <Section title={t('Good to do now')}>
-      <View style={{ gap: 10 }}>
-        {ideas.map((i) => (
-          <Press key={i.id} onPress={() => router.push(i.opens as '/')} style={[styles.idea, { backgroundColor: c.tint }]}>
-            <PagePicture to={i.opens} icon={i.icon} width={50} />
-            <View style={{ flex: 1 }}>
-              <Txt kind="strong" color={c.onTint}>{i.title}</Txt>
-              <Txt kind="small" color={c.dark ? c.soft : c.tone('#41574B')}>{i.text}</Txt>
-            </View>
-            <Icon name="arrow-right" size={20} color={c.onTint} />
-          </Press>
-        ))}
-      </View>
+    <Section box title={t('Good to do now')}>
+      {ideas.map((x, i) => <Row key={x.id} first={i === 0} lead={<PagePicture to={x.opens} icon={x.icon} width={44} />} title={x.title} hint={x.text} onPress={() => router.push(x.opens as '/')} />)}
     </Section>
   );
 }
@@ -207,39 +214,38 @@ function HadithToday({ now }: { now: Now }) {
   const { c } = useTheme();
   const h = hadithOn(now.day, useApp(hijriAdjust));
   return (
-    <Section title={t('Hadith of the day')} action={<Btn title={t('More hadith')} kind="plain" onPress={() => router.push('/hadith')} style={{ minHeight: 44, paddingHorizontal: 8, marginEnd: -8 }} />}>
-      <Press onPress={() => router.push('/hadith')} style={[styles.hadith, { backgroundColor: c.wall }]}>
-        <Lattice height={190} />
+    <Section title={t('Hadith of the day')} action={<Aside title={t('More hadith')} onPress={() => router.push('/hadith')} />}>
+      <Wall height={190} onPress={() => router.push('/hadith')} style={{ gap: 10 }}>
         {h.ctx ? <Txt kind="small" color={c.onWallSoft}>{t(h.ctx)}</Txt> : null}
         <Txt size={19} numberOfLines={7} color={c.onWall}>{hadithWords(h)}</Txt>
         <Txt kind="small" color={c.gold} style={{ fontFamily: F.strong }}>{hadithSource(h)}</Txt>
-      </Press>
+      </Wall>
     </Section>
   );
 }
 
-function Reading({ now }: { now: Now }) {
+function Reading() {
   const { c } = useTheme();
   const q = useApp((s) => s.quran);
   const at = whereToRead(q);
   const surah = surahs[at.s - 1];
   const fresh = !q.recent.length && !q.plan && !q.mark;
-  const done = q.pages[now.key]?.length ?? 0;
+  const plan = useDaily();
   return (
-    <Section title={t('Quran')}>
-      <Press onPress={() => router.push(`/reader?s=${at.s}&a=${at.a}`)} style={[styles.book, { backgroundColor: c.raised, borderColor: c.line }]}>
-        <Scene scene="quran" width={56} />
-        <View style={{ flex: 1, gap: 2 }}>
-          <Txt kind="strong">{fresh ? t('Begin with Al-Fatihah') : t('Continue {name}', { name: surahName(at.s) })}</Txt>
+    <Section box title={t('Quran')}>
+      <Press feel="row" onPress={() => router.push(`/reader?s=${at.s}&a=${at.a}`)} style={styles.line}>
+        <Scene scene="quran" width={44} />
+        <View style={{ flex: 1, gap: 1 }}>
+          <Txt style={{ fontFamily: F.medium }}>{fresh ? t('Begin with Al-Fatihah') : t('Continue {name}', { name: surahName(at.s) })}</Txt>
           <Txt kind="small">{fresh ? t('Your place is kept each time you read') : t('Ayah {a}, page {p}', { a: at.a, p: pageAt(at) })}</Txt>
         </View>
         <Arabic font="arabicBold" size={26} line={1.5} color={c.primary}>{surah.ar}</Arabic>
       </Press>
-      {q.plan ? (
-        <View style={{ gap: 6, marginTop: 12 }}>
-          <Progress value={done / q.plan.pages} />
-          <Txt kind="small">{done >= q.plan.pages ? t("Today's reading is done") : t('{done} of {all} pages today', { done, all: q.plan.pages })}</Txt>
-        </View>
+      {plan?.begun ? (
+        <Press feel="row" onPress={() => router.push('/khatm')} style={{ gap: 8, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16 }}>
+          <Progress value={plan.share ? plan.read / plan.share : 1} />
+          <Txt kind="small">{plan.read >= plan.share ? t("Today's reading is done") : t('{done} of {all} pages today', { done: plan.read, all: plan.share })}</Txt>
+        </Press>
       ) : null}
     </Section>
   );
@@ -257,7 +263,7 @@ function Learning({ now }: { now: Now }) {
   const check = dueWords(words, now.key).length;
   if (!memorising && !learning) return null;
   return (
-    <Section title={t('Learning')}>
+    <Section box title={t('Learning')}>
       {memorising && <Row first icon="brain" title={due ? count(due, '1 ayah to review', '{n} ayahs to review') : t('Learn by heart')} hint={due ? t('Say them from memory before they slip away.') : next ? t('Your next ayah: {ref}', { ref: refText(next) }) : undefined} onPress={() => router.push(due ? '/memorise/review' : '/memorise')} />}
       {learning && <Row first={!memorising} icon="chat-text" title={word ? t("Today's word: {word}", { word: word.ar }) : t('Words of the prayer')} hint={check ? count(check, '1 word to check', '{n} words to check') : undefined} onPress={() => router.push('/words')} />}
     </Section>
@@ -265,18 +271,17 @@ function Learning({ now }: { now: Now }) {
 }
 
 function Counting({ now }: { now: Now }) {
-  const { c } = useTheme();
   const totals = useApp((s) => s.tasbih.totals[now.key]);
+  const after = useApp((s) => s.tasbih.after);
   const today = totals ? Object.values(totals).reduce((a, b) => a + b, 0) : 0;
   const start = () => {
     set((s) => ({ tasbih: { ...s.tasbih, current: 'subhanallah', step: 0, count: 0, rounds: 0 } }));
     router.push('/tasbih');
   };
   return (
-    <Section title={t('Tasbih')}>
-      <Row first icon="beads" title={t('After the prayer')} hint={t('33, 33, then 34')} onPress={start} />
+    <Section box title={t('Tasbih')}>
+      <Row first icon="beads" title={t('After the prayer')} hint={after.join(' · ')} onPress={start} />
       <Row icon="repeat" title={t('Count freely')} hint={today ? count(today, '{n} counted today', '{n} counted today') : t('Nothing counted yet today')} onPress={() => router.push('/tasbih')} />
-      <View style={{ height: 0, backgroundColor: c.bg }} />
     </Section>
   );
 }
@@ -287,22 +292,24 @@ function Week({ now }: { now: Now }) {
   const rest = useApp((s) => s.rest);
   const restFrom = useApp((s) => s.restFrom);
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(now.day, i - 6)), [now.day]);
-  const room = (useSize().width - 68) / 7 - 4;
+  const room = (useSize().width - 72) / 7 - 4;
   const names = SHORT_DAYS.every((name) => textWidth(t(name)) * fs(12.5) <= room) ? SHORT_DAYS : TINY_DAYS;
   return (
-    <Section title={t('Your week')}>
-      <Press onPress={() => router.push('/log')} accessibilityLabel={t('Your week of prayers. Open the prayer log')} style={[styles.week, { backgroundColor: c.wall }]}>
-        {days.map((d) => {
-          const key = dayKey(d);
-          const n = PRAYERS.filter((p) => log[key]?.[p] && log[key]?.[p] !== 'missed').length;
-          const isToday = key === now.key;
-          return (
-            <View key={key} style={{ alignItems: 'center', gap: 5 }}>
-              <DayWindow share={n / 5} today={isToday} rest={isRest({ rest, restFrom }, key)} />
-              <Txt kind="tiny" color={isToday ? c.gold : c.onWallSoft}>{t(names[weekday(d)])}</Txt>
-            </View>
-          );
-        })}
+    <Section title={t('Your week')} action={<Aside title={t('Prayer log')} onPress={() => router.push('/log')} />}>
+      <Press feel="push" onPress={() => router.push('/log')} accessibilityLabel={t('Your week of prayers. Open the prayer log')}>
+        <Box style={styles.week}>
+          {days.map((d) => {
+            const key = dayKey(d);
+            const n = PRAYERS.filter((p) => log[key]?.[p] && log[key]?.[p] !== 'missed').length;
+            const isToday = key === now.key;
+            return (
+              <View key={key} style={{ alignItems: 'center', gap: 6, width: '14.28%' }}>
+                <DayWindow light share={n / 5} today={isToday} rest={isRest({ rest, restFrom }, key)} />
+                <Txt kind="tiny" color={isToday ? c.primary : c.soft} style={isToday && { fontFamily: F.strong }}>{t(names[weekday(d)])}</Txt>
+              </View>
+            );
+          })}
+        </Box>
       </Press>
     </Section>
   );
@@ -313,13 +320,13 @@ function NameOfDay({ now }: { now: Now }) {
   const i = nameOn(now.day);
   const [ar, tr, en] = NAMES[i];
   return (
-    <Section title={t('A name of Allah')}>
-      <Press onPress={() => router.push(`/names?n=${i}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 6 }}>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Txt kind="strong">{t(tr)}</Txt>
+    <Section box title={t('A name of Allah')}>
+      <Press feel="row" onPress={() => router.push(`/names?n=${i}`)} style={styles.line}>
+        <View style={{ flex: 1, gap: 1 }}>
+          <Txt style={{ fontFamily: F.medium }}>{t(tr)}</Txt>
           <Txt kind="small">{t(en)}</Txt>
         </View>
-        <Arabic font="arabicBold" size={30} line={1.6} color={c.primary}>{ar}</Arabic>
+        <Arabic font="arabicBold" size={30} line={1.5} color={c.primary}>{ar}</Arabic>
       </Press>
     </Section>
   );
@@ -338,9 +345,9 @@ function Coming({ now }: { now: Now }) {
     [now.day, now.hijri.y, adjust],
   );
   return (
-    <Section title={t('Coming up')}>
+    <Section box title={t('Coming up')}>
       {next.map(({ k, day, left }, i) => (
-        <Row key={k.name} first={i === 0} title={t(k.name)} hint={`${t(WEEKDAYS[weekday(day)])}, ${day.d} ${t(MONTHS[day.m - 1])}`} value={left === 1 ? t('Tomorrow') : t('in {n} days', { n: left })} onPress={() => router.push('/calendar')} />
+        <Row key={k.name} first={i === 0} lead={<Leaf day={day} />} title={t(k.name)} hint={`${t(WEEKDAYS[weekday(day)])}, ${day.d}\u00a0${t(MONTHS[day.m - 1])}`} value={left === 1 ? t('Tomorrow') : t('in {n} days', { n: left })} onPress={() => router.push('/calendar')} />
       ))}
     </Section>
   );
@@ -348,14 +355,12 @@ function Coming({ now }: { now: Now }) {
 
 const styles = StyleSheet.create({
   above: { position: 'absolute', top: -600, left: 0, right: 0, height: 600 },
+  wide: { width: '100%', maxWidth: WIDE, alignSelf: 'center' },
   heading: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20 },
   round: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  prayer: { flexDirection: 'row', alignItems: 'center', minHeight: 58 },
+  prayer: { flexDirection: 'row', alignItems: 'center', minHeight: 60, paddingHorizontal: 16 },
   doorBtn: { width: 48, height: 52, alignItems: 'flex-start', justifyContent: 'center' },
   prayerBody: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52 },
-  idea: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 18, padding: 12, paddingEnd: 16 },
-  hadith: { gap: 10, borderRadius: 24, padding: 20, overflow: 'hidden' },
-  book: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, padding: 12, paddingEnd: 18 },
-  week: { flexDirection: 'row', justifyContent: 'space-between', borderRadius: 18, paddingHorizontal: 14, paddingTop: 16, paddingBottom: 12 },
-  arrange: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', minHeight: 48, marginTop: 26 },
+  line: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 72, paddingHorizontal: 16, paddingVertical: 10 },
+  week: { flexDirection: 'row', paddingHorizontal: 12, paddingTop: 16, paddingBottom: 13 },
 });

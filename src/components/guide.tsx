@@ -13,7 +13,7 @@ import { F, useTheme } from '../theme';
 import { DuaText, isShort } from './dua';
 import { Figure } from './Figure';
 import { Icon } from './Icon';
-import { Btn, Press, Row, Section, Sheet, Txt } from './ui';
+import { Box, Btn, Card, Divider, Press, Row, Section, Sheet, Txt } from './ui';
 
 /** Opens a page of the app. "maps:mosque" asks the phone's maps app for mosques nearby. */
 export const open = (path: string) => (path.startsWith('maps:') ? void findNearby(path.slice(5)) : router.push(path as '/'));
@@ -61,9 +61,9 @@ export function CountRounds({ of }: { of: Rounds }) {
 
 function StepCard({ step, n }: { step: Step; n: number }) {
   return (
-    <View style={{ gap: 14 }}>
-      <View style={{ flexDirection: 'row', gap: 18, alignItems: 'center' }}>
-        <Figure picture={step.picture} width={112} n={n} />
+    <Card style={{ gap: 14 }}>
+      <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
+        <Figure picture={step.picture} width={104} n={n} />
         <View style={{ flex: 1, gap: 4 }}>
           <Txt kind="heading" accessibilityRole="header">{t(step.title)}</Txt>
           <Txt>{t(step.text)}</Txt>
@@ -72,7 +72,7 @@ function StepCard({ step, n }: { step: Step; n: number }) {
       </View>
       <Say ids={step.say} side />
       {step.rounds && <CountRounds of={step.rounds} />}
-    </View>
+    </Card>
   );
 }
 
@@ -90,9 +90,10 @@ function Fact({ line, n, first }: { line: Line; n?: number; first?: boolean }) {
     </>
   );
   return (
-    <View style={[!first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line }, { paddingBottom: line.say ? 14 : 0 }]}>
-      {line.go ? <Press onPress={() => open(line.go!)} style={styles.fact}>{body}</Press> : <View style={styles.fact}>{body}</View>}
-      <Say ids={line.say} side />
+    <View>
+      {!first && <Divider start={n ? 58 : 16} />}
+      {line.go ? <Press feel="row" onPress={() => open(line.go!)} style={styles.fact}>{body}</Press> : <View style={styles.fact}>{body}</View>}
+      {line.say ? <View style={{ paddingHorizontal: 12, paddingBottom: 12 }}><Say ids={line.say} side /></View> : null}
     </View>
   );
 }
@@ -103,8 +104,10 @@ export function PartView({ part, from = 0, people }: { part: Part; from?: number
     <Section title={t(part.title)} action={people && part.steps ? <PersonSwitch /> : undefined}>
       {part.intro ? <Txt style={{ marginBottom: 6 }}>{t(part.intro)}</Txt> : null}
       <Source>{part.src}</Source>
-      {part.steps && <View style={{ gap: 30, marginTop: 12 }}>{part.steps.map((s, i) => <StepCard key={i} step={s} n={from + i + 1} />)}</View>}
-      {part.lines?.map((l, i) => <Fact key={l.title} line={l} first={i === 0} n={part.counted ? i + 1 : undefined} />)}
+      <View style={{ gap: 14, marginTop: part.intro || part.src ? 10 : 0 }}>
+        {part.steps?.map((s, i) => <StepCard key={i} step={s} n={from + i + 1} />)}
+        {part.lines && <Box>{part.lines.map((l, i) => <Fact key={l.title} line={l} first={i === 0} n={part.counted ? i + 1 : undefined} />)}</Box>}
+      </View>
     </Section>
   );
 }
@@ -114,7 +117,7 @@ export function Differ({ lines }: { lines: string[] }) {
   const { c } = useTheme();
   const [on, setOn] = useState(false);
   return (
-    <Section>
+    <Section box>
       <Row first icon="info" title={t('Where scholars differ')} hint={t('If you learned it another way, look here')} onPress={() => setOn(true)} />
       <Sheet open={on} onClose={() => setOn(false)} title={t('Where scholars differ')}>
         <Txt kind="small" style={{ marginBottom: 6 }}>{t('The four schools of law (Hanafi, Maliki, Shafi\'i and Hanbali) agree on most things. These are the main points on which they do not.')}</Txt>
@@ -125,14 +128,14 @@ export function Differ({ lines }: { lines: string[] }) {
 }
 
 export function SeeAlso({ see }: { see: NonNullable<Guide['see']> }) {
-  return <Section title={t('See also')}>{see.map((x, i) => <Row key={x.go} first={i === 0} title={t(x.title)} onPress={() => open(x.go)} />)}</Section>;
+  return <Section box title={t('See also')}>{see.map((x, i) => <Row key={x.go} first={i === 0} title={t(x.title)} onPress={() => open(x.go)} />)}</Section>;
 }
 
 const styles = StyleSheet.create({
-  say: { borderRadius: 18, padding: 16, gap: 16 },
+  say: { borderRadius: 16, padding: 16, gap: 16 },
   next: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 14 },
   person: { minHeight: 32, justifyContent: 'center' },
-  fact: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, minHeight: 52 },
+  fact: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14, minHeight: 56 },
   n: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   differ: { paddingVertical: 12 },
 });

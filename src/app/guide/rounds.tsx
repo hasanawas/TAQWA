@@ -8,7 +8,7 @@ import { useArrowKeys } from '../../components/turning';
 import { Btn, goBack, IconBtn, Press, Txt } from '../../components/ui';
 import { t } from '../../i18n';
 import { oneMore, roundsNow, SEVEN, type Rounds } from '../../lib/rounds.ts';
-import { clockText, deviceZone } from '../../lib/time.ts';
+import { deviceZone, timeText } from '../../lib/time.ts';
 import { useAwake } from '../../native/awake';
 import { knock, tick } from '../../native/haptics';
 import { useSize } from '../../native/size';
@@ -54,7 +54,7 @@ function Counter({ first }: { first: Rounds }) {
       : n % 2 ? t('Now walk back to Safa, and tap when you are there.')
         : n ? t('Now walk to Marwah, and tap when you are there.')
           : t('Begin on Safa. Tap anywhere when you have reached Marwah.');
-  const last = n ? t('The last one was at {time}', { time: clockText(done[n - 1], deviceZone(), h24).join(' ').trim() }) : ' ';
+  const last = n ? t('The last one was at {time}', { time: timeText(done[n - 1], deviceZone(), h24) }) : ' ';
   const plan = Math.max(tawaf ? 160 : 230, Math.min(width - 48, 340, (height - insets.top - insets.bottom - 170 - fs(170)) * (tawaf ? 1 : 1.3)));
   return (
     <View style={{ flex: 1, backgroundColor: c.wall, paddingTop: insets.top + 6 }}>

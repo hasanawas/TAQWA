@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
-import { isArabic, juzOf, markAfter, pageOf, PAGES, partsOf, planState, readRef, skeleton } from '../src/lib/quran.ts';
+import { isArabic, juzOf, markAfter, pageOf, PAGES, partsOf, readRef, skeleton } from '../src/lib/quran.ts';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(new URL(`../src/data/quran/${f}`, import.meta.url), 'utf8'));
 const pages: number[][] = read('pages.json');
@@ -54,12 +54,4 @@ test('the bookmark goes along only from the page where it lies', () => {
   assert.equal(markAfter({ s: 2, a: 4 }, 3, pages), null);
   assert.equal(markAfter(null, 3, pages), null);
   assert.deepEqual(markAfter({ s: 114, a: 1 }, 604, pages), { s: 1, a: 1 });
-});
-
-test('the reading plan goes on after the last page and skips pages that are read', () => {
-  const plan = { pages: 4, from: 603, start: '2026-12-25' };
-  assert.equal(planState(plan, {}).next, 603);
-  assert.equal(planState(plan, { '2026-12-24': [603] }).next, 603);
-  assert.equal(planState(plan, { '2026-12-25': [603, 604] }).next, 1);
-  assert.equal(planState(plan, { '2026-12-26': Array.from({ length: 604 }, (_, i) => i + 1) }).next, null);
 });

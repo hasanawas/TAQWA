@@ -44,7 +44,7 @@ export function DatePick({ value, onChange }: { value: Day; onChange: (day: Day)
           const key = dayKey(d);
           const on = key === dayKey(value);
           return (
-            <Press disabled={key < today} accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={`${d.d} ${t(MONTHS[d.m - 1])}`} onPress={() => onChange(d)} style={[styles.pick, on && { backgroundColor: c.primary }]}>
+            <Press disabled={key < today} accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={`${d.d}\u00a0${t(MONTHS[d.m - 1])}`} onPress={() => onChange(d)} style={[styles.pick, on && { backgroundColor: c.primary }]}>
               <Txt kind="number" size={16} color={on ? c.onPrimary : key === today ? c.primary : c.text}>{d.d}</Txt>
             </Press>
           );

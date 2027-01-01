@@ -69,15 +69,3 @@ export function markAfter(mark: Ayah | null, finished: number, starts: Start[]):
   const [s, a] = starts[finished % PAGES];
   return { s, a };
 }
-
-export type Plan = { pages: number; from: number; start: string };
-/** Pages read since the plan began, and the page to read next. Null when all are read. */
-export function planState(plan: Plan, read: Record<string, number[]>): { done: Set<number>; next: number | null } {
-  const done = new Set<number>();
-  for (const [date, pages] of Object.entries(read)) if (date >= plan.start) for (const p of pages) done.add(p);
-  for (let i = 0; i < PAGES; i++) {
-    const p = ((plan.from - 1 + i) % PAGES) + 1;
-    if (!done.has(p)) return { done, next: p };
-  }
-  return { done, next: null };
-}

@@ -1,8 +1,8 @@
 // The Quran as it looks in print: the drawn pages of the Madinah mushaf, with tajweed colors.
-import { memo, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { memo, useEffect, useId, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
-import Svg, { G, Path, Rect } from 'react-native-svg';
+import Svg, { Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import rosette from '../data/mushaf/rosette.json';
 import { t } from '../i18n';
 import { INKS, sheetOf, touchParts, type Box, type Drawn } from '../lib/mushaf.ts';
@@ -19,56 +19,147 @@ import { Btn, Choice, Press, Row, Sheet, Toggle, Txt } from './ui';
 const OUT = 8;
 const IN = 5;
 
-export const PrintedPage = memo(function PrintedPage({ page, width, here, target, heard, onTouch, children }: { page: number; width: number; here: boolean; target: Ayah | null; /** The ayah that is being recited: which one of the page. */ heard: (Ayah & { i: number }) | null; onTouch: (x: Ayah) => void; children: ReactNode }) {
-  const { c } = useTheme();
-  const { drawn, failed, again } = useDrawn(page);
-  const tajweed = useApp((s) => s.quran.tajweed);
+type Heard = (Ayah & { /** Which one of the page. */ i: number }) | null;
+type PageProps = { page: number; here: boolean; target: Ayah | null; /** The ayah that is being recited. */ heard: Heard; onTouch: (x: Ayah) => void };
+
+/** The page itself: its ink, what lies under it, and the places to touch. */
+function Ink({ page, here, target, heard, onTouch, drawn, wide, along }: PageProps & { drawn: Drawn; wide: number; /** What moves with the voice, where the whole page cannot be seen. */ along?: { room: number; scroll: RefObject<ScrollViewInstance | null> } }) {
   const light = useApp((s) => s.quran.listen.light);
   const spots = useSpots(heard && here ? page : null);
+  const sheet = sheetOf(page, drawn.written);
+  const scale = wide / sheet.w;
+  return (
+    <>
+      {heard && spots?.[heard.i] && (
+        <>
+          {light && <Lit words={spots[heard.i]} drawn={drawn} sheet={sheet} scale={scale} />}
+          {along && <Along words={spots[heard.i]} drawn={drawn} sheet={sheet} scale={scale} {...along} />}
+        </>
+      )}
+      {/* In a view of its own, because a browser would draw the gold over a bare drawing. */}
+      <View><Outlines drawn={drawn} sheet={sheet} wide={wide} target={!heard && here && target && target.a > 1 ? target : null} /></View>
+      <Touch drawn={drawn} sheet={sheet} scale={scale} onTouch={onTouch} />
+    </>
+  );
+}
+
+function Missing({ again }: { again: () => void }) {
+  return (
+    <View style={{ padding: 28, gap: 14, marginTop: 40 }}>
+      <Txt center>{t('This page is not on your device yet. Connect to the internet once to open it.')}</Txt>
+      <Btn title={t('Try again')} onPress={again} />
+      <Btn title={t('Read it as simple text')} kind="plain" onPress={() => patch('quran', { printed: false })} />
+    </View>
+  );
+}
+function Waiting() {
+  const { c } = useTheme();
+  return <ActivityIndicator color={c.primary} style={{ marginTop: 80 }} />;
+}
+
+/** Opens what the colors mean. */
+function KeyBtn() {
+  const { c } = useTheme();
+  const tajweed = useApp((s) => s.quran.tajweed);
   const [key, setKey] = useState(false);
+  if (!tajweed) return null;
+  return (
+    <>
+      <Press onPress={() => setKey(true)} style={styles.key}><Dots /><Txt kind="small" color={c.primary} style={{ fontFamily: F.medium, flexShrink: 1 }}>{t('What the colors mean')}</Txt></Press>
+      <Sheet open={key} onClose={() => setKey(false)} title={t('Tajweed colors')}><ColorKey /></Sheet>
+    </>
+  );
+}
+
+/** One page as wide as the screen. A small screen scrolls through it. */
+export const PrintedPage = memo(function PrintedPage({ width, children, ...p }: PageProps & { width: number; children: ReactNode }) {
+  const { page, here, target } = p;
+  const { c } = useTheme();
+  const { drawn, failed, again } = useDrawn(page);
   const [room, setRoom] = useState(0);
   const scroll = useRef<ScrollViewInstance>(null);
   const wide = width - 2 * (OUT + IN + 1);
-  if (failed) {
-    return (
-      <View style={{ padding: 28, gap: 14, marginTop: 40 }}>
-        <Txt center>{t('This page is not on your device yet. Connect to the internet once to open it.')}</Txt>
-        <Btn title={t('Try again')} onPress={again} />
-        <Btn title={t('Read it as simple text')} kind="plain" onPress={() => patch('quran', { printed: false })} />
-      </View>
-    );
-  }
-  if (!drawn) return <ActivityIndicator color={c.primary} style={{ marginTop: 80 }} />;
+  if (failed) return <Missing again={again} />;
+  if (!drawn) return <Waiting />;
   const sheet = sheetOf(page, drawn.written);
-  const scale = wide / sheet.w;
-  const first = here && target ? drawn.parts.find((p) => p.s === target.s && p.a === target.a) : undefined;
+  const first = here && target ? drawn.parts.find((x) => x.s === target.s && x.a === target.a) : undefined;
   // A surah begins with its heading.
   const top = first && ((first.a === 1 && drawn.heads.find((h) => h.s === first.s)?.box[1]) || first.box[1]);
-  const y = top ? (top - sheet.y) * scale : 0;
+  const y = top ? ((top - sheet.y) * wide) / sheet.w : 0;
   // A small screen does not show the whole page, so it begins where the wanted ayah is.
   const show = () => { if (first && room) requestAnimationFrame(() => scroll.current?.scrollTo({ y: y > room * 0.6 ? y - 60 : 0, animated: false })); };
   return (
-    <ScrollView ref={scroll} onLayout={(e) => setRoom(e.nativeEvent.layout.height)} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 36 }}>
+    <ScrollView ref={scroll} onLayout={(e) => setRoom(e.nativeEvent.layout.height)} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 36, width, alignSelf: 'center' }}>
       <View key={room && first ? `${first.s}:${first.a}` : ''} onLayout={show} style={[styles.outer, { borderColor: c.gold, backgroundColor: c.raised }]}>
-        {heard && spots?.[heard.i] && (
-          <>
-            {light && <Lit words={spots[heard.i]} drawn={drawn} sheet={sheet} scale={scale} />}
-            <Along words={spots[heard.i]} drawn={drawn} sheet={sheet} scale={scale} room={room} scroll={scroll} />
-          </>
-        )}
-        {/* In a view of its own, because a browser would draw the gold over a bare drawing. */}
-        <View><Outlines drawn={drawn} sheet={sheet} wide={wide} target={!heard && here && target && target.a > 1 ? target : null} /></View>
-        <Touch drawn={drawn} sheet={sheet} scale={scale} onTouch={onTouch} />
+        <Ink {...p} drawn={drawn} wide={wide} along={{ room, scroll }} />
       </View>
       <View style={styles.foot}>
         <Txt kind="small" center style={{ fontFamily: F.strong }}>{page}</Txt>
-        {tajweed && <Press onPress={() => setKey(true)} style={styles.key}><Dots /><Txt kind="small" color={c.primary} style={{ fontFamily: F.medium, flexShrink: 1 }}>{t('What the colors mean')}</Txt></Press>}
+        <KeyBtn />
       </View>
       <View style={{ paddingHorizontal: 20 }}>{children}</View>
-      <Sheet open={key} onClose={() => setKey(false)} title={t('Tajweed colors')}><ColorKey /></Sheet>
     </ScrollView>
   );
 });
+
+/** How much higher than wide a page is. */
+const RATIO = 5462 / 3364;
+/** The cover that looks out around the pages, the margin of the paper, and the line with the number of the page. */
+const [COVER, PAPER, NUMBER] = [9, 10, 24];
+/** Below the book. */
+const FOOT = 60;
+/** The printed mushaf as it lies open on a table, for a computer or a tablet. The odd page is on the right. */
+export const OpenBook = memo(function OpenBook({ right, width, height, here, target, heard, onTouch, children }: { /** The page on the right. */ right: number; width: number; height: number; here: boolean; target: Ayah | null; heard: (Ayah & { i: number; page: number }) | null; onTouch: (x: Ayah) => void; /** Stands below the book. */ children?: ReactNode }) {
+  const { c } = useTheme();
+  const id = useId().replace(/:/g, '');
+  const wide = Math.floor(Math.min((height - 24 - FOOT - 2 * COVER - 2 * PAPER - NUMBER) / RATIO, (width - 2 * COVER) / 2 - 2 * PAPER));
+  const paper = { width: wide + 2 * PAPER, height: Math.round(wide * RATIO) + 2 * PAPER + NUMBER };
+  return (
+    <View style={{ alignItems: 'center', paddingTop: 24 }}>
+      <View style={[styles.cover, { backgroundColor: c.wall, borderColor: c.dark ? c.line : c.wall, boxShadow: c.float }]}>
+        {/* The first page stands on the right in every language. */}
+        <View style={{ flexDirection: 'row', direction: 'rtl', borderRadius: 8, overflow: 'hidden' }}>
+          {[right, right + 1].map((page) => (
+            <View key={page} style={[paper, styles.paper, { backgroundColor: c.raised }]}>
+              <Half page={page} wide={wide} here={here} target={target} heard={heard?.page === page ? heard : null} onTouch={onTouch} />
+              <Txt kind="tiny" center style={{ height: NUMBER, lineHeight: NUMBER, fontFamily: F.strong }}>{page}</Txt>
+            </View>
+          ))}
+        </View>
+        {/* The paper bends down to the spine. */}
+        <View pointerEvents="none" style={{ position: 'absolute', top: COVER, left: COVER + paper.width - 46, width: 92, height: paper.height, direction: 'ltr' }} aria-hidden>
+          <Svg width={92} height={paper.height}>
+            <Defs>
+              <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">
+                <Stop offset="0" stopColor="#000000" stopOpacity={0} />
+                <Stop offset="0.38" stopColor="#000000" stopOpacity={c.dark ? 0.16 : 0.05} />
+                <Stop offset="0.5" stopColor="#000000" stopOpacity={c.dark ? 0.42 : 0.2} />
+                <Stop offset="0.62" stopColor="#000000" stopOpacity={c.dark ? 0.16 : 0.05} />
+                <Stop offset="1" stopColor="#000000" stopOpacity={0} />
+              </LinearGradient>
+            </Defs>
+            <Rect width={92} height={paper.height} fill={`url(#${id})`} />
+          </Svg>
+        </View>
+      </View>
+      <View style={styles.under}>{children}<KeyBtn /></View>
+    </View>
+  );
+});
+function Half({ wide, ...p }: PageProps & { wide: number }) {
+  const { c } = useTheme();
+  const { drawn, failed, again } = useDrawn(p.page);
+  const high = Math.round(wide * RATIO);
+  // The first two pages hold less, and stand in the middle.
+  const small = p.page < 3;
+  return (
+    <View style={{ width: wide, height: high, alignItems: 'center', justifyContent: 'center' }}>
+      {failed ? <Missing again={again} /> : !drawn ? <Waiting /> : (
+        <View style={[{ padding: IN }, small && { borderWidth: 1, borderRadius: 14, borderColor: c.gold }]}><Ink {...p} drawn={drawn} wide={(small ? Math.round(wide * 0.86) : wide) - 2 * IN} /></View>
+      )}
+    </View>
+  );
+}
 
 type SheetBox = ReturnType<typeof sheetOf>;
 type Lights = { words: Spot[]; drawn: Drawn; sheet: SheetBox; scale: number };
@@ -241,5 +332,8 @@ export function PageStyle() {
 const styles = StyleSheet.create({
   outer: { marginHorizontal: OUT, marginTop: 8, padding: IN, borderWidth: 1, borderRadius: 14 },
   foot: { alignItems: 'center', gap: 2, marginTop: 8 },
+  cover: { padding: COVER, borderRadius: 16, borderWidth: 1 },
+  paper: { padding: PAPER, paddingBottom: 0, overflow: 'hidden' },
+  under: { minHeight: FOOT, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 24 },
   key: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 12 },
 });

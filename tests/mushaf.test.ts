@@ -40,3 +40,15 @@ test('the tajweed colors can be read on their paper', () => {
     for (const ink of inks) assert.ok(contrast(ink, paper) >= 4.5, `${ink} on ${paper}: ${contrast(ink, paper).toFixed(2)}`);
   }
 });
+
+test('each surah has its name as it is written above it, in one size', () => {
+  const names = gunzipSync(fs.readFileSync(new URL('mushaf/names.page', data))).toString().split('\n');
+  assert.equal(names.length, 114);
+  for (const [i, line] of names.entries()) {
+    const [, w, h, d] = /^(\d+) (\d+) (m.+)$/.exec(line) ?? [];
+    assert.ok(+w > 500 && +w < 900 && +h > 170 && +h < 290, `surah ${i + 1}: ${w} by ${h}`);
+    // Only relative commands, so that the name can stand anywhere.
+    assert.ok(/^[mlhvqctsz0-9 .-]+$/.test(d) && d.endsWith('z'), `surah ${i + 1} can be drawn`);
+  }
+  assert.equal(new Set(names).size, 114);
+});

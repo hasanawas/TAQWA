@@ -5,7 +5,7 @@ import { HIJRI_MONTHS, hijriMonthLength, isRamadan, isWhiteDay, noFasting, toHij
 import { jamaahAt, prayerName, timesFor, type Calc, type DayTimes, type Jamaah, type Names, type Place, type Prayer, type TimeKey } from './prayer.ts';
 import { sunnahById, sunnahLine, sunnahTitle, type SunnahId } from './sunnah.ts';
 import { placeName } from './cities.ts';
-import { addDays, clockAt, clockText, dayKey, daysInMonth, MIN, minutesText, momentOf, MONTHS, parseKey, SHORT_DAYS, weekday, WEEKDAYS, type Day } from './time.ts';
+import { addDays, clockAt, clockText, dayKey, daysInMonth, hourText, MIN, momentOf, MONTHS, parseKey, SHORT_DAYS, weekday, WEEKDAYS, type Day } from './time.ts';
 
 export type Anchor = TimeKey | 'duhaStart' | 'midnight' | 'lastThird' | 'jamaah';
 export type When = { type: 'clock'; minutes: number } | { type: 'prayer'; anchor: Anchor; offset: number };
@@ -269,7 +269,7 @@ export function nameOf(r: Reminder, names: Record<TimeKey, string>): string {
 
 /** "30 minutes after Fajr" or "8:00 AM". */
 export function whenText(w: When, names: Record<TimeKey, string>, h24: boolean, prayer = ''): string {
-  if (w.type === 'clock') return minutesText(w.minutes, h24).join(' ').trim();
+  if (w.type === 'clock') return hourText(w.minutes, h24);
   if (w.offset === 0 && w.anchor === 'lastThird') return t('When the last third begins');
   if (w.offset === 0 && w.anchor === 'duhaStart') return t('When the duha time begins');
   const what = {
@@ -298,13 +298,13 @@ export function repeatText(r: Repeat, dayBefore = false): string {
     case 'ashura': return on(t('the 9th and 10th of Muharram'));
     case 'arafah': return on(t('the day of Arafah'));
     case 'hijri': {
-      const what = `${r.d} ${t(HIJRI_MONTHS[r.m - 1])}`;
+      const what = `${r.d}\u00a0${t(HIJRI_MONTHS[r.m - 1])}`;
       return dayBefore ? eve(what) : t('Every year on {what}', { what });
     }
     case 'monthly': return dayBefore ? eve(t('day {n} of every month', { n: r.d })) : t('On day {n} of every month', { n: r.d });
     case 'once': {
       const { y, m, d } = parseKey(r.date);
-      const what = `${d} ${t(MONTHS[m - 1])} ${y}`;
+      const what = `${d}\u00a0${t(MONTHS[m - 1])} ${y}`;
       return dayBefore ? eve(what) : t('Only on {what}', { what });
     }
   }

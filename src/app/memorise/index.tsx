@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Icon } from '../../components/Icon';
-import { Lattice } from '../../components/Lattice';
-import { Btn, Choice, Note, Page, Progress, Press, Row, Section, Sheet, Stepper, Txt } from '../../components/ui';
+import { Wall } from '../../components/Lattice';
+import { AddRow, Box, Btn, Card, Choice, Divider, Note, Page, Progress, Press, Row, Section, Sheet, Stepper, Txt } from '../../components/ui';
 import { count, t } from '../../i18n';
 import { useToday } from '../../state/clock';
 import { dueAyahs, knownIn, learnedOn, nextToLearn } from '../../state/memorise';
@@ -25,8 +25,7 @@ export default function Memorise() {
   const learn = () => next && router.push(`/memorise/learn?s=${next.s}&a=${next.a}`);
   return (
     <Page title={t('Learn by heart')}>
-      <View style={[styles.wall, { backgroundColor: c.wall }]}>
-        <Lattice height={210} />
+      <Wall height={210} style={styles.wall}>
         {!begun ? (
           <>
             <Txt kind="heading" size={22} color={c.onWall}>{t('One ayah at a time')}</Txt>
@@ -52,16 +51,17 @@ export default function Memorise() {
             <Btn title={t('Choose a surah')} kind="gold" onPress={() => router.push('/memorise/choose')} style={styles.go} />
           </>
         )}
-      </View>
-      {due > 0 && next && <Row first icon="plus" title={enough ? t('One more ayah') : t('Learn the next ayah')} hint={refText(next)} onPress={learn} />}
+      </Wall>
+      {due > 0 && next && <Box style={{ marginTop: 14 }}><Row first icon="plus" title={enough ? t('One more ayah') : t('Learn the next ayah')} hint={refText(next)} onPress={learn} /></Box>}
 
       {m.surahs.length > 0 && (
-        <Section title={t('Your surahs')}>
+        <Section box title={t('Your surahs')}>
           {m.surahs.map((s, i) => {
             const known = knownIn(m, s);
             const of = surahs[s - 1].count;
             return (
-              <Press key={s} onPress={() => router.push(`/memorise/surah?s=${s}`)} accessibilityLabel={`${surahName(s)}. ${t('{n} of {all} ayahs', { n: known, all: of })}`} style={[styles.surah, { borderTopColor: c.line, borderTopWidth: i ? StyleSheet.hairlineWidth : 0 }]}>
+              <Press key={s} feel="row" onPress={() => router.push(`/memorise/surah?s=${s}`)} accessibilityLabel={`${surahName(s)}. ${t('{n} of {all} ayahs', { n: known, all: of })}`} style={styles.surah}>
+                {i > 0 && <Divider />}
                 <View style={{ flex: 1, gap: 6 }}>
                   <View style={{ flexDirection: 'row', gap: 10 }}>
                     <Txt kind="strong" style={{ flex: 1 }}>{surahName(s)}</Txt>
@@ -73,11 +73,11 @@ export default function Memorise() {
               </Press>
             );
           })}
-          <Row icon="plus" title={t('Add a surah')} hint={t('Also one you know already')} onPress={() => router.push('/memorise/choose')} />
+          <AddRow title={t('Add a surah')} hint={t('Also one you know already')} onPress={() => router.push('/memorise/choose')} />
         </Section>
       )}
 
-      <Section title={begun ? undefined : t('How it works')}>
+      <Section box title={begun ? undefined : t('How it works')} style={begun && { marginTop: 14 }}>
         {!begun && (
           <>
             <Row first icon="play" title={t('Listen')} hint={t('In the voice you like, as often as you like')} />
@@ -87,8 +87,10 @@ export default function Memorise() {
         )}
         <Row first={begun} icon="sliders-horizontal" title={t('Your pace and a reminder')} hint={count(m.daily, '1 new ayah a day', '{n} new ayahs a day')} onPress={() => setSettings(true)} />
       </Section>
-      <Txt kind="small" style={{ marginTop: 16 }}>{t('The Prophet ﷺ said: “Keep going over the Quran. By the One in whose hand my soul is, it escapes faster than camels from their ropes.”')}</Txt>
-      <Txt kind="tiny" style={{ marginTop: 4 }}>{t('Sahih al-Bukhari 5033')}</Txt>
+      <Card style={{ marginTop: 28, gap: 6 }}>
+        <Txt>{t('The Prophet ﷺ said: “Keep going over the Quran. By the One in whose hand my soul is, it escapes faster than camels from their ropes.”')}</Txt>
+        <Txt kind="tiny">{t('Sahih al-Bukhari 5033')}</Txt>
+      </Card>
       <Note>{t('The app does not listen to you. You decide yourself how well it went. Recite to a teacher when you can, so that no mistake is learned by heart.')}</Note>
       <Sheet open={settings} onClose={() => setSettings(false)} title={t('Your pace and a reminder')}>
         <Row first title={t('New ayahs a day')} hint={t('A few that stay are better than many that go')} right={<Stepper label={t('New ayahs a day')} value={m.daily} min={1} max={30} onChange={(daily) => patch('memorise', { daily })} />} />
@@ -102,7 +104,7 @@ export default function Memorise() {
 }
 
 const styles = StyleSheet.create({
-  wall: { borderRadius: 22, padding: 20, gap: 6, marginTop: 8, marginBottom: 6, overflow: 'hidden' },
+  wall: { gap: 6, marginTop: 6 },
   go: { marginTop: 12 },
-  surah: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 12 },
+  surah: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 68, paddingHorizontal: 16, paddingVertical: 12 },
 });

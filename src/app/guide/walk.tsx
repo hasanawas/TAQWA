@@ -39,7 +39,7 @@ function Choose({ onChoose }: { onChoose: (c: Chosen) => void }) {
   return (
     <Page title={t('Practise a prayer')}>
       <Txt style={{ marginTop: 2 }}>{t('Follow each position with its picture and its words. Take all the time you need.')}</Txt>
-      <Section title={t('Which prayer?')}>
+      <Section box title={t('Which prayer?')}>
         {PRAYERS.map((p, i) => <Row key={p} first={i === 0} title={names[p]} hint={`${count(FARD[p], "1 rak'ah", "{n} rak'ahs")}, ${!ALOUD.includes(p) ? t('quietly') : FARD[p] === 2 ? t('aloud') : t('the first two aloud')}`} onPress={() => pick(p)} right={<RakahWindows n={FARD[p]} />} />)}
         <Row title={t('A Sunnah prayer')} hint={t("2 rak'ahs, quietly. The shortest one to begin with")} onPress={() => onChoose({ title: t('A Sunnah prayer'), rakahs: 2, aloud: false })} right={<RakahWindows n={2} kind="sunnah" />} />
       </Section>

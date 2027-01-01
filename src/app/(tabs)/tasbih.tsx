@@ -5,25 +5,27 @@ import { Platform, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Door } from '../../components/Arch';
-import { Beads } from '../../components/Beads';
+import { Counting } from '../../components/Beads';
+import { TasbihDesign } from '../../components/design';
 import { DhikrForm, DhikrList, ThisDhikr } from '../../components/dhikr';
 import { Icon, type IconName } from '../../components/Icon';
 import { Lattice } from '../../components/Lattice';
 import { StatusInk } from '../../components/StatusInk';
 import { Arabic, Cover, Press, Sheet, Txt } from '../../components/ui';
 import { rtl, t } from '../../i18n';
-import { AFTER_PRAYER, beadsFor, litBeads, type Dhikr } from '../../lib/dhikr.ts';
+import { AFTER_PRAYER, type Dhikr } from '../../lib/dhikr.ts';
 import { beat, dhikrById, restart, targetOf, undo } from '../../state/tasbih';
 import { useApp } from '../../state/store';
 import { F, useTheme } from '../../theme';
 
-type Panel = 'list' | 'this' | 'form' | null;
+type Panel = 'list' | 'this' | 'form' | 'design' | null;
 
 export default function Tasbih() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const { width, height } = useSize();
   const tasbih = useApp((s) => s.tasbih);
+  const design = useApp((s) => s.design);
   const [panel, setPanel] = useState<Panel>(null);
   const [editing, setEditing] = useState<Dhikr | undefined>();
   const [dark, setDark] = useState(false);
@@ -34,7 +36,6 @@ export default function Tasbih() {
   const guided = tasbih.step >= 0;
   const full = target > 0 && tasbih.count >= target;
   const allDone = guided && full && tasbih.step === AFTER_PRAYER.length - 1;
-  const beads = beadsFor(target);
   const size = Math.min(Math.min(width, 440) - 56, Math.max(height < 620 ? 192 : 230, height - insets.top - 500));
 
   useEffect(() => {
@@ -61,6 +62,7 @@ export default function Tasbih() {
           <Icon name="caret-down" size={14} color={c.onWallSoft} />
         </Press>
         <View style={{ flex: 1 }} />
+        <Round icon="palette" label={t('Design of the tasbih')} onPress={() => setPanel('design')} />
         <Round icon="moon" label={t('Count in the dark')} onPress={() => setDark(true)} />
         <Round icon="sliders-horizontal" label={t('Change this dhikr')} onPress={() => setPanel('this')} />
       </View>
@@ -76,20 +78,21 @@ export default function Tasbih() {
           {d.ar && d.tr && d.ar.length < 70 && !rtl() ? <Txt center kind="strong" color={c.onWall}>{t(d.tr)}</Txt> : null}
           {d.en && t(d.en) !== t(d.tr) ? <Txt center kind="small" color={c.onWallSoft}>{t(d.en)}</Txt> : null}
         </View>
-        <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-          <View style={StyleSheet.absoluteFill}><Beads size={size} beads={beads} lit={litBeads(tasbih.count, target, beads)} full={full} /></View>
-          <Animated.View style={number}><Txt kind="number" size={size * 0.25} center color={c.onWall}>{String(tasbih.count)}</Txt></Animated.View>
-          <Txt kind="small" center color={c.onWallSoft}>
+        <View style={[{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }, design.tasbih === 'counter' && { paddingBottom: size * 0.05 }]}>
+          <View style={StyleSheet.absoluteFill}><Counting design={design.tasbih} bead={design.bead} size={size} count={tasbih.count} target={target} /></View>
+          <Animated.View style={number}><Txt kind="number" size={size * (design.tasbih === 'number' ? 0.46 : design.tasbih === 'counter' ? 0.18 : 0.25) * (tasbih.count > 999 ? 0.72 : 1)} center color={c.onWall}>{String(tasbih.count)}</Txt></Animated.View>
+          <Txt kind="small" center color={design.tasbih === 'window' ? c.onWall : c.onWallSoft} style={design.tasbih === 'counter' && { marginTop: -size * 0.015 }}>
             {allDone ? t('Complete') : target ? t('of {n}', { n: target }) + (tasbih.rounds && !guided ? ` · ${t('round {n}', { n: tasbih.rounds + (full ? 0 : 1) })}` : '') : t('No limit')}
           </Txt>
         </View>
-        <Txt kind="small" center color={c.onWallSoft} style={{ minHeight: 40, paddingHorizontal: 30 }} accessibilityLiveRegion="polite">
-          {allDone ? t('May Allah accept it. To make a hundred another way, say each 33 times and then “La ilaha illallahu wahdahu la sharika lah…” once.') : guided && full ? t('Tap to go on to {name}', { name: t(dhikrById(tasbih, AFTER_PRAYER[tasbih.step + 1]).tr) }) : tasbih.count === 0 && !tasbih.rounds ? t('Tap anywhere to count') : ''}
-        </Txt>
+        <View style={{ minHeight: 40, paddingHorizontal: 30 }}><Txt kind="small" center color={c.onWallSoft} accessibilityLiveRegion="polite">
+          {allDone ? tasbih.after.join() !== '33,33,34' ? t('May Allah accept it.') : t('May Allah accept it. To make a hundred another way, say each 33 times and then “La ilaha illallahu wahdahu la sharika lah…” once.') : guided && full ? t('Tap to go on to {name}', { name: t(dhikrById(tasbih, AFTER_PRAYER[tasbih.step + 1]).tr) }) : tasbih.count === 0 && !tasbih.rounds ? t('Tap anywhere to count') : ''}
+        </Txt></View>
       </Press>
 
       <View style={styles.bottom}>
         <Round icon="arrow-counter-clockwise" label={t('Take one back')} text={t('Undo')} onPress={undo} />
+        <Round icon="target" label={t('How many in a round')} text={target ? String(target) : '∞'} onPress={() => setPanel('this')} />
         <Round icon="repeat" label={t('Start again from zero')} text={t('Restart')} onPress={restart} />
       </View>
 
@@ -99,6 +102,7 @@ export default function Tasbih() {
       <Sheet open={panel === 'this'} onClose={() => setPanel(null)} title={t(d.tr) || t('This dhikr')}>
         <ThisDhikr d={d} guided={guided} onEdit={() => { setEditing(d); setPanel('form'); }} onDone={() => setPanel(null)} />
       </Sheet>
+      <Sheet open={panel === 'design'} onClose={() => setPanel(null)} title={t('Design of the tasbih')}><TasbihDesign /></Sheet>
       <Sheet open={panel === 'form'} onClose={() => setPanel(null)} title={editing ? t('Change your dhikr') : t('Add your own')}>
         <DhikrForm key={editing?.id ?? 'new'} d={editing} onDone={() => setPanel(null)} />
       </Sheet>
@@ -112,7 +116,7 @@ function Round({ icon, label, text, onPress }: { icon: IconName; label: string; 
   return (
     <Press onPress={onPress} accessibilityLabel={label} style={[text ? styles.pill : styles.round, { backgroundColor: c.wallRaised }]}>
       <Icon name={icon} size={20} color={c.onWall} />
-      {text ? <Txt kind="small" color={c.onWall} style={{ fontFamily: F.strong }}>{text}</Txt> : null}
+      {text ? <Txt kind="small" most={1.15} color={c.onWall} style={{ fontFamily: F.strong }}>{text}</Txt> : null}
     </Press>
   );
 }
@@ -136,9 +140,9 @@ function InTheDark({ count, target, name, onExit }: { count: number; target: num
 
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 20 },
-  pick: { flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 44, borderRadius: 22, paddingHorizontal: 17, maxWidth: '64%' },
+  pick: { flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 44, borderRadius: 22, paddingHorizontal: 17, flexShrink: 1 },
   round: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  pill: { flexDirection: 'row', gap: 8, minHeight: 46, borderRadius: 23, paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center' },
+  pill: { flexDirection: 'row', gap: 8, minHeight: 46, borderRadius: 23, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' },
   area: { flex: 1, alignItems: 'center', justifyContent: 'space-evenly', paddingTop: 14 },
-  bottom: { flexDirection: 'row', justifyContent: 'center', gap: 12, paddingBottom: 18 },
+  bottom: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 10, paddingHorizontal: 12, paddingBottom: 18 },
 });

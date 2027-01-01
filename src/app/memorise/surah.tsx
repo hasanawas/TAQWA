@@ -2,7 +2,8 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { AyahWindow } from '../../components/memorise';
-import { Arabic, Btn, Page, Press, Row, Sheet, Txt } from '../../components/ui';
+import { Wall } from '../../components/Lattice';
+import { Arabic, Box, Btn, Page, Press, Row, Sheet, Txt } from '../../components/ui';
 import { count, t } from '../../i18n';
 import { GAPS, isDue } from '../../lib/memorise.ts';
 import { daysBetween, parseKey } from '../../lib/time.ts';
@@ -30,10 +31,10 @@ export default function SurahPage() {
   const touch = (a: number) => (m.ayahs[`${s}:${a}`] ? setTouched(a) : learn(a));
   return (
     <Page title={surahName(s)}>
-      <View style={[styles.wall, { backgroundColor: c.wall }]}>
+      <Wall height={150} style={styles.wall}>
         <Arabic font="arabicBold" center size={30} line={1.6} color={c.gold}>{surah.ar}</Arabic>
         <Txt kind="small" center color={c.onWallSoft}>{t('{n} of {all} ayahs', { n: known, all: surah.count })}</Txt>
-        <View style={styles.windows}>
+        <View style={[styles.windows, { direction: 'rtl' }]}>
           {Array.from({ length: surah.count }, (_, i) => i + 1).map((a) => {
             const own = m.ayahs[`${s}:${a}`];
             return (
@@ -43,12 +44,14 @@ export default function SurahPage() {
             );
           })}
         </View>
-      </View>
-      <Txt kind="small" style={{ marginVertical: 12 }}>{t('The more light is in a window, the firmer you know the ayah. Tap one to learn it.')}</Txt>
-      {next && <Btn title={known ? t('Learn ayah {a}', { a: next.a }) : t('Begin')} onPress={() => { beginSurah(s); learn(next.a); }} style={{ marginBottom: 10 }} />}
-      {next && <Row first icon="check" title={t('I know this surah already')} hint={t('The app then only asks it from time to time')} onPress={() => setAsk('know')} />}
-      <Row first={!next} icon="book-open-text" title={t('Read it in the Quran')} onPress={() => router.push(`/reader?s=${s}&a=1`)} />
-      {(known > 0 || m.surahs.includes(s)) && <Row icon="trash" danger title={t('Take it out of my surahs')} onPress={() => setAsk('leave')} />}
+      </Wall>
+      <Txt kind="small" style={{ marginVertical: 14 }}>{t('The more light is in a window, the firmer you know the ayah. Tap one to learn it.')}</Txt>
+      {next && <Btn title={known ? t('Learn ayah {a}', { a: next.a }) : t('Begin')} onPress={() => { beginSurah(s); learn(next.a); }} style={{ marginBottom: 14 }} />}
+      <Box>
+        {next && <Row first icon="check" title={t('I know this surah already')} hint={t('The app then only asks it from time to time')} onPress={() => setAsk('know')} />}
+        <Row first={!next} icon="book-open-text" title={t('Read it in the Quran')} onPress={() => router.push(`/reader?s=${s}&a=1`)} />
+        {(known > 0 || m.surahs.includes(s)) && <Row icon="trash" danger title={t('Take it out of my surahs')} onPress={() => setAsk('leave')} />}
+      </Box>
 
       <Sheet open={touched !== null} onClose={() => setTouched(null)} title={touched ? refText({ s, a: touched }) : ''}>
         {card && (
@@ -72,6 +75,6 @@ export default function SurahPage() {
 }
 
 const styles = StyleSheet.create({
-  wall: { borderRadius: 22, paddingVertical: 18, paddingHorizontal: 12, marginTop: 8, gap: 4 },
-  windows: { direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 14 },
+  wall: { paddingHorizontal: 12, marginTop: 6, gap: 4 },
+  windows: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 14 },
 });

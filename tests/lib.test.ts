@@ -140,8 +140,8 @@ test('reminders on one day, once a month and once a year', () => {
   const yearly = plan(mine({ type: 'hijri', m: 9, d: 30 }), start, 400).map((p) => toHijri(clockAt(p.at, colombo.tz)));
   assert.equal(yearly.length, 1);
   assert.ok(yearly[0].m === 9 && yearly[0].d >= 29);
-  assert.equal(repeatText({ type: 'once', date: '2027-01-03' }), 'Only on 3 January 2027');
-  assert.equal(repeatText({ type: 'hijri', m: 9, d: 1 }), 'Every year on 1 Ramadan');
+  assert.equal(repeatText({ type: 'once', date: '2027-01-03' }), 'Only on 3\u00a0January 2027');
+  assert.equal(repeatText({ type: 'hijri', m: 9, d: 1 }), 'Every year on 1\u00a0Ramadan');
 });
 
 test('a full phone still keeps the rare reminders', () => {

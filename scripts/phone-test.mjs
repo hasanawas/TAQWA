@@ -57,7 +57,7 @@ function screen() {
   return [...xml.matchAll(/<node [^>]*>/g)].map(([node]) => {
     const of = (key) => text(new RegExp(` ${key}="([^"]*)"`).exec(node)?.[1] ?? '');
     const [x1, y1, x2, y2] = (of('bounds').match(/\d+/g) ?? [0, 0, 0, 0]).map(Number);
-    return { text: of('text'), label: of('content-desc'), id: of('resource-id').split('/')[1] ?? '', x: (x1 + x2) / 2, y: (y1 + y2) / 2, area: (x2 - x1) * (y2 - y1), type: of('class') };
+    return { text: of('text'), label: of('content-desc'), id: of('resource-id').split('/')[1] ?? '', x: (x1 + x2) / 2, y: (y1 + y2) / 2, top: y1, bottom: y2, area: (x2 - x1) * (y2 - y1), type: of('class') };
   });
 }
 const fits = (n, what) => (what instanceof RegExp ? what.test(n.text) || what.test(n.label) : n.text === what || n.label === what);
@@ -90,15 +90,41 @@ async function tap(what, seconds) {
   return true;
 }
 /** Scrolls until something can be pressed. At the very bottom the bar of the phone would take the press. */
-async function scrollTo(what) {
-  const height = Number(/\d+x(\d+)/.exec(phone('wm size'))?.[1] ?? 2400);
-  for (let i = 0; i < 8; i++) {
+async function scrollTo(what, times = 8) {
+  const height = high();
+  for (let i = 0; i < times; i++) {
     const n = screen().find((x) => x.area > 0 && fits(x, what));
     if (n && n.y < height * 0.88) return;
     phone('input swipe 500 1600 500 1000 400');
     await wait(900);
   }
 }
+const high = () => Number(/\d+x(\d+)/.exec(phone('wm size'))?.[1] ?? 2400);
+/** Where the keyboard begins on the screen. */
+function keyboardTop() {
+  return Number(/touchable region=SkRegion\(\(0,(\d+),/.exec(maybe('dumpsys window InputMethod'))?.[1] ?? 0) || Math.round(high() * 0.68);
+}
+/** Touches a field, types, and checks that the field holds the words and that all of it is seen above the keyboard. */
+async function type(words, field, name) {
+  if (!check(!!field, `${name} can be typed in`)) return;
+  touch(field);
+  await wait(1500);
+  phone(`input text ${words}`);
+  await wait(1200);
+  picture(`typing-${name.replace(/\W+/g, '-')}`);
+  const now = screen().filter((n) => n.type.endsWith('EditText') && n.area > 0).find((n) => n.text === words);
+  check(!!now, `${name} holds “${words}”`);
+  const top = keyboardTop();
+  if (now) check(now.bottom < top && now.bottom - now.top > (field.bottom - field.top) * 0.97, `all of ${name} is seen above the keyboard: ${now.top} to ${now.bottom} of ${top}`);
+}
+/** The fields that can be touched now. The lowest part of the screen belongs to the phone. */
+const fields = () => screen().filter((n) => n.type.endsWith('EditText') && n.area > 0 && n.y < high() * 0.9);
+const back = async (times = 1) => {
+  for (let i = 0; i < times; i++) {
+    phone('input keyevent KEYCODE_BACK');
+    await wait(900);
+  }
+};
 const open = async (page, ms = 2500) => {
   phone(`am start -W -a android.intent.action.VIEW -d 'taqwa://${page}' ${ID}`);
   await wait(ms);
@@ -302,7 +328,7 @@ async function run() {
   check(tight.all >= 100 && tight.exact === tight.all, `allowed again: ${tight.exact} of ${tight.all} on the exact minute`);
 
   say('--- every page');
-  const pages = ['', 'quran', 'reader?s=1', 'reader?s=36', 'tasbih', 'duas', 'adhkar/morning', 'more', 'qibla', 'calendar', 'log', 'fasting', 'ramadan', 'hadith', 'names', 'zakat', 'memorise', 'memorise/choose', 'memorise/surah?s=1', 'memorise/learn?s=112&a=1', 'words', 'guide', 'guide/prayer', 'guide/walk?what=prayer', 'guide/umrah', 'guide/rounds?of=tawaf', 'times', 'reminders', 'coming', 'settings/look', 'settings/language', 'settings/times', 'settings/data', 'about', 'privacy'];
+  const pages = ['', 'quran', 'reader?s=1', 'reader?s=36', 'tasbih', 'duas', 'adhkar/morning', 'more', 'qibla', 'calendar', 'log', 'fasting', 'ramadan', 'hadith', 'names', 'zakat', 'memorise', 'memorise/choose', 'memorise/surah?s=1', 'memorise/learn?s=112&a=1', 'words', 'guide', 'guide/prayer', 'guide/walk?what=prayer', 'guide/umrah', 'guide/rounds?of=tawaf', 'feeling', 'feeling/worried', 'flight', 'kids', 'times', 'reminders', 'coming', 'settings/look', 'settings/language', 'settings/times', 'settings/data', 'about', 'privacy'];
   for (const page of pages) {
     await open(page, page.startsWith('reader') ? 4500 : 2200);
     picture(page.replace(/\W+/g, '-') || 'first-page');
@@ -324,6 +350,42 @@ async function run() {
   await tap(/^I know this word now$/);
   await open('reader?s=2&a=255', 4500);
   picture('known-words');
+
+  say('--- designs to choose from, and any number to count to');
+  await open('settings/design', 3500);
+  picture('designs');
+  for (const design of ['Day circle', 'Hand counter', 'Wood', 'Compass rose', 'Hexagons']) {
+    await scrollTo(design);
+    await tap(design);
+  }
+  picture('designs-chosen');
+  for (const page of ['', 'qibla']) {
+    await open(page, 3500);
+    picture(`other-design-${page || 'first-page'}`);
+  }
+  await open('tasbih', 3500);
+  await tap('How many in a round');
+  await type('7', fields()[0], 'another number');
+  // The first step back closes the keyboard, the second one the panel.
+  await back(2);
+  check(!!(await find('of 7', 5)), 'the tasbih counts to the number that was typed');
+  picture('tasbih-hand-counter');
+  await open('settings/design', 3500);
+  await scrollTo('Put everything back', 16);
+  await tap('Put everything back');
+
+  say('--- typing');
+  await open('duas', 3500);
+  await type('rain', fields()[0], 'the search of the duas');
+  check(!!(await find('Asking for rain', 5)), 'duas are found while typing');
+  await open('more', 2500);
+  await open('duas', 2500);
+  await tap('Add your own dua');
+  await type('abc', fields().at(-1), 'the last field of an own dua');
+  await back(2);
+  await open('zakat', 3500);
+  await type('5', fields().at(-1), 'the last field on the page of zakat');
+  await back(1);
 
   say('--- dark, and with large text');
   phone('cmd uimode night yes');
@@ -363,6 +425,61 @@ async function run() {
     await wait(1200);
   }
 
+  say('--- the daily reading');
+  await open('khatm', 3500);
+  picture('daily-reading-goals');
+  await tap(/^Within 30 days/);
+  await tap(/^Begin$/);
+  check(!!(await find(/^0 of 21 pages today$/, 8)), 'a goal gives the pages for today');
+  await tap(/^Read now$/);
+  await wait(4500);
+  await scrollTo('Next page');
+  await tap(/^Next page$/);
+  await wait(1500);
+  phone('input keyevent KEYCODE_BACK');
+  check(!!(await find(/^1 of 21 pages today$/, 8)), 'a page that was read counts');
+  picture('daily-reading');
+
+  say('--- what can be chosen about the look of the Quran pages');
+  await open('player', 3500);
+  picture('player-with-a-picture');
+  for (const look of ['Star shape', 'Words']) {
+    await tap(/^Look of the player$/);
+    await tap(new RegExp(`^${look}$`));
+    phone('input keyevent KEYCODE_BACK');
+    await wait(1200);
+    picture(`player-${look.toLowerCase().replace(' ', '-')}`);
+  }
+  await open('quran', 3500);
+  await tap(/^Reading options$/);
+  await tap(/^Simple text$/);
+  phone('input keyevent KEYCODE_BACK');
+  await wait(1200);
+  await open('reader?s=18', 4500);
+  for (const heading of ['Frame', 'Window with a picture']) {
+    await tap(/^Text and language$/);
+    await scrollTo(heading);
+    await tap(new RegExp(`^${heading}$`));
+    phone('input keyevent KEYCODE_BACK');
+    await wait(1500);
+    picture(`heading-${heading.toLowerCase().split(' ')[0]}`);
+  }
+  for (const paper of ['Cream', 'Like the app']) {
+    await tap(/^Text and language$/);
+    await scrollTo(paper);
+    await tap(new RegExp(`^${paper}$`));
+    phone('input keyevent KEYCODE_BACK');
+    await wait(1500);
+    if (paper === 'Cream') picture('paper-cream');
+  }
+  await open('quran', 3500);
+  await tap(/^Listen$/);
+  await wait(1500);
+  picture('quran-to-listen');
+  await tap(/^Read$/);
+  await tap(/^Reading options$/);
+  await tap(/^Printed mushaf$/);
+
   say('--- listening');
   // The recordings come from the internet, and are not there yet when a voice is new. The robot cannot read the page while
   // letters light up on it, so it looks at the bar in another tab.
@@ -385,7 +502,7 @@ async function run() {
   await open('settings/language', 3500);
   await tap(/^العربية$/);
   check(!!(await find(/^اللغة$/, 20)), 'the app speaks Arabic');
-  for (const page of ['', 'quran', 'reader?s=36', 'duas', 'hadith', 'guide/prayer', 'reminders', 'memorise/learn?s=2&a=255', 'memorise/surah?s=1', 'words']) {
+  for (const page of ['', 'quran', 'khatm', 'reader?s=36', 'duas', 'hadith', 'guide/prayer', 'reminders', 'memorise/learn?s=2&a=255', 'memorise/surah?s=1', 'words']) {
     await open(page, 3500);
     picture(`arabic-${page.replace(/\W+/g, '-') || 'first-page'}`);
     check(inFront(), `/${page} is open in Arabic`);

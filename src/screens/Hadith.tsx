@@ -1,21 +1,20 @@
 import { useMemo, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
-import { Lattice } from '../components/Lattice';
+import { Wall } from '../components/Lattice';
 import { Scene } from '../components/Scene';
 import { EveryDay } from '../components/EveryDay';
-import { Icon } from '../components/Icon';
 import { OpeningChoice } from '../components/Opening';
-import { Arabic, Btn, Chip, IconBtn, Note, Page, Press, Search, Section, Sheet, Txt } from '../components/ui';
+import { Arabic, Box, Btn, Card, Chip, Choice, Empty, IconBtn, Leaf, Note, Page, partOf, Row, Search, Section, Sheet, Txt } from '../components/ui';
 import { rtl, t } from '../i18n';
 import { fold } from '../lib/cities.ts';
 import { isArabic, skeleton } from '../lib/quran.ts';
 import { addDays, dayKey, type Day } from '../lib/time.ts';
 import { copyText, shareText } from '../native/share';
+import { column } from '../native/size';
 import { useNow } from '../state/clock';
 import { dealHadith, hadithAsText, hadithOn, HADITHS, hadithSource, hadithWords, type HadithItem } from '../state/daily';
 import { flip, get, hijriAdjust, patch, useApp } from '../state/store';
 import { F, useTheme } from '../theme';
-import { dayText } from './Reminders';
 
 /** One hadith in full, with what can be done with it. */
 export function HadithView({ h }: { h: HadithItem }) {
@@ -69,22 +68,11 @@ export function Hadith({ root }: { root?: boolean }) {
     setOpen(dealHadith());
     patch('hadith', { turn: get().hadith.turn + 1 });
   };
-  const line = (h: HadithItem, top?: string) => (
-    <Press onPress={() => setOpen(h)} style={[styles.item, { borderTopColor: c.line }]}>
-      <View style={{ flex: 1, gap: 2 }}>
-        {top ? <Txt kind="tiny">{top}</Txt> : null}
-        <Txt kind="strong">{t(h.title)}</Txt>
-        <Txt kind="small" numberOfLines={2}>{hadithWords(h)}</Txt>
-      </View>
-      <Icon name="caret-right" size={16} color={c.faint} />
-    </Press>
-  );
   const tabs = (
-    <View style={styles.tabs}>
-      <Chip label={t('Today')} on={tab === 'today'} onPress={() => setTab('today')} />
-      <Chip label={t('All {n}', { n: HADITHS.length })} on={tab === 'all'} onPress={() => setTab('all')} />
-      <Chip label={t('Saved')} icon="bookmark-simple" on={tab === 'saved'} onPress={() => setTab('saved')} />
-    </View>
+    <Choice
+      label={t('Hadith')} value={tab} onChange={setTab} style={{ marginTop: 6 }}
+      options={[{ id: 'today', label: t('Today') }, { id: 'all', label: t('All {n}', { n: HADITHS.length }) }, { id: 'saved', label: t('Saved') }]}
+    />
   );
   const arabicSwitch = rtl() ? undefined : <View style={!root && { marginEnd: 12 }}><Chip label="عربي" on={arabic} onPress={() => patch('hadith', { arabic: !arabic })} /></View>;
   return (
@@ -92,25 +80,24 @@ export function Hadith({ root }: { root?: boolean }) {
       {tab === 'today' ? (
         <Page root={root} title={t('Hadith')} right={arabicSwitch}>
           {tabs}
-          <View style={[styles.card, { backgroundColor: c.wall }]}>
-            <Lattice height={170} />
+          <Wall height={170} style={styles.card}>
             <View style={{ flex: 1, gap: 4 }}>
               <Txt kind="small" color={c.gold}>{t('Hadith of the day')}</Txt>
               <Txt kind="heading" size={23} accessibilityRole="header" color={c.onWall}>{t(hadithOn(day, adjust).title)}</Txt>
             </View>
             <Scene scene="hadith" width={88} edge />
-          </View>
-          <HadithView h={hadithOn(day, adjust)} />
-          <Btn kind="soft" icon="repeat" title={t('Another hadith')} onPress={another} style={{ marginTop: 16 }} />
+          </Wall>
+          <Card style={{ paddingBottom: 8 }}><HadithView h={hadithOn(day, adjust)} /></Card>
+          <Btn kind="soft" icon="repeat" title={t('Another hadith')} onPress={another} style={{ marginTop: 14 }} />
           <EveryDay id="hadith" />
-          <Section title={t('A hadith when the app opens')}>
-            <Txt kind="small" style={{ marginBottom: 10 }}>{t('A different one each time. None comes twice before you have seen them all.')}</Txt>
+          <Section title={t('A hadith when the app opens')} foot={t('A different one each time. None comes twice before you have seen them all.')}>
             <OpeningChoice />
           </Section>
-          <Section title={t('The days before')}>
+          <Section box title={t('The days before')}>
             {[1, 2, 3, 4, 5, 6].map((n) => {
               const d = addDays(day, -n);
-              return <View key={dayKey(d)}>{line(hadithOn(d, adjust), n === 1 ? t('Yesterday') : dayText(d))}</View>;
+              const h = hadithOn(d, adjust);
+              return <Row key={dayKey(d)} first={n === 1} lead={<Leaf day={d} />} title={t(h.title)} hint={hadithWords(h)} lines={2} onPress={() => setOpen(h)} />;
             })}
           </Section>
           {!rtl() && <Note>{t('The English is written in simple words for this app. For rulings and deeper meaning, ask someone of knowledge.')}</Note>}
@@ -120,12 +107,12 @@ export function Hadith({ root }: { root?: boolean }) {
           <FlatList
             data={list}
             keyExtractor={(h) => h.id}
-            renderItem={({ item }) => line(item)}
+            renderItem={({ item, index }) => <Box part={partOf(index, list.length)}><Row first={!index} title={t(item.title)} hint={hadithWords(item)} lines={2} onPress={() => setOpen(item)} /></Box>}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}
-            ListHeaderComponent={<View style={{ paddingBottom: 8 }}>{tabs}<View style={{ height: 14 }} /><Search value={words} onChange={setWords} placeholder={t('Search the hadith')} /></View>}
-            ListEmptyComponent={<Txt kind="small" style={{ paddingVertical: 20 }}>{tab === 'saved' && !words ? t('Tap the bookmark under a hadith to keep it here.') : t('Nothing found. Try another word.')}</Txt>}
+            contentContainerStyle={[column, { paddingHorizontal: 20, paddingBottom: 40 }]}
+            ListHeaderComponent={<View style={{ paddingBottom: 16, gap: 12 }}>{tabs}<Search value={words} onChange={setWords} placeholder={t('Search the hadith')} /></View>}
+            ListEmptyComponent={tab === 'saved' && !words ? <Empty icon="bookmark-simple">{t('Tap the bookmark under a hadith to keep it here.')}</Empty> : <Empty icon="magnifying-glass">{t('Nothing found. Try another word.')}</Empty>}
           />
         } />
       )}
@@ -134,8 +121,4 @@ export function Hadith({ root }: { root?: boolean }) {
   );
 }
 
-const styles = StyleSheet.create({
-  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
-  card: { flexDirection: 'row', alignItems: 'center', gap: 16, borderRadius: 24, padding: 20, marginTop: 16, marginBottom: 18, overflow: 'hidden' },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderTopWidth: StyleSheet.hairlineWidth },
-});
+const styles = StyleSheet.create({ card: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 16, marginBottom: 14 } });

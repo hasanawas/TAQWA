@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { AyahWords } from '../../components/memorise';
 import { Listening } from '../../components/recital';
-import { Btn, goBack, IconBtn, Page, Progress, Sheet, Txt, useLeave } from '../../components/ui';
+import { Btn, Card, goBack, IconBtn, Page, Progress, Sheet, Txt, useLeave } from '../../components/ui';
 import { count, t } from '../../i18n';
 import { hiddenWords, partsOfAyah, stagesOf, wordList, type Stage } from '../../lib/memorise.ts';
 import type { Ayah } from '../../lib/quran.ts';
@@ -106,7 +106,7 @@ function Lesson({ x, text, before }: { x: Ayah; text: string; before?: string })
           <Txt kind="title">{known ? t('Well done') : next ? t('You know it') : t('You know the whole surah')}</Txt>
           <Txt>{known ? t('Going over it again keeps it firm.') : t('You will be asked for it tomorrow, and then after longer and longer times.')}</Txt>
           {!known && next && today >= daily && <Txt kind="small">{count(today, 'This was your ayah for today. What is learned slowly stays longer.', 'You learned {n} ayahs today. What is learned slowly stays longer.')}</Txt>}
-          <View style={{ marginTop: 16 }}><AyahWords x={x} words={words} span={[1, words.length]} hidden={new Set()} shown={new Set()} onShow={() => {}} /></View>
+          <Card style={{ marginTop: 16 }}><AyahWords x={x} words={words} span={[1, words.length]} hidden={new Set()} shown={new Set()} onShow={() => {}} /></Card>
         </View>
       </Page>
     );
@@ -134,13 +134,13 @@ function Lesson({ x, text, before }: { x: Ayah; text: string; before?: string })
         <Txt kind="heading">{title}</Txt>
         <Txt kind="small">{about}</Txt>
       </View>
-      <View style={{ marginTop: 18, gap: 10 }}>
+      <Card style={{ marginTop: 18 }}>
         {stage.before && <AyahWords x={{ s: x.s, a: x.a - 1 }} words={first} span={[1, first.length]} hidden={hiddenWords([1, first.length], 3)} shown={shownBefore as Set<number>} onShow={(n) => setShownBefore(new Set([...shownBefore, n]))} soft />}
         <AyahWords x={x} words={words} span={stage.span} hidden={hidden} shown={shown as Set<number>} onShow={(n) => setShown(new Set([...shown, n]))} />
-      </View>
+      </Card>
       <Btn
         title={recital?.failed ? t('It could not be loaded. Check your internet') : here?.playing ? t('Pause') : here ? t('Play') : stage.level === 0 && hear > 1 ? t('Hear it {n} times', { n: hear }) : t('Hear it')}
-        kind="soft" icon={here?.playing ? 'pause' : 'play'} onPress={play} style={{ marginTop: 20 }}
+        kind="soft" icon={here?.playing ? 'pause' : 'play'} onPress={play} style={{ marginTop: 16 }}
       />
       {stage.level > 0 && <Btn title={shown.size >= hidden.size ? t('Hide them again') : t('Show all words')} kind="plain" onPress={() => { const all = shown.size >= hidden.size; setShown(all ? NONE : hidden); setShownBefore(all || !stage.before ? NONE : hiddenWords([1, first.length], 3)); }} />}
       {stage.level === 0 && at === 0 && meaning && <Txt color={c.soft} style={[{ marginTop: 18 }, lang.rtl ? { writingDirection: 'rtl', textAlign: side('right') } : undefined]}>{meaning[x.s - 1][x.a - 1]}</Txt>}

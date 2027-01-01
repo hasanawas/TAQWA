@@ -29,7 +29,8 @@ npm test
 ## Where things are
 
 - `src/app` holds the screens. Each file is one screen.
-- `src/components` holds shared pieces of the interface.
+- `src/components` holds shared pieces of the interface. Every page is built from those in `ui.tsx`: cards, rows, buttons and panels.
+- `src/lib/design.ts` lists the designs people can choose from, and `src/lib/colors.ts` the color themes.
 - `src/lib` holds the logic: prayer times, Hijri dates, Qibla, reminders.
 - `modules/widget` is the Android widget with the next prayer. The app sends it its plan from `src/lib/widget.ts`.
 - `src/i18n` holds the languages. Every text in the code is English inside `t('…')`, and a file per language, such as `ar.txt`, holds

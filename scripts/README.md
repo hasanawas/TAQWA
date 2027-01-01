@@ -68,6 +68,9 @@ colors of its own for the same rules, see `INKS` in `src/lib/mushaf.ts`.
 
 `words.page` in the same folder says where each letter stands. `src/lib/recite.ts` explains it.
 
+`names.page` holds the 114 names that stand above the surahs, cut out of these pages by `node scripts/surah-names.mjs`. The
+same credits apply.
+
 ## The recitations
 
 Five voices, all Hafs: Ali Al-Huthaify, Maher Al-Muaiqly, Muhammad Ayyoub, Khalid Al-Muhanna and Ibrahim Al-Akhdar. They are

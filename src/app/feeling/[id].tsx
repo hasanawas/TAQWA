@@ -1,11 +1,11 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
-import { StyleSheet, View, type ScrollViewInstance } from 'react-native';
+import { StyleSheet, type ScrollViewInstance } from 'react-native';
 import { DeedView, PassageText } from '../../components/feeling';
 import { DuaLook, DuaView } from '../../components/dua';
-import { Lattice } from '../../components/Lattice';
-import { Scene } from '../../components/Scene';
-import { Btn, IconBtn, Note, Page, Section, Sheet, Txt } from '../../components/ui';
+import { Wall } from '../../components/Lattice';
+import { Mood } from '../../components/Mood';
+import { Btn, Card, IconBtn, Note, Page, Section, Sheet, Txt } from '../../components/ui';
 import { t } from '../../i18n';
 import { feelingById, momentOf, turnOn } from '../../lib/feelings.ts';
 import { useToday } from '../../state/clock';
@@ -34,19 +34,18 @@ export default function FeelingPage() {
   };
   return (
     <Page title={t(f.title)} scrollRef={scroll} right={<IconBtn icon="text-aa" label={t('Text size and lines')} onPress={() => setLook(true)} style={{ marginEnd: 4 }} />}>
-      <View style={[styles.intro, { backgroundColor: c.wall }]}>
-        <Lattice height={170} />
-        <Scene scene="feeling" width={72} edge />
+      <Wall height={170} style={styles.intro}>
+        <Mood feeling={f.id} width={84} edge />
         <Txt kind="heading" style={{ flex: 1 }} color={c.onWall}>{t(f.intro)}</Txt>
-      </View>
-      <Section title={t('An ayah')}><PassageText q={ayah} /></Section>
-      <Section title={t('A dua')} style={{ marginTop: 24 }}><DuaView key={dua} d={duaById(dua, [])!} first /></Section>
-      <Section title={t('A small good deed')} style={{ marginTop: 8 }}><DeedView deed={deed} /></Section>
-      <Btn kind="soft" icon="repeat" title={t('Show me others')} onPress={another} style={{ marginTop: 28 }} />
+      </Wall>
+      <Section title={t('An ayah')}><Card><PassageText q={ayah} /></Card></Section>
+      <Section title={t('A dua')}><DuaView key={dua} d={duaById(dua, [])!} first /></Section>
+      <Section title={t('A small good deed')}><Card><DeedView deed={deed} /></Card></Section>
+      <Btn kind="soft" icon="repeat" title={t('Show me others')} onPress={another} style={{ marginTop: 24 }} />
       {f.care && <Note icon="hand-heart">{care(f.care)}</Note>}
       <Sheet open={look} onClose={() => setLook(false)} title={t('Text')}><DuaLook /></Sheet>
     </Page>
   );
 }
 
-const styles = StyleSheet.create({ intro: { flexDirection: 'row', alignItems: 'center', gap: 16, overflow: 'hidden', borderRadius: 24, padding: 20, marginTop: 4 } });
+const styles = StyleSheet.create({ intro: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 6 } });

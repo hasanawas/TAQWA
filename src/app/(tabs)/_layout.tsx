@@ -8,7 +8,7 @@ import { RecitalBar } from '../../components/recital';
 import { TABS } from '../../components/tabs';
 import { Press, Txt } from '../../components/ui';
 import { t } from '../../i18n';
-import { useSize } from '../../native/size';
+import { useMenu, useSize } from '../../native/size';
 import { useApp } from '../../state/store';
 import { F, useTheme } from '../../theme';
 
@@ -27,6 +27,8 @@ function Bottom({ state, navigateToTab, insets }: BottomTabBarProps) {
   const tabs = useApp((s) => s.tabs);
   const here = state.routes[state.index]?.name;
   const room = (useSize().width - 12) / (tabs.length + 2) - 4;
+  // On a wide screen these pages are in the menu at the side.
+  if (useMenu() !== 'bottom') return <RecitalBar />;
   return (
     <>
       <RecitalBar />

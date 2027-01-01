@@ -2,9 +2,9 @@ import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { View } from 'react-native';
 import { NoPlace } from '../components/NoPlace';
-import { Page, Press, Section, Txt } from '../components/ui';
+import { Divider, Empty, inset, Page, Press, Section, Txt } from '../components/ui';
 import { t } from '../i18n';
-import { clockAt, clockText, dayKey, daysBetween } from '../lib/time.ts';
+import { clockAt, clockText, dayKey, daysBetween, timeText } from '../lib/time.ts';
 import { dayText } from '../screens/Reminders';
 import { use24, useNow } from '../state/clock';
 import { comingUp } from '../state/plan';
@@ -14,7 +14,7 @@ import { useTheme } from '../theme';
 /** Every notification of the next days, in the words the phone will show. */
 export default function Coming() {
   const now = useNow();
-  const { c, fs } = useTheme();
+  const { fs } = useTheme();
   const h24 = use24();
   const s = useApp((x) => x);
   const days = useMemo(() => {
@@ -33,15 +33,17 @@ export default function Coming() {
   if (!now) return <NoPlace title={t('What is coming')} />;
   return (
     <Page title={t('What is coming')}>
-      {!days.length && <Txt style={{ marginTop: 20 }}>{t('Nothing will ring in the next seven days.')}</Txt>}
-      {days.map((d) => (
-        <Section key={d.key} title={d.title}>
+      {!days.length && <Empty icon="bell-slash">{t('Nothing will ring in the next seven days.')}</Empty>}
+      {days.map((d, n) => (
+        <Section key={d.key} box title={d.title} style={n ? undefined : { marginTop: 10 }}>
           {d.items.map((p, i) => (
-            <Press key={`${p.at}${p.id}`} onPress={() => router.push(p.id.includes('-') || p.opens !== '/' || !(p.id in now.today) ? `/reminder/${p.id}` : `/prayer/${p.id}`)} style={{ flexDirection: 'row', gap: 14, paddingVertical: 11, borderTopWidth: i ? 0.5 : 0, borderTopColor: c.line }}>
-              <Txt kind="number" size={15} style={{ width: fs(h24 ? 44 : 68) }}>{clockText(p.at, now.place.tz, h24).join(' ').trim()}</Txt>
+            <Press key={`${p.at}${p.id}`} feel="row" onPress={() => router.push(p.id.includes('-') || p.opens !== '/' || !(p.id in now.today) ? `/reminder/${p.id}` : `/prayer/${p.id}`)} style={[inset, { flexDirection: 'row', gap: 14 }]}>
+              {i > 0 && <Divider start={30 + fs(h24 ? 44 : 68)} />}
+              <Txt kind="number" size={15} style={{ width: fs(h24 ? 44 : 68) }}>{timeText(p.at, now.place.tz, h24)}</Txt>
               <View style={{ flex: 1 }}>
                 <Txt kind="strong">{p.title.replace(`, ${clockText(p.at, now.place.tz, h24).join(' ').trim()}`, '')}</Txt>
-                <Txt kind="small">{p.body}</Txt>
+                {/* The first line is filled, so that the second sentence mostly begins at the same place in each row. */}
+                <Txt kind="small" textBreakStrategy="simple">{p.body}</Txt>
               </View>
             </Press>
           ))}

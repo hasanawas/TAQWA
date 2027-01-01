@@ -3,7 +3,7 @@
 const light = {
   dark: false,
   bg: '#FAF8F0',
-  raised: '#FFFEFB',
+  raised: '#FFFFFF',
   sunken: '#F0EEE2',
   line: '#E1DECF',
   text: '#202B26',
@@ -22,6 +22,12 @@ const light = {
   /** What is written on gold. */
   onGold: '#06271E',
   scrim: 'rgba(3, 30, 23, 0.55)',
+  /** The soft shadow under a card, and the deeper one under something that floats above the page. */
+  shade: '0 1px 2px rgba(6, 39, 30, 0.05), 0 6px 20px rgba(6, 39, 30, 0.05)',
+  float: '0 2px 6px rgba(6, 39, 30, 0.08), 0 24px 64px rgba(6, 39, 30, 0.24)',
+  /** Lies over a line under the mouse, and over one that is touched. */
+  hover: 'rgba(6, 78, 59, 0.04)',
+  touch: 'rgba(6, 78, 59, 0.08)',
   /** Turns one of the greens of a drawing to the theme. */
   tone: (hex: string): string => hex,
 };
@@ -47,6 +53,11 @@ const dark: Colors = {
   danger: '#E8A192',
   onGold: '#06271E',
   scrim: 'rgba(0, 0, 0, 0.6)',
+  // On dark pages a card stands out by being lighter.
+  shade: '0 0 0 rgba(0, 0, 0, 0)',
+  float: '0 24px 64px rgba(0, 0, 0, 0.5)',
+  hover: 'rgba(255, 255, 255, 0.04)',
+  touch: 'rgba(255, 255, 255, 0.08)',
   tone: (hex) => hex,
 };
 
@@ -62,6 +73,16 @@ export const THEME_COLORS: { id: ThemeColor; label: string; hue: number; chroma:
   { id: 'sand', label: 'Sand', hue: 78, chroma: 0.6, paper: 1.6 },
   { id: 'ink', label: 'Ink', hue: 95, chroma: 0.04, paper: 0.2 },
 ];
+
+/** The colors of a day, for those who want a new one with each prayer. */
+export const DAY_COLORS = [
+  { from: 'fajr', color: 'night' }, { from: 'sunrise', color: 'ocean' }, { from: 'dhuhr', color: 'emerald' },
+  { from: 'asr', color: 'sand' }, { from: 'maghrib', color: 'rose' }, { from: 'isha', color: 'plum' },
+] as const;
+/** The color of this moment. The night lasts until Fajr. */
+export function colorAt(ms: number, day: Record<(typeof DAY_COLORS)[number]['from'], number>): ThemeColor {
+  return DAY_COLORS.findLast((x) => ms >= day[x.from])?.color ?? 'plum';
+}
 
 type Lch = [light: number, chroma: number, hue: number];
 const curve = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -129,5 +150,27 @@ export function colorsOf(id: ThemeColor, isDark: boolean, black = false): Colors
   const key = `${id}${isDark}${isDark && black}`;
   const c = made.get(key) ?? paint(id, isDark, black);
   made.set(key, c);
+  return c;
+}
+
+/** What the pages of the Quran stand on, whatever color the rest of the app has. */
+export type Paper = 'app' | 'white' | 'cream' | 'sage' | 'night' | 'black';
+export const PAPERS: { id: Paper; label: string }[] = [
+  { id: 'app', label: 'Like the app' }, { id: 'white', label: 'White' }, { id: 'cream', label: 'Cream' },
+  { id: 'sage', label: 'Soft green' }, { id: 'night', label: 'Night' }, { id: 'black', label: 'Black' },
+];
+const LIGHT_PAPERS: Partial<Record<Paper, Partial<Colors>>> = {
+  white: { bg: '#FFFFFF', raised: '#FFFFFF', sunken: '#F3F4F1', line: '#E3E5E0', text: '#1B2320', soft: '#55615B', tint: '#E6EFE6' },
+  cream: { bg: '#F4E9CF', raised: '#FBF3E0', sunken: '#EADDBE', line: '#DFD0AC', text: '#2E2417', soft: '#635339', tint: '#E6DDB9' },
+  sage: { bg: '#DFEADC', raised: '#EEF5EB', sunken: '#D1DFCE', line: '#C2D2BF', text: '#1B2A22', soft: '#465A4E', tint: '#CBDDC9' },
+};
+const papers = new Map<string, Colors>();
+/** The colors of such a page. What is not paper or ink keeps the color of the theme. */
+export function paperOf(id: ThemeColor, paper: Exclude<Paper, 'app'>): Colors {
+  const own = LIGHT_PAPERS[paper];
+  if (!own) return colorsOf(id, true, paper === 'black');
+  const key = `${id}${paper}`;
+  const c = papers.get(key) ?? { ...colorsOf(id, false), ...own };
+  papers.set(key, c);
   return c;
 }

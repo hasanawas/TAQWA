@@ -1,6 +1,6 @@
 // Pieces for learning by heart.
 import { memo, useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { t } from '../i18n';
@@ -24,7 +24,7 @@ export function AyahWords({ x, words, span, hidden, shown, onShow, soft }: { x: 
   const lit = light && beat && at?.s === x.s && at.a === x.a ? inText(x, beat.w) : [];
   const own = words.filter(({ n }) => n >= span[0] && n <= span[1]);
   return (
-    <View style={styles.words}>
+    <View style={[styles.words, { direction: 'rtl' }]}>
       {own.map(({ n, text }) => (
         <OneWord key={n} text={text} size={size} font={font} color={soft ? c.soft : c.text} gone={hidden.has(n) && !shown.has(n)} lit={lit.includes(n)} onShow={() => onShow(n)} />
       ))}
@@ -42,7 +42,7 @@ function OneWord({ text, size, font, color, gone, lit, onShow }: { text: string;
     p.set(motion ? withTiming(gone ? 0 : 1, { duration: gone ? 700 : 200 }) : gone ? 0 : 1);
   }, [gone, motion, p]);
   const fade = useAnimatedStyle(() => ({ opacity: p.get() }));
-  const word = <Arabic font={font} size={size} color={color} style={lit ? { backgroundColor: `${c.gold}80` } : undefined}>{text}</Arabic>;
+  const word = <Arabic font={font} size={size} color={color}>{lit ? <Text style={{ backgroundColor: `${c.gold}80` }}>{text}</Text> : text}</Arabic>;
   return (
     <Pressable disabled={!gone} onPress={onShow} accessibilityRole={gone ? 'button' : 'text'} accessibilityLabel={gone ? t('Hidden word. Show it') : undefined}>
       <Animated.View style={fade} aria-hidden={gone} importantForAccessibility={gone ? 'no-hide-descendants' : 'auto'}>{word}</Animated.View>
@@ -66,7 +66,7 @@ export const AyahWindow = memo(function AyahWindow({ a, card, due, next }: { a: 
 });
 
 const styles = StyleSheet.create({
-  words: { direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 2, alignItems: 'center' },
+  words: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 2, alignItems: 'center' },
   line: { position: 'absolute', start: 2, end: 2, bottom: 12, height: 2, borderRadius: 1, opacity: 0.55 },
   window: { width: 38, height: 46, alignItems: 'center' },
 });

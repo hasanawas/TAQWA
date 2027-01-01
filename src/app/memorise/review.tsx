@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { AyahWords } from '../../components/memorise';
-import { Arabic, Btn, goBack, IconBtn, Page, Progress, Txt, useLeave } from '../../components/ui';
+import { Arabic, Btn, Card, goBack, IconBtn, Page, Progress, Txt, useLeave } from '../../components/ui';
 import { count, t } from '../../i18n';
 import { hiddenWords, wordList, type Grade } from '../../lib/memorise.ts';
 import type { Ayah } from '../../lib/quran.ts';
@@ -89,8 +89,10 @@ function One({ x, text, before, share, onGrade }: { x: Ayah; text: string; befor
     >
       <Progress value={share} />
       <Txt kind="small" style={{ marginTop: 18 }}>{open ? t('How did it go?') : cue ? t('Go on from memory after these words:') : t('Say from memory how {surah} begins.', { surah: surahName(x.s) })}</Txt>
-      {cue && <Arabic font={font} size={22} color={c.soft} style={{ marginTop: 6 }}>{`… ${cue}`}</Arabic>}
-      <View style={{ marginTop: 14 }}><AyahWords x={x} words={words} span={[1, words.length]} hidden={hidden} shown={shown} onShow={(n) => setShown(new Set([...shown, n]))} /></View>
+      <Card style={{ marginTop: 14 }}>
+        {cue && <Arabic font={font} size={22} color={c.soft}>{`… ${cue}`}</Arabic>}
+        <AyahWords x={x} words={words} span={[1, words.length]} hidden={hidden} shown={shown} onShow={(n) => setShown(new Set([...shown, n]))} />
+      </Card>
     </Page>
   );
 }

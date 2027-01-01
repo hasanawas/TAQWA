@@ -1,6 +1,6 @@
 import { Linking, View } from 'react-native';
 import { APP_NAME, REPO_URL } from '../brand';
-import { Page, Row, Section, Txt } from '../components/ui';
+import { Card, Page, Row, Section, Txt } from '../components/ui';
 import { t } from '../i18n';
 
 /** What the app may ask a phone for, and what happens when the answer is no. */
@@ -23,25 +23,27 @@ const LEAVING: [what: string, why: string][] = [
 /** The privacy policy, in words anyone can read. The app stores ask for its address. */
 export default function Privacy() {
   const list = (lines: [string, string][]) => (
-    <View style={{ gap: 14, marginTop: 4 }}>
+    <Card style={{ gap: 16 }}>
       {lines.map(([what, why]) => (
         <View key={what} style={{ gap: 2 }}>
           <Txt kind="strong">{t(what)}</Txt>
           <Txt kind="small">{t(why)}</Txt>
         </View>
       ))}
-    </View>
+    </Card>
   );
   return (
     <Page title={t('Privacy')}>
-      <Txt style={{ marginTop: 8 }}>{t('Your worship is between you and Allah. Your prayers, fasts, duas, places and settings stay on your phone. The makers of {app} cannot see any of it.', { app: APP_NAME })}</Txt>
-      <Txt style={{ marginTop: 10 }}>{t('There is no account, no ads, no tracking and no server that collects anything. This is the same for children and adults.')}</Txt>
+      <Card style={{ marginTop: 6 }}>
+        <Txt>{t('Your worship is between you and Allah. Your prayers, fasts, duas, places and settings stay on your phone. The makers of {app} cannot see any of it.', { app: APP_NAME })}</Txt>
+        <Txt>{t('There is no account, no ads, no tracking and no server that collects anything. This is the same for children and adults.')}</Txt>
+      </Card>
       <Section title={t('What the app may ask for')}>{list(ASKS)}</Section>
       <Section title={t('When something leaves the app')}>{list(LEAVING)}</Section>
       <Section title={t('Deleting it')}>
-        <Txt>{t('“Delete everything” in “Your data” removes all of it at once. Removing the app removes it from your phone too.')}</Txt>
+        <Card><Txt>{t('“Delete everything” in “Your data” removes all of it at once. Removing the app removes it from your phone too.')}</Txt></Card>
       </Section>
-      <Section>
+      <Section box>
         <Row first icon="question" title={t('Ask about privacy')} hint={t('On GitHub, where everyone can read the answer')} onPress={() => void Linking.openURL(`${REPO_URL}/issues/new`)} />
       </Section>
       <Txt kind="tiny" center style={{ marginTop: 28 }}>{t('Last changed on 25 December 2026')}</Txt>
