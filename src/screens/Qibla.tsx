@@ -109,6 +109,7 @@ function Finder({ now, root }: { now: Now; root?: boolean }) {
       <Section title={t('Good to know')}>
         <Row first icon="map-pin" title={t('Your place is {name}', { name: placeName(now.place) })} hint={now.place.gps ? t('Found by GPS') : t('For the exact direction, use your GPS location')} onPress={() => router.push('/place')} />
         <Row icon="mosque" title={t('Mosques nearby')} hint={t('Opens your maps app')} onPress={() => void findNearby('mosque')} />
+        <Row icon="airplane-tilt" title={t('On a flight')} hint={t('Prayer times on board and the Qibla from your seat')} onPress={() => router.push('/flight')} />
         <Txt kind="small" style={{ marginTop: 8 }}>{t('Facing the general direction of the Kaaba is enough when you cannot find the exact line. A small difference does not spoil your prayer.')}</Txt>
       </Section>
     </Page>

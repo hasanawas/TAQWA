@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import type { Dhikr } from '../lib/dhikr.ts';
 import type { SetId } from '../lib/duas.ts';
+import type { Flight } from '../lib/flight.ts';
 import type { Ayah, Plan } from '../lib/quran.ts';
 import { hijriAdjustFor } from '../lib/hijri.ts';
 import { defaultCalc, type Calc, type Jamaah, type Names, type Place, type Prayer } from '../lib/prayer.ts';
@@ -128,6 +129,8 @@ export type State = {
   restQuiet: boolean;
   makeUp: Record<Prayer | 'fast', number>;
   fasts: Record<string, true>;
+  /** Flights the person entered, for the prayers on board. */
+  flights: Flight[];
   zakat: Wealth;
   /** The sign of the user's money, or null for the one of their country. */
   zakatCurrency: string | null;
@@ -181,6 +184,7 @@ export const initialState = (): State => ({
   restQuiet: true,
   makeUp: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0, fast: 0 },
   fasts: {},
+  flights: [],
   zakat: noWealth,
   zakatCurrency: null,
 });

@@ -1,11 +1,13 @@
 import type { IconName } from '../components/Icon';
 import { t } from '../i18n';
+import { placeName } from '../lib/cities.ts';
 import { roundOf, type SetId } from '../lib/duas.ts';
 import { guideById, stepsOfGuide } from '../lib/guide.ts';
 import { fromHijri, HIJRI_MONTHS, isRamadan, isWhiteDay, noFasting, toHijri } from '../lib/hijri.ts';
 import { distanceKm, KAABA } from '../lib/prayer.ts';
 import { addDays, daysBetween, HOUR, inWords, MIN, weekday } from '../lib/time.ts';
 import { FRIDAY, type Now } from './clock';
+import { nextFlight, tripOfFlight } from './flight';
 import { hijriAdjust, isRest, type State } from './store';
 
 export type Idea = { id: string; icon: IconName; title: string; text: string; opens: string };
@@ -68,6 +70,8 @@ export function rightNow(now: Now, s: State): Idea[] {
     }
     else out.unshift({ id: 'umrah', icon: 'steps', title: t('Umrah, step by step'), text: t('With a counter for the seven rounds'), opens: '/guide/walk?what=umrah' });
   }
+  const flight = nextFlight(s.flights, ms);
+  if (flight && tripOfFlight(flight).off - ms < 12 * HOUR) out.unshift({ id: 'flight', icon: 'airplane-tilt', title: t('Your flight to {place}', { place: placeName(flight.to) }), text: t('Prayer times on board and the Qibla from your seat'), opens: `/flight/view?id=${flight.id}` });
   const ramadan = h.m === 8 ? daysBetween(day, fromHijri({ y: h.y, m: 9, d: 1 }, adjust)) : 0;
   if (ramadan > 0 && ramadan <= 10) out.push({ id: 'ramadan', icon: 'moon-stars', title: ramadan === 1 ? t('Ramadan begins tomorrow') : t('Ramadan in {n} days', { n: ramadan }), text: t('See the timetable and choose your reminders'), opens: '/ramadan' });
   if ((ms >= today.isha + 60 * MIN || ms < today.fajr - 3 * HOUR) && !said('sleep')) out.push({ id: 'sleep', icon: 'bed', title: t('Duas before sleep'), text: t('A few words before you rest'), opens: '/adhkar/sleep' });
