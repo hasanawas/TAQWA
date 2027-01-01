@@ -85,9 +85,9 @@ export default function Tasbih() {
             {allDone ? t('Complete') : target ? t('of {n}', { n: target }) + (tasbih.rounds && !guided ? ` · ${t('round {n}', { n: tasbih.rounds + (full ? 0 : 1) })}` : '') : t('No limit')}
           </Txt>
         </View>
-        <Txt kind="small" center color={c.onWallSoft} style={{ minHeight: 40, paddingHorizontal: 30 }} accessibilityLiveRegion="polite">
+        <View style={{ minHeight: 40, paddingHorizontal: 30 }}><Txt kind="small" center color={c.onWallSoft} accessibilityLiveRegion="polite">
           {allDone ? tasbih.after.join() !== '33,33,34' ? t('May Allah accept it.') : t('May Allah accept it. To make a hundred another way, say each 33 times and then “La ilaha illallahu wahdahu la sharika lah…” once.') : guided && full ? t('Tap to go on to {name}', { name: t(dhikrById(tasbih, AFTER_PRAYER[tasbih.step + 1]).tr) }) : tasbih.count === 0 && !tasbih.rounds ? t('Tap anywhere to count') : ''}
-        </Txt>
+        </Txt></View>
       </Press>
 
       <View style={styles.bottom}>

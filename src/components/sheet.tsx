@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { rtl, t } from '../i18n';
 import { useFieldInSight } from '../native/keyboard';
-import { fieldFont } from '../native/scripts';
+import { fieldFont, scriptOf, wholeLetters } from '../native/scripts';
 import { side } from '../native/side';
 import { Room, useMenu } from '../native/size';
 import { F, useTheme } from '../theme';
@@ -143,7 +143,7 @@ export function Panel({ onClose, title, children }: { onClose: () => void; title
           <View collapsable={false}>
             {!wide && <View style={[styles.grip, { backgroundColor: c.faint }]} />}
             <View style={styles.head}>
-              <Text allowFontScaling={false} accessibilityRole="header" style={{ flex: 1, fontFamily: fieldFont({ value: title }, true) ?? F.title, fontSize: fs(20), lineHeight: fs(rtl() ? 32 : 26), textAlign: side(rtl() ? 'right' : 'left'), color: c.text }}>{title}</Text>
+              <Text allowFontScaling={false} accessibilityRole="header" style={[{ flex: 1, fontFamily: fieldFont({ value: title }, true) ?? F.title, fontSize: fs(20), lineHeight: fs(rtl() ? 32 : 26), textAlign: side(rtl() ? 'right' : 'left'), color: c.text }, scriptOf(title) && wholeLetters(fs(20), 1 / 3)]}>{title}</Text>
               <Pressable accessibilityRole="button" accessibilityLabel={t('Close')} onPress={onClose} hitSlop={6} style={({ pressed }) => [styles.close, { backgroundColor: c.sunken, opacity: pressed ? 0.6 : 1 }]}>
                 <Icon name="x" color={c.soft} size={18} />
               </Pressable>

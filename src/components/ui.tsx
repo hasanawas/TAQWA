@@ -14,7 +14,7 @@ import { tap } from '../native/haptics';
 import { useFieldInSight } from '../native/keyboard';
 import { side } from '../native/side';
 import { useStatusLine } from '../native/status';
-import { fieldFont, scriptFont, scriptOf } from '../native/scripts';
+import { fieldFont, hasSigns, scriptFont, scriptOf, wholeLetters } from '../native/scripts';
 import { column, useMenu, useSize } from '../native/size';
 import { F, useTheme } from '../theme';
 import { Icon, type IconName } from './Icon';
@@ -63,6 +63,7 @@ export function Txt({ kind = 'text', color, size, most, fit, center, style, chil
         center && { textAlign: 'center' },
         style,
         script && inScript(script, { fontFamily: k.font, fontSize: px, lineHeight: line }, style),
+        script && wholeLetters(px, 1 / 3, style, rest.numberOfLines, hasSigns(children)),
       ]}
     >
       {written(children)}
@@ -90,18 +91,9 @@ export function Arabic({ size = 26, color, font = 'arabic', center, line, style,
       {...rest}
       {...ARABIC}
       allowFontScaling={false}
-      style={[{ fontFamily: F[font], fontSize: px, lineHeight: Math.round(px * height), color: color ?? c.text, writingDirection: 'rtl', textAlign: center ? 'center' : side('right') }, style, Platform.OS === 'ios' && roomForSigns(px, style)]}
+      style={[{ fontFamily: F[font], fontSize: px, lineHeight: Math.round(px * height), color: color ?? c.text, writingDirection: 'rtl', textAlign: center ? 'center' : side('right') }, style, wholeLetters(px, 1 / 2, style, rest.numberOfLines)]}
     />
   );
-}
-/**
- * The signs of the Quran stand high above and deep below the letters. An iPhone cuts off what reaches out of the frame of a text,
- * so the frame is made larger, and the margins take the same away again.
- */
-function roomForSigns(px: number, style: StyleProp<TextStyle>): TextStyle {
-  const room = Math.round(px / 2);
-  const { margin = 0, marginVertical = margin, marginTop = marginVertical, marginBottom = marginVertical } = StyleSheet.flatten(style) ?? {};
-  return { paddingVertical: room, marginTop: Number(marginTop) - room, marginBottom: Number(marginBottom) - room };
 }
 
 // A browser can blend from one look to the next. Somebody who asked for less movement gets none, see public/index.html.
@@ -545,7 +537,8 @@ export function Bar({ title, right, back = true, color }: { title?: string; righ
   return (
     <View style={[styles.bar, column, { paddingTop: insets.top + (wide ? 20 : 6) }]}>
       {back ? <IconBtn icon="arrow-left" label={t('Back')} onPress={goBack} color={color} /> : <View style={{ width: 12 }} />}
-      <Txt kind="heading" numberOfLines={2} accessibilityRole="header" color={color} style={{ flex: 1, marginEnd: right ? 0 : 12 }}>{title}</Txt>
+      {/* With two lines at most, a browser would cut off the dots under the last letter of an Arabic title. */}
+      <Txt kind="heading" numberOfLines={Platform.OS === 'web' ? undefined : 2} accessibilityRole="header" color={color} style={{ flex: 1, marginEnd: right ? 0 : 12 }}>{title}</Txt>
       {right}
     </View>
   );
