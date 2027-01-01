@@ -1,20 +1,22 @@
 // The keyboard of a phone lies above the app and takes none of its room away. So pages and panels stand in a
 // <KeyboardAvoidingView behavior="padding">, which makes them shorter. A browser does all of this by itself.
-import { useRef, type RefObject } from 'react';
-import { Platform, TextInput, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
+import type { RefObject } from 'react';
+import { Platform, TextInput, type ScrollViewInstance } from 'react-native';
 
-/** When a list gets shorter, it moves until the field someone types in is seen again. Android's lists do that themselves. */
+const ROOM = 16;
+
+/** When the keyboard makes a list shorter, the list moves until all of the field someone types in is seen. */
 export function useFieldInSight(list: RefObject<ScrollViewInstance | null>) {
-  const at = useRef(0);
-  if (Platform.OS !== 'ios') return null;
+  if (Platform.OS === 'web') return null;
   return {
-    scrollEventThrottle: 32,
-    onScroll: (e: NativeSyntheticEvent<NativeScrollEvent>) => { at.current = e.nativeEvent.contentOffset.y; },
     onLayout: () => {
       const field = TextInput.State.currentlyFocusedInput();
-      if (!field || !list.current?.contains(field)) return;
-      const hidden = field.getBoundingClientRect().bottom + 16 - list.current.getBoundingClientRect().bottom;
-      if (hidden > 0) list.current.scrollTo({ y: at.current + hidden });
+      const inside = list.current?.firstElementChild;
+      if (!list.current || !field || !inside?.contains(field)) return;
+      const [seen, all, it] = [list.current, inside, field].map((x) => x.getBoundingClientRect());
+      // Counted from the beginning of the list, because Android may be moving it a little at the same moment.
+      const y = it.bottom + ROOM - all.top - seen.height;
+      if (y > seen.top - all.top) list.current.scrollTo({ y });
     },
   };
 }

@@ -48,8 +48,9 @@ export function Txt({ kind = 'text', color, size, most, fit, center, style, chil
   const script = scriptOf(children);
   return (
     <Text
-      // An iPhone leaves no single word on the last line then. Browsers do it by the style in public/index.html.
+      // No single word stands alone on the last line. Browsers know it from the style in public/index.html.
       lineBreakStrategyIOS="push-out"
+      textBreakStrategy={typeof children === 'string' && children.length < 160 && !rest.numberOfLines ? 'balanced' : 'highQuality'}
       {...rest}
       allowFontScaling={false}
       style={[

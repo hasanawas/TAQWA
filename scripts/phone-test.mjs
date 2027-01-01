@@ -57,7 +57,7 @@ function screen() {
   return [...xml.matchAll(/<node [^>]*>/g)].map(([node]) => {
     const of = (key) => text(new RegExp(` ${key}="([^"]*)"`).exec(node)?.[1] ?? '');
     const [x1, y1, x2, y2] = (of('bounds').match(/\d+/g) ?? [0, 0, 0, 0]).map(Number);
-    return { text: of('text'), label: of('content-desc'), id: of('resource-id').split('/')[1] ?? '', x: (x1 + x2) / 2, y: (y1 + y2) / 2, area: (x2 - x1) * (y2 - y1), type: of('class') };
+    return { text: of('text'), label: of('content-desc'), id: of('resource-id').split('/')[1] ?? '', x: (x1 + x2) / 2, y: (y1 + y2) / 2, top: y1, bottom: y2, area: (x2 - x1) * (y2 - y1), type: of('class') };
   });
 }
 const fits = (n, what) => (what instanceof RegExp ? what.test(n.text) || what.test(n.label) : n.text === what || n.label === what);
@@ -104,7 +104,7 @@ const high = () => Number(/\d+x(\d+)/.exec(phone('wm size'))?.[1] ?? 2400);
 function keyboardTop() {
   return Number(/touchable region=SkRegion\(\(0,(\d+),/.exec(maybe('dumpsys window InputMethod'))?.[1] ?? 0) || Math.round(high() * 0.68);
 }
-/** Touches a field, types, and checks that the field holds the words and is not behind the keyboard. */
+/** Touches a field, types, and checks that the field holds the words and that all of it is seen above the keyboard. */
 async function type(words, field, name) {
   if (!check(!!field, `${name} can be typed in`)) return;
   touch(field);
@@ -115,7 +115,7 @@ async function type(words, field, name) {
   const now = screen().filter((n) => n.type.endsWith('EditText') && n.area > 0).find((n) => n.text === words);
   check(!!now, `${name} holds “${words}”`);
   const top = keyboardTop();
-  if (now) check(now.y + 20 < top, `${name} is seen above the keyboard: ${now.y} of ${top}`);
+  if (now) check(now.bottom < top && now.bottom - now.top > (field.bottom - field.top) * 0.97, `all of ${name} is seen above the keyboard: ${now.top} to ${now.bottom} of ${top}`);
 }
 /** The fields that can be touched now. The lowest part of the screen belongs to the phone. */
 const fields = () => screen().filter((n) => n.type.endsWith('EditText') && n.area > 0 && n.y < high() * 0.9);
