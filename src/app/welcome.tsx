@@ -14,7 +14,7 @@ import { StatusInk } from '../components/StatusInk';
 import { Arabic, Box, Btn, IconBtn, Note, Pick, Press, Section, Txt } from '../components/ui';
 import { LANGUAGES, t } from '../i18n';
 import { PRAYERS } from '../lib/prayer.ts';
-import { column, useSize } from '../native/size';
+import { column, useMenu, useSize } from '../native/size';
 import { askToBeExact, askToNotify, mayBeExact, RINGS } from '../native/sync';
 import { useNow } from '../state/clock';
 import { chooseLanguage, languageOf } from '../state/language';
@@ -146,6 +146,11 @@ function Step({ step, onBack, onSkip, children }: { step: number; onBack: () => 
   );
 }
 
+/** On a phone the button stands at the bottom, where the thumb is. Elsewhere it stays near the words. */
+function Gap() {
+  return <View style={{ flexGrow: useMenu() === 'bottom' ? 1 : 0, minHeight: 24 }} />;
+}
+
 function Where({ onNext }: { onNext: () => void }) {
   return (
     <View style={{ gap: 18 }}>
@@ -192,7 +197,7 @@ function HowMuch({ level, setLevel, onNext }: { level: Level; setLevel: (l: Leve
         />
       </Box>
       {!RINGS && <Note icon="device-mobile">{t('You are looking at the web version. Reminders ring only in the phone app.')}</Note>}
-      <View style={{ flex: 1, minHeight: 24 }} />
+      <Gap />
       <Btn title={place ? t('Open {app}', { app: APP_NAME }) : t('Finish')} onPress={onNext} />
     </>
   );
@@ -205,7 +210,7 @@ function OnTheMinute({ onNext }: { onNext: () => void }) {
       <Txt kind="title" accessibilityRole="header">{t('Ring on the exact minute?')}</Txt>
       <Txt style={{ marginTop: 10 }}>{t('To save battery, Android may ring a reminder up to an hour late. For a prayer time, that is too late.')}</Txt>
       <Txt style={{ marginTop: 12 }}>{t('The next button opens a page of your phone with one switch. Turn it on, then come back.')}</Txt>
-      <View style={{ flex: 1, minHeight: 24 }} />
+      <Gap />
       <Btn title={t('Allow exact times')} onPress={() => void askToBeExact().then((ok) => ok && onNext(), onNext)} />
       <Btn title={t('Not now')} kind="plain" onPress={onNext} style={{ marginTop: 4 }} />
     </>
