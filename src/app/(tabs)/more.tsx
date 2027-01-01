@@ -6,6 +6,7 @@ import { Page, Press, Row, Section, Txt } from '../../components/ui';
 import { LANGUAGES, t } from '../../i18n';
 import { isWebsite } from '../../native/installed';
 import { useSize } from '../../native/size';
+import { useApp } from '../../state/store';
 import { F, useTheme } from '../../theme';
 
 const DOORS: [label: string, icon: IconName, to: string][] = [
@@ -24,6 +25,7 @@ const DOORS: [label: string, icon: IconName, to: string][] = [
 const SETTINGS: [title: string, hint: string, icon: IconName, to: string][] = [
   ['Reminders', 'What rings, when and how', 'bell', '/reminders'],
   ['Theme and text size', 'Colors, dark mode, vibration', 'palette', '/settings/look'],
+  ['Designs', 'Tasbih, first page, patterns and more', 'squares-four', '/settings/design'],
   // All the names, so that a person finds it from any language.
   ['Language', LANGUAGES.map((l) => l.name).join(', '), 'translate', '/settings/language'],
   ['First page and buttons', 'What you see first', 'rows', '/settings/today'],
@@ -40,16 +42,17 @@ const SETTINGS: [title: string, hint: string, icon: IconName, to: string][] = [
 export default function More() {
   const { c } = useTheme();
   const { width } = useSize();
+  const style = useApp((s) => s.design.more);
   return (
     <Page root title={t('More')}>
-      <View style={styles.doors}>
+      {style === 'list' ? DOORS.map(([label, icon, to], i) => <Row key={to} first={i === 0} icon={icon} title={t(label)} onPress={() => router.push(to as Href)} />) : <View style={styles.doors}>
         {DOORS.map(([label, icon, to]) => (
           <Press key={to} onPress={() => router.push(to as Href)} style={styles.door} accessibilityLabel={t(label)}>
-            <PagePicture to={to} icon={icon} width={Math.min(104, Math.floor((width - 40) / 3) - 20)} />
+            <PagePicture plain={style === 'icons'} to={to} icon={icon} width={Math.min(104, Math.floor((width - 40) / 3) - 20)} />
             <Txt kind="small" center fit={(width - 40) / 3 - 8} color={c.text} style={{ fontFamily: F.medium }}>{t(label)}</Txt>
           </Press>
         ))}
-      </View>
+      </View>}
       <Section title={t('Make it yours')}>
         {SETTINGS.filter(([, , , to]) => (to === '/settings/widget' ? Platform.OS !== 'ios' : to === '/settings/language' ? LANGUAGES.length > 1 : to !== '/settings/install' || isWebsite())).map(([title, hint, icon, to], i) => <Row key={to} first={i === 0} icon={icon} title={t(title)} hint={t(hint)} onPress={() => router.push(to as Href)} />)}
       </Section>

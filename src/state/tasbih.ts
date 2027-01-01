@@ -5,7 +5,7 @@ import { get, patch, set, type State } from './store';
 
 export const allDhikr = (t: State['tasbih']): Dhikr[] => [...DHIKR, ...t.own];
 export const dhikrById = (t: State['tasbih'], id: string) => allDhikr(t).find((d) => d.id === id) ?? DHIKR[0];
-export const targetOf = (t: State['tasbih'], d: Dhikr) => (t.step >= 0 ? d.target : (t.targets[d.id] ?? d.target));
+export const targetOf = (t: State['tasbih'], d: Dhikr) => (t.step >= 0 ? t.after[t.step] : (t.targets[d.id] ?? d.target));
 
 const today = (s: State) => todayKey(s.place);
 function total(s: State, id: string, by: number) {
@@ -20,7 +20,7 @@ export function beat() {
   const { tasbih: t } = s;
   const d = dhikrById(t, t.current);
   // A finished step of the after-prayer set hands over to the next phrase.
-  if (t.step >= 0 && t.count >= d.target) {
+  if (t.step >= 0 && t.count >= t.after[t.step]) {
     if (t.step >= AFTER_PRAYER.length - 1) return;
     const next = AFTER_PRAYER[t.step + 1];
     tick();
@@ -39,7 +39,7 @@ export function undo() {
   const d = dhikrById(t, t.current);
   if (t.count === 0 && t.step > 0) {
     const last = dhikrById(t, AFTER_PRAYER[t.step - 1]);
-    patch('tasbih', { step: t.step - 1, current: last.id, count: last.target - 1, rounds: 0, totals: total(s, last.id, -1) });
+    patch('tasbih', { step: t.step - 1, current: last.id, count: t.after[t.step - 1] - 1, rounds: 0, totals: total(s, last.id, -1) });
     return;
   }
   const n = backward(t, targetOf(t, d));

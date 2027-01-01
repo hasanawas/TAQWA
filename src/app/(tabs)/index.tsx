@@ -3,10 +3,11 @@ import { useMemo } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DayWindow, Door } from '../../components/Arch';
+import { DayDial } from '../../components/DayDial';
 import { Icon } from '../../components/Icon';
 import { Lattice } from '../../components/Lattice';
 import { PagePicture, Scene } from '../../components/Scene';
-import { SkyWindow } from '../../components/SkyWindow';
+import { Next, SkyWindow } from '../../components/SkyWindow';
 import { StatusInk } from '../../components/StatusInk';
 import { Arabic, Btn, Press, Progress, Row, Section, Txt } from '../../components/ui';
 import { count, t } from '../../i18n';
@@ -51,6 +52,7 @@ function TodayPage({ now }: { now: Now }) {
   const insets = useSafeAreaInsets();
   const { width } = useSize();
   const layout = useApp((s) => s.today);
+  const sky = useApp((s) => s.design.sky);
   const parts: Record<TodayId, () => React.ReactNode> = {
     prayers: () => <Prayers key="prayers" now={now} />,
     now: () => <RightNow key="now" now={now} />,
@@ -69,7 +71,7 @@ function TodayPage({ now }: { now: Now }) {
         <Lattice height={insets.top + 330} />
         <Heading now={now} />
         <View style={{ alignItems: 'center', marginTop: 14 }}>
-          <SkyWindow now={now} width={Math.min(width - 76, 312)} />
+          {sky === 'dial' ? <DayDial now={now} width={Math.min(width - 76, 296)} /> : sky === 'plain' ? <View style={{ paddingTop: 10, paddingBottom: 30 }}><Next now={now} most={1.3} size={64} /></View> : <SkyWindow now={now} width={Math.min(width - 76, 312)} />}
         </View>
       </View>
       <View style={{ paddingHorizontal: 20 }}>
@@ -245,6 +247,7 @@ function Reading({ now }: { now: Now }) {
 function Counting({ now }: { now: Now }) {
   const { c } = useTheme();
   const totals = useApp((s) => s.tasbih.totals[now.key]);
+  const after = useApp((s) => s.tasbih.after);
   const today = totals ? Object.values(totals).reduce((a, b) => a + b, 0) : 0;
   const start = () => {
     set((s) => ({ tasbih: { ...s.tasbih, current: 'subhanallah', step: 0, count: 0, rounds: 0 } }));
@@ -252,7 +255,7 @@ function Counting({ now }: { now: Now }) {
   };
   return (
     <Section title={t('Tasbih')}>
-      <Row first icon="beads" title={t('After the prayer')} hint={t('33, 33, then 34')} onPress={start} />
+      <Row first icon="beads" title={t('After the prayer')} hint={after.join(' · ')} onPress={start} />
       <Row icon="repeat" title={t('Count freely')} hint={today ? count(today, '{n} counted today', '{n} counted today') : t('Nothing counted yet today')} onPress={() => router.push('/tasbih')} />
       <View style={{ height: 0, backgroundColor: c.bg }} />
     </Section>

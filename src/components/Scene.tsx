@@ -1,6 +1,7 @@
 import { memo, useId, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import { starPath } from '../lib/design.ts';
 import { SETS, type SetId } from '../lib/duas.ts';
 import { useTheme } from '../theme';
 import { archPath } from './Arch';
@@ -51,14 +52,6 @@ const Coins = ({ x, y, n, gold }: { x: number; y: number; n: number; gold: strin
     ))}
   </>
 );
-/** A star of two squares. */
-const starPath = (x: number, y: number, r: number) =>
-  Array.from({ length: 16 }, (_, i) => {
-    const a = (i * Math.PI) / 8;
-    const q = r * (i % 2 ? Math.SQRT1_2 / Math.cos(Math.PI / 8) : 1);
-    return `${i ? 'L' : 'M'}${(x + q * Math.cos(a)).toFixed(1)} ${(y + q * Math.sin(a)).toFixed(1)}`;
-  }).join('') + 'Z';
-
 const SCENES = {
   qibla: { sky: DAY, draw: ({ gold, g }) => (
     <>
@@ -215,19 +208,19 @@ export const Scene = memo(function Scene({ scene, width, edge }: { scene: SceneI
 });
 
 /** The picture for a page of the app, found by its address. A page without one gets its icon in the same window. */
-export function PagePicture({ to, icon, width }: { to: string; icon: IconName; width: number }) {
+export function PagePicture({ to, icon, width, plain }: { to: string; icon: IconName; width: number; /** Only the icon, on a light window. */ plain?: boolean }) {
   const { c } = useTheme();
   const [, first, second] = to.split(/[/?]/);
-  if (first in SCENES) return <Scene scene={first as SceneId} width={width} />;
-  if (first === 'guide') return <Figure picture={second === 'walk' ? 'kaaba' : 'takbir'} width={width} />;
+  if (!plain && first in SCENES) return <Scene scene={first as SceneId} width={width} />;
+  if (!plain && first === 'guide') return <Figure picture={second === 'walk' ? 'kaaba' : 'takbir'} width={width} />;
   if (first === 'reader') return <Scene scene="quran" width={width} />;
   if (first === 'ramadan') return <Scene scene="fasting" width={width} />;
   if (first === 'adhkar' && SETS.includes(second as SetId)) return <SetWindow set={second as SetId} width={width} />;
   const height = (width * H) / W;
   return (
     <View style={{ width, height, alignItems: 'center', justifyContent: 'center' }}>
-      <Svg width={width} height={height} viewBox={`0 0 ${W} ${H}`} style={StyleSheet.absoluteFill} aria-hidden><Path d={WINDOW} fill={c.dark ? c.wallRaised : c.wall} /></Svg>
-      <View style={{ marginTop: height * 0.16 }}><Icon name={icon} size={width * 0.42} color={c.gold} /></View>
+      <Svg width={width} height={height} viewBox={`0 0 ${W} ${H}`} style={StyleSheet.absoluteFill} aria-hidden><Path d={WINDOW} fill={plain ? c.tint : c.dark ? c.wallRaised : c.wall} /></Svg>
+      <View style={{ marginTop: height * 0.16 }}><Icon name={icon} size={width * 0.42} color={plain ? c.onTint : c.gold} /></View>
     </View>
   );
 }
