@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { rtl, t } from '../i18n';
 import { framePath, khatam, type QuranDesign } from '../lib/quran-design.ts';
-import { surahs } from '../state/quran';
+import { meantBy, surahs } from '../state/quran';
 import { get, patch, useApp } from '../state/store';
 import { useTheme } from '../theme';
 import { archPath } from './Arch';
@@ -39,7 +39,8 @@ export function Numbered({ n, mark }: { n: number; mark?: QuranDesign['number'] 
 export function Heading({ s, design }: { s: number; design: QuranDesign['heading'] }) {
   const { c } = useTheme();
   const x = surahs[s - 1];
-  const about = `${rtl() ? '' : `${x.en} · ${x.meaning} · `}${t('{n} ayahs', { n: x.count })} · ${x.type === 'meccan' ? t('Makkah') : t('Madinah')}`;
+  // The space before each dot does not break, so that no line begins with a dot.
+  const about = [...(rtl() ? [] : [x.en, meantBy(x)]), t('{n} ayahs', { n: x.count }), x.type === 'meccan' ? t('Makkah') : t('Madinah')].filter(Boolean).join('\u00a0· ');
   const words = (name: string, line: string, size = 50) => (
     <View style={{ alignItems: 'center', gap: 3 }}>
       <SurahName s={s} size={size} most={200} color={name} />

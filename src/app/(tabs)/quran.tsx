@@ -20,7 +20,7 @@ import { weekday } from '../../lib/time.ts';
 import { column, useSize } from '../../native/size';
 import { FRIDAY, todayKey, useNow } from '../../state/clock';
 import { dueAyahs } from '../../state/memorise';
-import { counts, juzStart, LANGUAGES, loadText, pageAt, refText, type Surah, surahName, surahs, toggleSaved, whereToRead } from '../../state/quran';
+import { counts, juzStart, LANGUAGES, loadText, meantBy, pageAt, refText, type Surah, surahName, surahs, toggleSaved, whereToRead } from '../../state/quran';
 import { getReady, recite, useRecital, voiceOf } from '../../state/recite';
 import { patch, useApp } from '../../state/store';
 import { useTheme } from '../../theme';
@@ -32,7 +32,7 @@ const open = (x: Ayah) => router.push(`/reader?s=${x.s}&a=${x.a}`);
 /** Plays from there and shows the player. */
 const play = (x: Ayah) => { recite(x); router.push('/player'); };
 
-const surahItem = (s: Surah): Item => ({ key: `s${s.n}`, at: { s: s.n, a: 1 }, number: s.n, title: t(s.en), hint: `${rtl() ? '' : `${s.meaning} · `}${count(s.count, '{n} ayah', '{n} ayahs')}`, named: s.n });
+const surahItem = (s: Surah): Item => ({ key: `s${s.n}`, at: { s: s.n, a: 1 }, number: s.n, title: t(s.en), hint: [rtl() ? '' : meantBy(s), count(s.count, '{n} ayah', '{n} ayahs')].filter(Boolean).join('\u00a0· '), named: s.n });
 
 export default function QuranTab() {
   const { c, fs } = useTheme();
@@ -228,7 +228,7 @@ function ByHeart() {
 
 /** Windows of the surahs that the person wants at hand. */
 function Often({ listening }: { listening: boolean }) {
-  const { c, fs } = useTheme();
+  const { c, fs, scale } = useTheme();
   const often = useApp((s) => s.quran.often);
   const now = useNow();
   const [edit, setEdit] = useState(false);
@@ -236,14 +236,17 @@ function Often({ listening }: { listening: boolean }) {
   // The night belongs to the day after it, so Friday begins on Thursday evening.
   const friday = !!now && (now.ms < now.today.maghrib ? day === FRIDAY : day === FRIDAY - 1);
   const night = !!now && (now.ms >= now.today.isha || now.ms < now.today.fajr);
-  // On a wide page they all stand there. On a phone the row runs on beyond the edge.
+  // On a wide page they all stand there, in two lines if the letters are large. On a phone the row runs on beyond the edge.
   const room = useSize().width - 40;
   const wide = room > 560;
-  const width = wide ? Math.min(Math.round(fs(76, 1.3)), Math.floor((room - 7 * 12) / 8)) : Math.round(fs(76, 1.3));
+  const inLine = scale > 1.15 ? 4 : 8;
+  const full = Math.round(fs(76, 1.3));
+  const cell = wide ? Math.floor((room - (inLine - 1) * 12) / inLine) : full;
+  const width = Math.min(full, cell);
   const windows = oftenNow(often, { friday, night }).map((s) => {
     const hint = s === 18 && friday ? t('For Friday') : s === 67 && night ? t('Before sleep') : '';
     return (
-      <Press key={s} feel="push" onPress={() => (listening ? play : open)({ s, a: 1 })} accessibilityLabel={`${listening ? t('Play {name}', { name: surahName(s) }) : surahName(s)}${hint ? `, ${hint}` : ''}`} style={{ width, alignItems: 'center', gap: 5 }}>
+      <Press key={s} feel="push" onPress={() => (listening ? play : open)({ s, a: 1 })} accessibilityLabel={`${listening ? t('Play {name}', { name: surahName(s) }) : surahName(s)}${hint ? `, ${hint}` : ''}`} style={{ width: cell, alignItems: 'center', gap: 5 }}>
         <SurahWindow s={s} width={width} />
         <View style={{ marginHorizontal: -6 }}>
           <Txt kind="small" center color={c.text} most={1.3}>{surahName(s)}</Txt>

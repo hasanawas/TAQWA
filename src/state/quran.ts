@@ -34,6 +34,9 @@ import { get, patch, type State } from './store';
 export type Surah = { n: number; ar: string; en: string; type: 'meccan' | 'medinan'; count: number; meaning: string };
 export const surahs: Surah[] = SURAHS.map((s, i) => ({ ...s, type: s.type as Surah['type'], meaning: MEANINGS[i] }));
 export const counts = surahs.map((s) => s.count);
+const letters = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '');
+/** What the name of a surah means. Nothing, if the meaning is the name itself, as for Muhammad or Ya-Sin. */
+export const meantBy = (s: Surah) => (letters(s.en) === letters(s.meaning) ? '' : s.meaning);
 /** The name of a surah in the letters of the language. */
 export const surahName = (n: number) => t(surahs[n - 1].en);
 export const pageAt = (x: Ayah) => pageOf(AR_PAGES, x);

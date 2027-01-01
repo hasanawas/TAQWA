@@ -330,7 +330,7 @@ const PageView = memo(function PageView({ page, here, target, heard, onTouch, on
                       {marked(s, a) && <Ribbon on height={20} color={c.gold} line={c.primary} />}
                       {isSaved(q, { s, a }) && <Icon name="bookmark-simple" size={14} color={c.primary} filled />}
                       <View style={{ flex: 1 }} />
-                      <Icon name="dots-three" size={22} color={c.faint} />
+                      <Icon name="dots-three" size={22} color={c.soft} />
                     </View>
                     {q.arabic && <Arabic font={font} size={q.arabicSize}>{written(s, a)}</Arabic>}
                     {latin && <Txt size={q.meaningSize} color={c.soft}>{latin[s - 1][a - 1]}</Txt>}
