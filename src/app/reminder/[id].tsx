@@ -132,11 +132,11 @@ function Form({ r, change, isNew, save }: { r: Reminder; change: (x: Partial<Rem
 
       <Section title={t('How it rings')}>
         <Box>
-        <SoundPick value={r.sound} onChange={(sound) => change({ sound })} />
-        {r.sound !== 'own' && <Row title={t('Vibrate')} right={<Toggle label={t('Vibrate')} on={r.vibrate} onChange={(vibrate) => change({ vibrate })} />} />}
-        {r.prayer && r.prayer !== 'sunrise' && (
-          <Row title={t('Stay quiet if I have prayed')} hint={t('Marking the prayer in the app stops this reminder')} right={<Toggle label={t('Stay quiet if I have prayed')} on={!!r.skipIfPrayed} onChange={(skipIfPrayed) => change({ skipIfPrayed })} />} />
-        )}
+          <SoundPick value={r.sound} onChange={(sound) => change({ sound })} />
+          {r.sound !== 'own' && <Row title={t('Vibrate')} right={<Toggle label={t('Vibrate')} on={r.vibrate} onChange={(vibrate) => change({ vibrate })} />} />}
+          {r.prayer && r.prayer !== 'sunrise' && (
+            <Row title={t('Stay quiet if I have prayed')} hint={t('Marking the prayer in the app stops this reminder')} right={<Toggle label={t('Stay quiet if I have prayed')} on={!!r.skipIfPrayed} onChange={(skipIfPrayed) => change({ skipIfPrayed })} />} />
+          )}
         </Box>
         <Btn kind="soft" icon="bell-ringing" title={t('Try it now')} onPress={() => void tryReminder({ ...shown, sound: r.sound, vibrate: r.vibrate, opens: '/' }).then(setTried)} style={{ marginTop: 14 }} />
         {tried === false && <Note icon="device-mobile">{t('This works in the phone app, once notifications are allowed.')}</Note>}

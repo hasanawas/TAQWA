@@ -39,13 +39,13 @@ function Learn({ s }: { s: number }) {
       <Page title={surahName(s)}>
         {!now && <Btn icon="play" title={t('Listen')} onPress={() => recite({ s, a: 1 })} style={{ marginTop: 6, marginBottom: 14 }} />}
         <Card style={styles.page}>
-        {s !== 1 && <Arabic font={font} center size={25} color={c.soft}>{BASMALAH}</Arabic>}
-        {ar?.map((text, i) => (
-          <Press key={i} feel="row" onPress={() => recite({ s, a: i + 1 })} accessibilityHint={t('Plays this ayah')} style={[styles.ayah, at === i + 1 && { backgroundColor: c.tint }]}>
-            <Arabic font={font} center size={31}>{at === i + 1 ? <Lit text={text} /> : text}{` ${ayahEnd(i + 1)}`}</Arabic>
-            {!rtl() && meaning ? <Txt center color={c.soft} style={way && { writingDirection: 'rtl', textAlign: side('right') }}>{meaning[i]}</Txt> : null}
-          </Press>
-        ))}
+          {s !== 1 && <Arabic font={font} center size={25} color={c.soft}>{BASMALAH}</Arabic>}
+          {ar?.map((text, i) => (
+            <Press key={i} feel="row" onPress={() => recite({ s, a: i + 1 })} accessibilityHint={t('Plays this ayah')} style={[styles.ayah, at === i + 1 && { backgroundColor: c.tint }]}>
+              <Arabic font={font} center size={31}>{at === i + 1 ? <Lit text={text} /> : text}{` ${ayahEnd(i + 1)}`}</Arabic>
+              {!rtl() && meaning ? <Txt center color={c.soft} style={way && { writingDirection: 'rtl', textAlign: side('right') }}>{meaning[i]}</Txt> : null}
+            </Press>
+          ))}
         </Card>
         <View style={{ marginTop: 20 }}><KnowBtn id={`surah/${s}`} /></View>
       </Page>

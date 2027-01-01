@@ -50,14 +50,14 @@ function One({ i }: { i: number }) {
         <Arabic font="quran" size={30} line={2.4} color={c.onWall}>{l.quran}</Arabic>
       </Wall>
       <Section title={t('How it looks in a word')}>
-      <View style={[styles.forms, { direction: 'rtl' }]}>
-        {formsOf(l).map((f) => (
-          <View key={f.at} style={[styles.form, { backgroundColor: c.tint }]}>
-            <Arabic font="arabicBold" center size={32} line={1.8} color={c.onTint}>{f.ar}</Arabic>
-            <Txt kind="tiny" center>{t(AT[f.at].label)}</Txt>
-          </View>
-        ))}
-      </View>
+        <View style={[styles.forms, { direction: 'rtl' }]}>
+          {formsOf(l).map((f) => (
+            <View key={f.at} style={[styles.form, { backgroundColor: c.tint }]}>
+              <Arabic font="arabicBold" center size={32} line={1.8} color={c.onTint}>{f.ar}</Arabic>
+              <Txt kind="tiny" center>{t(AT[f.at].label)}</Txt>
+            </View>
+          ))}
+        </View>
       </Section>
     </Page>
   );

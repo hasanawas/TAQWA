@@ -30,11 +30,11 @@ export function DuaText({ d, center = isShort(d) }: { d: Dua; center?: boolean }
       {d.before ? <Txt center={center && !!d.ar} color={d.ar ? c.soft : c.text}>{t(d.before)}</Txt> : null}
       {d.q
         ? passagesOf(d).map((p) => (
-            <View key={`${p.s}:${p.from}`}>
-              {p.from === 1 && p.s !== 1 && p.s !== 9 && <Arabic font={quran} center size={Math.round(arabicSize * 0.82)} color={c.soft}>{BASMALAH}</Arabic>}
-              <Arabic font={quran} center={center} size={arabicSize}>{p.text}</Arabic>
-            </View>
-          ))
+          <View key={`${p.s}:${p.from}`}>
+            {p.from === 1 && p.s !== 1 && p.s !== 9 && <Arabic font={quran} center size={Math.round(arabicSize * 0.82)} color={c.soft}>{BASMALAH}</Arabic>}
+            <Arabic font={quran} center={center} size={arabicSize}>{p.text}</Arabic>
+          </View>
+        ))
         : d.ar ? <Arabic font={d.uthmani ? quran : undefined} center={center} size={arabicSize}>{d.ar}</Arabic> : null}
       {showTransliteration && sound ? <Txt center={center} color={c.soft}>{sound}</Txt> : null}
       {meaning && (showMeaning || !d.ar) ? <Txt center={center && !!d.ar} size={17}>{meaning}</Txt> : null}

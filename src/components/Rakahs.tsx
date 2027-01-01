@@ -57,18 +57,18 @@ export function Rakahs() {
         {used.map((k) => <View key={k} style={styles.key}><One kind={k} /><Txt kind="small">{t(KINDS[k])}</Txt></View>)}
       </View>
       <Box>
-      {rows.map((r, i) => (
-        <View key={r.p} accessible accessibilityLabel={`${r.name}: ${r.groups.map(([k, n]) => `${count(n, "1 rak'ah", "{n} rak'ahs")} ${t(KINDS[k]).toLowerCase()}`).join(', ')}. ${r.aloud}`} style={styles.row}>
-          {i > 0 && <Divider />}
-          <View style={{ width: 92 }}>
-            <Txt kind="strong">{r.name}</Txt>
-            <Txt kind="tiny">{r.aloud}</Txt>
+        {rows.map((r, i) => (
+          <View key={r.p} accessible accessibilityLabel={`${r.name}: ${r.groups.map(([k, n]) => `${count(n, "1 rak'ah", "{n} rak'ahs")} ${t(KINDS[k]).toLowerCase()}`).join(', ')}. ${r.aloud}`} style={styles.row}>
+            {i > 0 && <Divider />}
+            <View style={{ width: 92 }}>
+              <Txt kind="strong">{r.name}</Txt>
+              <Txt kind="tiny">{r.aloud}</Txt>
+            </View>
+            <View style={styles.windows}>
+              {r.groups.map(([k, n], g) => <RakahWindows key={g} n={n} kind={k} />)}
+            </View>
           </View>
-          <View style={styles.windows}>
-            {r.groups.map(([k, n], g) => <RakahWindows key={g} n={n} kind={k} />)}
-          </View>
-        </View>
-      ))}
+        ))}
       </Box>
       <Txt kind="small" style={{ marginTop: 14 }}>
         {when === 'away' ? t('On a journey, the Prophet ﷺ still prayed the two before Fajr and Witr (Sahih Muslim 680, Sahih al-Bukhari 1098). Other voluntary prayers are up to you.') : t('From left to right, in the order you pray them. Some pray two before Dhuhr, and Witr can be 1, 3 or another odd number.')}

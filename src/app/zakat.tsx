@@ -27,17 +27,17 @@ export default function Zakat() {
       <Wall height={170} style={styles.card}>
         {!due && <Scene scene="zakat" width={84} edge />}
         <View style={{ flex: 1 }}>
-        <Txt kind="small" color={c.onWallSoft}>{due ? (w.given ? t('Left to give') : t('Your zakat')) : t('Zakat')}</Txt>
-        <Txt kind="title" size={due ? 38 : 25} color={c.onWall} accessibilityLiveRegion="polite" adjustsFontSizeToFit numberOfLines={due ? 1 : 3}>
-          {due ? money(left) : !total ? t('Fill in what you own') : !nisab ? t("Fill in today's price of {metal}", { metal }) : t('Nothing to give this year')}
-        </Txt>
-        {nisab > 0 && (
-          <View style={{ gap: 8, marginTop: 12 }}>
-            <Progress value={total / nisab} color={c.gold} track="#FFFFFF2B" />
-            <Txt kind="small" color={c.onWallSoft}>{total >= nisab ? t('{total} is above the limit of {nisab}', { total: money(total), nisab: money(nisab) }) : t('{total} of {nisab}, from where zakat is due', { total: money(total), nisab: money(nisab) })}</Txt>
-          </View>
-        )}
-        {due > 0 && <Txt kind="small" color={c.onWallSoft} style={{ marginTop: 4 }}>{t('One fortieth, which is 2.5%, of what you have had for a whole Islamic year.')}</Txt>}
+          <Txt kind="small" color={c.onWallSoft}>{due ? (w.given ? t('Left to give') : t('Your zakat')) : t('Zakat')}</Txt>
+          <Txt kind="title" size={due ? 38 : 25} color={c.onWall} accessibilityLiveRegion="polite" adjustsFontSizeToFit numberOfLines={due ? 1 : 3}>
+            {due ? money(left) : !total ? t('Fill in what you own') : !nisab ? t("Fill in today's price of {metal}", { metal }) : t('Nothing to give this year')}
+          </Txt>
+          {nisab > 0 && (
+            <View style={{ gap: 8, marginTop: 12 }}>
+              <Progress value={total / nisab} color={c.gold} track="#FFFFFF2B" />
+              <Txt kind="small" color={c.onWallSoft}>{total >= nisab ? t('{total} is above the limit of {nisab}', { total: money(total), nisab: money(nisab) }) : t('{total} of {nisab}, from where zakat is due', { total: money(total), nisab: money(nisab) })}</Txt>
+            </View>
+          )}
+          {due > 0 && <Txt kind="small" color={c.onWallSoft} style={{ marginTop: 4 }}>{t('One fortieth, which is 2.5%, of what you have had for a whole Islamic year.')}</Txt>}
         </View>
       </Wall>
 

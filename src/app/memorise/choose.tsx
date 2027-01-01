@@ -44,15 +44,15 @@ export default function ChooseSurah() {
           const known = knownIn(m, s.n);
           return (
             <Box part={partOf(index, list.length)}>
-            <Press feel="row" onPress={() => router.replace(`/memorise/surah?s=${s.n}`)} style={styles.line}>
-              {index > 0 && <Divider start={58} />}
-              <Txt kind="number" size={15} color={c.primary} style={{ minWidth: 32 }}>{String(s.n)}</Txt>
-              <View style={{ flex: 1 }}>
-                <Txt kind="strong">{t(s.en)}</Txt>
-                <Txt kind="small">{known ? t('{n} of {all} ayahs', { n: known, all: s.count }) : [rtl() ? '' : meantBy(s), count(s.count, '{n} ayah', '{n} ayahs')].filter(Boolean).join('\u00a0· ')}</Txt>
-              </View>
-              {!rtl() && <Arabic font="arabicBold" size={21} line={1.5} color={c.primary}>{s.ar}</Arabic>}
-            </Press>
+              <Press feel="row" onPress={() => router.replace(`/memorise/surah?s=${s.n}`)} style={styles.line}>
+                {index > 0 && <Divider start={58} />}
+                <Txt kind="number" size={15} color={c.primary} style={{ minWidth: 32 }}>{String(s.n)}</Txt>
+                <View style={{ flex: 1 }}>
+                  <Txt kind="strong">{t(s.en)}</Txt>
+                  <Txt kind="small">{known ? t('{n} of {all} ayahs', { n: known, all: s.count }) : [rtl() ? '' : meantBy(s), count(s.count, '{n} ayah', '{n} ayahs')].filter(Boolean).join('\u00a0· ')}</Txt>
+                </View>
+                {!rtl() && <Arabic font="arabicBold" size={21} line={1.5} color={c.primary}>{s.ar}</Arabic>}
+              </Press>
             </Box>
           );
         }}

@@ -48,9 +48,9 @@ export default function SurahPage() {
       <Txt kind="small" style={{ marginVertical: 14 }}>{t('The more light is in a window, the firmer you know the ayah. Tap one to learn it.')}</Txt>
       {next && <Btn title={known ? t('Learn ayah {a}', { a: next.a }) : t('Begin')} onPress={() => { beginSurah(s); learn(next.a); }} style={{ marginBottom: 14 }} />}
       <Box>
-      {next && <Row first icon="check" title={t('I know this surah already')} hint={t('The app then only asks it from time to time')} onPress={() => setAsk('know')} />}
-      <Row first={!next} icon="book-open-text" title={t('Read it in the Quran')} onPress={() => router.push(`/reader?s=${s}&a=1`)} />
-      {(known > 0 || m.surahs.includes(s)) && <Row icon="trash" danger title={t('Take it out of my surahs')} onPress={() => setAsk('leave')} />}
+        {next && <Row first icon="check" title={t('I know this surah already')} hint={t('The app then only asks it from time to time')} onPress={() => setAsk('know')} />}
+        <Row first={!next} icon="book-open-text" title={t('Read it in the Quran')} onPress={() => router.push(`/reader?s=${s}&a=1`)} />
+        {(known > 0 || m.surahs.includes(s)) && <Row icon="trash" danger title={t('Take it out of my surahs')} onPress={() => setAsk('leave')} />}
       </Box>
 
       <Sheet open={touched !== null} onClose={() => setTouched(null)} title={touched ? refText({ s, a: touched }) : ''}>

@@ -55,27 +55,27 @@ export function Calendar({ root }: { root?: boolean }) {
     <Page root={root} title={t('Calendar')} right={<IconBtn icon="sliders-horizontal" label={t('Move the Islamic date')} onPress={() => router.push('/settings/hijri')} style={root ? { marginEnd: -10 } : { marginEnd: 4 }} />}>
       <Chosen day={chosen} today={today} />
       <Box style={styles.sheet}>
-      <View style={styles.month}>
-        <IconBtn icon="caret-left" size={20} label={t('Month before')} onPress={() => go(-1)} />
-        <View style={{ flex: 1, alignItems: 'center' }}>
-          <Txt kind="heading">{`${t((hijri ? HIJRI_MONTHS : MONTHS)[m - 1])} ${y}`}</Txt>
-          <Txt kind="small" center>{span}</Txt>
+        <View style={styles.month}>
+          <IconBtn icon="caret-left" size={20} label={t('Month before')} onPress={() => go(-1)} />
+          <View style={{ flex: 1, alignItems: 'center' }}>
+            <Txt kind="heading">{`${t((hijri ? HIJRI_MONTHS : MONTHS)[m - 1])} ${y}`}</Txt>
+            <Txt kind="small" center>{span}</Txt>
+          </View>
+          <IconBtn icon="caret-right" size={20} label={t('Next month')} onPress={() => go(1)} />
         </View>
-        <IconBtn icon="caret-right" size={20} label={t('Next month')} onPress={() => go(1)} />
-      </View>
-      <MonthGrid days={days}>
-        {(d) => <Cell width={cell} day={d} h={toHijri(d, adjust)} hijri={hijri} isToday={dayKey(d) === todayKey} on={dayKey(d) === dayKey(chosen)} onPress={() => setPicked(dayKey(d))} />}
-      </MonthGrid>
-      <View style={styles.legend}>
-        <Svg width={16} height={20} aria-hidden><Path d={archPath(14, 18, 1, 1, 2)} fill={c.wall} stroke={c.dark ? c.gold : c.wall} /></Svg>
-        <Txt kind="tiny">{t('Special day')}</Txt>
-        <View style={{ width: 12 }} />
-        <Svg width={10} height={10} aria-hidden><Circle cx={5} cy={5} r={3.2} fill="none" stroke={c.primary} strokeWidth={1.5} /></Svg>
-        <Txt kind="tiny">{t('Good day to fast')}</Txt>
-        <View style={{ width: 12 }} />
-        <Svg width={10} height={10} aria-hidden><Circle cx={5} cy={5} r={4} fill={c.primary} /></Svg>
-        <Txt kind="tiny">{t('You fasted')}</Txt>
-      </View>
+        <MonthGrid days={days}>
+          {(d) => <Cell width={cell} day={d} h={toHijri(d, adjust)} hijri={hijri} isToday={dayKey(d) === todayKey} on={dayKey(d) === dayKey(chosen)} onPress={() => setPicked(dayKey(d))} />}
+        </MonthGrid>
+        <View style={styles.legend}>
+          <Svg width={16} height={20} aria-hidden><Path d={archPath(14, 18, 1, 1, 2)} fill={c.wall} stroke={c.dark ? c.gold : c.wall} /></Svg>
+          <Txt kind="tiny">{t('Special day')}</Txt>
+          <View style={{ width: 12 }} />
+          <Svg width={10} height={10} aria-hidden><Circle cx={5} cy={5} r={3.2} fill="none" stroke={c.primary} strokeWidth={1.5} /></Svg>
+          <Txt kind="tiny">{t('Good day to fast')}</Txt>
+          <View style={{ width: 12 }} />
+          <Svg width={10} height={10} aria-hidden><Circle cx={5} cy={5} r={4} fill={c.primary} /></Svg>
+          <Txt kind="tiny">{t('You fasted')}</Txt>
+        </View>
       </Box>
       {(!isNow || (picked && picked !== todayKey)) && <Btn kind="soft" title={t('Back to today')} onPress={() => { setMonth(null); setPicked(null); }} style={{ marginTop: 14 }} />}
       <DayRows day={chosen} today={today} />
@@ -169,7 +169,7 @@ function DayRows({ day, today }: { day: Day; today: Day }) {
   return (
     <Box style={{ marginTop: 14 }}>
       {more.map(([title, go], i) => <Row key={go} first={i === 0} icon="steps" title={t(title)} onPress={() => router.push(go as '/')} />)}
-      {times && <Row first={!more.length} icon="clock" title={`${names.fajr} ${text(times.fajr)}`} hint={`${names.maghrib} ${text(times.maghrib)}`} onPress={() => router.push('/times')} />}
+      {times && <Row first={!more.length} icon="clock" title={t('Prayer times')} hint={`${names.fajr} ${text(times.fajr)} · ${names.maghrib} ${text(times.maghrib)}`} onPress={() => router.push('/times')} />}
       {past && !noFasting(toHijri(day, adjust)) && <Row first={!times && !more.length} icon="moon" title={t('I fasted this day')} right={<Toggle label={t('I fasted this day')} on={fasted} onChange={() => flipFast(key)} />} />}
       {past && <Row icon="list-checks" title={t('Prayers of this day')} onPress={() => router.push(`/log?day=${key}`)} />}
     </Box>

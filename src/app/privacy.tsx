@@ -35,8 +35,8 @@ export default function Privacy() {
   return (
     <Page title={t('Privacy')}>
       <Card style={{ marginTop: 6 }}>
-      <Txt>{t('Your worship is between you and Allah. Your prayers, fasts, duas, places and settings stay on your phone. The makers of {app} cannot see any of it.', { app: APP_NAME })}</Txt>
-      <Txt>{t('There is no account, no ads, no tracking and no server that collects anything. This is the same for children and adults.')}</Txt>
+        <Txt>{t('Your worship is between you and Allah. Your prayers, fasts, duas, places and settings stay on your phone. The makers of {app} cannot see any of it.', { app: APP_NAME })}</Txt>
+        <Txt>{t('There is no account, no ads, no tracking and no server that collects anything. This is the same for children and adults.')}</Txt>
       </Card>
       <Section title={t('What the app may ask for')}>{list(ASKS)}</Section>
       <Section title={t('When something leaves the app')}>{list(LEAVING)}</Section>

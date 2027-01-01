@@ -59,14 +59,14 @@ function Month({ now }: { now: Now }) {
     <Page title={t('Ramadan')} right={<IconBtn icon={done ? 'check' : 'share-network'} label={done ? t('Copied') : t('Share this month')} onPress={() => void share()} />}>
       <Wall height={170} style={styles.card}>
         <View style={{ flex: 1, gap: 4 }}>
-        <Txt kind="heading" size={23} color={c.onWall}>{left > 1 ? t('In {n} days', { n: left }) : left === 1 ? t('It begins tomorrow') : t('Day {n} of Ramadan', { n: 1 - left })}</Txt>
-        <Txt kind="small" color={c.onWallSoft}>
-          {left > 0
-            ? t('{first} to {last}', { first: dayText(days[0].day), last: dayText(days[days.length - 1].day) })
-            : now.ms < fajr ? t('Eating ends at {time}, in {left}', { time: whole(fajr), left: inWords(fajr - now.ms) })
-            : now.ms < maghrib ? t('Iftar at {time}, in {left}', { time: whole(maghrib), left: inWords(maghrib - now.ms) })
-            : t('Tomorrow eating ends at {time}', { time: whole(now.tomorrow.fajr) })}
-        </Txt>
+          <Txt kind="heading" size={23} color={c.onWall}>{left > 1 ? t('In {n} days', { n: left }) : left === 1 ? t('It begins tomorrow') : t('Day {n} of Ramadan', { n: 1 - left })}</Txt>
+          <Txt kind="small" color={c.onWallSoft}>
+            {left > 0
+              ? t('{first} to {last}', { first: dayText(days[0].day), last: dayText(days[days.length - 1].day) })
+              : now.ms < fajr ? t('Eating ends at {time}, in {left}', { time: whole(fajr), left: inWords(fajr - now.ms) })
+              : now.ms < maghrib ? t('Iftar at {time}, in {left}', { time: whole(maghrib), left: inWords(maghrib - now.ms) })
+              : t('Tomorrow eating ends at {time}', { time: whole(now.tomorrow.fajr) })}
+          </Txt>
         </View>
         <Scene scene="ramadan" width={76} edge />
       </Wall>

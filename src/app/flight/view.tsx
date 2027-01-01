@@ -101,23 +101,23 @@ function Shown({ f }: { f: Flight }) {
       <Section title={t('Your prayers')}>
         <Choice label={t('Whose clock')} options={[{ id: 'from', label: t('Time in {place}', { place: placeName(f.from) }) }, { id: 'to', label: t('Time in {place}', { place: placeName(f.to) }) }]} value={zone} onChange={setZone} style={{ marginBottom: 12 }} />
         <Box>
-        {plan.prayers.map((p, i) => {
-          const [main, ...rest] = advice(p);
-          const inside = p.from > off;
-          const body = (
-            <>
-              <Door size={38} open={p === reached} />
-              <View style={{ flex: 1, gap: 3 }}>
-                <Txt kind="heading">{names[p.key]}</Txt>
-                <Txt>{main}</Txt>
-                {rest.map((x) => <Txt key={x} kind="small">{x}</Txt>)}
-                {inside && <Txt kind="small" color={c.primary} style={{ fontFamily: F.strong }}>{t('Qibla: {side}', { side: sideText(at(p.from)) })}</Txt>}
-              </View>
-            </>
-          );
-          const line = i > 0 && <Divider start={68} />;
-          return inside ? <Press key={p.from} feel="row" onPress={() => { go(p.from); scroll.current?.scrollTo({ y: 0, animated: true }); }} style={styles.prayer}>{line}{body}</Press> : <View key={p.from} style={styles.prayer}>{line}{body}</View>;
-        })}
+          {plan.prayers.map((p, i) => {
+            const [main, ...rest] = advice(p);
+            const inside = p.from > off;
+            const body = (
+              <>
+                <Door size={38} open={p === reached} />
+                <View style={{ flex: 1, gap: 3 }}>
+                  <Txt kind="heading">{names[p.key]}</Txt>
+                  <Txt>{main}</Txt>
+                  {rest.map((x) => <Txt key={x} kind="small">{x}</Txt>)}
+                  {inside && <Txt kind="small" color={c.primary} style={{ fontFamily: F.strong }}>{t('Qibla: {side}', { side: sideText(at(p.from)) })}</Txt>}
+                </View>
+              </>
+            );
+            const line = i > 0 && <Divider start={60} />;
+            return inside ? <Press key={p.from} feel="row" onPress={() => { go(p.from); scroll.current?.scrollTo({ y: 0, animated: true }); }} style={styles.prayer}>{line}{body}</Press> : <View key={p.from} style={styles.prayer}>{line}{body}</View>;
+          })}
         </Box>
         {plan.next && <Txt kind="small" style={{ marginTop: 10 }}>{t('After landing, the next prayer is {prayer}: {time}, the time in {place}.', { prayer: names[plan.next.key], time: show(plan.next.from, f.to), place: placeName(f.to) })}</Txt>}
       </Section>
@@ -129,8 +129,8 @@ function Shown({ f }: { f: Flight }) {
 
       <Section title={t('Good to know')}>
         <Card>
-        <Txt kind="small">{t('The times are worked out for the shortest way between the two airports at a height of 11 km. Your plane may fly another way, so they can be off by some minutes, and more on a long flight. What you see from the window counts.')}</Txt>
-        <Txt kind="small">{t('Maghrib begins when you see the sun go down from the plane. Up there, that is later than on the ground below. If you are fasting, break your fast then.')}</Txt>
+          <Txt kind="small">{t('The times are worked out for the shortest way between the two airports at a height of 11 km. Your plane may fly another way, so they can be off by some minutes, and more on a long flight. What you see from the window counts.')}</Txt>
+          <Txt kind="small">{t('Maghrib begins when you see the sun go down from the plane. Up there, that is later than on the ground below. If you are fasting, break your fast then.')}</Txt>
         </Card>
         <Box style={{ marginTop: 14 }}>
           <Row first icon="steps" title={t('How to pray on a plane')} onPress={() => open('/guide/travel')} />

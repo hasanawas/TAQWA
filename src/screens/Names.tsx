@@ -207,47 +207,47 @@ function Learn({ onClose }: { onClose: () => void }) {
   return (
     <Cover onClose={onClose}>
       <View style={{ flex: 1, backgroundColor: c.wall, paddingTop: insets.top + 10, paddingBottom: insets.bottom + 20 }}>
-      <View style={[column, { flex: 1, paddingHorizontal: 20 }]}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View style={{ flex: 1 }}><Progress value={1 - queue.length / size} color={c.gold} track="#FFFFFF2B" /></View>
-          <Txt kind="small" color={c.onWallSoft}>{t('{n} of {all}', { n: size - queue.length, all: size })}</Txt>
-          <IconBtn icon="x" color={c.onWall} label={t('Close')} onPress={onClose} />
+        <View style={[column, { flex: 1, paddingHorizontal: 20 }]}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ flex: 1 }}><Progress value={1 - queue.length / size} color={c.gold} track="#FFFFFF2B" /></View>
+            <Txt kind="small" color={c.onWallSoft}>{t('{n} of {all}', { n: size - queue.length, all: size })}</Txt>
+            <IconBtn icon="x" color={c.onWall} label={t('Close')} onPress={onClose} />
+          </View>
+          {i !== undefined ? (
+            <>
+              <Press quiet onPress={() => { setSeen(true); tick(); }} accessibilityLabel={seen ? `${t(NAMES[i].tr)}, ${t(NAMES[i].en)}` : t('Show the meaning')} style={styles.card}>
+                <NameWindow i={i} width={236} lit={seen} onWall />
+                <View style={{ minHeight: 100, alignItems: 'center', marginTop: 22, gap: 4 }}>
+                  {seen ? (
+                    <>
+                      <Txt kind="title" center color={c.onWall}>{t(NAMES[i].tr)}</Txt>
+                      <Txt size={18} center color={c.onWallSoft}>{t(NAMES[i].en)}</Txt>
+                    </>
+                  ) : (
+                    <Txt center color={c.onWallSoft}>{t('Say its name and meaning, then tap to look')}</Txt>
+                  )}
+                </View>
+              </Press>
+              {seen ? (
+                <View style={{ flexDirection: 'row', gap: 12 }}>
+                  <Btn kind="wall" title={t('Show it again')} onPress={() => answer(false)} style={{ flex: 1, backgroundColor: c.wallRaised }} />
+                  <Btn kind="gold" title={t('I know it')} onPress={() => answer(true)} style={{ flex: 1 }} />
+                </View>
+              ) : (
+                <Btn kind="gold" title={t('Show the meaning')} onPress={() => setSeen(true)} />
+              )}
+            </>
+          ) : (
+            <>
+              <View style={[styles.card, { gap: 8 }]}>
+                <Txt kind="title" center color={c.onWall}>{count(size, 'One name learned', '{n} names learned')}</Txt>
+                <Txt center color={c.onWallSoft}>{known.length < NAMES.length ? t('{n} of 99 windows are lit. Come back tomorrow, or go on now.', { n: known.length }) : t('All 99 windows are lit. May Allah make you live by them.')}</Txt>
+              </View>
+              {known.length < NAMES.length && <Btn kind="gold" title={t('Learn more now')} onPress={more} style={{ marginBottom: 10 }} />}
+              <Btn kind="wall" title={t('Done')} onPress={onClose} style={{ backgroundColor: c.wallRaised }} />
+            </>
+          )}
         </View>
-        {i !== undefined ? (
-          <>
-            <Press quiet onPress={() => { setSeen(true); tick(); }} accessibilityLabel={seen ? `${t(NAMES[i].tr)}, ${t(NAMES[i].en)}` : t('Show the meaning')} style={styles.card}>
-              <NameWindow i={i} width={236} lit={seen} onWall />
-              <View style={{ minHeight: 100, alignItems: 'center', marginTop: 22, gap: 4 }}>
-                {seen ? (
-                  <>
-                    <Txt kind="title" center color={c.onWall}>{t(NAMES[i].tr)}</Txt>
-                    <Txt size={18} center color={c.onWallSoft}>{t(NAMES[i].en)}</Txt>
-                  </>
-                ) : (
-                  <Txt center color={c.onWallSoft}>{t('Say its name and meaning, then tap to look')}</Txt>
-                )}
-              </View>
-            </Press>
-            {seen ? (
-              <View style={{ flexDirection: 'row', gap: 12 }}>
-                <Btn kind="wall" title={t('Show it again')} onPress={() => answer(false)} style={{ flex: 1, backgroundColor: c.wallRaised }} />
-                <Btn kind="gold" title={t('I know it')} onPress={() => answer(true)} style={{ flex: 1 }} />
-              </View>
-            ) : (
-              <Btn kind="gold" title={t('Show the meaning')} onPress={() => setSeen(true)} />
-            )}
-          </>
-        ) : (
-          <>
-            <View style={[styles.card, { gap: 8 }]}>
-              <Txt kind="title" center color={c.onWall}>{count(size, 'One name learned', '{n} names learned')}</Txt>
-              <Txt center color={c.onWallSoft}>{known.length < NAMES.length ? t('{n} of 99 windows are lit. Come back tomorrow, or go on now.', { n: known.length }) : t('All 99 windows are lit. May Allah make you live by them.')}</Txt>
-            </View>
-            {known.length < NAMES.length && <Btn kind="gold" title={t('Learn more now')} onPress={more} style={{ marginBottom: 10 }} />}
-            <Btn kind="wall" title={t('Done')} onPress={onClose} style={{ backgroundColor: c.wallRaised }} />
-          </>
-        )}
-      </View>
       </View>
     </Cover>
   );

@@ -181,15 +181,15 @@ function HowMuch({ level, setLevel, onNext }: { level: Level; setLevel: (l: Leve
       <Txt kind="title" accessibilityRole="header">{t('How much should I remind you?')}</Txt>
       <Txt kind="small" style={{ marginTop: 6, marginBottom: 16 }}>{t('Choose less if you are not sure. You can add, change or silence every reminder later.')}</Txt>
       <Box>
-      <Pick<Level>
-        options={[
-          { id: 'none', label: t('Not at all'), hint: t('No notifications. You open the app when you want to') },
-          { id: 'five', label: t('The five prayers'), hint: t('5 a day, when each prayer begins') },
-          { id: 'more', label: t('The five prayers and a little more'), hint: t('8 a day. Also a hadith, and the morning and evening adhkar') },
-        ]}
-        value={level}
-        onChange={setLevel}
-      />
+        <Pick<Level>
+          options={[
+            { id: 'none', label: t('Not at all'), hint: t('No notifications. You open the app when you want to') },
+            { id: 'five', label: t('The five prayers'), hint: t('5 a day, when each prayer begins') },
+            { id: 'more', label: t('The five prayers and a little more'), hint: t('8 a day. Also a hadith, and the morning and evening adhkar') },
+          ]}
+          value={level}
+          onChange={setLevel}
+        />
       </Box>
       {!RINGS && <Note icon="device-mobile">{t('You are looking at the web version. Reminders ring only in the phone app.')}</Note>}
       <View style={{ flex: 1, minHeight: 24 }} />

@@ -35,8 +35,8 @@ export default function About() {
       </Wall>
       <Section title={t('Why it exists')}>
         <Card>
-        <Txt>{t('{name} means being mindful of Allah in everything you do. This app is a service, made in the hope that it makes life easier for at least one Muslim.', { name: `${APP_NAME} (${APP_NAME_AR})` })}</Txt>
-        <Txt>{t('It is free, now and later. It has no ads, no account and no tracking. It works without internet, and what you do in it stays on your phone.')}</Txt>
+          <Txt>{t('{name} means being mindful of Allah in everything you do. This app is a service, made in the hope that it makes life easier for at least one Muslim.', { name: `${APP_NAME} (${APP_NAME_AR})` })}</Txt>
+          <Txt>{t('It is free, now and later. It has no ads, no account and no tracking. It works without internet, and what you do in it stays on your phone.')}</Txt>
         </Card>
       </Section>
       <Section box>

@@ -41,11 +41,11 @@ export default function EditFlight() {
   return (
     <Page title={old ? t('Change the flight') : t('Add a flight')} footer={<Btn title={t('Save')} disabled={!ready} onPress={save} />}>
       <Box style={{ marginTop: 6 }}>
-      <Row first icon="airplane-tilt" title={t('From')} hint={nameOf(from)} onPress={() => setPanel('from')} />
-      <Row icon="map-pin" title={t('To')} hint={nameOf(to)} onPress={() => setPanel('to')} />
-      <Row icon="calendar-blank" title={t('Date of departure')} hint={`${d} ${t(MONTHS[m - 1])} ${y}`} onPress={() => setPanel('day')} />
-      <Row icon="clock" title={t('Leaves at')} hint={from ? t('Time in {place}', { place: placeName(from) }) : t('As on your ticket')} right={<TimeButton title={t('Leaves at')} minutes={f.leave} onChange={(leave) => change({ leave })} />} />
-      <Row icon="clock" title={t('Lands at')} hint={to ? t('Time in {place}', { place: placeName(to) }) : t('As on your ticket')} right={<TimeButton title={t('Lands at')} minutes={f.arrive} onChange={(arrive) => change({ arrive })} />} />
+        <Row first icon="airplane-tilt" title={t('From')} hint={nameOf(from)} onPress={() => setPanel('from')} />
+        <Row icon="map-pin" title={t('To')} hint={nameOf(to)} onPress={() => setPanel('to')} />
+        <Row icon="calendar-blank" title={t('Date of departure')} hint={`${d} ${t(MONTHS[m - 1])} ${y}`} onPress={() => setPanel('day')} />
+        <Row icon="clock" title={t('Leaves at')} hint={from ? t('Time in {place}', { place: placeName(from) }) : t('As on your ticket')} right={<TimeButton title={t('Leaves at')} minutes={f.leave} onChange={(leave) => change({ leave })} />} />
+        <Row icon="clock" title={t('Lands at')} hint={to ? t('Time in {place}', { place: placeName(to) }) : t('As on your ticket')} right={<TimeButton title={t('Lands at')} minutes={f.arrive} onChange={(arrive) => change({ arrive })} />} />
       </Box>
       {from && to && from.code === to.code && <Note icon="warning-circle">{t('Choose two different airports.')}</Note>}
       {trip && (trip.likely
