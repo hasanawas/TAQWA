@@ -19,26 +19,26 @@ const SAGE = '#A7C4AE';
 const MOSS = '#4F8C74';
 const MOON = '#F2E6C4';
 const CLOTH = '#0A211A';
-type Ink = { gold: string; /** Turns a green to the theme. */ g: (hex: string) => string };
-type Sky = [top: string, bottom: string];
+export type Ink = { gold: string; /** Turns a green to the theme. */ g: (hex: string) => string };
+export type Sky = [top: string, bottom: string];
 const DAY: Sky = ['#5E9B7E', '#F0DDB0'];
 const DUSK: Sky = ['#0A5C45', '#DDBF7E'];
 const NIGHT: Sky = ['#02241B', '#0B5A45'];
 
-const Hills = ({ g, back = '#2B7F64', front = '#0B6B50' }: { g: Ink['g']; back?: string; front?: string }) => (
+export const Hills = ({ g, back = '#2B7F64', front = '#0B6B50' }: { g: Ink['g']; back?: string; front?: string }) => (
   <>
     <Path d="M0 88C20 78 36 80 55 86S86 79 100 83V116H0Z" fill={g(back)} />
     <Path d="M0 98C22 90 45 87 66 92S90 97 100 95V116H0Z" fill={g(front)} />
   </>
 );
-const Stars = ({ at }: { at: [number, number, number][] }) => <>{at.map(([x, y, r]) => <Circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill={IVORY} opacity={0.8} />)}</>;
-const Sun = ({ x, y, r, gold }: { x: number; y: number; r: number; gold: string }) => (
+export const Stars = ({ at }: { at: [number, number, number][] }) => <>{at.map(([x, y, r]) => <Circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill={IVORY} opacity={0.8} />)}</>;
+export const Sun = ({ x, y, r, gold }: { x: number; y: number; r: number; gold: string }) => (
   <>
     <Circle cx={x} cy={y} r={r * 1.8} fill={gold} opacity={0.25} />
     <Circle cx={x} cy={y} r={r} fill={gold} />
   </>
 );
-const Cloud = ({ x, y, s = 1, color = IVORY }: { x: number; y: number; s?: number; color?: string }) => (
+export const Cloud = ({ x, y, s = 1, color = IVORY }: { x: number; y: number; s?: number; color?: string }) => (
   <Path d="M-20 8a8 8 0 0 1 2-15.7a12 12 0 0 1 22-4a9.5 9.5 0 0 1 15 7.7a6.2 6.2 0 0 1 0 12Z" transform={`translate(${x} ${y}) scale(${s})`} fill={color} />
 );
 const Coins = ({ x, y, n, gold }: { x: number; y: number; n: number; gold: string }) => (
@@ -52,14 +52,14 @@ const Coins = ({ x, y, n, gold }: { x: number; y: number; n: number; gold: strin
   </>
 );
 /** A star of two squares. */
-const starPath = (x: number, y: number, r: number) =>
+export const starPath = (x: number, y: number, r: number) =>
   Array.from({ length: 16 }, (_, i) => {
     const a = (i * Math.PI) / 8;
     const q = r * (i % 2 ? Math.SQRT1_2 / Math.cos(Math.PI / 8) : 1);
     return `${i ? 'L' : 'M'}${(x + q * Math.cos(a)).toFixed(1)} ${(y + q * Math.sin(a)).toFixed(1)}`;
   }).join('') + 'Z';
 
-const SCENES = {
+export const SCENES = {
   qibla: { sky: DAY, draw: ({ gold, g }) => (
     <>
       <Hills g={g} back={SAGE} front="#DDE8DA" />
