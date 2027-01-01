@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { DuaForm } from '../../components/dua';
+import { Feelings } from '../../components/feeling';
 import { Icon } from '../../components/Icon';
 import { SetWindow } from '../../components/SetWindow';
 import { Btn, Chip, IconBtn, Page, Press, Row, Search, Section, Sheet, Txt } from '../../components/ui';
@@ -53,6 +54,8 @@ export default function Duas() {
       <View style={styles.sets}>
         {SETS.filter((x) => x !== fits).map((x) => <Small key={x} set={x} />)}
       </View>
+
+      <Section title={t('How do you feel?')}><Feelings few={6} /></Section>
 
       <Section title={t('Often needed')} action={<Btn title={t('Choose')} kind="plain" onPress={() => setPanel('often')} style={styles.change} />}>
         <View style={styles.chips}>
