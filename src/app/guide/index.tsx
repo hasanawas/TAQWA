@@ -16,10 +16,9 @@ const SHOW: Picture[] = ['takbir', 'ruku', 'sujud', 'pointing'];
 export default function GuideIndex() {
   const { c } = useTheme();
   const room = useSize().width - 40;
-  // Three to a row, more on a wide screen, or two when a title would get too small to read.
-  const n = room > 500 ? 5 : 3;
-  const roomy = SHELVES.every((s) => s.ids.every((id) => longestWord(t(guideById(id)!.title)) * 12 <= (room - (n - 1) * 16) / n));
-  const columns = roomy ? n : 2;
+  // Three to a row, twice as many on a wide screen, or fewer when a title would get too small to read.
+  const roomy = (n: number) => SHELVES.every((s) => s.ids.every((id) => longestWord(t(guideById(id)!.title)) * 12 <= (room - (n - 1) * 16) / n));
+  const columns = (room > 560 ? [6, 4] : [3]).find(roomy) ?? 2;
   const each = Math.floor((room - (columns - 1) * 16) / columns);
   return (
     <Page title={t('Guide')}>

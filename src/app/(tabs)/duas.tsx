@@ -20,6 +20,7 @@ const COUNTED = TOPICS.reduce((n, x) => n + x.items.length, 0) + ADHKAR.length;
 
 export default function Duas() {
   const now = useNow();
+  const { width } = useSize();
   const duas = useApp((s) => s.duas);
   const [words, setWords] = useState('');
   const [panel, setPanel] = useState<'often' | 'form' | null>(null);
@@ -59,7 +60,7 @@ export default function Duas() {
       <Section title={t('How do you feel?')} action={<Aside title={t('More feelings')} onPress={() => router.push('/feeling')} />}><Feelings few /></Section>
 
       <Section title={t('Often needed')} action={<Aside title={t('Choose')} label={t('Choose what is often needed')} onPress={() => setPanel('often')} />}>
-        <Tiles least={150}>
+        <Tiles least={width > 560 ? 200 : 150}>
           {duas.often.map((id) => topicById(id)).map((x) => x && <Tile key={x.id} icon={iconOf(x.id)} title={t(x.title)} onPress={() => router.push(`/dua/${x.id}`)} />)}
         </Tiles>
       </Section>

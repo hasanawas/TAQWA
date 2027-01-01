@@ -29,7 +29,7 @@ export const FEELINGS: Feeling[] = [
     ],
   },
   {
-    id: 'sad', title: 'Sad', intro: 'Sadness is not weak faith. Prophets wept too.',
+    id: 'sad', title: 'Sad or down', intro: 'Sadness is not weak faith. Prophets wept too.',
     ayahs: [[12, 86, 86], [93, 3, 5], [2, 153, 153], [94, 5, 6]],
     duas: ['151', '452', '152'],
     deeds: [

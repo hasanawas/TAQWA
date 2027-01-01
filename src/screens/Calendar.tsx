@@ -67,14 +67,18 @@ export function Calendar({ root }: { root?: boolean }) {
           {(d) => <Cell width={cell} day={d} h={toHijri(d, adjust)} hijri={hijri} isToday={dayKey(d) === todayKey} on={dayKey(d) === dayKey(chosen)} onPress={() => setPicked(dayKey(d))} />}
         </MonthGrid>
         <View style={styles.legend}>
-          <Svg width={16} height={20} aria-hidden><Path d={archPath(14, 18, 1, 1, 2)} fill={c.wall} stroke={c.dark ? c.gold : c.wall} /></Svg>
-          <Txt kind="tiny">{t('Special day')}</Txt>
-          <View style={{ width: 12 }} />
-          <Svg width={10} height={10} aria-hidden><Circle cx={5} cy={5} r={3.2} fill="none" stroke={c.primary} strokeWidth={1.5} /></Svg>
-          <Txt kind="tiny">{t('Good day to fast')}</Txt>
-          <View style={{ width: 12 }} />
-          <Svg width={10} height={10} aria-hidden><Circle cx={5} cy={5} r={4} fill={c.primary} /></Svg>
-          <Txt kind="tiny">{t('You fasted')}</Txt>
+          <View style={styles.sign}>
+            <Svg width={16} height={20} aria-hidden><Path d={archPath(14, 18, 1, 1, 2)} fill={c.wall} stroke={c.dark ? c.gold : c.wall} /></Svg>
+            <Txt kind="tiny">{t('Special day')}</Txt>
+          </View>
+          <View style={styles.sign}>
+            <Svg width={10} height={10} aria-hidden><Circle cx={5} cy={5} r={3.2} fill="none" stroke={c.primary} strokeWidth={1.5} /></Svg>
+            <Txt kind="tiny">{t('Good day to fast')}</Txt>
+          </View>
+          <View style={styles.sign}>
+            <Svg width={10} height={10} aria-hidden><Circle cx={5} cy={5} r={4} fill={c.primary} /></Svg>
+            <Txt kind="tiny">{t('You fasted')}</Txt>
+          </View>
         </View>
       </Box>
       {(!isNow || (picked && picked !== todayKey)) && <Btn kind="soft" title={t('Back to today')} onPress={() => { setMonth(null); setPicked(null); }} style={{ marginTop: 14 }} />}
@@ -113,8 +117,8 @@ function Chosen({ day, today }: { day: Day; today: Day }) {
     <Wall height={170} style={styles.card}>
       <View style={{ flex: 1, gap: 3 }} accessibilityLiveRegion="polite">
         <Txt kind="small" color={c.gold} style={{ fontFamily: F.strong }}>{away(daysBetween(today, day))}</Txt>
-        <Txt kind="heading" size={23} color={c.onWall}>{`${h.d} ${t(HIJRI_MONTHS[h.m - 1])}`}</Txt>
-        <Arabic size={20} line={1.6} color={c.onWallSoft} style={{ textAlign: side(rtl() ? 'right' : 'left') }}>{`${HIJRI_MONTHS_AR[h.m - 1]} ${h.y}`}</Arabic>
+        <Txt kind="heading" size={23} color={c.onWall}>{`${h.d} ${t(HIJRI_MONTHS[h.m - 1])}${rtl() ? ` ${h.y}` : ''}`}</Txt>
+        {!rtl() && <Arabic size={20} line={1.6} color={c.onWallSoft} style={{ textAlign: side('left') }}>{`${HIJRI_MONTHS_AR[h.m - 1]} ${h.y}`}</Arabic>}
         <Txt kind="small" color={c.onWallSoft}>{longDate(day)}</Txt>
         {keys.map((k) => (
           <View key={k.name} style={{ marginTop: 6 }}>
@@ -195,5 +199,6 @@ const styles = StyleSheet.create({
   sheet: { marginTop: 14, paddingHorizontal: 8, paddingTop: 8, paddingBottom: 14 },
   month: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
   day: { height: 54, alignItems: 'center', marginVertical: 1 },
-  legend: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 5, marginTop: 8 },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', columnGap: 17, rowGap: 4, marginTop: 8 },
+  sign: { flexDirection: 'row', alignItems: 'center', gap: 5 },
 });

@@ -116,7 +116,7 @@ function Round({ icon, label, text, onPress }: { icon: IconName; label: string; 
   return (
     <Press onPress={onPress} accessibilityLabel={label} style={[text ? styles.pill : styles.round, { backgroundColor: c.wallRaised }]}>
       <Icon name={icon} size={20} color={c.onWall} />
-      {text ? <Txt kind="small" color={c.onWall} style={{ fontFamily: F.strong }}>{text}</Txt> : null}
+      {text ? <Txt kind="small" most={1.15} color={c.onWall} style={{ fontFamily: F.strong }}>{text}</Txt> : null}
     </Press>
   );
 }
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 20 },
   pick: { flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 44, borderRadius: 22, paddingHorizontal: 17, flexShrink: 1 },
   round: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  pill: { flexDirection: 'row', gap: 8, minHeight: 46, borderRadius: 23, paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center' },
+  pill: { flexDirection: 'row', gap: 8, minHeight: 46, borderRadius: 23, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' },
   area: { flex: 1, alignItems: 'center', justifyContent: 'space-evenly', paddingTop: 14 },
   bottom: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 10, paddingHorizontal: 12, paddingBottom: 18 },
 });

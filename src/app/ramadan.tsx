@@ -102,8 +102,8 @@ function Month({ now }: { now: Now }) {
           ) : (
             <View key={key} accessible accessibilityLabel={said} style={[styles.block, ...box]}>
               {date}
-              <View style={{ flexDirection: 'row', gap: 12 }}>
-                {[[t('Suhoor ends'), times.fajr], [t('Iftar'), times.maghrib]].map(([what, at]) => (
+              <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 12 }}>
+                {[[t('Suhoor ends'), times.fajr], [t('Iftar'), times.maghrib], [names.isha, times.isha]].map(([what, at]) => (
                   <View key={what} style={{ flex: 1 }}>
                     <Txt kind="tiny" color={quiet}>{what}</Txt>
                     <Txt kind="number" size={17} color={ink}>{clock(at as number)}</Txt>
